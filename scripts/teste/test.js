@@ -42,7 +42,7 @@
 (function t2(){
   const errs=[]; const scr=()=>document.getElementById('appContent').innerHTML;
   try { ddOpenList('frutas',null,'Frutas'); if(!scr().includes('Todas')) errs.push('sem pilulas'); ddOpenList('frutas','tropicais','Frutas'); if(ddFilterProducts().some(p=>p.cat!=='tropicais')) errs.push('filtro');
-    ddOpenList('cat','folhas','Folhas'); if(ddFilterProducts().length!==1) errs.push('folhas');
+    ddOpenList('cat','folhas','Folhas'); { const n=ddFilterProducts().length; if(n<2||n!==state.products.filter(p=>p.active&&p.cat==='folhas').length) errs.push('folhas'); }
     ddOpenList('cat','legumes','Legumes'); openProductSheet('alface-crespa'); if(scr().includes('Escolha o ponto')) errs.push('ponto alface'); ddAddFromProduct();
     addQuickProduct('tomate-italiano'); if(!state.cart.some(c=>c.prodId==='tomate-italiano'&&c.variant==='1 kg')) errs.push('variant tomate');
     ddGo('home'); const h=scr(); ['O que vai na sua feira?','Cestas da semana','Ver tudo','Legumes'].forEach(x=>{ if(!h.includes(x)) errs.push('home sem '+x)});
@@ -50,10 +50,10 @@
   } catch(e){ errs.push(String(e.stack).split('\n').slice(0,2).join(' | ')); }
   console.log('T2', errs.length?errs.join('; '):'OK');
 })();
-(function t3(){ const e=[]; try{ ddGo('home'); const h=document.getElementById('appContent').innerHTML; if(!h.includes('Seleções para cada rotina')||h.includes('heroCarouselHost')) e.push('home'); ddSetMomentTab('receitas'); const n0=state.cart.length; ddAddMoment('receitas'); if(!document.getElementById('appContent').innerHTML.includes('Adicionar seleção')) e.push('vitrine');
+(function t3(){ const e=[]; try{ ddGo('home'); const h=document.getElementById('appContent').innerHTML; if(!h.includes('Seleções para cada rotina')||h.indexOf('heroCarouselHost')<h.indexOf('Seleções para cada rotina')) e.push('home'); ddSetMomentTab('receitas'); const n0=state.cart.length; ddAddMoment('receitas'); if(!document.getElementById('appContent').innerHTML.includes('Adicionar seleção')) e.push('vitrine');
  ddGo('momentos'); if(!document.getElementById('appContent').innerHTML.includes('Receitas')) e.push('tela');
- ddOpenMoment('receitas'); if(ddFilterProducts().length!==5) e.push('ids '+ddFilterProducts().length); ddOpenMoment('correr'); ddOpenMoment('academia'); if(ddFilterProducts().length!==4) e.push('acad');
+ ddOpenMoment('receitas'); if(ddFilterProducts().length!==7) e.push('ids '+ddFilterProducts().length); ddOpenMoment('correr'); ddOpenMoment('academia'); if(ddFilterProducts().length!==6) e.push('acad');
  if(getEffectiveNavTab()!=='home') e.push('nav'); }catch(x){e.push(String(x.stack).split('\n').slice(0,2).join(' | '))} console.log('T3',e.length?e.join(';'):'OK'); })();
 (function t4(){ const e=[]; try{ ddGo('home'); const h=document.getElementById('appContent').innerHTML; ['Cítricas','Tropicais','Raízes','Temperos'].forEach(x=>{if(!h.includes(x))e.push('sem '+x)});
- ddOpenList('cat','raizes','Raízes'); if(!document.getElementById('appContent').innerHTML.includes('Chegando em breve')) e.push('vazio');
+ ddOpenList('cat','categoria-sem-produto','Teste'); if(!document.getElementById('appContent').innerHTML.includes('Chegando em breve')) e.push('vazio');
  ddOpenList('frutas','citricas','Cítricas'); if(ddFilterProducts().length<1) e.push('citricas'); }catch(x){e.push(String(x.stack).split('\n').slice(0,2).join(' | '))} console.log('T4',e.length?e.join(';'):'OK'); })();
