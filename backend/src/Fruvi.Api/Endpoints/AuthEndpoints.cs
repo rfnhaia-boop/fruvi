@@ -1,3 +1,4 @@
+using Fruvi.Api.Emails;
 using System.Text.Json;
 using Fruvi.Api.Auth;
 using Fruvi.Api.Hubs;
@@ -208,6 +209,7 @@ public static class AuthEndpoints
             };
 
             db.UserProfiles.Add(user);
+            db.EmailLogs.Add(Fruvi.Api.Emails.CustomerEmailWorker.Row(Fruvi.Api.Emails.CustomerEmailWorker.Welcome, user.Id));
             db.UserAddresses.Add(new UserAddress
             {
                 Id = $"addr-{Guid.NewGuid():N}"[..10],
@@ -331,6 +333,7 @@ public static class AuthEndpoints
             IEmailSender mail,
             IConfiguration config,
             LoginThrottle throttle,
+            IWebHostEnvironment env,
             CancellationToken ct) =>
         {
             var generic = Results.Ok(new { sent = true, message = "Se o e-mail estiver cadastrado, enviamos um link para criar a nova senha." });
@@ -357,8 +360,9 @@ public static class AuthEndpoints
             await db.SaveChangesAsync(ct);
 
             var baseUrl = (config["App:PublicBaseUrl"] ?? "http://localhost:5181").TrimEnd('/');
-            await mail.SendAsync(user.Email, "Fruvi · crie sua nova senha",
-                $"Olá, {user.Name}!\n\nPara criar uma nova senha, abra o link (vale por 30 minutos e só pode ser usado uma vez):\n{baseUrl}/#reset={raw}\n\nSe não foi você, ignore este e-mail: sua senha continua a mesma.", ct);
+            var message = EmailTemplates.PasswordReset(baseUrl, CustomerEmailWorker.AvatarImage(env.WebRootPath, baseUrl, user.Avatar),
+                user.Name, user.Email, $"{baseUrl}/#reset={raw}");
+            await mail.SendAsync(user.Email, message.Subject, message.Text, ct, message.Html);
             return generic;
         }).RequireRateLimiting("auth");
 

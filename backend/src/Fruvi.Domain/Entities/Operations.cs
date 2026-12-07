@@ -63,6 +63,17 @@ public sealed class ChatMessage
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
 
+/// <summary>Um aviso por e-mail ("tipo:referência"). Impede mandar duas vezes o mesmo.</summary>
+public sealed class EmailLog
+{
+    public string Id { get; set; } = string.Empty;
+    public string Kind { get; set; } = string.Empty;
+    public string RefId { get; set; } = string.Empty;
+    public int Attempts { get; set; }
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? SentAtUtc { get; set; }
+}
+
 public sealed class MediaAsset
 {
     public string Key { get; set; } = string.Empty;

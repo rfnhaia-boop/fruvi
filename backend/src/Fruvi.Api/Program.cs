@@ -109,6 +109,13 @@ builder.Services.AddRateLimiter(opt =>
         return RateLimitPartition.GetFixedWindowLimiter($"pay:{ip}", _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
     });
 
+    // Busca de endereco pela localizacao: 10/min por IP
+    opt.AddPolicy("geo", httpCtx =>
+    {
+        var ip = httpCtx.Connection.RemoteIpAddress?.ToString() ?? "local";
+        return RateLimitPartition.GetFixedWindowLimiter($"geo:{ip}", _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+    });
+
     // Webhook de pagamento: o provedor reenvia, entao a folga e maior que a do login
     opt.AddPolicy("webhook", httpCtx =>
     {
@@ -173,6 +180,7 @@ builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddSingleton<ISessionVersionStore, SessionVersionStore>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+builder.Services.AddHttpClient("geo");
 builder.Services.AddSingleton<FakePaymentGateway>();
 builder.Services.AddSingleton<IPaymentGateway>(sp =>
 {
@@ -182,6 +190,7 @@ builder.Services.AddSingleton<IPaymentGateway>(sp =>
     return !mp.IsConfigured && sp.GetRequiredService<IHostEnvironment>().IsDevelopment() ? sp.GetRequiredService<FakePaymentGateway>() : mp;
 });
 builder.Services.AddHostedService<PendingPaymentSweeper>();
+builder.Services.AddHostedService<Fruvi.Api.Emails.CustomerEmailWorker>();
 builder.Services.AddAuthentication(JwtAuthHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, JwtAuthHandler>(JwtAuthHandler.SchemeName, _ => { });
 builder.Services.AddAuthorization(opt =>
@@ -309,6 +318,7 @@ app.MapCatalogEndpoints();
 app.MapCampaignEndpoints();
 app.MapCouponEndpoints();
 app.MapDeliveryEndpoints();
+app.MapGeoEndpoints();
 app.MapOrderEndpoints();
 app.MapProfileAndFavoritesEndpoints();
 app.MapAlgorithmEndpoints();

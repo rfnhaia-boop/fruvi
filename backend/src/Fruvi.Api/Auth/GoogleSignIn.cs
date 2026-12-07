@@ -78,6 +78,7 @@ public static class GoogleSignIn
                 PasswordHash = PasswordHasher.Hash(Guid.NewGuid().ToString("N"))
             };
             db.UserProfiles.Add(user);
+            db.EmailLogs.Add(Fruvi.Api.Emails.CustomerEmailWorker.Row(Fruvi.Api.Emails.CustomerEmailWorker.Welcome, user.Id));
             db.UserAddresses.Add(new UserAddress
             {
                 Id = $"addr-{Guid.NewGuid():N}"[..10], UserId = user.Id, Label = "Casa",

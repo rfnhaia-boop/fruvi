@@ -1,12 +1,15 @@
 using System.Net;
 using System.Net.Mail;
+using System.Net.Mime;
+using System.Text;
+using Fruvi.Api.Emails;
 
 namespace Fruvi.Api.Auth;
 
 public interface IEmailSender
 {
     /// <summary>Envia e-mail transacional. Falha de envio nunca vaza para o cliente (so vai para o log).</summary>
-    Task<bool> SendAsync(string to, string subject, string textBody, CancellationToken ct);
+    Task<bool> SendAsync(string to, string subject, string textBody, CancellationToken ct, string? htmlBody = null);
     bool IsConfigured { get; }
 }
 
@@ -19,7 +22,7 @@ public sealed class SmtpEmailSender(IConfiguration config, IHostEnvironment env,
     private readonly string? _host = config["Email:Smtp:Host"]?.Trim();
     public bool IsConfigured => !string.IsNullOrWhiteSpace(_host) && !string.IsNullOrWhiteSpace(config["Email:Smtp:From"]);
 
-    public async Task<bool> SendAsync(string to, string subject, string textBody, CancellationToken ct)
+    public async Task<bool> SendAsync(string to, string subject, string textBody, CancellationToken ct, string? htmlBody = null)
     {
         if (!IsConfigured)
         {
@@ -37,7 +40,28 @@ public sealed class SmtpEmailSender(IConfiguration config, IHostEnvironment env,
             };
             if (!string.IsNullOrWhiteSpace(config["Email:Smtp:User"]))
                 client.Credentials = new NetworkCredential(config["Email:Smtp:User"], config["Email:Smtp:Password"]);
-            using var msg = new MailMessage(config["Email:Smtp:From"]!, to, subject, textBody);
+            using var msg = new MailMessage(config["Email:Smtp:From"]!, to, subject, textBody)
+            {
+                SubjectEncoding = Encoding.UTF8,
+                BodyEncoding = Encoding.UTF8,
+                BodyTransferEncoding = TransferEncoding.QuotedPrintable
+            };
+            // Sem Message-ID e com o texto em base64 os filtros de spam desconfiam; o .NET não faz isso sozinho.
+            msg.Headers.Add("Message-ID", $"<{Guid.NewGuid():N}@{msg.From!.Host}>");
+            msg.ReplyToList.Add(msg.From);
+            if (htmlBody is not null)
+            {
+                var (html, images) = InlineImages.Embed(htmlBody, config["App:PublicBaseUrl"], Path.Combine(env.ContentRootPath, "wwwroot"));
+                var view = AlternateView.CreateAlternateViewFromString(html, Encoding.UTF8, MediaTypeNames.Text.Html);
+                view.TransferEncoding = TransferEncoding.QuotedPrintable;
+                foreach (var image in images)
+                    view.LinkedResources.Add(new LinkedResource(image.Path, image.MediaType)
+                    {
+                        ContentId = image.ContentId,
+                        TransferEncoding = TransferEncoding.Base64
+                    });
+                msg.AlternateViews.Add(view);
+            }
             await client.SendMailAsync(msg, ct);
             return true;
         }

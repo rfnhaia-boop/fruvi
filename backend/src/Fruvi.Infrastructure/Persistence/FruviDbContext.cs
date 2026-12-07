@@ -13,6 +13,7 @@ public sealed class FruviDbContext(DbContextOptions<FruviDbContext> options) : D
     public DbSet<OrderReview> OrderReviews => Set<OrderReview>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<PaymentLog> PaymentLogs => Set<PaymentLog>();
+    public DbSet<EmailLog> EmailLogs => Set<EmailLog>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<UserAddress> UserAddresses => Set<UserAddress>();
     public DbSet<UserPaymentMethod> UserPaymentMethods => Set<UserPaymentMethod>();

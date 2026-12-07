@@ -6762,7 +6762,6 @@
       }
       const cond = d.tipo === 'condominio', portaria = cond && d.onde === 'portaria';
       if (!d.street.trim() || !d.number.trim() || !d.bairro.trim()) { ddcSet({ error: 'Preencha rua, número e bairro.' }); return; }
-      if (cond && !d.unit.trim()) { ddcSet({ error: 'Informe o apto ou casa e o bloco.' }); return; }
       if (!portaria && !d.check) { ddcSet({ error: 'Confirme que vai ter alguém em casa.' }); return; }
       const street = `${d.street.trim()}, ${d.number.trim()}`;
       const complement = [cond ? d.unit.trim() : '', d.ref.trim()].filter(Boolean).join(' · ');
@@ -6773,6 +6772,24 @@
       const first = d.from === 'login';
       ddcLeave();
       showToast(first ? `Tudo pronto, ${state.userName.split(' ')[0]}!` : 'Endereço salvo ✓');
+    }
+
+    // Passo 3: preenche rua e bairro pela posicao do aparelho; o numero a pessoa confere
+    function ddcLocate() {
+      const d = state.setup, api = window.FruviApi;
+      if (!d || d.locating) return;
+      const fail = text => { if (state.setup === d) ddcSet({ locating: false, found: '', error: text }); };
+      if (!navigator.geolocation || !api || !api.connected || !api.token) { fail('Não dá para usar a localização aqui. Escreva o endereço.'); return; }
+      ddcSet({ locating: true, found: '', error: '' });
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const r = await api.req('/api/delivery/reverse', { method: 'POST', body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude }) });
+        if (state.setup !== d) return;
+        if (!r || !r.street) { fail((!r && api.lastError?.message) || 'Não achei sua rua. Escreva o endereço.'); return; }
+        const found = !r.inCity && r.city ? `Por enquanto entregamos só em Jundiaí. Você parece estar em ${r.city}.`
+          : r.number ? 'Achamos! Confira se está certo.' : 'Achamos a rua! Agora coloque o número.';
+        ddcSet({ locating: false, found, street: r.street, number: r.number || '', bairro: r.neighborhood || '' });
+      }, err => fail(err.code === 1 ? 'Você não liberou a localização. Escreva o endereço.' : 'Não consegui pegar sua localização. Escreva o endereço.'),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
     }
 
     function renderCompletarScreen() {
@@ -6837,12 +6854,16 @@
             <label class="ddc-label">Você mora em</label>
             ${seg('tipo', [['condominio', 'Condomínio'], ['casa', 'Casa']])}
             ${cond ? `<div><label class="ddc-label">Onde deixamos</label>${seg('onde', [['portaria', 'Na portaria'], ['maos', 'Na minha porta']])}</div>` : '<div></div>'}
+            <div>
+              <button type="button" onclick="ddcLocate()" ${d.locating ? 'disabled' : ''} class="w-full h-[46px] mt-3 rounded-full flex items-center justify-center gap-2 text-[14px] font-medium cursor-pointer" style="border:1px solid ${DD.red};color:#fff;background:rgba(255,8,10,0.10);">${ddi('pin', 17, 2)}${d.locating ? 'Procurando você...' : 'Usar minha localização'}</button>
+              ${d.found ? `<div class="text-[12px] text-center mt-2" style="color:#FBBF24;" role="status">${ddcEsc(d.found)}</div>` : ''}
+            </div>
             ${input('street', 'Rua', 'Nome da rua', 'maxlength="100" autocomplete="address-line1"')}
             <div class="ddc-two">
               <div>${input('number', 'Número', '120', 'maxlength="10"')}</div>
               <div>${input('bairro', 'Bairro', 'Seu bairro', 'maxlength="60"')}</div>
             </div>
-            ${cond ? `<div>${input('unit', 'Apto ou casa, e bloco', 'Apto 42, bloco B', 'maxlength="50"')}</div>` : '<div></div>'}
+            ${cond ? `<div>${input('unit', 'Apto e bloco <em>· opcional</em>', 'Só se tiver: apto 42, bloco B', 'maxlength="50"')}</div>` : '<div></div>'}
             <div>${input('ref', 'Complemento <em>· opcional</em>', 'Ponto de referência', 'maxlength="60"')}</div>
             <div class="ddc-note ${portaria ? 'ok' : ''}">${portaria
               ? '<strong>Deixamos na portaria</strong>Você não precisa estar em casa. Pegue quando quiser.'

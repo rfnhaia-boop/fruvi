@@ -61,6 +61,7 @@ public static class FruviDataSeeder
         var hadAllowEarly = await ColumnExistsAsync(db, "Orders", "AllowEarlyDelivery", isPg, ct);
         if (isPg)
         {
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "EmailLogs" ("Id" text NOT NULL PRIMARY KEY, "Kind" text NOT NULL, "RefId" text NOT NULL, "Attempts" integer NOT NULL, "CreatedAtUtc" timestamp with time zone NOT NULL, "SentAtUtc" timestamp with time zone NULL);""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN IF NOT EXISTS "Avatar" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN IF NOT EXISTS "PlaceType" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN IF NOT EXISTS "DropOff" text NOT NULL DEFAULT '';""", ct);
@@ -133,6 +134,7 @@ public static class FruviDataSeeder
         }
         else
         {
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "EmailLogs" ("Id" TEXT NOT NULL PRIMARY KEY, "Kind" TEXT NOT NULL, "RefId" TEXT NOT NULL, "Attempts" INTEGER NOT NULL, "CreatedAtUtc" TEXT NOT NULL, "SentAtUtc" TEXT NULL);""", ct);
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN "Avatar" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN "PlaceType" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN "DropOff" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
