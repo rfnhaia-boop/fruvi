@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Fruvi.Domain</RootNamespace>
+    <Description>Shared Fruvi domain contracts reusable across Backend API, Algorithm Engine, and future .NET MAUI Mobile App.</Description>
+  </PropertyGroup>
+
+</Project>

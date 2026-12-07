@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+.nuget-packages/
+backend/src/Fruvi.Api/data/
+backend/src/Fruvi.Api/storage/
+.git/
+*.user
+*.suo
+
+credenciais-teste.env

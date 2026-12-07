@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Fruvi.Api</RootNamespace>
+    <Description>Fruvi ASP.NET Core 8 Web API, SignalR Real-Time Sync Hub, Algorithm Engine API, and Frontend Host.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Apis.Auth" Version="1.79.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Fruvi.Domain\Fruvi.Domain.csproj" />
+    <ProjectReference Include="..\Fruvi.Algorithms\Fruvi.Algorithms.csproj" />
+    <ProjectReference Include="..\Fruvi.Infrastructure\Fruvi.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

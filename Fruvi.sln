@@ -1,0 +1,50 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35027.167
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fruvi.Domain", "backend\src\Fruvi.Domain\Fruvi.Domain.csproj", "{6A2B7E8A-5C11-4A12-B101-100000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fruvi.Algorithms", "backend\src\Fruvi.Algorithms\Fruvi.Algorithms.csproj", "{6A2B7E8A-5C11-4A12-B101-100000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fruvi.Infrastructure", "backend\src\Fruvi.Infrastructure\Fruvi.Infrastructure.csproj", "{6A2B7E8A-5C11-4A12-B101-100000000003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fruvi.Api", "backend\src\Fruvi.Api\Fruvi.Api.csproj", "{6A2B7E8A-5C11-4A12-B101-100000000004}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{3314EB48-3E7F-4D95-A023-FC73B8EE08C2}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{133FE7EB-9A93-4921-A2B4-E36B00749A70}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fruvi.Tests", "backend\tests\Fruvi.Tests\Fruvi.Tests.csproj", "{92C74C5B-9228-430D-9908-89ADC3450413}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6A2B7E8A-5C11-4A12-B101-100000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A2B7E8A-5C11-4A12-B101-100000000004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92C74C5B-9228-430D-9908-89ADC3450413}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92C74C5B-9228-430D-9908-89ADC3450413}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92C74C5B-9228-430D-9908-89ADC3450413}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92C74C5B-9228-430D-9908-89ADC3450413}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{133FE7EB-9A93-4921-A2B4-E36B00749A70} = {3314EB48-3E7F-4D95-A023-FC73B8EE08C2}
+		{92C74C5B-9228-430D-9908-89ADC3450413} = {133FE7EB-9A93-4921-A2B4-E36B00749A70}
+	EndGlobalSection
+EndGlobal

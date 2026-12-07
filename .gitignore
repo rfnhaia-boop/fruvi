@@ -2,3 +2,21 @@
 Thumbs.db
 *.log
 node_modules/
+**/bin/
+**/obj/
+.nuget-packages/
+backend/src/Fruvi.Api/data/
+backend/src/Fruvi.Api/storage/
+.env
+
+credenciais-teste.env
+
+
+# nunca subir: segredos, dados do servidor e bancos locais
+*.env
+!.env.example
+PENDENCIAS.md
+*.db
+*.db-*
+*.tgz
+appsettings.Development.json

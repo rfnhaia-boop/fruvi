@@ -1,0 +1,239 @@
+using System.Globalization;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Fruvi.Domain.Entities;
+
+namespace Fruvi.Api.Payments;
+
+public sealed record PixCharge(string ProviderId, string CopyPaste, string? QrBase64, DateTime ExpiresAtUtc);
+public sealed record CheckoutLink(string ProviderId, string Url);
+/// <summary>Status ja traduzido: approved | pending | rejected | cancelled | refunded.</summary>
+public sealed record ProviderPayment(string ProviderId, string Status, string? ExternalReference, decimal Amount, string? CopyPaste, string? QrBase64);
+
+public interface IPaymentGateway
+{
+    string Name { get; }
+    bool IsFake { get; }
+    bool IsConfigured { get; }
+    Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct);
+    Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct);
+    Task<ProviderPayment?> GetPaymentAsync(string providerId, CancellationToken ct);
+    /// <summary>Procura um pagamento aprovado pelo numero do pedido (cartao: nao sabemos o id antes do aviso chegar).</summary>
+    Task<ProviderPayment?> FindApprovedAsync(string orderId, CancellationToken ct);
+    /// <summary>Confere a assinatura x-signature do webhook (HMAC-SHA256 com o segredo).</summary>
+    bool VerifyWebhook(string? dataId, string? xSignature, string? xRequestId);
+}
+
+/// <summary>Mercado Pago: Pix pela API de Orders, cartao pelo Checkout Pro (o cartao nunca passa pelo nosso servidor).</summary>
+public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) : IPaymentGateway
+{
+    private readonly string _token = config["MercadoPago:AccessToken"]?.Trim() ?? string.Empty;
+    private readonly string _secret = config["MercadoPago:WebhookSecret"]?.Trim() ?? string.Empty;
+
+    // So em desenvolvimento: o ambiente de teste do Mercado Pago usa o primeiro nome do pagador ("APRO") para simular o Pix pago.
+    private readonly string _testPayer = string.Equals(config["environment"], "Development", StringComparison.OrdinalIgnoreCase)
+        ? config["MercadoPago:TestPayerFirstName"]?.Trim() ?? string.Empty : string.Empty;
+
+    public string Name => "mercadopago";
+    public bool IsFake => false;
+    public bool IsConfigured => _token.Length > 20;
+
+    private static string Money(decimal v) => Math.Round(v, 2).ToString("0.00", CultureInfo.InvariantCulture);
+    private static string? Text(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+    private static decimal Number(JsonElement e, string name)
+        => e.TryGetProperty(name, out var v) && decimal.TryParse(v.ToString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var d) ? d : 0m;
+
+    // Horario de Brasilia (-03:00). O banco devolve a data sem "tipo", por isso marcamos como UTC antes de converter.
+    private static string Iso(DateTime utc) => new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)).ToOffset(TimeSpan.FromHours(-3))
+        .ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz", CultureInfo.InvariantCulture);
+
+    private async Task<JsonDocument> SendAsync(HttpMethod method, string url, object? body, string? idempotencyKey, CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(method, url);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+        if (idempotencyKey is not null) req.Headers.Add("X-Idempotency-Key", idempotencyKey);
+        if (body is not null) req.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+        using var resp = await http.SendAsync(req, ct);
+        var text = await resp.Content.ReadAsStringAsync(ct);
+        if (!resp.IsSuccessStatusCode)
+            throw new PaymentGatewayException($"Mercado Pago respondeu {(int)resp.StatusCode}: {(text.Length > 600 ? text[..600] : text)}", (int)resp.StatusCode);
+        return JsonDocument.Parse(text);
+    }
+
+    // API de Orders: valores vao como texto e o aviso (webhook) e configurado no painel, nao na chamada.
+    public async Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct)
+    {
+        var payer = _testPayer.Length > 0
+            ? new Dictionary<string, object?> { ["email"] = "test_payer@testuser.com", ["first_name"] = _testPayer }
+            : new Dictionary<string, object?> { ["email"] = payerEmail };
+        var body = new
+        {
+            type = "online",
+            processing_mode = "automatic",
+            external_reference = order.Id,
+            total_amount = Money(order.Total),
+            payer,
+            transactions = new
+            {
+                // 30 minutos e o minimo que o Mercado Pago aceita para Pix
+                payments = new[] { new { amount = Money(order.Total), payment_method = new { id = "pix", type = "bank_transfer" }, expiration_time = "PT30M" } }
+            }
+        };
+        using var doc = await SendAsync(HttpMethod.Post, "https://api.mercadopago.com/v1/orders", body, $"fruvi-pix-{order.Id}", ct);
+        var root = doc.RootElement;
+        var (copy, qr) = PixData(root);
+        var id = Text(root, "id");
+        if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(copy)) throw new PaymentGatewayException("Mercado Pago nao devolveu o codigo Pix.", 502);
+        return new PixCharge(id, copy, qr, expiresAtUtc);
+    }
+
+    private static (string? copy, string? qr) PixData(JsonElement order)
+    {
+        if (!order.TryGetProperty("transactions", out var t) || !t.TryGetProperty("payments", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0
+            || !list[0].TryGetProperty("payment_method", out var pm)) return (null, null);
+        var qr = Text(pm, "qr_code_base64");
+        return (Text(pm, "qr_code"), string.IsNullOrEmpty(qr) ? null : qr);
+    }
+
+    public async Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct)
+    {
+        var body = new Dictionary<string, object?>
+        {
+            ["items"] = new[] { new { id = order.Id, title = $"Pedido Fruvi {order.Id}", quantity = 1, currency_id = "BRL", unit_price = Math.Round(order.Total, 2) } },
+            ["external_reference"] = order.Id,
+            ["payer"] = new { email = payerEmail },
+            ["back_urls"] = new { success = backUrl, pending = backUrl, failure = backUrl },
+            ["expires"] = true,
+            ["expiration_date_to"] = Iso(expiresAtUtc),
+            ["payment_methods"] = new { excluded_payment_types = new[] { new { id = "ticket" }, new { id = "atm" } } }
+        };
+        if (notificationUrl is not null) body["notification_url"] = notificationUrl;
+        if (backUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) body["auto_return"] = "approved";
+        using var doc = await SendAsync(HttpMethod.Post, "https://api.mercadopago.com/checkout/preferences", body, $"fruvi-card-{order.Id}", ct);
+        var root = doc.RootElement;
+        return new CheckoutLink(root.GetProperty("id").GetString() ?? "", root.GetProperty("init_point").GetString() ?? "");
+    }
+
+    /// <summary>Aceita a Order do Pix ("ORD...") e o id numerico de pagamento (cartao no Checkout Pro).</summary>
+    public async Task<ProviderPayment?> GetPaymentAsync(string providerId, CancellationToken ct)
+    {
+        if (providerId.Length is 0 or > 40 || !providerId.All(char.IsAsciiLetterOrDigit)) return null;
+        var isOrder = providerId.StartsWith("ORD", StringComparison.OrdinalIgnoreCase);
+        if (!isOrder && !providerId.All(char.IsAsciiDigit)) return null;
+        try
+        {
+            using var doc = await SendAsync(HttpMethod.Get, $"https://api.mercadopago.com/v1/{(isOrder ? "orders" : "payments")}/{providerId}", null, null, ct);
+            var r = doc.RootElement;
+            var status = Text(r, "status") ?? "";
+            if (isOrder)
+            {
+                var mappedOrder = status switch
+                {
+                    "processed" => "approved",
+                    "refunded" or "charged_back" => "refunded",
+                    "canceled" => "cancelled",
+                    "failed" => "rejected",
+                    _ => "pending"   // created, processing, action_required
+                };
+                var paid = mappedOrder == "approved" && r.TryGetProperty("total_paid_amount", out _) ? Number(r, "total_paid_amount") : Number(r, "total_amount");
+                var (copy, qr) = PixData(r);
+                return new ProviderPayment(providerId, mappedOrder, Text(r, "external_reference"), paid, copy, qr);
+            }
+            var mapped = status switch
+            {
+                "approved" => "approved",
+                "refunded" or "charged_back" => "refunded",
+                "cancelled" => "cancelled",
+                "rejected" => "rejected",
+                _ => "pending"   // pending, in_process, authorized, in_mediation
+            };
+            return new ProviderPayment(providerId, mapped, Text(r, "external_reference"), Number(r, "transaction_amount"), null, null);
+        }
+        catch (PaymentGatewayException ex) when (ex.StatusCode == 404) { return null; }
+    }
+
+    public async Task<ProviderPayment?> FindApprovedAsync(string orderId, CancellationToken ct)
+    {
+        using var doc = await SendAsync(HttpMethod.Get, $"https://api.mercadopago.com/v1/payments/search?external_reference={Uri.EscapeDataString(orderId)}&sort=date_created&criteria=desc", null, null, ct);
+        if (!doc.RootElement.TryGetProperty("results", out var list) || list.ValueKind != JsonValueKind.Array) return null;
+        foreach (var r in list.EnumerateArray())
+            if (Text(r, "status") == "approved" && Text(r, "external_reference") == orderId && r.TryGetProperty("id", out var id))
+                return new ProviderPayment(id.ToString(), "approved", orderId, Number(r, "transaction_amount"), null, null);
+        return null;
+    }
+
+    public bool VerifyWebhook(string? dataId, string? xSignature, string? xRequestId)
+    {
+        if (_secret.Length == 0 || string.IsNullOrWhiteSpace(xSignature) || string.IsNullOrWhiteSpace(dataId)) return false;
+        string? ts = null, v1 = null;
+        foreach (var part in xSignature.Split(','))
+        {
+            var kv = part.Split('=', 2);
+            if (kv.Length != 2) continue;
+            if (kv[0].Trim() == "ts") ts = kv[1].Trim();
+            else if (kv[0].Trim() == "v1") v1 = kv[1].Trim();
+        }
+        if (ts is null || v1 is null) return false;
+        var id = dataId.All(c => char.IsAsciiLetterOrDigit(c)) ? dataId.ToLowerInvariant() : dataId;
+        // sem x-request-id o trecho sai do texto assinado (regra do Mercado Pago)
+        var manifest = $"id:{id};" + (string.IsNullOrEmpty(xRequestId) ? "" : $"request-id:{xRequestId};") + $"ts:{ts};";
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_secret));
+        var expected = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(manifest))).ToLowerInvariant();
+        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(v1.ToLowerInvariant()));
+    }
+}
+
+public sealed class PaymentGatewayException(string message, int statusCode) : Exception(message)
+{
+    public int StatusCode { get; } = statusCode;
+}
+
+/// <summary>Gateway de mentira, SO para desenvolvimento/testes: nunca e usado em producao.</summary>
+public sealed class FakePaymentGateway : IPaymentGateway
+{
+    private readonly Dictionary<string, ProviderPayment> _payments = new();
+    private readonly object _lock = new();
+    public string Name => "fake";
+    public bool IsFake => true;
+    public bool IsConfigured => true;
+
+    public Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct)
+    {
+        var id = "9" + Random.Shared.NextInt64(100_000_000, 999_999_999);
+        var code = $"00020126FAKE-PIX-{order.Id}-{id}";
+        lock (_lock) _payments[id] = new ProviderPayment(id, "pending", order.Id, Math.Round(order.Total, 2), code, null);
+        return Task.FromResult(new PixCharge(id, code, null, expiresAtUtc));
+    }
+
+    public Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct)
+    {
+        var id = "8" + Random.Shared.NextInt64(100_000_000, 999_999_999);
+        lock (_lock) _payments[id] = new ProviderPayment(id, "pending", order.Id, Math.Round(order.Total, 2), null, null);
+        return Task.FromResult(new CheckoutLink(id, $"https://fake.checkout.local/{id}"));
+    }
+
+    public Task<ProviderPayment?> GetPaymentAsync(string providerId, CancellationToken ct)
+    {
+        lock (_lock) return Task.FromResult(_payments.TryGetValue(providerId, out var p) ? p : null);
+    }
+
+    public Task<ProviderPayment?> FindApprovedAsync(string orderId, CancellationToken ct)
+    {
+        lock (_lock) return Task.FromResult(_payments.Values.FirstOrDefault(p => p.ExternalReference == orderId && p.Status == "approved"));
+    }
+
+    /// <summary>Teste: muda o status como se o banco tivesse confirmado.</summary>
+    public bool Set(string providerId, string status, decimal? amount = null)
+    {
+        lock (_lock)
+        {
+            if (!_payments.TryGetValue(providerId, out var p)) return false;
+            _payments[providerId] = p with { Status = status, Amount = amount ?? p.Amount };
+            return true;
+        }
+    }
+
+    public bool VerifyWebhook(string? dataId, string? xSignature, string? xRequestId) => !string.IsNullOrEmpty(dataId);
+}

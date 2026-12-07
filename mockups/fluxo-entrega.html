@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fruvi · Fluxo de entrega (maquete v2)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Tokens copiados do app do Gustavo (DD + dd-glass-panel + os-surface) */
+  :root{--red:#FF080A;--red2:#FF3B45;--bg:#121212;--card:#1E1D1D;--field:#2B2929;--muted:#9C9A9A;--line:rgba(255,255,255,.07);--green:#4ADE80;--yellow:#FFD02B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050505;color:#fff;font:400 14px/1.4 Roboto,-apple-system,"Segoe UI",system-ui,sans-serif;padding:32px 28px 60px;-webkit-font-smoothing:antialiased}
+  h1{font-size:21px;font-weight:500;letter-spacing:-.01em}
+  .lead{color:var(--muted);margin:4px 0 26px}
+  .pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:500;vertical-align:middle}
+  .row{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-start;margin-bottom:46px}
+  .tag{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--red2);margin-bottom:12px}
+  .tag:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red)}
+  .notes{max-width:330px;padding-top:34px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:11px}
+  .notes b{color:#fff;font-weight:500;font-size:14px}
+  svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em}
+
+  .phone{width:352px;background:var(--bg);border-radius:38px;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);padding:14px 0 0;overflow:hidden;position:relative}
+  .status{display:flex;justify-content:space-between;padding:0 24px 4px;font-size:12px;font-weight:500}
+  .screen{padding:0 18px 108px}
+  .top{position:relative;height:56px;display:flex;align-items:center;justify-content:space-between}
+  .top h2{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:500;white-space:nowrap}
+  .circle{width:42px;height:42px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:19px}
+
+  /* superfícies do app */
+  .glass{position:relative;background:linear-gradient(160deg,#242225 0%,#19181A 56%,#141315 100%);border:1px solid rgba(255,255,255,.10);box-shadow:0 14px 32px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);border-radius:20px}
+  .sec{margin:0 0 18px}
+  .sec h3{font-size:19px;font-weight:500;letter-spacing:-.01em;margin-bottom:3px}
+  .sec .sub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+
+  /* hero da entrega */
+  .hero{padding:16px;display:flex;gap:14px;align-items:center;margin-bottom:18px;border-color:rgba(255,8,10,.35);background:linear-gradient(160deg,#2a1214 0%,#1a1315 55%,#141315 100%)}
+  .hero .ic{width:50px;height:50px;border-radius:16px;background:var(--red);display:grid;place-items:center;font-size:24px;box-shadow:0 10px 26px rgba(255,8,10,.35);flex:none}
+  .eyebrow{font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--red2)}
+  .hero b{display:block;font-size:20px;font-weight:500;letter-spacing:-.01em;margin:1px 0}
+  .muted{color:var(--muted)}.s12{font-size:12px}.s13{font-size:13px}
+
+  .days{display:flex;gap:7px;padding:12px 0 6px}
+  .day{flex:none;width:57px;border-radius:18px;padding:10px 0 11px;text-align:center;background:linear-gradient(180deg,#272527,#1C1B1D);border:1px solid rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);position:relative}
+  .day small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .day b{display:block;font-size:22px;font-weight:500;line-height:1.15;font-variant-numeric:tabular-nums}
+  .day i{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
+  .day.on{background:var(--red);border-color:transparent;box-shadow:0 10px 26px rgba(255,8,10,.32)}
+  .day.on small,.day.on i{color:rgba(255,255,255,.85)}
+  .fast{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#fff;color:#111;font-size:9.5px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
+  .lock{display:flex;gap:6px;align-items:center;margin-top:11px;font-size:12px;color:var(--muted)}
+
+  .opt{display:flex;align-items:center;gap:13px;padding:13px 14px;margin-bottom:9px;border-radius:18px;background:linear-gradient(180deg,#272527,#1C1B1D);border:1px solid rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+  .opt.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset,0 10px 26px rgba(255,8,10,.16)}
+  .opt.off{opacity:.45}
+  .opt .ph{width:42px;height:42px;border-radius:14px;background:var(--field);display:grid;place-items:center;font-size:19px;flex:none}
+  .opt b{display:block;font-weight:500;font-size:15px}
+  .radio{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid #5E5C5C;display:grid;place-items:center;flex:none}
+  .radio.on{border-color:var(--red)}.radio.on:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
+  .ok{color:var(--green);font-size:11.5px}
+  .switch{margin-left:auto;width:46px;height:28px;border-radius:99px;background:#444;position:relative;flex:none}
+  .switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on{background:var(--red)}.switch.on:after{left:21px}
+  .bolt{color:var(--yellow)}
+
+  .sum{padding:14px 16px}
+  .ln{display:flex;justify-content:space-between;padding:5px 0;font-size:13.5px;color:#d6d6d6}
+  .ln.t{border-top:1px solid var(--line);margin-top:7px;padding-top:11px;font-size:17px;font-weight:500;color:#fff}
+  .bar{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 20px;background:linear-gradient(180deg,rgba(18,18,18,0),#121212 38%)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border:0;border-radius:99px;background:var(--red);color:#fff;font:500 15.5px Roboto,system-ui;box-shadow:0 10px 26px rgba(255,8,10,.28)}
+  .btn.sm{width:auto;height:40px;padding:0 20px;font-size:14px}
+  .btn.ghost{background:linear-gradient(180deg,#272527,#1C1B1D);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12)}
+  .btn.dim{opacity:.4}
+  .btnrow{display:flex;gap:10px;align-items:center}
+
+  /* Desk */
+  .desk{width:620px;background:linear-gradient(160deg,rgba(30,30,36,.94),rgba(14,14,17,.97));border:1px solid rgba(255,255,255,.10);border-radius:26px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+  .seg{display:inline-flex;gap:3px;padding:3px;border-radius:99px;background:linear-gradient(180deg,rgba(32,32,38,.94),rgba(20,20,25,.96));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 3px rgba(0,0,0,.42);margin-bottom:16px;flex-wrap:wrap}
+  .seg span{padding:7px 14px;border-radius:99px;font-size:12.5px;color:#cfcfcf}
+  .seg span.on{background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(255,8,10,.3)}
+  .seg em{font-style:normal;opacity:.75;margin-left:5px}
+  .flex{display:flex;align-items:center;gap:10px}.sp{margin-left:auto}
+  .chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 11px;font-size:11.5px;font-weight:500;background:var(--field);color:#d0d0d0}
+  .chip.g{background:rgba(74,222,128,.13);color:var(--green)}.chip.r{background:rgba(255,8,10,.15);color:var(--red2)}.chip.y{background:rgba(255,208,43,.13);color:var(--yellow)}
+  .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+  .fact{padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#272527,#1C1B1D);border:1px solid rgba(255,255,255,.09);display:flex;gap:11px;align-items:center}
+  .fact .fi{width:36px;height:36px;border-radius:12px;background:var(--field);display:grid;place-items:center;font-size:17px;flex:none;color:var(--red2)}
+  .fact small{display:block;font-size:11px;color:var(--muted)}.fact b{font-weight:500;font-size:14px}
+  .it{display:flex;align-items:center;gap:12px;padding:9px 11px;border-radius:16px;background:linear-gradient(180deg,#272527,#1C1B1D);border:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+  .it .im{width:42px;height:42px;border-radius:13px;background:var(--field);display:grid;place-items:center;font-size:22px;flex:none}
+  .it b{font-weight:500;font-size:14.5px;display:block}
+  .it .q{margin-left:auto;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+  .cb{width:26px;height:26px;border-radius:9px;border:2px solid #666;display:grid;place-items:center;flex:none;font-size:15px}
+  .cb.on{background:var(--green);border-color:var(--green);color:#0b2b16}
+  .it.done{opacity:.55}.it.done b{text-decoration:line-through}
+  .prog{height:8px;border-radius:9px;background:var(--field);overflow:hidden;margin:8px 0 16px}.prog i{display:block;height:100%;width:43%;background:var(--red);border-radius:9px;box-shadow:0 0 14px rgba(255,8,10,.6)}
+  .steps{display:flex;gap:6px;margin-bottom:18px}.st{flex:1;text-align:center;font-size:11.5px;color:var(--muted);padding-top:9px;border-top:3px solid var(--field)}
+  .st.on{color:#fff;border-color:var(--red)}.st.ok{color:var(--green);border-color:var(--green)}
+  .warn{display:flex;gap:10px;background:rgba(255,208,43,.08);border:1px solid rgba(255,208,43,.28);color:#f1d878;border-radius:16px;padding:11px 13px;font-size:12.5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pad{padding:16px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+</defs></svg>
+
+<h1>Fruvi · Novo fluxo de entrega <span class="pill" style="background:rgba(255,208,43,.14);color:var(--yellow)">maquete v2 · nada implementado</span></h1>
+<p class="lead">Mesmos tokens do app do Gustavo: cartões obsidian, vermelho #FF080A com brilho, botões pílula, Roboto. Exemplo: cliente pediu no domingo (06/12).</p>
+
+<!-- 1 -->
+<div class="row">
+  <div>
+    <div class="tag">1 · App do cliente · Entrega e pagamento</div>
+    <div class="phone">
+      <div class="status"><span>13:48</span><span>●●●</span></div>
+      <div class="screen">
+        <div class="top"><div class="circle"><svg class="i"><use href="#back"/></svg></div><h2>Entrega e pagamento</h2><span style="width:42px"></span></div>
+
+        <div class="glass hero">
+          <div class="ic"><svg class="i"><use href="#truck"/></svg></div>
+          <div><div class="eyebrow">Sua entrega</div><b>Segunda, 07 dez</b><div class="s13 muted">Entre 07h e 09h · na portaria</div></div>
+        </div>
+
+        <div class="sec">
+          <h3>Quando você quer receber?</h3>
+          <div class="sub">Entregamos de segunda a sexta, sempre a partir do dia seguinte.</div>
+          <div class="days">
+            <div class="day on"><span class="fast">Mais rápido</span><small>Seg</small><b>07</b><i>dez</i></div>
+            <div class="day"><small>Ter</small><b>08</b><i>dez</i></div>
+            <div class="day"><small>Qua</small><b>09</b><i>dez</i></div>
+            <div class="day"><small>Qui</small><b>10</b><i>dez</i></div>
+            <div class="day"><small>Sex</small><b>11</b><i>dez</i></div>
+          </div>
+          <div class="lock"><svg class="i"><use href="#clock"/></svg>Sem entrega no mesmo dia, sábado ou domingo.</div>
+        </div>
+
+        <div class="sec">
+          <h3>Horário</h3>
+          <div class="sub" style="margin-bottom:10px">Escolha quando tem alguém em casa.</div>
+          <div class="opt on"><div class="ph"><svg class="i"><use href="#clock"/></svg></div><div><b>Manhã · 07h–09h</b><span class="ok">● 8 vagas</span></div><div class="radio on"></div></div>
+          <div class="opt"><div class="ph"><svg class="i"><use href="#clock"/></svg></div><div><b>Almoço · 11h–13h</b><span class="ok">● 12 vagas</span></div><div class="radio"></div></div>
+        </div>
+
+        <div class="opt" style="margin-bottom:18px">
+          <div class="ph bolt"><svg class="i"><use href="#bolt"/></svg></div>
+          <div style="flex:1"><b style="font-size:14.5px">Pode chegar antes</b><div class="s12 muted">Se o pedido ficar pronto antes, avisamos e levamos mais cedo.</div></div>
+          <div class="switch on"></div>
+        </div>
+
+        <div class="sec">
+          <h3>Endereço</h3>
+          <div class="opt" style="margin-top:10px"><div class="ph"><svg class="i"><use href="#pin"/></svg></div><div><b>Cond. Reserva do Parque</b><span class="s12 muted">Portaria · 3,8 km · dentro da área</span></div><span class="s12" style="margin-left:auto;color:var(--red2)">Trocar</span></div>
+        </div>
+
+        <div class="sec">
+          <h3>Pagamento</h3>
+          <div class="opt on" style="margin-top:10px"><div class="ph" style="color:var(--green)"><svg class="i"><use href="#qr"/></svg></div><div><b>Pix</b><span class="s12 muted">Aprovação na hora</span></div><div class="radio on"></div></div>
+          <div class="opt"><div class="ph" style="color:#F79E1B"><svg class="i"><use href="#card"/></svg></div><div><b>Cartão de crédito</b><span class="s12 muted">Até 3x sem juros</span></div><div class="radio"></div></div>
+        </div>
+
+        <div class="glass sum">
+          <div class="ln"><span>7 itens</span><span>R$ 142,30</span></div>
+          <div class="ln"><span>Cupom BEMVINDO15</span><span style="color:var(--green)">− R$ 21,35</span></div>
+          <div class="ln"><span>Entrega</span><span>R$ 15,00</span></div>
+          <div class="ln t"><span>Total</span><span>R$ 135,95</span></div>
+        </div>
+      </div>
+      <div class="bar"><button class="btn"><svg class="i"><use href="#lock"/></svg>Pagar R$ 135,95</button></div>
+    </div>
+  </div>
+  <div class="notes">
+    <b>O que muda</b>
+    <div>• Faixa vermelha no topo repete o que ele vai receber: dia, janela e local.</div>
+    <div>• Dias úteis em cartões altos; o primeiro vem marcado com "Mais rápido". Some "Hoje".</div>
+    <div>• Horário em cartões grandes, só Manhã e Almoço, com vagas.</div>
+    <div>• "Pode chegar antes" é um interruptor, ligado por padrão.</div>
+    <div>• Botão Pagar fixo embaixo, sempre visível.</div>
+    <div>• Janela lotada fica apagada com "Lotado".</div>
+  </div>
+</div>
+
+<!-- 2 -->
+<div class="row">
+  <div>
+    <div class="tag">2 · Desk · Pedido novo (aceitar)</div>
+    <div class="desk">
+      <div class="seg"><span class="on">Novos<em>2</em></span><span>Agendados<em>9</em></span><span>Separação<em>0</em></span><span>Em rota<em>0</em></span><span>Entregues</span></div>
+      <div class="glass pad" style="border-color:rgba(255,8,10,.4)">
+        <div class="flex"><b style="font-size:19px;font-weight:500">FRV-J5ELL2</b><span class="chip r">Aguardando aceite</span><span class="sp muted s13">há 2 min</span></div>
+        <div class="facts">
+          <div class="fact"><div class="fi"><svg class="i"><use href="#user"/></svg></div><div><small>Cliente</small><b>Rafael</b></div></div>
+          <div class="fact"><div class="fi"><svg class="i"><use href="#pin"/></svg></div><div><small>Entregar em</small><b>Reserva do Parque · Portaria</b></div></div>
+          <div class="fact"><div class="fi"><svg class="i"><use href="#cal"/></svg></div><div><small>Dia e janela</small><b>Seg, 07 dez · 07h–09h</b></div></div>
+          <div class="fact"><div class="fi" style="color:var(--yellow)"><svg class="i"><use href="#bolt"/></svg></div><div><small>Antecipar?</small><b style="color:var(--green)">Cliente permite</b></div></div>
+        </div>
+        <div class="flex" style="margin-bottom:9px"><span class="muted s13">7 itens · R$ 135,95</span><span class="chip g sp">Pix pago</span></div>
+        <div class="it"><div class="im">🍌</div><div><b>Banana Prata</b><span class="s12 muted">1 kg</span></div><span class="q">× 2</span></div>
+        <div class="it"><div class="im">🥭</div><div><b>Manga Palmer</b><span class="s12 muted">2 kg</span></div><span class="q">× 1</span></div>
+        <div class="it"><div class="im">🍓</div><div><b>Morango Graúdo</b><span class="s12 muted">Bandeja 300g</span></div><span class="q">× 3</span></div>
+        <div class="s12 muted" style="margin:4px 0 14px">+ 4 itens</div>
+        <div class="btnrow"><button class="btn ghost sm">Recusar</button><button class="btn sm sp" style="min-width:230px"><svg class="i"><use href="#check"/></svg>Aceitar e agendar</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <b>O que muda</b>
+    <div>• Pedido novo não vai direto para separar: você vê cliente, local, dia, itens e decide.</div>
+    <div>• Aceitar manda para "Agendados" no dia da entrega. Recusar pede o motivo e avisa o cliente.</div>
+    <div>• Mostra se o cliente permite antecipar.</div>
+  </div>
+</div>
+
+<!-- 3 -->
+<div class="row">
+  <div>
+    <div class="tag">3 · Desk · Agendados por dia</div>
+    <div class="desk" style="width:560px">
+      <div class="seg"><span>Novos<em>0</em></span><span class="on">Agendados<em>9</em></span><span>Separação</span><span>Em rota</span></div><br>
+      <div class="seg"><span class="on">Seg 07<em>4</em></span><span>Ter 08<em>3</em></span><span>Qua 09<em>2</em></span><span>Qui 10<em>0</em></span><span>Sex 11<em>0</em></span></div>
+      <div class="it"><div class="im"><svg class="i"><use href="#box"/></svg></div><div><b>FRV-J5ELL2</b><span class="s12 muted">Rafael · Reserva do Parque</span></div><span class="chip sp">07h–09h</span><span class="chip g"><svg class="i"><use href="#bolt"/></svg>Pode antecipar</span></div>
+      <div class="it"><div class="im"><svg class="i"><use href="#box"/></svg></div><div><b>FRV-K8N2PQ</b><span class="s12 muted">Marina · Grand Park</span></div><span class="chip sp">07h–09h</span><span class="chip">Só no dia</span></div>
+      <div class="it"><div class="im"><svg class="i"><use href="#box"/></svg></div><div><b>FRV-M3T7RC</b><span class="s12 muted">João · Jd. Samambaia</span></div><span class="chip sp">11h–13h</span><span class="chip">Só no dia</span></div>
+      <button class="btn" style="margin-top:14px">Separar entregas de segunda (4)</button>
+    </div>
+  </div>
+  <div>
+    <div class="tag">3b · Desk · Separação (tela fixa)</div>
+    <div class="desk" style="width:520px">
+      <div class="steps"><div class="st ok">Aceito</div><div class="st on">Separando</div><div class="st">Em rota</div><div class="st">Entregue</div></div>
+      <div class="flex"><b style="font-size:18px;font-weight:500">FRV-J5ELL2</b><span class="muted s13">Rafael · seg 07h–09h</span><span class="sp s13"><b style="font-weight:500">3</b> <span class="muted">de 7</span></span></div>
+      <div class="prog"><i></i></div>
+      <div class="it done"><div class="cb on"><svg class="i"><use href="#check"/></svg></div><div class="im">🍌</div><div><b>Banana Prata</b><span class="s12 muted">1 kg</span></div><span class="q">× 2</span></div>
+      <div class="it done"><div class="cb on"><svg class="i"><use href="#check"/></svg></div><div class="im">🥭</div><div><b>Manga Palmer</b><span class="s12 muted">2 kg</span></div><span class="q">× 1</span></div>
+      <div class="it done"><div class="cb on"><svg class="i"><use href="#check"/></svg></div><div class="im">🍓</div><div><b>Morango Graúdo</b><span class="s12 muted">300g</span></div><span class="q">× 3</span></div>
+      <div class="it"><div class="cb"></div><div class="im">🍍</div><div><b>Abacaxi Pérola</b><span class="s12 muted">1 un</span></div><span class="q">× 1</span></div>
+      <div class="it"><div class="cb"></div><div class="im">🥬</div><div><b>Alface Crespa</b><span class="s12 muted">1 un</span></div><span class="q">× 2</span></div>
+      <div class="btnrow" style="margin-top:14px"><button class="btn ghost sm">Marcar tudo</button><button class="btn sm sp dim" style="min-width:220px">Concluir separação</button></div>
+      <p class="s12 muted" style="margin-top:10px">Os toques ficam só na tela. Nada é enviado até concluir: <b style="color:#fff;font-weight:500">1 chamada só</b>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 4 -->
+<div class="row">
+  <div>
+    <div class="tag">4 · Desk · Sair para entrega e marcar entregue</div>
+    <div class="desk" style="width:700px">
+      <div class="grid2">
+        <div class="glass pad">
+          <div class="flex"><b style="font-weight:500;font-size:16px">FRV-J5ELL2</b><span class="chip g sp"><svg class="i"><use href="#bolt"/></svg>Pode antecipar</span></div>
+          <p class="muted s13" style="margin:8px 0 14px">Prometido <b style="color:#fff;font-weight:500">segunda, 07 dez</b> · hoje é sexta, 04</p>
+          <button class="btn"><svg class="i"><use href="#truck"/></svg>Sair para entrega</button>
+          <p class="s12 muted" style="margin-top:10px">O cliente recebe: “Seu pedido chegou antes. Era para segunda, vamos entregar hoje.”</p>
+        </div>
+        <div class="glass pad">
+          <div class="flex"><b style="font-weight:500;font-size:16px">FRV-K8N2PQ</b><span class="chip sp">Só no dia</span></div>
+          <p class="muted s13" style="margin:8px 0 12px">Prometido <b style="color:#fff;font-weight:500">segunda, 07 dez</b> · hoje é sexta, 04</p>
+          <div class="warn"><svg class="i" style="flex:none;font-size:16px;margin-top:2px"><use href="#lock"/></svg><div>Esse cliente pediu só no dia combinado. Liberado a partir de segunda.</div></div>
+          <button class="btn ghost" style="margin-top:12px;height:42px;font-size:13.5px">Sair mesmo assim (pede confirmação)</button>
+        </div>
+      </div>
+      <div class="glass pad" style="margin-top:14px">
+        <b style="font-weight:500;font-size:15px">Ao entregar, o sistema grava a data real</b>
+        <div class="flex" style="margin-top:11px;flex-wrap:wrap"><span class="chip g">No prazo</span><span class="chip y">Antecipada · 3 dias antes</span><span class="chip r">Atrasada · 1 dia</span><span class="muted s12 sp">aparece no pedido e nos relatórios</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <b>O que muda</b>
+    <div>• A entrega só abre no dia prometido, a não ser que o cliente tenha permitido antes.</div>
+    <div>• Sair antes sem permissão exige confirmação e fica registrado.</div>
+    <div>• Data real × prometida alimenta relatório e avaliação de entrega.</div>
+  </div>
+</div>
+</body>
+</html>

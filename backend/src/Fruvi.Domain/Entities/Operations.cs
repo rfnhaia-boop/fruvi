@@ -1,0 +1,75 @@
+namespace Fruvi.Domain.Entities;
+
+public sealed class Campaign
+{
+    public string Id { get; set; } = string.Empty;
+    public bool Active { get; set; } = true;
+    public string Eyebrow { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Subtitle { get; set; } = string.Empty;
+    public string Cta { get; set; } = string.Empty;
+    public string Tone { get; set; } = "dark";
+    public string ImgKey { get; set; } = string.Empty;
+    public string ActionScript { get; set; } = string.Empty;
+    public decimal DiscountPct { get; set; } = 0m;
+    public string ProductIdsCsv { get; set; } = string.Empty;
+    public int SortOrder { get; set; }
+}
+
+public sealed class AppConfigSetting
+{
+    public int Id { get; set; } = 1;
+    public decimal MinOrderForFreeShipping { get; set; } = 150m;
+    public decimal StandardDeliveryFee { get; set; } = 15m;
+    public decimal AutoDiscountPct { get; set; } = 0m;
+    public decimal GlobalMarkupPct { get; set; } = 70m;
+    public string Greeting { get; set; } = "Bom dia";
+    public string ActiveAddress { get; set; } = "R. Lauro Nalini, 76";
+    public string GeoHubName { get; set; } = "Hub Fruvi · Jundiaí";
+    public int GeoRadiusKm { get; set; } = 12;
+    public double HubLat { get; set; } = -23.1857;
+    public double HubLng { get; set; } = -46.8978;
+    public string EtaRange { get; set; } = "25–35 min";
+    public string CouponBannerText { get; set; } = string.Empty;
+    /// <summary>JSON { "couponRibbon": true, ... } com as seções ligadas/desligadas na home do app.</summary>
+    public string SectionsJson { get; set; } = string.Empty;
+    /// <summary>JSON do quiz de perfil (perguntas e opções) editado no Desk.</summary>
+    public string QuizJson { get; set; } = string.Empty;
+    public string? GoogleClientId { get; set; }
+    public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+public sealed class Conversation
+{
+    public string Id { get; set; } = string.Empty;
+    /// <summary>Dono da conversa (cliente). Vazio = conversa antiga/sem dono, visível só para o admin.</summary>
+    public string UserId { get; set; } = string.Empty;
+    public string CustomerName { get; set; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
+    public string OrderId { get; set; } = string.Empty;
+    public string IssueTag { get; set; } = string.Empty;
+    public string Status { get; set; } = "aberto"; // "aberto" | "alerta" | "resolvido"
+    public int Unread { get; set; }
+    public List<ChatMessage> Messages { get; set; } = [];
+}
+
+public sealed class ChatMessage
+{
+    public int Id { get; set; }
+    public string ConversationId { get; set; } = string.Empty;
+    public string From { get; set; } = "client"; // "client" | "agent"
+    public string Text { get; set; } = string.Empty;
+    public string TimeLabel { get; set; } = string.Empty;
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+public sealed class MediaAsset
+{
+    public string Key { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = "image/png";
+    public string Group { get; set; } = "frutas";
+    public string Label { get; set; } = string.Empty;
+    public long SizeBytes { get; set; }
+    public DateTime UploadedAtUtc { get; set; } = DateTime.UtcNow;
+}

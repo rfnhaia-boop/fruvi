@@ -1,0 +1,320 @@
+using System.IO.Compression;
+using System.Security.Claims;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Fruvi.Algorithms;
+using Fruvi.Api.Auth;
+using Fruvi.Api.Endpoints;
+using Fruvi.Api.Hubs;
+using Fruvi.Api.Payments;
+using Fruvi.Api.Security;
+using Fruvi.Infrastructure;
+using Fruvi.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+var isDev = builder.Environment.IsDevelopment();
+
+// Fail-fast: produção nunca sobe com segredo fraco/padrão.
+if (!isDev)
+{
+    var jwtSecret = builder.Configuration["Auth:JwtSecret"];
+    if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < JwtTokenService.MinSecretLength || jwtSecret.StartsWith("TROQUE", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException($"Defina JWT_SECRET (Auth:JwtSecret) com no mínimo {JwtTokenService.MinSecretLength} caracteres aleatórios antes de subir em produção.");
+}
+
+// Atrás de nginx/Caddy: usa o IP real do cliente (rate limit) e o https original. Só ligue se a API NÃO estiver exposta direto.
+var trustForwarded = string.Equals(builder.Configuration["Security:TrustForwardedHeaders"], "true", StringComparison.OrdinalIgnoreCase);
+if (trustForwarded)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(opt =>
+    {
+        opt.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        opt.KnownNetworks.Clear();
+        opt.KnownProxies.Clear();
+        opt.ForwardLimit = 1;
+    });
+}
+
+// Kestrel hardening: hide server banner, bound payload size & header timeouts (anti-DoS / anti-Slowloris)
+builder.WebHost.ConfigureKestrel(k =>
+{
+    k.AddServerHeader = false;
+    k.Limits.MaxRequestBodySize = 15 * 1024 * 1024; // 15 MB hard ceiling
+    k.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
+    k.Limits.KeepAliveTimeout = TimeSpan.FromSeconds(60);
+});
+
+builder.Services.ConfigureHttpJsonOptions(opt =>
+{
+    opt.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    opt.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+});
+
+// High-speed Brotli + Gzip compression (shrinks HTML + JSON payloads by ~70% over the wire)
+builder.Services.AddResponseCompression(opt =>
+{
+    opt.EnableForHttps = true;
+    opt.Providers.Add<BrotliCompressionProvider>();
+    opt.Providers.Add<GzipCompressionProvider>();
+    opt.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(
+        ["text/html", "application/json", "application/javascript", "text/css", "image/svg+xml"]);
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(opt => opt.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(opt => opt.Level = CompressionLevel.Fastest);
+
+// Native ASP.NET Core 8 Rate Limiting (DDoS + brute-force shield)
+builder.Services.AddRateLimiter(opt =>
+{
+    opt.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    opt.OnRejected = async (ctx, ct) =>
+    {
+        ctx.HttpContext.Response.Headers["Retry-After"] = "60";
+        await ctx.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            error = "Muitas requisições em pouco tempo. Aguarde alguns segundos e tente novamente.",
+            requestId = ctx.HttpContext.TraceIdentifier
+        }, ct);
+    };
+
+    // Global per-IP limiter: 240 req/min
+    opt.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpCtx =>
+    {
+        var ip = httpCtx.Connection.RemoteIpAddress?.ToString() ?? "local";
+        return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 240,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 8,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+        });
+    });
+
+    // Coleta de eventos (M2): 120 lotes/min por IP
+    opt.AddPolicy("events", httpCtx =>
+    {
+        var ip = httpCtx.Connection.RemoteIpAddress?.ToString() ?? "local";
+        return RateLimitPartition.GetFixedWindowLimiter($"events:{ip}", _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+    });
+
+    // Criar cobranca: 30/min por IP (separado do login, para um nao travar o outro)
+    opt.AddPolicy("pay", httpCtx =>
+    {
+        var ip = httpCtx.Connection.RemoteIpAddress?.ToString() ?? "local";
+        return RateLimitPartition.GetFixedWindowLimiter($"pay:{ip}", _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+    });
+
+    // Webhook de pagamento: o provedor reenvia, entao a folga e maior que a do login
+    opt.AddPolicy("webhook", httpCtx =>
+    {
+        var ip = httpCtx.Connection.RemoteIpAddress?.ToString() ?? "local";
+        return RateLimitPartition.GetFixedWindowLimiter($"webhook:{ip}", _ => new FixedWindowRateLimiterOptions { PermitLimit = 300, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+    });
+
+    // Strict auth brute-force limiter: 15 attempts/min per IP
+    opt.AddPolicy("auth", httpCtx =>
+    {
+        var ip = httpCtx.Connection.RemoteIpAddress?.ToString() ?? "local";
+        return RateLimitPartition.GetFixedWindowLimiter($"auth:{ip}", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 15,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
+    });
+});
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new()
+    {
+        Title = "Fruvi OS & App API (.NET 8)",
+        Version = "v1",
+        Description = "Back-end .NET 8 blindado com JWT HS256 estrito, Rate Limiting, OWASP Headers, Brotli, Docker non-root, PostgreSQL resiliente e Gateway seguro para Agentes Externos."
+    });
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Token JWT obtido em POST /api/auth/login, /api/auth/register ou /api/auth/google."
+    });
+    c.AddSecurityDefinition("AgentKey", new OpenApiSecurityScheme
+    {
+        Name = "X-Fruvi-Agent-Key",
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Description = "Chave secreta exclusiva para agentes externos de IA acessarem /api/agents/*."
+    });
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+builder.Services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
+
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+builder.Services.AddSingleton<ISessionVersionStore, SessionVersionStore>();
+builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+builder.Services.AddSingleton<FakePaymentGateway>();
+builder.Services.AddSingleton<IPaymentGateway>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var mp = new MercadoPagoGateway(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }, cfg);
+    // Sem credencial: em Development usa o gateway de mentira; em producao fica "nao configurado" (cobranca recusada com 503).
+    return !mp.IsConfigured && sp.GetRequiredService<IHostEnvironment>().IsDevelopment() ? sp.GetRequiredService<FakePaymentGateway>() : mp;
+});
+builder.Services.AddHostedService<PendingPaymentSweeper>();
+builder.Services.AddAuthentication(JwtAuthHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, JwtAuthHandler>(JwtAuthHandler.SchemeName, _ => { });
+builder.Services.AddAuthorization(opt =>
+{
+    opt.AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser().RequireClaim(ClaimTypes.Role, "admin"));
+    opt.AddPolicy("Customer", policy => policy.RequireAuthenticatedUser().RequireClaim(ClaimTypes.Role, "customer", "admin"));
+    opt.AddPolicy("AdminOrAgent", policy => policy.RequireClaim(ClaimTypes.Role, "admin", "agent"));
+});
+
+builder.Services.AddSignalR(opt =>
+{
+    opt.MaximumReceiveMessageSize = 64 * 1024; // 64 KB cap per SignalR frame
+});
+
+// Explicit CORS origin allowlist (no wildcard AllowCredentials vulnerability!)
+var rawOrigins = builder.Configuration["Security:AllowedOrigins"];
+var allowedOrigins = string.IsNullOrWhiteSpace(rawOrigins)
+    ? new[] { "http://localhost:5080", "http://127.0.0.1:5080", "https://localhost:5080" }
+    : rawOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+builder.Services.AddCors(opt =>
+{
+    opt.AddDefaultPolicy(policy => policy
+        .WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials());
+});
+
+// Core Fruvi Layers (Clean Architecture)
+builder.Services.AddFruviAlgorithms();
+// M1 — ponte com o motor de agentes (desligada por padrão; ver seção "Agents" do appsettings / variáveis Agents__*).
+builder.Services.AddSingleton(builder.Configuration.GetSection("Agents").Get<Fruvi.Api.Bridge.AgentsBridgeOptions>() ?? new Fruvi.Api.Bridge.AgentsBridgeOptions());
+builder.Services.AddSingleton<Fruvi.Api.Bridge.AgentsBridge>();
+builder.Services.AddSingleton<Fruvi.Api.Bridge.AgentsInbox>();
+builder.Services.AddFruviInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
+
+var app = builder.Build();
+
+// Ensure schema, indexes & seed real Fruvi catalog on startup
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<FruviDbContext>();
+    var seedLog = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Fruvi.Seed");
+    await FruviDataSeeder.SeedAsync(db, new FruviSeedOptions(
+        isDev,
+        builder.Configuration["Seed:AdminEmail"],
+        builder.Configuration["Seed:AdminPassword"]), seedLog);
+
+    // Valida o serviço de JWT já no boot (em produção, segredo inválido derruba aqui e não no 1º login).
+    scope.ServiceProvider.GetRequiredService<IJwtTokenService>();
+    if (!isDev && string.IsNullOrWhiteSpace(builder.Configuration["Security:AgentApiKey"]))
+        seedLog.LogWarning("FRUVI_AGENT_API_KEY não definida: gateway /api/agents desligado.");
+}
+
+if (trustForwarded) app.UseForwardedHeaders();
+
+// Global exception shield (zero stack-trace leakage in responses, graceful recovery)
+app.UseExceptionHandler(errApp =>
+{
+    errApp.Run(async ctx =>
+    {
+        var ex = ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
+        var logger = ctx.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Fruvi.GlobalException");
+        logger.LogError(ex, "Unhandled exception on {Method} {Path} (RequestId={RequestId})",
+            ctx.Request.Method, ctx.Request.Path, ctx.TraceIdentifier);
+
+        ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        ctx.Response.ContentType = "application/json";
+        await ctx.Response.WriteAsJsonAsync(new
+        {
+            error = "Erro interno temporário. A operação foi protegida e registrada com segurança.",
+            requestId = ctx.TraceIdentifier
+        });
+    });
+});
+
+app.UseMiddleware<SecurityHeadersMiddleware>();
+if (!isDev) app.UseHsts();
+app.UseResponseCompression();
+app.UseCors();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+var enableSwagger = isDev
+    || string.Equals(builder.Configuration["Security:EnableSwagger"], "true", StringComparison.OrdinalIgnoreCase);
+if (enableSwagger)
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Fruvi API v1");
+        c.RoutePrefix = "swagger";
+    });
+}
+
+// Serve Fruvi OS & Mobile App frontend from wwwroot/ with smart caching
+app.UseDefaultFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        var isHtml = ctx.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase);
+        ctx.Context.Response.Headers.CacheControl = isHtml ? "no-cache" : "public, max-age=86400";
+    }
+});
+
+// Painel da equipe: mesma pagina, o front decide pelo endereco. Os dados seguem protegidos por papel na API.
+app.MapGet("/painel", (HttpContext http, IWebHostEnvironment env) =>
+{
+    http.Response.Headers.CacheControl = "no-cache";
+    http.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+    return Results.File(Path.Combine(env.WebRootPath, "index.html"), "text/html; charset=utf-8");
+}).ExcludeFromDescription();
+
+// SignalR Real-Time Sync Hub
+app.MapHub<FruviHub>("/hubs/fruvi");
+
+// REST + Auth + Security + Agent Gateway + Algorithm Engine Endpoints
+app.MapAuthEndpoints();
+app.MapBootstrapEndpoints();
+app.MapAgentAndSecurityEndpoints();
+app.MapCatalogEndpoints();
+app.MapCampaignEndpoints();
+app.MapCouponEndpoints();
+app.MapDeliveryEndpoints();
+app.MapOrderEndpoints();
+app.MapProfileAndFavoritesEndpoints();
+app.MapAlgorithmEndpoints();
+app.MapEventEndpoints();
+app.MapBridgeEndpoints();
+app.MapPaymentEndpoints();
+app.MapMediaEndpoints();
+
+app.Run();

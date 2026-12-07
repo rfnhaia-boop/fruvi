@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fruvi · Agentes (maquete)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--red:#FF080A;--red2:#FF3B45;--bg:#121212;--card:#1E1D1D;--field:#2B2929;--muted:#9C9A9A;--line:rgba(255,255,255,.08);--green:#4ADE80;--yellow:#FFD02B;--blue:#60A5FA}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050505;color:#fff;font:400 14px/1.45 Roboto,-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:28px 28px 70px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:4px 0 22px;max-width:760px}
+.tag{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--red2);margin:34px 0 12px}
+.tag:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red)}
+.glass{background:linear-gradient(160deg,#242225 0%,#19181A 56%,#141315 100%);border:1px solid rgba(255,255,255,.10);border-radius:20px;box-shadow:0 14px 32px rgba(0,0,0,.45)}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:500;white-space:nowrap}
+.ok{background:rgba(74,222,128,.14);color:var(--green)}.warn{background:rgba(255,208,43,.14);color:var(--yellow)}.bad{background:rgba(255,8,10,.16);color:var(--red2)}.info{background:rgba(96,165,250,.14);color:var(--blue)}.neutral{background:var(--field);color:var(--muted)}
+.muted{color:var(--muted)}.s12{font-size:12px}
+/* mapa */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mod{padding:15px 16px;position:relative}
+.mod .n{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.mod h3{font-size:16px;font-weight:500;margin:3px 0 5px}
+.mod p{font-size:12.5px;color:#cfcdcd}
+.mod .see{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.mod .see b{color:#fff;font-weight:500}
+.mod.done{border-color:rgba(74,222,128,.35)}
+.mod.next{border-color:rgba(255,8,10,.5);box-shadow:0 0 0 1px rgba(255,8,10,.25),0 14px 32px rgba(0,0,0,.45)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.rule{margin-top:14px;padding:13px 16px;font-size:13px;color:#cfcdcd}.rule b{color:#fff;font-weight:500}
+/* desk */
+.desk{display:grid;grid-template-columns:200px 1fr;min-height:560px;overflow:hidden}
+.side{background:#0e0e0e;border-right:1px solid var(--line);padding:16px 10px}
+.side .brand{font-weight:600;font-size:17px;padding:2px 10px 14px;color:var(--red2)}
+.side a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;color:var(--muted);font-size:13.5px;cursor:default}
+.side a.on{background:var(--field);color:#fff}
+.main{padding:20px 24px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;color:var(--muted);font:inherit;padding:9px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:#fff;border-color:var(--red)}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h4{font-size:15px;font-weight:500}
+.price{display:flex;align-items:baseline;gap:10px;margin:8px 0}
+.price .old{color:var(--muted);text-decoration:line-through;font-size:15px}.price .new{font-size:26px;font-weight:500;color:var(--green)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{background:var(--field);border-radius:12px;padding:9px 12px;font-size:12.5px}.kv b{display:block;font-size:13.5px;font-weight:500;margin-top:1px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font:500 13.5px inherit;font-family:inherit;cursor:pointer}
+.btn.red{background:var(--red);color:#fff}.btn.ghost{background:var(--field);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.actions{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:500;color:var(--muted);text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;padding:6px 8px}
+td{padding:9px 8px;border-top:1px solid var(--line)}
+td.r,th.r{text-align:right}
+.sw{width:46px;height:26px;border-radius:99px;background:var(--field);position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--red)}.sw.on:after{left:23px}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#cfcdcd;background:#0b0b0b;border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.7}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.trow{display:flex;align-items:center;gap:12px;justify-content:space-between}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}.desk{grid-template-columns:1fr}.side{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Fruvi · Agentes — como vai operar</h1>
+<p class="lead">Maquete clicável. Os dados são de exemplo (só o preço da CEAGESP vem de uma página real). Nada aqui altera o app: é para você aprovar o desenho antes de eu construir módulo por módulo.</p>
+
+<div class="tag">1 · Mapa dos módulos</div>
+<div class="legend"><span class="pill ok">Pronto e testado</span><span class="pill warn">Próximo</span><span class="pill neutral">Depois</span></div>
+<div class="flow">
+  <div class="glass mod done"><div class="n">Base</div><h3>Motor de agentes</h3><p>Preço com piso de 40%, estoque por lotes, aprovação → execução, auditoria.</p><div class="see"><span class="pill ok">Pronto</span> sem tela ainda</div></div>
+  <div class="glass mod done"><div class="n">Base</div><h3>Radar (núcleo)</h3><p>Compara só cotação compatível, atacado ≠ varejo, vendas internas separadas, leitor da CEAGESP.</p><div class="see"><span class="pill ok">Pronto</span> sem tela ainda</div></div>
+  <div class="glass mod done"><div class="n">Já existe no app</div><h3>Ranking e “complete seu pedido”</h3><p>Ranking por quiz, favoritos, recompra e margem; pares culinários escritos à mão (ex.: folhas + tomate-cereja).</p><div class="see"><span class="pill warn">Aproveitar</span> vira ponto de partida, não é descartado</div></div>
+  <div class="glass mod next"><div class="n">M1 · primeiro</div><h3>Ponte Fruvi ↔ Agentes</h3><p>O app envia produtos, custo, estoque e vendas diárias ao motor; o preço aprovado volta ao app.</p><div class="see"><b>No navegador:</b> Desk › Agentes › Conexão, com semáforo e última sincronização.</div></div>
+  <div class="glass mod next"><div class="n">M2 · junto com o M1</div><h3>Coleta de dados certa</h3><p>Registrar o que acontece de verdade: o que foi mostrado, clicado, colocado no carrinho, comprado, buscado e não achado. Dado demora a juntar, então começa já.</p><div class="see"><b>No navegador:</b> Desk › Agentes › Aprendizado › “Dados coletados”.</div></div>
+  <div class="glass mod next"><div class="n">M3</div><h3>Caixa de aprovação e controle</h3><p>Lista do que os agentes propõem, com evidências. Você aprova ou recusa. Chave geral liga/desliga e auditoria.</p><div class="see"><b>No navegador:</b> Desk › Agentes › Caixa.</div></div>
+  <div class="glass mod next"><div class="n">M4</div><h3>Radar no Desk + Agente de Preço</h3><p>Você envia a página da CEAGESP e cadastra 2+ preços de varejo; o agente propõe ajuste de preço.</p><div class="see"><b>No navegador:</b> aba Radar e propostas na Caixa.</div></div>
+  <div class="glass mod"><div class="n">M5</div><h3>“Quem leva X leva Y”</h3><p>Aprende com pedidos reais quais produtos saem juntos (morango → banana, limão…) e recomenda no app. Começa em modo sombra.</p><div class="see"><b>No navegador:</b> aba Aprendizado, com o modo de cada algoritmo.</div></div>
+  <div class="glass mod"><div class="n">M6</div><h3>Compras (reposição + previsão)</h3><p>Quanto comprar hoje, cobertura em dias, validade, custo CEAGESP × seu custo, e demanda extra dos combos.</p><div class="see"><b>No navegador:</b> lista “comprar hoje” e alertas.</div></div>
+  <div class="glass mod"><div class="n">M7</div><h3>Vitrine, kits e promoções</h3><p>Monta destaques, kits e “cesta da semana” a partir do que o M5 aprendeu e do estoque que precisa girar, acima do piso.</p><div class="see"><b>No navegador:</b> propostas de kit/destaque na Caixa, com prévia.</div></div>
+  <div class="glass mod"><div class="n">M8</div><h3>Recompra e perfil</h3><p>Lembrete de recompra, cesta recorrente, assinatura, segmento do cliente. Só pedidos reais.</p><div class="see"><b>No navegador:</b> segmento do cliente e sugestão de cesta.</div></div>
+</div>
+<div class="glass rule"><b>Regra de ouro (vale para todos):</b> agente só <b>propõe</b>. Quem aprova é outra identidade (você ou um serviço de regra), e o executor só aplica dentro de 60 segundos, com tudo revalidado: piso de preço, estoque, versão das cotações. Cada módulo só é “pronto” depois de teste automático + conferência aqui no navegador, e eu te reporto antes de abrir o próximo. Todo algoritmo que aprende começa em <b>modo sombra</b> (calcula, ninguém vê), depois <b>sugestão</b> (aparece para uma parte dos clientes, com grupo de controle para medir) e só vira <b>automático</b> quando os dados chegam no mínimo combinado. Sazonalidade e nutrição ficam para depois do M8.</div>
+
+<div class="tag">2 · Como fica no Desk (clique à vontade)</div>
+<div class="glass desk">
+  <div class="side">
+    <div class="brand">Fruvi Desk</div>
+    <a>Pedidos</a><a>Produtos</a><a>Clientes</a><a>Entregas</a>
+    <a class="on">Agentes <span class="pill bad" id="badge">2</span></a>
+    <a>Configurações</a>
+  </div>
+  <div class="main">
+    <div class="tabs">
+      <button class="on" data-t="caixa">Caixa de aprovação</button>
+      <button data-t="radar">Radar</button>
+      <button data-t="aprendizado">Aprendizado</button>
+      <button data-t="conexao">Conexão</button>
+      <button data-t="controle">Controle</button>
+    </div>
+
+    <div class="pane on" id="caixa">
+      <div class="card" id="p1">
+        <div class="trow"><h4>Tomate Carmem 1ª · baixar preço</h4><span class="pill warn" id="p1s">Aguardando você</span></div>
+        <div class="price"><span class="old">R$ 17,00/kg</span><span class="new">R$ 15,30/kg</span></div>
+        <div class="grid2">
+          <div class="kv">Varejo local (2 mercados, hoje)<b>R$ 18,00 e R$ 16,00 → mediana R$ 17,00</b></div>
+          <div class="kv">Teto = mediana − 10%<b>R$ 15,30</b></div>
+          <div class="kv">Piso da Fruvi (custo + 40%)<b>R$ 14,00 · folga R$ 1,30</b></div>
+          <div class="kv">Estoque disponível<b>10 kg · observado há 12 min</b></div>
+        </div>
+        <p class="muted s12" style="margin-top:9px">Contexto, não comparado: atacado CEAGESP R$ 5,44/kg em 04/12 (atacado não é preço de varejo). Proposta vale enquanto as cotações e o estoque não mudarem.</p>
+        <div class="actions" id="p1a"><button class="btn red" onclick="approve()">Aprovar</button><button class="btn ghost" onclick="reject('p1')">Recusar</button></div>
+        <div class="log" id="p1l" style="display:none"></div>
+      </div>
+      <div class="card">
+        <div class="trow"><h4>Banana prata · sem proposta</h4><span class="pill bad">Bloqueado</span></div>
+        <p class="muted s12" style="margin-top:6px">Só 1 mercado de varejo com preço de hoje. O agente precisa de 2 fontes frescas. <b style="color:#fff;font-weight:500">Cadastre mais um preço na aba Radar.</b></p>
+      </div>
+      <div class="card">
+        <div class="trow"><h4>Alface crespa · sem proposta</h4><span class="pill ok">Já competitivo</span></div>
+        <p class="muted s12" style="margin-top:6px">Seu preço R$ 3,20 já está abaixo do teto R$ 3,60. Nada a fazer.</p>
+      </div>
+      <div class="card">
+        <div class="trow"><h4>Cenoura · sem proposta</h4><span class="pill bad">Bloqueado</span></div>
+        <p class="muted s12" style="margin-top:6px">O teto (R$ 2,70) ficaria abaixo do piso (R$ 2,90). Baixar daria prejuízo; o agente não propõe.</p>
+      </div>
+    </div>
+
+    <div class="pane" id="radar">
+      <div class="card">
+        <div class="trow"><h4>Tomate Carmem 1ª · cotações</h4><span class="muted s12">Variedade, classe, unidade e embalagem precisam ser idênticas</span></div>
+        <table>
+          <tr><th>Fonte</th><th>Canal</th><th class="r">Preço/kg</th><th>Data</th><th>Situação</th></tr>
+          <tr><td>Mercado A (Jundiaí)</td><td>Varejo</td><td class="r">R$ 18,00</td><td>hoje</td><td><span class="pill ok">Fresca</span></td></tr>
+          <tr><td>Mercado B (Jundiaí)</td><td>Varejo</td><td class="r">R$ 16,00</td><td>ontem</td><td><span class="pill ok">Fresca</span></td></tr>
+          <tr><td>CEAGESP capital</td><td>Atacado</td><td class="r">R$ 5,44</td><td>04/12</td><td><span class="pill info">Só contexto</span></td></tr>
+          <tr><td>Mercado C (Campinas)</td><td>Varejo</td><td class="r">R$ 17,50</td><td>hoje</td><td><span class="pill neutral">Excluída: outra região</span></td></tr>
+          <tr><td>Mercado D</td><td>Varejo</td><td class="r">R$ 7,00</td><td>hoje</td><td><span class="pill neutral">Excluída: tomate cereja</span></td></tr>
+        </table>
+        <div class="sep"></div>
+        <div class="actions" style="margin-top:0"><button class="btn ghost">Enviar página da CEAGESP</button><button class="btn ghost">Cadastrar preço de varejo</button><span class="muted s12">Coleta automática fica para depois; por enquanto o dado entra por aqui.</span></div>
+      </div>
+      <div class="card"><h4>Suas vendas (separado das cotações)</h4>
+        <p class="muted s12" style="margin:6px 0 8px">Vem dos pedidos reais do app, não das cotações. Janela de 7 dias completa.</p>
+        <table><tr><th>#</th><th>Produto</th><th class="r">Receita 7d</th><th class="r">Quantidade</th></tr>
+        <tr><td>1</td><td>Tomate Carmem 1ª</td><td class="r">R$ 420,00</td><td class="r">35 kg</td></tr>
+        <tr><td>2</td><td>Banana prata</td><td class="r">R$ 310,00</td><td class="r">62 kg</td></tr></table>
+        <p class="muted s12" style="margin-top:8px">Ranking sempre por unidade e região (kg não se mistura com unidade).</p></div>
+    </div>
+
+    <div class="pane" id="aprendizado">
+      <div class="card">
+        <div class="trow"><h4>Quem leva morango também leva…</h4><span class="pill neutral">números de exemplo</span></div>
+        <p class="muted s12" style="margin:4px 0 8px">Calculado só com pedidos entregues. Só vale par com pelo menos 20 pedidos juntos; abaixo disso o algoritmo diz “sem dados” em vez de chutar.</p>
+        <table><tr><th>Produto</th><th class="r">Pedidos juntos</th><th class="r">Confiança</th><th class="r">Lift</th><th>Leitura</th></tr>
+        <tr><td>Banana prata</td><td class="r">38</td><td class="r">31%</td><td class="r">2,1×</td><td><span class="pill ok">Forte</span></td></tr>
+        <tr><td>Limão</td><td class="r">27</td><td class="r">22%</td><td class="r">1,4×</td><td><span class="pill warn">Média</span></td></tr>
+        <tr><td>Alface crespa</td><td class="r">5</td><td class="r">4%</td><td class="r">0,6×</td><td><span class="pill neutral">Sem dados / não combina</span></td></tr></table>
+        <p class="muted s12" style="margin-top:8px"><b style="color:#fff;font-weight:500">Lift</b> = quantas vezes mais sai junto do que o acaso explicaria; 1× é coincidência. Produto sem estoque ou abaixo do piso nunca é recomendado.</p>
+        <div class="sep"></div>
+        <div class="trow"><div><b style="font-weight:500">Modo deste algoritmo</b><p class="muted s12" id="modeTxt"></p></div>
+          <div class="actions" style="margin:0" id="modes"><button class="btn red" data-m="sombra">Sombra</button><button class="btn ghost" data-m="sugestao">Sugestão</button><button class="btn ghost" data-m="auto">Automático</button></div></div>
+        <div style="margin-top:12px"><div class="trow s12 muted"><span>Dados para liberar o automático</span><span>120 de 200 pedidos com morango</span></div>
+          <div style="height:8px;background:var(--field);border-radius:99px;margin-top:5px"><div style="width:60%;height:100%;background:var(--red);border-radius:99px"></div></div></div>
+      </div>
+      <div class="card">
+        <h4>Como aparece no app (modo sugestão)</h4>
+        <div style="display:flex;gap:18px;align-items:center;margin-top:10px;flex-wrap:wrap">
+          <div style="background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:14px;width:250px">
+            <div class="muted s12">No carrinho: Morango orgânico</div>
+            <div style="font-weight:500;margin:8px 0 8px">Quem levou morango também levou</div>
+            <div style="display:flex;gap:8px"><div class="kv" style="flex:1">Banana prata<b>R$ 7,90/kg</b></div><div class="kv" style="flex:1">Limão<b>R$ 5,50/kg</b></div></div>
+          </div>
+          <p class="muted s12" style="max-width:380px">Cada exibição, clique, adição ao carrinho e compra é registrada com a versão do algoritmo. Assim dá para comparar com quem <b style="color:#fff;font-weight:500">não</b> viu a sugestão (grupo de controle) e saber se vendeu mais de verdade, em vez de achar.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="trow"><h4>Dados coletados (para o algoritmo aprender)</h4><span class="pill info">M2</span></div>
+        <table><tr><th>Evento</th><th>Para quê</th><th>Hoje</th></tr>
+        <tr><td>Sessão anônima + cliente quando logado</td><td>Ligar o que a pessoa fez antes de comprar</td><td><span class="pill warn">Parcial</span></td></tr>
+        <tr><td>Recomendação exibida (onde, posição, versão)</td><td>Medir se a sugestão funciona</td><td><span class="pill bad">Não existe</span></td></tr>
+        <tr><td>Clique, adicionar e remover do carrinho</td><td>Intenção e arrependimento</td><td><span class="pill warn">Parcial</span></td></tr>
+        <tr><td>Compra (itens, preço pago, janela de entrega)</td><td>Pares que saem juntos, demanda</td><td><span class="pill ok">Já nos pedidos</span></td></tr>
+        <tr><td>Busca sem resultado / produto sem estoque visto</td><td>Compras: o que falta no catálogo</td><td><span class="pill bad">Não existe</span></td></tr>
+        <tr><td>Consentimento (LGPD) e dados sem nome</td><td>Usar o comportamento com segurança</td><td><span class="pill bad">A definir</span></td></tr></table>
+        <p class="muted s12" style="margin-top:8px">Com poucos pedidos, o algoritmo começa pelas regras culinárias que o app já tem e vai trocando por padrões reais conforme os dados chegam.</p>
+      </div>
+    </div>
+
+    <div class="pane" id="conexao">
+      <div class="card"><div class="trow"><h4>Fruvi (app) → motor de agentes</h4><span class="pill ok">Conectado</span></div>
+        <table><tr><th>Dado</th><th>Direção</th><th>Última sincronização</th><th></th></tr>
+        <tr><td>Produtos, custo e preço</td><td>app → motor</td><td>há 3 min</td><td><span class="pill ok">ok</span></td></tr>
+        <tr><td>Estoque / lotes</td><td>app → motor</td><td>há 12 min</td><td><span class="pill ok">ok</span></td></tr>
+        <tr><td>Vendas diárias (pedidos entregues)</td><td>app → motor</td><td>hoje 00:10</td><td><span class="pill ok">ok</span></td></tr>
+        <tr><td>Preço aprovado</td><td>motor → app</td><td>ontem 18:42</td><td><span class="pill ok">ok</span></td></tr></table>
+        <p class="muted s12" style="margin-top:8px">Se qualquer linha ficar amarela/vermelha (dado velho), os agentes pausam as propostas daquele produto.</p></div>
+    </div>
+
+    <div class="pane" id="controle">
+      <div class="card"><div class="trow"><div><h4>Execução automática</h4><p class="muted s12">Desligada: dá para aprovar, mas nada muda no app. Ligue só quando confiar.</p></div><div class="sw" id="sw" onclick="toggle()"></div></div></div>
+      <div class="card"><h4>Auditoria</h4>
+        <div class="log" id="audit">06/12 14:02 · agente-preço propôs tomate-carmem-1a R$ 15,30<br>06/12 13:40 · importador enviou cotações (versão 7)<br>06/12 13:10 · estoque sincronizado (v12)</div></div>
+    </div>
+  </div>
+</div>
+<p class="muted s12" style="margin-top:12px">Teste: aprove a proposta do tomate com a chave desligada (aba Controle) e depois com ela ligada.</p>
+</div>
+<script>
+
+let exec=false, open=2;
+const $=id=>document.getElementById(id);
+
+const MODES={sombra:'Calculando em silêncio com pedidos reais. Ninguém vê nada no app; você só compara com o que aconteceu.',sugestao:'Aparece para 20% dos clientes; 80% não veem (controle). Você aprova as regras antes.',auto:'Bloqueado: faltam 80 pedidos com morango. Não libero por palpite.'};
+function setMode(m){ if(m==='auto'){$('modeTxt').textContent=MODES.auto;return}
+  document.querySelectorAll('#modes button').forEach(b=>{b.className='btn '+(b.dataset.m===m?'red':'ghost')}); $('modeTxt').textContent=MODES[m]}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m)); setMode('sombra');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));
+});
+function toggle(){exec=!exec;$('sw').classList.toggle('on',exec)}
+function audit(t){const a=$('audit');a.innerHTML=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+t+'<br>'+a.innerHTML}
+function badge(){open=Math.max(0,open-1);$('badge').textContent=open;if(!open)$('badge').style.display='none'}
+function approve(){
+  const l=$('p1l');l.style.display='block';$('p1a').innerHTML='';badge();
+  l.innerHTML='✔ Aprovado por você (quem propôs não pode aprovar)<br>✔ Autorização criada: vale 60 s, só para o executor';
+  $('p1s').className='pill info';$('p1s').textContent='Aprovada';audit('você aprovou tomate-carmem-1a R$ 15,30');
+  setTimeout(()=>{
+    if(!exec){l.innerHTML+='<br>✖ Execução automática desligada: preço NÃO foi alterado no app';$('p1s').className='pill warn';$('p1s').textContent='Aprovada, não aplicada';audit('execução bloqueada: chave desligada');return}
+    l.innerHTML+='<br>✔ Conferido de novo: piso R$ 14,00 ok · estoque ok · cotações v7 iguais<br>✔ Preço aplicado no app: R$ 17,00 → R$ 15,30 · recibo #1042';
+    $('p1s').className='pill ok';$('p1s').textContent='Aplicada';audit('executor aplicou tomate-carmem-1a R$ 15,30 (recibo 1042)');
+  },900);
+}
+function reject(id){$(id+'a').innerHTML='';badge();$(id+'s').className='pill neutral';$(id+'s').textContent='Recusada';audit('você recusou '+id)}
+</script>
+</body>
+</html>

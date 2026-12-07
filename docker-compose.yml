@@ -1,0 +1,70 @@
+services:
+  fruvi-db:
+    image: postgres:16-alpine
+    container_name: fruvi-db
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fruvi}
+      POSTGRES_USER: ${POSTGRES_USER:-fruvi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env (rode scripts/docker-up.ps1)}
+    ports:
+      # Hardened: bound to loopback 127.0.0.1 only (never exposed to external LAN!)
+      - "127.0.0.1:${POSTGRES_PORT:-5439}:5432"
+    volumes:
+      - fruvi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fruvi} -d ${POSTGRES_DB:-fruvi}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  fruvi-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fruvi-api:latest
+    container_name: fruvi-api
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    pids_limit: 256
+    depends_on:
+      fruvi-db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:8080
+      Delivery__RequireCoverage: ${DELIVERY_REQUIRE_COVERAGE:-false}
+      ConnectionStrings__Postgres: Host=fruvi-db;Port=5432;Database=${POSTGRES_DB:-fruvi};Username=${POSTGRES_USER:-fruvi};Password=${POSTGRES_PASSWORD};Pooling=true;Maximum Pool Size=64;Timeout=15
+      Auth__JwtSecret: ${JWT_SECRET:-}
+      Auth__GoogleClientId: ${GOOGLE_CLIENT_ID:-}
+      Security__AgentApiKey: ${FRUVI_AGENT_API_KEY:-}
+      Security__AllowedOrigins: ${ALLOWED_ORIGINS:-http://localhost:5080,http://127.0.0.1:5080,https://localhost:5080}
+      Security__EnableSwagger: ${ENABLE_SWAGGER:-false}
+      Security__TrustForwardedHeaders: ${TRUST_FORWARDED_HEADERS:-false}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+      App__PublicBaseUrl: ${PUBLIC_BASE_URL:-}
+      MercadoPago__AccessToken: ${MP_ACCESS_TOKEN:-}
+      MercadoPago__WebhookSecret: ${MP_WEBHOOK_SECRET:-}
+      Email__Smtp__Host: ${SMTP_HOST:-}
+      Email__Smtp__Port: ${SMTP_PORT:-587}
+      Email__Smtp__User: ${SMTP_USER:-}
+      Email__Smtp__Password: ${SMTP_PASSWORD:-}
+      Email__Smtp__From: ${SMTP_FROM:-}
+      Storage__MediaDir: /app/storage/media
+      Storage__DataDir: /app/data
+    ports:
+      # Por padrão só escuta na própria máquina. Na VPS deixe 127.0.0.1 e publique via nginx (HTTPS).
+      - "${FRUVI_BIND:-127.0.0.1}:${FRUVI_PORT:-5080}:8080"
+    volumes:
+      - fruvi_media:/app/storage/media
+
+volumes:
+  fruvi_pgdata:
+  fruvi_media:
