@@ -20,7 +20,87 @@
       --color-emerald-600: #D90008;
       --color-lime-400: #FF3B45;
     }
-  </style>
+  
+    /* ===== Cartão dentro do app ===== */
+    .ddk{position:absolute;inset:0;z-index:60;background:radial-gradient(420px 300px at 50% 0,rgba(255,8,10,.2),transparent),#0F0F10;color:#fff;overflow:hidden}
+    .ddk button{cursor:pointer;color:#fff;border:0}
+    .ddk-form{height:100%;overflow-y:auto;display:flex;flex-direction:column;padding:14px 20px 16px}
+    .ddk-topo{display:flex;align-items:center;justify-content:space-between}
+    .ddk-volta{width:38px;height:38px;border-radius:50%;background:#222123;font-size:20px;flex:none}
+    .ddk-pilula{display:flex;align-items:center;gap:7px;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:#4ADE80;background:rgba(34,197,94,.12);border:1px solid rgba(74,222,128,.32)}
+    .ddk-pilula i{width:7px;height:7px;border-radius:50%;background:#4ADE80;animation:ddkPulso 1.8s infinite}
+    @keyframes ddkPulso{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+    .ddk-total{text-align:center;margin:6px 0 10px}
+    .ddk-total small{color:#9C9A9A;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+    .ddk-total b{display:block;font:400 30px/1.2 Shrikhand,Georgia,serif}
+    .ddk-palco{perspective:1100px;height:172px;flex:none}
+    .ddk-cartao{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.35,.4,1)}
+    .ddk-cartao.virado{transform:rotateY(180deg)}
+    .ddk-face{position:absolute;inset:0;border-radius:20px;overflow:hidden;backface-visibility:hidden;padding:16px 20px;background:linear-gradient(125deg,#FF3B3D 0%,#E00007 38%,#7A0004 74%,#3B0002 100%);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 34px rgba(180,0,6,.34)}
+    .ddk-face::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-150px;border:34px solid rgba(255,255,255,.07)}
+    .ddk-face::after{content:"";position:absolute;top:-40%;bottom:-40%;width:34%;left:-60%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:ddkBrilho 4.2s ease-in-out infinite}
+    @keyframes ddkBrilho{0%,55%{left:-60%}85%,100%{left:140%}}
+    .ddk-verso{transform:rotateY(180deg);padding:0}
+    .ddk-marca{font:400 19px Shrikhand,Georgia,serif}
+    .ddk-bandeira{position:absolute;right:20px;top:18px;height:26px;display:flex;align-items:center;font-weight:900;font-style:italic;font-size:17px;z-index:1}
+    .ddk-bandeira u{display:inline-block;width:26px;height:26px;border-radius:50%;background:#EB001B;text-decoration:none}
+    .ddk-bandeira u+u{background:#F79E1B;margin-left:-10px;opacity:.92}
+    .ddk-chip{width:38px;height:27px;border-radius:7px;margin:13px 0 12px;background:linear-gradient(135deg,#FFE9A8,#C69A3C 55%,#F3D27A)}
+    .ddk-num{font:500 18px ui-monospace,Consolas,monospace;letter-spacing:.05em;white-space:nowrap;transition:color .3s,text-shadow .3s}
+    .ddk-num.cheio{color:#fff;text-shadow:0 0 12px rgba(74,222,128,.9)}
+    .ddk-baixo{display:flex;justify-content:space-between;margin-top:11px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+    .ddk-baixo small{display:block;font-size:8.5px;color:#FFC9CA;letter-spacing:.16em}
+    .ddk-tarja{height:40px;background:#140304;margin-top:20px}
+    .ddk-assina{margin:16px 20px 0;height:34px;border-radius:6px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#eee 6px,#eee 12px);color:#111;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;letter-spacing:.3em;font-weight:700}
+    .ddk-verso p{margin:13px 20px 0;font-size:11px;color:#FFC9CA}
+    .ddk-grade{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .ddk-campo{position:relative;grid-column:span 2;height:52px;border-radius:16px;background:#1B1A1C;border:1.5px solid rgba(255,255,255,.08);padding:6px 40px 0 15px;transition:border-color .2s,box-shadow .2s}
+    .ddk-campo.meio{grid-column:span 1}
+    .ddk-campo>span{display:block;font-size:10.5px;color:#BDBBBB;line-height:1.2}
+    .ddk-campo input,.ddk-mp{width:100%;height:24px;background:none;border:0;outline:0;color:#fff;font-size:15px;padding:0}
+    .ddk-mp iframe{width:100%;height:24px}
+    .ddk-campo.foco,.ddk-campo:focus-within{border-color:#4ADE80;box-shadow:0 0 0 4px rgba(74,222,128,.13)}
+    .ddk-cad,.ddk-ok{position:absolute;right:13px;top:50%;margin-top:-9px;font-style:normal}
+    .ddk-cad{color:#5E5C60;width:18px;height:18px}
+    .ddk-campo.foco .ddk-cad{color:#4ADE80}
+    .ddk-ok{width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#22C55E;color:#06210F;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+    .ddk-campo.feito{border-color:rgba(74,222,128,.4)}
+    .ddk-campo.feito .ddk-ok{transform:scale(1)}
+    .ddk-campo.feito .ddk-cad{opacity:0}
+    .ddk-erro{min-height:18px;margin:6px 0 4px;text-align:center;font-size:12px;color:#FF9DA2}
+    .ddk-pagar{position:relative;margin-top:auto;width:100%;min-height:52px;border-radius:999px;background:#3A1516;overflow:hidden;font-weight:700;font-size:15px;flex:none}
+    .ddk-enche{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#E00007,#FF2A2C);transition:width .45s cubic-bezier(.3,.8,.3,1)}
+    .ddk-pagar span{position:relative;display:flex;align-items:center;justify-content:center;gap:9px}
+    .ddk-pagar.pronto{animation:ddkChama 1.9s infinite}
+    @keyframes ddkChama{0%{box-shadow:0 0 0 0 rgba(255,8,10,.55)}70%{box-shadow:0 0 0 11px rgba(255,8,10,0)}100%{box-shadow:0 0 0 0 rgba(255,8,10,0)}}
+    .ddk-rodape{text-align:center;margin-top:9px;font-size:11.5px;color:#8E8C8C}.ddk-rodape b{color:#5CC8FF}
+    .ddk .treme{animation:ddkTreme .45s}
+    @keyframes ddkTreme{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+    .ddk-espera{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 24px;background:#0C0C0D;opacity:0;visibility:hidden;transition:.3s}
+    .ddk-espera.on{opacity:1;visibility:visible}
+    .ddk-meio{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .ddk-meio h1{font:400 22px/1.3 Shrikhand,Georgia,serif;margin:0 0 8px}
+    .ddk-meio p{color:#9C9A9A;font-size:13.5px;margin:0}.ddk-meio p b{color:#fff}
+    .ddk-roda{position:relative;width:124px;height:124px;display:flex;align-items:center;justify-content:center;color:#4ADE80;margin-bottom:22px}
+    .ddk-roda i{position:absolute;inset:0;border-radius:50%;border:6px solid #222123;border-top-color:#4ADE80;animation:ddkGira 1s linear infinite}
+    @keyframes ddkGira{to{transform:rotate(360deg)}}
+    .ddk-passos{width:100%;margin-top:24px;text-align:left;font-size:13.5px}
+    .ddk-passos div{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:14px;color:#6F6D72}
+    .ddk-passos i{width:22px;height:22px;border-radius:50%;border:2px solid #3A383D;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:900;flex:none}
+    .ddk-passos .agora{background:#19181B;color:#fff}.ddk-passos .agora i{border-color:#4ADE80;border-top-color:transparent;animation:ddkGira .8s linear infinite}
+    .ddk-passos .ja{color:#A7D8BA}.ddk-passos .ja i{background:#22C55E;border-color:#22C55E;color:#06210F}
+    .ddk-selo{width:126px;height:126px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:30px;animation:ddkSurge .55s cubic-bezier(.3,1.7,.45,1) both}
+    @keyframes ddkSurge{from{transform:scale(.4)}to{transform:scale(1)}}
+    .ddk-selo.verde{color:#4ADE80;background:rgba(34,197,94,.15);box-shadow:0 0 0 14px rgba(34,197,94,.07),0 0 0 28px rgba(34,197,94,.03)}
+    .ddk-selo.verm{color:#FF6B72;background:rgba(255,8,10,.16);box-shadow:0 0 0 14px rgba(255,8,10,.06)}
+    .ddk-traco{stroke-dasharray:100;stroke-dashoffset:100;animation:ddkDesenha .7s .25s cubic-bezier(.4,.9,.3,1) forwards}
+    @keyframes ddkDesenha{to{stroke-dashoffset:0}}
+    .ddk-recibo{width:100%;margin-top:22px;border-radius:20px;background:#19181B;padding:6px 16px;font-size:13px}
+    .ddk-recibo div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;color:#8E8C8C}.ddk-recibo b{color:#fff;font-weight:500;text-align:right}
+    .ddk-acoes{width:100%}
+    .ddk-acoes button{width:100%;height:50px;border-radius:999px;background:#FF080A;font-weight:700;margin-top:10px}
+    .ddk-acoes button.sec{background:#222123}
+</style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@300;400;500;700;900&family=Shrikhand&display=swap" rel="stylesheet" />
@@ -564,7 +644,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 19px;
+      border-radius: 16px;
       overflow: hidden;
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.075) 0%, #262525 50%, #191819 100%);
       border: 1px solid rgba(255, 255, 255, 0.10);
@@ -741,6 +821,7 @@
       0%   { transform: scale(0.85); opacity: 0.8; }
       100% { transform: scale(1.75); opacity: 0; }
     }
+    .dd-coupon-input::placeholder { text-transform: none; }
     .dd-track-stage {
       position: relative;
       overflow: hidden;
@@ -751,7 +832,7 @@
     .dd-track-skyline {
       position: absolute;
       left: 0;
-      bottom: 62px;
+      bottom: 92px;
       width: 200%;
       height: 110px;
       pointer-events: none;
@@ -794,7 +875,7 @@
     }
     .dd-track-truck-wrap {
       position: absolute;
-      bottom: 12px;
+      bottom: 26px;
       transform: translateX(-50%);
       transition: left 0.95s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 6;
@@ -1847,16 +1928,17 @@
               </nav>
 
               <!-- In-App Toast -->
-              <div id="toast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-300 absolute bottom-[82px] left-4 right-4 z-50 flex justify-center">
+              <div id="toast" class="pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 absolute top-[54px] left-4 right-4 z-50 flex justify-center">
                 <div id="toastText" class="px-4 py-2.5 rounded-full text-[13px] font-medium shadow-xl text-white" style="background:#2B2929;border:1px solid rgba(255,255,255,0.08);"></div>
               </div>
 
               <!-- M2: pedido de consentimento (dados de navegação, sem informação pessoal) -->
-              <div id="consentBar" class="hidden absolute bottom-[82px] left-3 right-3 z-50 rounded-[18px] p-3.5" style="background:#2B2929;border:1px solid rgba(255,255,255,0.10);box-shadow:0 14px 34px rgba(0,0,0,0.5);">
-                <div class="text-[12.5px] leading-[1.35]" style="color:#E7E5E5;">Posso usar seus cliques e buscas — sem nome, e-mail ou telefone — para melhorar as sugestões da Fruvi? Você pode mudar isso depois.</div>
-                <div class="flex gap-2 mt-3">
-                  <button onclick="FruviCollect.setConsent(true)" class="flex-1 h-[38px] rounded-full text-[13px] font-medium text-white cursor-pointer" style="background:#E5484D;">Pode usar</button>
-                  <button onclick="FruviCollect.setConsent(false)" class="flex-1 h-[38px] rounded-full text-[13px] cursor-pointer" style="border:1px solid rgba(255,255,255,0.18);color:#CFCFCF;">Agora não</button>
+              <div id="consentBar" class="hidden absolute bottom-[82px] left-3 right-3 z-50 rounded-[18px] px-4 pt-4 pb-3.5" style="background:#1E1D1D;border:1px solid rgba(255,255,255,0.08);box-shadow:0 14px 34px rgba(0,0,0,0.55);">
+                <div class="text-[15px] font-bold leading-tight text-white">Quer uma feira com a sua cara?</div>
+                <div class="text-[13px] leading-[1.4] mt-1.5" style="color:#9C9A9A;">Deixe a Fruvi lembrar do que você gosta e sugerir o que combina com você.</div>
+                <div class="flex gap-2 mt-3.5">
+                  <button onclick="FruviCollect.setConsent(true)" class="flex-1 h-[40px] rounded-full text-[14px] font-semibold text-white cursor-pointer active:scale-95 transition-transform" style="background:#FF080A;">Quero</button>
+                  <button onclick="FruviCollect.setConsent(false)" class="flex-1 h-[40px] rounded-full text-[14px] cursor-pointer active:scale-95 transition-transform" style="border:1px solid rgba(255,255,255,0.16);color:#CFCFCF;">Agora não</button>
                 </div>
               </div>
 
@@ -2624,11 +2706,11 @@
       const txt = document.getElementById('toastText');
       if (!t || !txt) return;
       txt.textContent = msg;
-      t.classList.remove('opacity-0', 'translate-y-2');
+      t.classList.remove('opacity-0', '-translate-y-2');
       t.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
-        t.classList.add('opacity-0', 'translate-y-2');
+        t.classList.add('opacity-0', '-translate-y-2');
         t.classList.remove('opacity-100', 'translate-y-0');
       }, 2200);
     }
@@ -3221,7 +3303,11 @@
       (state.cart || []).forEach(c => {
         const pr = getProd(c.prodId);
         if (!pr) return;
-        if (c.variant === pr.unit) c.unitPrice = ddEffectivePrice(pr);
+        if (c.variant === pr.unit) { c.unitPrice = ddEffectivePrice(pr); return; }
+        // porcoes ("500 g · maduro") tambem voltam ao preco atual, para o app mostrar o que sera cobrado
+        const nome = String(c.variant || '').split(' · ')[0];
+        const pt = getProductPortions(pr).find(x => x.label === nome);
+        if (pt) c.unitPrice = getPortionUnitPrice(pr, pt.id);
       });
     }
 
@@ -4433,17 +4519,22 @@
       return { pct: 0, basePrice: base, finalPrice: base, savedUnit: 0, campaign: null };
     }
     function ddEffectivePrice(p) { return ddGetProductPromo(p).finalPrice; }
-    function ddPromoBadgeHtml(p) {
+    // Selo de desconto não fica mais sobre a foto: aparece ao lado do preço riscado (ddPriceHtml)
+    function ddPromoBadgeHtml(p) { return ''; }
+    // Selo pequeno de desconto (sempre cabe ao lado do preço riscado)
+    const ddOffPill = txt => `<span class="inline-block shrink-0 text-[9.5px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#FF3B45;">${txt}</span>`;
+    // card = true: vitrines/grades. Sempre 2 linhas (riscado + selo / preço); sem desconto, a 1ª linha fica reservada para alinhar.
+    function ddPriceHtml(p, perColor, card) {
       const promo = ddGetProductPromo(p);
-      if (!promo.pct) return '';
-      return `<span class="absolute top-1.5 left-1.5 z-10 h-[18px] px-1.5 rounded-full inline-flex items-center text-[9.5px] font-bold tracking-[0.02em] text-white tabular-nums" style="background:${DD.red}; box-shadow:0 4px 12px rgba(255,8,10,0.45);">-${promo.pct}% APP</span>`;
-    }
-    function ddPriceHtml(p, perColor) {
-      const promo = ddGetProductPromo(p);
+      const per = `<span class="font-normal text-[10.5px]" style="color:${perColor || '#8E8C8C'};">${ddPer(p)}</span>`;
       if (promo.pct > 0) {
-        return `<span class="inline-flex flex-wrap items-baseline gap-x-1 leading-tight"><span class="line-through text-[10px] font-normal text-zinc-500 tabular-nums">${formatBRL(promo.basePrice)}</span><span class="font-semibold tabular-nums" style="color:${DD.red};">${formatBRL(promo.finalPrice)}<span class="font-normal text-[10.5px]" style="color:${perColor || '#8E8C8C'};">${ddPer(p)}</span></span></span>`;
+        const top = `<span class="flex flex-nowrap items-baseline gap-1.5 h-[15px]"><span class="line-through text-[10px] font-normal text-zinc-500 tabular-nums whitespace-nowrap">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`;
+        const price = `<span class="font-semibold tabular-nums whitespace-nowrap" style="color:#FFFFFF;">${formatBRL(promo.finalPrice)}${per}</span>`;
+        return card ? `<span class="flex flex-col leading-tight">${top}${price}</span>`
+                    : `<span class="inline-flex flex-wrap items-center gap-x-1 leading-tight">${top}${price}</span>`;
       }
-      return `${formatBRL(p.price)}<span class="font-normal" style="color:${perColor || '#8E8C8C'};">${ddPer(p)}</span>`;
+      const plain = `${formatBRL(p.price)}<span class="font-normal" style="color:${perColor || '#8E8C8C'};">${ddPer(p)}</span>`;
+      return card ? `<span class="flex flex-col leading-tight"><span class="block h-[15px]" aria-hidden="true"></span><span class="whitespace-nowrap">${plain}</span></span>` : plain;
     }
     function osSetProdSale(k) {
       const f = state.osFormProd;
@@ -4551,10 +4642,14 @@
         ? 'linear-gradient(155deg, #22C55E 0%, #16A34A 58%, #0E5A2C 100%)'
         : isPaused
           ? 'linear-gradient(155deg, #3F3F46 0%, #27272A 100%)'
-          : 'linear-gradient(155deg, #FF4D54 0%, #E0040B 56%, #8C0006 100%)';
+          : 'radial-gradient(70px 60px at 50% 50%, rgba(255,8,10,0.16) 0%, rgba(255,8,10,0.04) 60%, transparent 100%), #2B2929';
       const borderCol = isApplied
         ? 'rgba(74,222,128,0.42)'
-        : (isPaused ? 'rgba(255,255,255,0.08)' : 'rgba(255,77,84,0.34)');
+        : (isPaused ? 'rgba(255,255,255,0.08)' : DD.line);
+      // mínimo aparece uma vez só (linha de baixo, junto da validade)
+      const condClean = String(condTxt).replace(/^\s*Pedidos acima de R\$\s*\d+[.,]?\d*\s*(na feira)?\s*·?\s*/i, '').replace(/\s*acima de R\$\s*\d+[.,]?\d*/i, '').trim();
+      const expTxt = c.expires && !/m[íi]nimo/i.test(c.expires) ? c.expires : '';
+      const footTxt = expTxt ? `${minTxt} · ${expTxt}` : minTxt;
 
       const rightAction = mode === 'desk'
         ? `<div class="flex items-center gap-2 shrink-0">
@@ -4565,7 +4660,7 @@
           ? `<span class="px-2.5 py-1 rounded-full text-[10.5px] font-semibold" style="background:rgba(255,8,10,0.18); color:#FF8A90;">Prévia ao vivo</span>`
           : `<button type="button" onclick="${mode === 'modal' ? `ddPickCoupon('${c.code}')` : `ddApplyCouponFromProfile('${c.code}')`}" class="${isApplied ? '' : 'dd-prod-cta'} shrink-0 cursor-pointer active:scale-95 transition" style="${isApplied
               ? 'height:32px; padding:0 12px; border-radius:9999px; font-size:11.5px; font-weight:600; background:rgba(74,222,128,0.16); border:1px solid rgba(74,222,128,0.38); color:#4ADE80;'
-              : 'height:32px; padding:0 13px; font-size:11.5px;'}">
+              : 'height:32px; padding:0 13px; font-size:11.5px; box-shadow:none;'}">
               ${isApplied ? 'Aplicado ✓' : 'Usar'}
             </button>`;
 
@@ -4573,9 +4668,9 @@
         <div class="relative flex items-stretch rounded-[20px] overflow-hidden transition ${isPaused ? 'opacity-60' : ''}" style="background:linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.022) 100%); border:1px solid ${borderCol}; box-shadow:0 10px 24px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.12);">
           <!-- Parte menor: Valor do cupom -->
           <div class="relative w-[104px] shrink-0 px-2.5 py-3.5 flex flex-col items-center justify-center text-center" style="background:${stubGrad};">
-            <span class="text-[9px] font-semibold uppercase tracking-[0.18em] text-white/75">FRUVI</span>
-            <span class="${isShipping ? 'text-[17px]' : 'text-[23px]'} font-extrabold tracking-[-0.03em] text-white leading-none mt-1 tabular-nums">${bigVal}</span>
-            <span class="text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/90 mt-1">${subVal}</span>
+            <span class="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.18em] mb-1.5" style="color:${isApplied ? 'rgba(255,255,255,0.85)' : isPaused ? '#9C9A9A' : '#FF3B45'};"><span class="w-[4px] h-[4px] rounded-full" style="background:currentColor;"></span>FRUVI</span>
+            <span class="${isShipping ? 'text-[17px]' : 'text-[23px]'} font-extrabold tracking-[-0.03em] leading-none tabular-nums" style="color:${isApplied || isPaused ? '#FFFFFF' : '#FF3B45'};">${bigVal}</span>
+            <span class="text-[10.5px] font-bold uppercase tracking-[0.16em] mt-1.5" style="color:${isApplied ? 'rgba(255,255,255,0.9)' : '#9C9A9A'};">${subVal}</span>
             <!-- Recortes semicirculares e picote vertical -->
             <span class="pointer-events-none absolute -top-[8px] -right-[8px] w-[16px] h-[16px] rounded-full z-10" style="background:${notchBg}; border:1px solid ${borderCol};"></span>
             <span class="pointer-events-none absolute -bottom-[8px] -right-[8px] w-[16px] h-[16px] rounded-full z-10" style="background:${notchBg}; border:1px solid ${borderCol};"></span>
@@ -4584,16 +4679,15 @@
           <!-- Parte maior: Código, descrição e condições -->
           <div class="flex-1 min-w-0 px-3.5 py-3 flex flex-col justify-between gap-2" style="border-left:1.5px dashed rgba(255,255,255,0.22);">
             <div class="space-y-1">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-bold tracking-[0.10em] uppercase text-white" style="background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.12);">${c.code}</span>
-                <span class="text-[10.5px] text-zinc-400 truncate">${c.expires || minTxt}</span>
               </div>
               <div class="text-[13px] font-semibold text-white leading-snug truncate">${c.desc}</div>
-              <div class="text-[11px] leading-snug text-zinc-400">${condTxt}</div>
+              ${condClean ? `<div class="text-[11px] leading-snug text-zinc-400">${condClean}</div>` : ''}
             </div>
 
             <div class="pt-1.5 flex items-center justify-between gap-2" style="border-top:1px solid rgba(255,255,255,0.06);">
-              <span class="text-[10.5px] font-medium text-zinc-400 truncate">${minTxt}</span>
+              <span class="text-[10.5px] font-medium text-zinc-400 truncate">${footTxt}</span>
               ${rightAction}
             </div>
           </div>
@@ -4639,8 +4733,8 @@
       const sm = size === 'sm';
       const h = sm ? 22 : 26, ic = sm ? 11 : 14;
       if (!q) return `<button onclick="event.stopPropagation(); ddStepQty('${pr.id}', 1)" aria-label="Adicionar ${pr.name} à sacola" class="dd-hit ${sm ? 'absolute right-1.5 bottom-1.5' : ''} shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" style="width:${h}px;height:${h}px;background:${DD.red};">${ddi('plus', ic, 2.6)}</button>`;
-      return `<div onclick="event.stopPropagation()" class="${sm ? 'absolute inset-x-1 bottom-1' : ''} shrink-0 rounded-full flex items-center justify-between" style="height:${h}px;background:${DD.red};box-shadow:0 4px 12px rgba(255,8,10,0.35);">
-        <button onclick="event.stopPropagation(); ddStepQty('${pr.id}', -1)" aria-label="Tirar 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:${h}px;">${q === 1 ? ddi('trash', ic - 1, 2.2) : ddi('minus', ic, 2.6)}</button>
+      return `<div onclick="event.stopPropagation()" class="${sm ? 'absolute inset-x-1 bottom-1' : ''} shrink-0 rounded-full flex items-center justify-between" style="height:${h}px;background:#2B2929;border:1px solid #3A3838;color:#FFFFFF;">
+        <button onclick="event.stopPropagation(); ddStepQty('${pr.id}', -1)" aria-label="Tirar 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:${h}px;color:${q === 1 ? '#9C9A9A' : '#FFFFFF'};">${q === 1 ? ddi('trash', ic - 1, 2.2) : ddi('minus', ic, 2.6)}</button>
         <span class="text-white font-semibold tabular-nums whitespace-nowrap ${sm ? 'text-[11px]' : 'text-[12.5px] min-w-[14px] text-center'}">${q}</span>
         <button onclick="event.stopPropagation(); ddStepQty('${pr.id}', 1)" aria-label="Mais 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:${h}px;">${ddi('plus', ic, 2.6)}</button>
       </div>`;
@@ -5280,45 +5374,45 @@
         id: 'correr', title: 'Corrida', sub: 'Energia antes de correr e hidratação na volta', imgKey: 'momentoCorrer',
         ids: ['banana-prata', 'uva-thompson', 'melancia', 'abacaxi-perola', 'beterraba'],
         kits: [
-          { id: 'pre', title: 'Pré-treino', sub: 'Energia leve e rápida antes de sair para correr', coverId: 'banana-prata', ids: ['banana-prata', 'uva-thompson', 'beterraba'] },
-          { id: 'pos', title: 'Pós-treino', sub: 'Hidratação e reposição refrescante na volta', coverId: 'melancia', ids: ['melancia', 'abacaxi-perola', 'laranja-pera', 'banana-prata'] },
-          { id: 'diario', title: 'Diário', sub: 'Base completa de corrida para a semana inteira', coverId: 'abacaxi-perola', ids: ['banana-prata', 'uva-thompson', 'melancia', 'abacaxi-perola', 'beterraba', 'maca-gala'] }
+          { id: 'pre', imgKey: 'kit_correr_pre', title: 'Pré-treino', sub: 'Energia leve e rápida antes de sair para correr', coverId: 'banana-prata', ids: ['banana-prata', 'uva-thompson', 'beterraba'] },
+          { id: 'pos', imgKey: 'kit_correr_pos', title: 'Pós-treino', sub: 'Hidratação e reposição refrescante na volta', coverId: 'melancia', ids: ['melancia', 'abacaxi-perola', 'laranja-pera', 'banana-prata'] },
+          { id: 'diario', imgKey: 'kit_correr_diario', title: 'Diário', sub: 'Base completa de corrida para a semana inteira', coverId: 'abacaxi-perola', ids: ['banana-prata', 'uva-thompson', 'melancia', 'abacaxi-perola', 'beterraba', 'maca-gala'] }
         ]
       },
       {
         id: 'academia', title: 'Academia', sub: 'Batata-doce, ovo, brócolis e o shake do pós-treino', imgKey: 'momentoAcademia',
         ids: ['batata-doce-rosada', 'ovos', 'brocolis-ninja', 'banana-nanica', 'morango-organico', 'amendoim-torrado'], half: ['amendoim-torrado'],
         kits: [
-          { id: 'pre', title: 'Pré-treino', sub: 'Carboidrato limpo e energia firme para treinar', coverId: 'batata-doce-rosada', ids: ['batata-doce-rosada', 'banana-nanica', 'amendoim-torrado'] },
-          { id: 'pos', title: 'Pós-treino', sub: 'Proteína, folhas verdes e frutas para o shake', coverId: 'morango-organico', ids: ['ovos', 'brocolis-ninja', 'morango-organico', 'banana-nanica'] },
-          { id: 'diario', title: 'Diário', sub: 'Marmitas e rotina fitness da semana completa', coverId: 'brocolis-ninja', ids: ['batata-doce-rosada', 'ovos', 'brocolis-ninja', 'banana-nanica', 'morango-organico', 'amendoim-torrado'] }
+          { id: 'pre', imgKey: 'kit_academia_pre', title: 'Pré-treino', sub: 'Carboidrato limpo e energia firme para treinar', coverId: 'batata-doce-rosada', ids: ['batata-doce-rosada', 'banana-nanica', 'amendoim-torrado'] },
+          { id: 'pos', imgKey: 'kit_academia_pos', title: 'Pós-treino', sub: 'Proteína, folhas verdes e frutas para o shake', coverId: 'morango-organico', ids: ['ovos', 'brocolis-ninja', 'morango-organico', 'banana-nanica'] },
+          { id: 'diario', imgKey: 'kit_academia_diario', title: 'Diário', sub: 'Marmitas e rotina fitness da semana completa', coverId: 'brocolis-ninja', ids: ['batata-doce-rosada', 'ovos', 'brocolis-ninja', 'banana-nanica', 'morango-organico', 'amendoim-torrado'] }
         ]
       },
       {
         id: 'receitas', title: 'Receitas', sub: 'A base de qualquer comida, fresca da feira', imgKey: 'momentoReceitas',
         ids: ['cebola-nacional-cx-3', 'alho-extra-tipo-7', 'tomate-italiano', 'cheiro-verde', 'cenoura', 'batata-comum', 'pimentao-verde'], half: ['alho-extra-tipo-7', 'pimentao-verde'],
         kits: [
-          { id: 'refogado', title: 'Refogado', sub: 'Base aromática fresca para o almoço do dia', coverId: 'tomate-italiano', ids: ['cebola-nacional-cx-3', 'alho-extra-tipo-7', 'tomate-italiano', 'cheiro-verde'] },
-          { id: 'assados', title: 'Assados', sub: 'Legumes firmes para forno, panela e airfryer', coverId: 'cenoura', ids: ['batata-comum', 'cenoura', 'pimentao-verde', 'cebola-nacional-cx-3'] },
-          { id: 'diario', title: 'Diário', sub: 'Cozinha abastecida para a semana inteira', coverId: 'batata-comum', ids: ['cebola-nacional-cx-3', 'alho-extra-tipo-7', 'tomate-italiano', 'cheiro-verde', 'cenoura', 'batata-comum', 'pimentao-verde'] }
+          { id: 'refogado', imgKey: 'kit_receitas_refogado', title: 'Refogado', sub: 'Base aromática fresca para o almoço do dia', coverId: 'tomate-italiano', ids: ['cebola-nacional-cx-3', 'alho-extra-tipo-7', 'tomate-italiano', 'cheiro-verde'] },
+          { id: 'assados', imgKey: 'kit_receitas_assados', title: 'Assados', sub: 'Legumes firmes para forno, panela e airfryer', coverId: 'cenoura', ids: ['batata-comum', 'cenoura', 'pimentao-verde', 'cebola-nacional-cx-3'] },
+          { id: 'diario', imgKey: 'kit_receitas_diario', title: 'Diário', sub: 'Cozinha abastecida para a semana inteira', coverId: 'batata-comum', ids: ['cebola-nacional-cx-3', 'alho-extra-tipo-7', 'tomate-italiano', 'cheiro-verde', 'cenoura', 'batata-comum', 'pimentao-verde'] }
         ]
       },
       {
         id: 'churrasco', title: 'Churrasco', sub: 'Vinagrete, mandioca, milho e abacaxi na brasa', imgKey: 'momentoChurrasco',
         ids: ['tomate-salada-graudo', 'cebola-roxa', 'pimentao-colorido', 'limao', 'abacaxi-perola', 'mandioca-com-casca', 'milho-verde-bandeja', 'alface-americana'], half: ['cebola-roxa', 'pimentao-colorido'],
         kits: [
-          { id: 'vinagrete', title: 'Vinagrete', sub: 'Crocante e bem temperado para acompanhar a carne', coverId: 'tomate-salada-graudo', ids: ['tomate-salada-graudo', 'cebola-roxa', 'pimentao-colorido', 'limao'] },
-          { id: 'brasa', title: 'Na brasa', sub: 'Clássicos na grelha e acompanhamentos quentes', coverId: 'abacaxi-perola', ids: ['abacaxi-perola', 'mandioca-com-casca', 'milho-verde-bandeja'] },
-          { id: 'diario', title: 'Completo', sub: 'Tudo separado para o churrasco sem faltar nada', coverId: 'milho-verde-bandeja', ids: ['tomate-salada-graudo', 'cebola-roxa', 'pimentao-colorido', 'limao', 'abacaxi-perola', 'mandioca-com-casca', 'milho-verde-bandeja', 'alface-americana'] }
+          { id: 'vinagrete', imgKey: 'kit_churrasco_vinagrete', title: 'Vinagrete', sub: 'Crocante e bem temperado para acompanhar a carne', coverId: 'tomate-salada-graudo', ids: ['tomate-salada-graudo', 'cebola-roxa', 'pimentao-colorido', 'limao'] },
+          { id: 'brasa', imgKey: 'kit_churrasco_brasa', title: 'Na brasa', sub: 'Clássicos na grelha e acompanhamentos quentes', coverId: 'abacaxi-perola', ids: ['abacaxi-perola', 'mandioca-com-casca', 'milho-verde-bandeja'] },
+          { id: 'diario', imgKey: 'kit_churrasco_diario', title: 'Completo', sub: 'Tudo separado para o churrasco sem faltar nada', coverId: 'milho-verde-bandeja', ids: ['tomate-salada-graudo', 'cebola-roxa', 'pimentao-colorido', 'limao', 'abacaxi-perola', 'mandioca-com-casca', 'milho-verde-bandeja', 'alface-americana'] }
         ]
       },
       {
         id: 'cafe', title: 'Café da manhã', homeTab: false, sub: 'Mamão, melão, laranja para o suco e maçã', imgKey: 'momentoCafe',
         ids: ['mamao-papaia', 'melao-tipo-7-9', 'laranja-pera', 'maca-fuji'],
         kits: [
-          { id: 'leve', title: 'Leve', sub: 'Frutas macias e suaves para começar o dia', coverId: 'mamao-papaia', ids: ['mamao-papaia', 'melao-tipo-7-9', 'banana-prata'] },
-          { id: 'suco', title: 'Suco fresco', sub: 'Cítricas e refrescantes para espremer na hora', coverId: 'laranja-pera', ids: ['laranja-pera', 'abacaxi-perola', 'limao', 'maca-fuji'] },
-          { id: 'diario', title: 'Diário', sub: 'Mesa variada para toda a semana', coverId: 'maca-fuji', ids: ['mamao-papaia', 'melao-tipo-7-9', 'laranja-pera', 'maca-fuji', 'morango-organico'] }
+          { id: 'leve', imgKey: 'kit_cafe_leve', title: 'Leve', sub: 'Frutas macias e suaves para começar o dia', coverId: 'mamao-papaia', ids: ['mamao-papaia', 'melao-tipo-7-9', 'banana-prata'] },
+          { id: 'suco', imgKey: 'kit_cafe_suco', title: 'Suco fresco', sub: 'Cítricas e refrescantes para espremer na hora', coverId: 'laranja-pera', ids: ['laranja-pera', 'abacaxi-perola', 'limao', 'maca-fuji'] },
+          { id: 'diario', imgKey: 'kit_cafe_diario', title: 'Diário', sub: 'Mesa variada para toda a semana', coverId: 'maca-fuji', ids: ['mamao-papaia', 'melao-tipo-7-9', 'laranja-pera', 'maca-fuji', 'morango-organico'] }
         ]
       }
     ];
@@ -5460,7 +5554,7 @@
                     const cov = getProd(k.coverId) || getProd(k.ids[0]);
                     return `
                       <button onclick="ddSelectMomentKit('${k.id}')" class="dd-kit-card ${act ? 'is-active' : ''} text-left cursor-pointer">
-                        ${cov ? `<img src="${cov.img}" alt="${k.title}" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+                        ${k.imgKey ? `<img src="${getPhotoSrc(k.imgKey)}" alt="${k.title}" class="absolute inset-0 w-full h-full object-cover" />` : (cov ? `<img src="${cov.img}" alt="${k.title}" class="absolute inset-0 w-full h-full object-cover" />` : '')}
                         <span class="pointer-events-none absolute inset-0" style="background:linear-gradient(180deg, rgba(18,18,18,0.18) 0%, rgba(18,18,18,0.12) 40%, rgba(12,12,12,0.88) 100%);"></span>
                         <span class="absolute top-2 right-2 w-[20px] h-[20px] rounded-full flex items-center justify-center" style="${act
                           ? `background:${DD.red};color:#fff;box-shadow:0 3px 10px rgba(255,8,10,0.5);`
@@ -5498,7 +5592,7 @@
                   <span class="min-w-0 flex-1" style="${on ? '' : 'opacity:0.48;'}">
                     <span class="block text-[13.5px] font-medium truncate text-white">${p.name}</span>
                     <span class="block text-[11.5px] mt-0.5 truncate" style="color:${DD.muted};">${unitLabel}</span>
-                    <span class="block text-[13px] font-medium mt-0.5 tabular-nums" style="color:${DD.red2};">${formatBRL(unitP * (on ? qty : 1))}</span>
+                    <span class="block text-[13px] font-medium mt-0.5 tabular-nums" style="color:#FFFFFF;">${formatBRL(unitP * (on ? qty : 1))}</span>
                   </span>
                   <div class="dd-sel-stepper shrink-0" onclick="event.stopPropagation()">
                     <button type="button" onclick="ddMomentStepQty('${p.id}', -1)" aria-label="Diminuir ${p.name}" class="dd-sel-step-btn" style="${on ? '' : 'opacity:0.35;'}">${ddi('minus', 12, 2.6)}</button>
@@ -5517,14 +5611,14 @@
                 </div>
                 <div class="-mx-5 px-5 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                   ${extras.map(ep => `
-                    <div class="shrink-0 w-[124px] rounded-[16px] p-2 flex flex-col" style="background:${DD.card};border:1px solid ${DD.line};">
+                    <div class="shrink-0 rounded-[16px] p-2 flex flex-col" style="width:calc((100% - 20px) / 3);background:${DD.card};border:1px solid ${DD.line};">
                       <span class="w-full aspect-square rounded-[11px] overflow-hidden ${ddTileBg(ep.img)}">
                         <img src="${ep.img}" alt="${ep.name}" class="w-full h-full ${ddFit(ep.img)}" />
                       </span>
                       <span class="text-[12px] font-medium text-white truncate mt-2">${ep.name}</span>
                       <span class="text-[11px] truncate" style="color:${DD.muted};">${ddSaleText(ep)}</span>
                       <div class="flex items-center justify-between mt-2">
-                        <span class="text-[12px] font-medium tabular-nums" style="color:${DD.red2};">${formatBRL(ep.price)}</span>
+                        <span class="text-[12px] font-medium tabular-nums" style="color:#FFFFFF;">${formatBRL(ep.price)}</span>
                         <button type="button" onclick="ddMomentAddExtra('${ep.id}')" aria-label="Adicionar ${ep.name}" class="w-[26px] h-[26px] rounded-full flex items-center justify-center text-white cursor-pointer active:scale-90 transition-transform dd-sel-step-plus">${ddi('plus', 12, 2.7)}</button>
                       </div>
                     </div>
@@ -5648,10 +5742,10 @@
         tag: 'Rota agendada',
         live: '03 · Rota organizada até a sua porta',
         headline: 'Organização e cuidado até a sua mão',
-        summary: 'Saímos em rotas organizadas por janela de horário para manter os produtos protegidos e pontuais.',
+        summary: 'Saímos em rotas organizadas por horário para manter os produtos protegidos e pontuais.',
         prodIds: ['laranja-pera', 'maca-gala', 'brocolis-ninja', 'limao'],
         rows: [
-          { icon: 'calendar', title: 'Horário combinado', sub: 'Entregas às terças, quintas e sábados em três janelas fixas.' },
+          { icon: 'calendar', title: 'Horário combinado', sub: 'Entregas às terças, quintas e sábados em três horários fixos.' },
           { icon: 'truck', title: 'Transporte estável', sub: 'Caixas firmes no trajeto para evitar batidas e amassados.' },
           { icon: 'clock', title: 'Acompanhamento no app', sub: 'Você vê cada etapa do pedido até a entrega na sua porta.' }
         ]
@@ -5831,25 +5925,17 @@
               ${ddCircleBtn('back', "ddGo('home')", { size: 42, bg: 'rgba(18,18,18,0.88)', label: 'Voltar', style: 'border:1px solid rgba(255,255,255,0.12);' })}
               ${ddCircleBtn('chat', 'openAppChatModal()', { size: 42, bg: 'rgba(18,18,18,0.88)', label: 'Falar com a equipe', style: 'border:1px solid rgba(255,255,255,0.12);' })}
             </div>
-            <div class="absolute left-5 bottom-9 z-10 flex items-center gap-2">
-              <span class="h-[24px] px-3 rounded-full inline-flex items-center gap-1.5 text-[11px] font-medium text-white" style="background:rgba(18,18,18,0.88);border:1px solid rgba(255,255,255,0.14);">
-                <span class="w-[6px] h-[6px] rounded-full" style="background:${DD.red};box-shadow:0 0 8px ${DD.red};"></span>
-                Padrão Fruvi
-              </span>
-              <span class="h-[24px] px-2.5 rounded-full inline-flex items-center text-[11px] text-white/85" style="background:rgba(18,18,18,0.82);border:1px solid rgba(255,255,255,0.10);">
-                3 etapas de cuidado
-              </span>
-            </div>
           </div>
 
           <!-- Overlapping Dark Sheet (padrão oficial Fruvi App) -->
           <div class="relative -mt-5 rounded-t-[24px] px-5 pt-5 pb-[112px] flex-1" style="background:${DD.bg};">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <h1 class="text-[21px] font-medium leading-tight tracking-[-0.01em] text-white">Como chega na sua casa</h1>
+                <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em]" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>Padrão Fruvi · 3 etapas de cuidado</span>
+                <h1 class="text-[21px] font-medium leading-tight mt-1.5 tracking-[-0.01em] text-white">Como chega na sua casa</h1>
                 <div class="text-[13px] mt-1" style="color:${DD.muted};">Do nosso cuidado até a sua porta</div>
               </div>
-              <span class="shrink-0 h-[28px] px-3 rounded-full flex items-center text-[12px] font-medium" style="border:1px solid ${DD.red};color:${DD.red2};">Feira real</span>
+              
             </div>
             <p class="text-[13.5px] leading-[1.55] mt-3" style="color:#BDBBBB;">Cada pedido é tratado com seriedade, carinho e organização para chegar fresco e intacto como se você tivesse escolhido pessoalmente.</p>
 
@@ -5975,8 +6061,8 @@
               <div class="text-[17px] font-medium leading-tight">${m.title}</div>
               <div class="text-[12px] mt-1 leading-snug" style="color:${DD.muted};">${m.sub}</div>
               ${(m.kits && m.kits.length) ? `
-                <div class="flex flex-wrap gap-1 mt-2.5">
-                  ${m.kits.map(k => `<button onclick="ddOpenMoment('${m.id}', '${k.id}')" class="h-[22px] px-2 rounded-full text-[10.5px] font-medium text-white/85 cursor-pointer hover:text-white active:scale-95 transition" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.11);">${k.title}</button>`).join('')}
+                <div class="flex items-center flex-nowrap whitespace-nowrap overflow-hidden mt-2 text-[11.5px]" style="color:#CFCFCF;">
+                  ${m.kits.map((k, ki) => `${ki ? '<span class="px-1.5" style="color:#6E6C6C;" aria-hidden="true">·</span>' : ''}<button onclick="event.stopPropagation(); ddOpenMoment('${m.id}', '${k.id}')" class="cursor-pointer hover:text-white active:opacity-70 transition">${k.title}</button>`).join('')}
                 </div>
               ` : ''}
               <div class="flex -space-x-2 mt-2.5">${prods.slice(0, 5).map(pr => `<img src="${pr.img}" alt="${pr.name}" class="w-[28px] h-[28px] rounded-full object-cover ${ddTileBg(pr.img)}" style="box-shadow:0 0 0 2px ${DD.card};" />`).join('')}</div>
@@ -6012,7 +6098,7 @@
     const ddIsProduce = p => p && ['folhas', 'legumes', 'raizes', 'temperos'].includes(p.cat);
     const DD_PAYMENTS = [
       { id: 'pix', label: 'Pix', sub: 'Aprovação na hora', icon: 'tag', color: '#32BCAD' },
-      { id: 'cartao', label: 'Mastercard', sub: '•••• •••• •••• 4242', icon: 'card', color: '#F79E1B' },
+      { id: 'cartao', label: 'Cartão de crédito', sub: 'Protegido pelo Mercado Pago', icon: 'card', color: '#F79E1B' },
       { id: 'dinheiro', label: 'Dinheiro', sub: 'Pague na entrega', icon: 'wallet', color: '#4ADE80' }
     ];
     const DD_COURIER = { name: 'Diego Alves', role: 'Entregador Fruvi' };
@@ -6043,9 +6129,6 @@
       activeAddrId: 'addr-1',
       addrFormOpen: false,
       addrDraft: { label: 'Casa', street: '', detail: '', place: 'condominio' },
-      customCards: [],
-      cardFormOpen: false,
-      cardDraft: { number: '', holder: '', exp: '', cvv: '' },
       notifPrefs: { pedidos: true, portaria: true, cupons: true, safra: false },
       notifReturnTab: 'home',
       profileCouponDraft: '',
@@ -6067,7 +6150,7 @@
       onboardSliding: false
     });
 
-    const ddAllPayments = () => [...DD_PAYMENTS, ...(state.customCards || [])];
+    const ddAllPayments = () => DD_PAYMENTS;
 
     const ddUserInitial = () => (state.userName || 'F').trim().charAt(0).toUpperCase();
     // ===== Avatar escolhido no app: "personagem|fundo" ou a foto da pessoa =====
@@ -6096,7 +6179,7 @@
     // Avatar escolhido, senao foto do Google, senao a inicial do nome. Nunca uma foto fixa.
     const ddAvatar = size => ddcParse(state.userAvatarChoice) ? ddcPicture(ddcParse(state.userAvatarChoice)) : /^https:\/\/[^"'<>\s]+$/.test(state.userAvatar || '')
       ? `<img src="${state.userAvatar}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`
-      : `<span class="w-full h-full flex items-center justify-center font-semibold text-white" style="font-size:${size}px;background:linear-gradient(145deg,#FF4D54,#FF080A);">${ddUserInitial()}</span>`;
+      : `<span class="w-full h-full flex items-center justify-center font-semibold text-white" style="font-size:${size}px;background:#2B2929;">${ddUserInitial()}</span>`;
     const ddTitleCase = s => String(s || '').toLowerCase().replace(/(^|\s|·)(\S)/g, (m, a, b) => a + b.toUpperCase());
     function ddDeliveryFee(stats) { return stats.freeShipping || stats.subtotal === 0 ? 0 : Number(state.appConfig.deliveryFee ?? 15); }
 
@@ -6119,7 +6202,7 @@
       return `<div class="flex items-center justify-between mb-3.5"><h2 class="text-[19px] font-medium tracking-[-0.01em]">${title}</h2>${linkLabel ? `<button onclick="${linkFn}" class="text-[13px] cursor-pointer" style="color:${DD.red2};">${linkLabel}</button>` : ''}</div>`;
     }
     // Fotos novas (fruta brilhante no fundo cimento): ocupam o quadro inteiro, sem fundo branco
-    const DD_STUDIO = ['banana', 'manga', 'morango', 'laranja', 'uva', 'maca', 'abacaxi', 'alface', 'tomate', 'catCitricas', 'catTropicais', 'catRaizes', 'catTemperos', 'catFrutas', 'catFolhas', 'catLegumes', 'cestaFrutas', 'cestaFeira', 'cestaPremium'];
+    const DD_STUDIO = ['banana', 'manga', 'morango', 'laranja', 'uva', 'uva_hero', 'maca', 'abacaxi', 'alface', 'tomate', 'catCitricas', 'catTropicais', 'catRaizes', 'catTemperos', 'catFrutas', 'catFolhas', 'catLegumes', 'cestaFrutas', 'cestaFeira', 'cestaPremium'];
     let ddStudioSet = null;
     const ddIsStudio = src => {
       if (!ddStudioSet) ddStudioSet = new Set(Object.keys(IMG).filter(k => DD_STUDIO.includes(k) || k.startsWith('p_')).map(k => IMG[k]));
@@ -6160,7 +6243,7 @@
             <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] truncate" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>${eyebrow}</span>
             <h2 class="text-[17px] font-medium leading-tight text-white mt-1.5 line-clamp-2">${sl.title}</h2>
             ${pct > 0
-              ? `<div class="flex items-baseline gap-1.5 mt-1"><span class="text-[26px] font-semibold leading-none tabular-nums" style="color:${DD.red2};">${pct}%</span><span class="text-[11.5px] font-semibold uppercase" style="color:#fff;">OFF no app</span>${prodCount > 0 ? `<span class="text-[10.5px] ml-0.5" style="color:${DD.muted};">· ${prodCount} itens</span>` : ''}</div>`
+              ? `<div class="flex items-baseline gap-1.5 mt-1"><span class="text-[26px] font-semibold leading-none tabular-nums" style="color:${DD.red2};">${pct}%</span><span class="text-[11.5px] font-semibold uppercase" style="color:#fff;">OFF</span>${prodCount > 0 ? `<span class="text-[10.5px] ml-0.5" style="color:${DD.muted};">· ${prodCount} itens</span>` : ''}</div>`
               : `<p class="text-[12px] leading-snug mt-1 line-clamp-2" style="color:${DD.muted};">${sl.sub}</p>`}
             <span class="mt-auto inline-flex self-start items-center gap-1 h-[30px] px-3.5 rounded-full text-[12px] font-medium text-white whitespace-nowrap" style="background:${DD.red};">${sl.cta} ${ddi('right', 11, 2.6)}</span>
           </div>
@@ -6173,29 +6256,67 @@
           </div>` : ''}
         </div>`;
     }
+    // Carrossel de banners: o cliente desliza com o dedo; tocar/deslizar pausa a troca automática por 6 s.
+    // Quem usa "reduzir movimento" no celular não tem troca automática. Só os pontinhos mudam (a tela não pisca).
+    let heroPausedUntil = 0;
+    const DD_HERO_MS = 6500;
+    const ddReduceMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+    function ddHeroPause() { heroPausedUntil = Date.now() + 6000; }
+    function ddHeroUpdateDots(idx) {
+      document.querySelectorAll('#heroDots .dd-hero-dot > span').forEach((d, i) => {
+        d.style.width = (i === idx ? 14 : 5) + 'px';
+        d.style.background = i === idx ? '#ffffff' : 'rgba(255,255,255,0.4)';
+      });
+    }
+    function ddHeroOnScroll() {
+      const t = document.getElementById('heroTrack');
+      if (!t || !t.clientWidth) return;
+      const n = t.children.length;
+      const i = Math.max(0, Math.min(n - 1, Math.round(t.scrollLeft / t.clientWidth)));
+      if (i !== state.bannerSlideIdx % n) { state.bannerSlideIdx = i; ddHeroUpdateDots(i); }
+    }
+    function ddHeroScrollTo(idx, smooth) {
+      const t = document.getElementById('heroTrack');
+      if (t) t.scrollTo({ left: t.clientWidth * idx, behavior: smooth ? 'smooth' : 'instant' });
+    }
     function renderHeroCarouselInner() {
       const slides = getActiveCampaigns();
       const idx = state.bannerSlideIdx % slides.length;
-      return ddBanner(slides[idx], slides, idx);
+      if (idx) requestAnimationFrame(() => ddHeroScrollTo(idx, false));
+      return `
+        <div class="relative">
+          <div id="heroTrack" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory rounded-[20px]" onscroll="ddHeroOnScroll()" onpointerdown="ddHeroPause()" ontouchstart="ddHeroPause()" onwheel="ddHeroPause()">
+            ${slides.map((sl, i) => `<div class="w-full shrink-0 snap-center" style="scroll-snap-stop:always;">${ddBanner(sl, [sl], i)}</div>`).join('')}
+          </div>
+          ${slides.length > 1 ? `<div id="heroDots" class="absolute bottom-1.5 right-2 z-10 flex items-center">
+            ${slides.map((_, i) => `<button onclick="event.stopPropagation(); ddHeroPause(); setBannerSlide(${i})" aria-label="Banner ${i + 1}" class="dd-hero-dot h-[18px] flex items-center justify-center cursor-pointer" style="padding:0 2.5px;"><span class="block h-[5px] rounded-full transition-all" style="width:${i === idx ? 14 : 5}px;background:${i === idx ? '#ffffff' : 'rgba(255,255,255,0.4)'};"></span></button>`).join('')}
+          </div>` : ''}
+        </div>`;
     }
-    function updateHeroCarouselDOM() {
+    function updateHeroCarouselDOM(smooth = true) {
       const host = document.getElementById('heroCarouselHost');
-      if (host && state.tab === 'home') host.innerHTML = renderHeroCarouselInner();
+      if (!host || state.tab !== 'home') return;
+      const n = getActiveCampaigns().length;
+      const t = document.getElementById('heroTrack');
+      if (!t || t.children.length !== n) { host.innerHTML = renderHeroCarouselInner(); return; }
+      const idx = state.bannerSlideIdx % n;
+      ddHeroScrollTo(idx, smooth);
+      ddHeroUpdateDots(idx);
     }
     function resetHeroAutoplay() {
       clearInterval(heroAutoTimer);
       heroAutoTimer = setInterval(() => {
-        if (state.tab === 'home') {
-          const slides = getActiveCampaigns();
-          state.bannerSlideIdx = (state.bannerSlideIdx + 1) % slides.length;
-          updateHeroCarouselDOM();
-        }
-      }, 4500);
+        if (state.tab !== 'home' || document.hidden || ddReduceMotion() || Date.now() < heroPausedUntil) return;
+        const slides = getActiveCampaigns();
+        if (slides.length < 2) return;
+        state.bannerSlideIdx = (state.bannerSlideIdx + 1) % slides.length;
+        updateHeroCarouselDOM(true);
+      }, DD_HERO_MS);
     }
     function setBannerSlide(idx) {
       const len = getActiveCampaigns().length;
       state.bannerSlideIdx = (idx + len) % len;
-      updateHeroCarouselDOM();
+      updateHeroCarouselDOM(true);
       resetHeroAutoplay();
     }
     function stepBannerSlide(d) { setBannerSlide(state.bannerSlideIdx + d); }
@@ -6247,6 +6368,7 @@
         }
       }
       state.tab = tab;
+      ddMarkEntered(tab);
       state._nav = (state._nav || 0) + 1;
       state.cartSwipeIdx = null;
       if (tab === 'cuidado') state.careStep = 0;
@@ -6644,8 +6766,9 @@
     }
     function ddLogout() {
       if (window.FruviApi) window.FruviApi.setToken(null);
+      try { localStorage.removeItem(DD_ENTERED_KEY); } catch {}
       // nada da conta anterior pode ficar na tela para a proxima pessoa
-      Object.assign(state, { userName: 'Visitante', userEmail: '', userPhone: '', userCpf: '', userAvatar: '', userAvatarChoice: '', userRole: '', setup: null, customCards: [], prodFavorites: {}, orderHistory: [], order: null, activeAddrId: 'addr-1',
+      Object.assign(state, { userName: 'Visitante', userEmail: '', userPhone: '', userCpf: '', userAvatar: '', userAvatarChoice: '', userRole: '', setup: null,  prodFavorites: {}, orderHistory: [], order: null, activeAddrId: 'addr-1',
         userAddresses: [{ id: 'addr-1', label: 'Casa', street: 'Defina seu endereço de entrega', detail: '', place: 'condominio' }] });
       state.loginError = '';
       showToast('Você saiu da conta');
@@ -6684,7 +6807,7 @@
         name: state.userName === 'Visitante' ? '' : state.userName, phone: state.userPhone || '', cpf: state.userCpf || '',
         tipo: real?.place === 'casa' ? 'casa' : 'condominio', onde: real?.dropOff === 'maos' && real?.place === 'condominio' ? 'maos' : 'portaria',
         street: split ? split[1] : (real?.street || ''), number: split ? split[2] : '',
-        bairro: real?.neighborhood || '', unit: '', ref: '', check: false,
+        bairro: real?.neighborhood || '', unit: '', ref: '', check: false, cep: '', cepAsked: '',
         addrId: addr?.id && addr.id !== 'addr-1' ? addr.id : null
       };
       ddGo('completar');
@@ -6774,6 +6897,31 @@
       showToast(first ? `Tudo pronto, ${state.userName.split(' ')[0]}!` : 'Endereço salvo ✓');
     }
 
+    // Passo 3: com o CEP completo, rua e bairro entram sozinhos (ViaCEP); a pessoa só põe o número
+    async function ddcCep(el) {
+      const d = state.setup;
+      if (!d) return;
+      const digits = el.value.replace(/\D/g, '').slice(0, 8);
+      el.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+      d.cep = el.value;
+      if (digits.length !== 8) { d.cepAsked = ''; return; }
+      if (d.cepAsked === digits) return;
+      d.cepAsked = digits;
+      ddcSet({ found: 'Procurando o CEP...', error: '' });
+      let r = null;
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, { signal: AbortSignal.timeout(8000) });
+        if (res.ok) r = await res.json();
+      } catch { /* sem internet ou serviço fora: a pessoa escreve */ }
+      if (state.setup !== d || d.cepAsked !== digits) return;
+      if (!r) { d.cepAsked = ''; ddcSet({ found: 'Não consegui buscar o CEP agora. Escreva a rua.' }); return; }
+      if (r.erro) { ddcSet({ found: 'Não achei esse CEP. Confira os números ou escreva a rua.' }); return; }
+      const found = r.localidade !== 'Jundiaí' ? `Por enquanto entregamos só em Jundiaí. Esse CEP é de ${r.localidade}.`
+        : r.logradouro ? 'Achamos! Agora é só o número.' : 'Esse CEP é da cidade toda. Escreva a rua e o bairro.';
+      ddcSet({ found, street: r.logradouro || '', bairro: r.bairro || '', number: '' });
+      if (r.logradouro) document.getElementById('ddcNumber')?.focus();
+    }
+
     // Passo 3: preenche rua e bairro pela posicao do aparelho; o numero a pessoa confere
     function ddcLocate() {
       const d = state.setup, api = window.FruviApi;
@@ -6854,13 +7002,14 @@
             <label class="ddc-label">Você mora em</label>
             ${seg('tipo', [['condominio', 'Condomínio'], ['casa', 'Casa']])}
             ${cond ? `<div><label class="ddc-label">Onde deixamos</label>${seg('onde', [['portaria', 'Na portaria'], ['maos', 'Na minha porta']])}</div>` : '<div></div>'}
+            <div><label class="ddc-label">CEP</label><input class="ddc-field" value="${ddcEsc(d.cep)}" placeholder="Digite e a rua aparece" inputmode="numeric" autocomplete="postal-code" maxlength="9" oninput="ddcCep(this)" /></div>
             <div>
               <button type="button" onclick="ddcLocate()" ${d.locating ? 'disabled' : ''} class="w-full h-[46px] mt-3 rounded-full flex items-center justify-center gap-2 text-[14px] font-medium cursor-pointer" style="border:1px solid ${DD.red};color:#fff;background:rgba(255,8,10,0.10);">${ddi('pin', 17, 2)}${d.locating ? 'Procurando você...' : 'Usar minha localização'}</button>
               ${d.found ? `<div class="text-[12px] text-center mt-2" style="color:#FBBF24;" role="status">${ddcEsc(d.found)}</div>` : ''}
             </div>
             ${input('street', 'Rua', 'Nome da rua', 'maxlength="100" autocomplete="address-line1"')}
             <div class="ddc-two">
-              <div>${input('number', 'Número', '120', 'maxlength="10"')}</div>
+              <div>${input('number', 'Número', '120', 'id="ddcNumber" maxlength="10" inputmode="numeric"')}</div>
               <div>${input('bairro', 'Bairro', 'Seu bairro', 'maxlength="60"')}</div>
             </div>
             ${cond ? `<div>${input('unit', 'Apto e bloco <em>· opcional</em>', 'Só se tiver: apto 42, bloco B', 'maxlength="50"')}</div>` : '<div></div>'}
@@ -6919,12 +7068,19 @@
         <h1 class="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-white mt-7">${title}</h1>
         <p class="text-[14px] mt-1.5" style="color:${DD.muted};">${sub}</p>`;
     }
+    // E-mail novo costuma cair no spam: a pessoa libera e os próximos chegam certo
+    function ddSpamHint() {
+      return `<div class="mt-3 p-3 rounded-[16px] flex items-center gap-3 text-left" style="background:${DD.field};">
+        <span class="w-[36px] h-[36px] shrink-0 rounded-full flex items-center justify-center" style="background:rgba(255,8,10,0.16);color:${DD.red2};">${ddi('mail', 17, 2)}</span>
+        <span class="text-[12.5px] leading-[1.45]" style="color:#BDBBBB;"><b class="font-medium text-white">Não achou o e-mail?</b><br/>Olhe no spam e toque em <b class="font-medium text-white">Não é spam</b>.</span>
+      </div>`;
+    }
     function renderRecoverScreens() {
       const escL = v => String(v || '').replace(/"/g, '&quot;');
       const ld = state.loginDraft || { email: '' };
       const eye = `<button onclick="ddTogglePassword()" aria-label="Mostrar senha" class="cursor-pointer" style="color:#CFCFCF;">${ddi('eyeOff', 19, 1.8)}</button>`;
       const err = state.loginError ? `<div class="mt-4 px-3.5 py-2.5 rounded-[14px] text-[12.5px] leading-snug text-center" style="background:rgba(255,8,10,0.14); border:1px solid rgba(255,77,84,0.34); color:#FF9DA2;">${state.loginError}</div>` : '';
-      const ok = state.loginNotice ? `<div class="mt-4 px-3.5 py-2.5 rounded-[14px] text-[12.5px] leading-snug text-center" style="background:rgba(40,200,120,0.14); border:1px solid rgba(40,200,120,0.34); color:#8FE3B5;">${state.loginNotice}</div>` : '';
+      const ok = state.loginNotice ? `<div class="mt-4 px-3.5 py-2.5 rounded-[14px] text-[12.5px] leading-snug text-center" style="background:rgba(40,200,120,0.14); border:1px solid rgba(40,200,120,0.34); color:#8FE3B5;">${state.loginNotice}</div>${ddSpamHint()}` : '';
       const back = `<p class="text-center text-[13px] mt-7" style="color:${DD.muted};"><button onclick="ddSetLoginMode('entrar')" class="text-white cursor-pointer">Voltar para o login</button></p>`;
       if (state.loginMode === 'nova-senha') {
         return `
@@ -6948,6 +7104,7 @@
         </div>`;
     }
     async function ddForgotPassword() {
+      const api = window.FruviApi || { base: '' };
       const email = (document.getElementById('recoverEmail')?.value || '').trim();
       if (!email || !email.includes('@')) { state.loginError = 'Informe um e-mail válido.'; renderAppContent(); return; }
       state.loginBusy = true; state.loginError = ''; renderAppContent();
@@ -6961,6 +7118,7 @@
       renderAppContent();
     }
     async function ddResetPassword() {
+      const api = window.FruviApi || { base: '' };
       const pw = document.getElementById('resetPassword')?.value || '';
       if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) { state.loginError = 'A senha precisa ter pelo menos 8 caracteres, com letras e números.'; renderAppContent(); return; }
       state.loginBusy = true; state.loginError = ''; renderAppContent();
@@ -6999,7 +7157,6 @@
         ? `<div class="mt-4 px-3.5 py-2.5 rounded-[14px] text-[12.5px] leading-snug text-center" style="background:rgba(255,8,10,0.14); border:1px solid rgba(255,77,84,0.34); color:#FF9DA2;">${state.loginError}</div>`
         : '';
       const social = `
-        <div class="flex items-center gap-3 my-6"><span class="flex-1 h-px" style="background:${DD.line};"></span><span class="text-[12.5px]" style="color:${DD.muted};">Ou entre com</span><span class="flex-1 h-px" style="background:${DD.line};"></span></div>
         <div>
           ${ddGoogleClientId()
             // o botao oficial do Google fica por baixo (recebe o toque); por cima, a cara do app
@@ -7008,7 +7165,8 @@
                  <div aria-hidden="true" class="absolute inset-0 pointer-events-none flex items-center justify-center gap-2 text-[14px]" style="background:${DD.field};">${DD_GOOGLE}Continuar com Google</div>
                </div>`
             : `<button onclick="ddLogin('Google')" class="w-full h-[46px] rounded-full flex items-center justify-center gap-2 text-[14px] cursor-pointer" style="background:${DD.field};">${DD_GOOGLE}Continuar com Google</button>`}
-        </div>`;
+        </div>
+        <div class="flex items-center gap-3 my-5"><span class="flex-1 h-px" style="background:${DD.line};"></span><span class="text-[12.5px]" style="color:${DD.muted};">ou com seu e-mail</span><span class="flex-1 h-px" style="background:${DD.line};"></span></div>`;
       if (signup) {
         return `
           <div class="px-6 pt-8 pb-8 anim-enter">
@@ -7019,7 +7177,8 @@
             </div>
             <div class="mt-7">${seg}</div>
             ${errBanner}
-            <div class="mt-6 space-y-4">
+            <div class="mt-6">${social}</div>
+            <div class="space-y-4">
               <div><label class="block text-[13px] mb-2" style="color:#CFCFCF;">Nome</label>${ddField('user', 'Digite seu nome completo', 'text', '', `id="loginName" value="${escL(ld.name)}" oninput="state.loginDraft.name=this.value;state.loginError=''"`)}</div>
               <div><label class="block text-[13px] mb-2" style="color:#CFCFCF;">E-mail</label>${ddField('mail', 'Digite seu e-mail', 'email', '', `id="loginEmail" value="${escL(ld.email)}" oninput="state.loginDraft.email=this.value;state.loginError=''"`)}</div>
               <div><label class="block text-[13px] mb-2" style="color:#CFCFCF;">Senha</label>${ddField('lock', 'Mínimo 8, com letras e números', pwType, eye, `id="loginPassword" value="${escL(ld.password)}" oninput="state.loginDraft.password=this.value;state.loginError=''" onkeydown="if(event.key==='Enter')ddLogin()"`)}</div>
@@ -7032,7 +7191,6 @@
               </div>
             </div>
             <div class="mt-7">${ddPrimaryBtn(state.loginBusy ? 'Criando...' : 'Criar conta', 'ddLogin()')}</div>
-            ${social}
             <p class="text-center text-[12.5px] mt-7" style="color:${DD.muted};">Ao continuar, você concorda com os <span class="text-white">Termos</span> e a <span class="text-white">Política de Privacidade</span>.</p>
           </div>`;
       }
@@ -7045,7 +7203,8 @@
           </div>
           <div class="mt-8">${seg}</div>
           ${errBanner}
-          <div class="mt-6 space-y-4">
+          <div class="mt-6">${social}</div>
+          <div class="space-y-4">
             <div><label class="block text-[13px] mb-2" style="color:#CFCFCF;">E-mail</label>${ddField('mail', 'Digite seu e-mail', 'email', '', `id="loginEmail" value="${escL(ld.email)}" oninput="state.loginDraft.email=this.value;state.loginError=''"`)}</div>
             <div><label class="block text-[13px] mb-2" style="color:#CFCFCF;">Senha</label>${ddField('lock', 'Digite sua senha', pwType, eye, `id="loginPassword" value="${escL(ld.password)}" oninput="state.loginDraft.password=this.value;state.loginError=''" onkeydown="if(event.key==='Enter')ddLogin()"`)}</div>
           </div>
@@ -7056,7 +7215,6 @@
             <button onclick="ddSetLoginMode('recuperar')" class="text-[13px] cursor-pointer" style="color:${DD.red2};">Esqueci a senha</button>
           </div>
           <div class="mt-7">${ddPrimaryBtn(state.loginBusy ? 'Entrando...' : 'Entrar', 'ddLogin()')}</div>
-          ${social}
           <p class="text-center text-[13px] mt-7" style="color:${DD.muted};">Não tem conta? <button onclick="ddSetLoginMode('cadastrar')" class="text-white cursor-pointer">Cadastre-se</button></p>
         </div>`;
     }
@@ -7073,7 +7231,7 @@
             ${ddStepper(pr, 'sm')}
           </div>
           <div class="text-[12px] font-medium leading-[1.2] mt-2 line-clamp-2 min-h-[29px]">${pr.name}</div>
-          <div class="text-[12px] mt-0.5 leading-tight" style="color:${DD.red2};">${ddPriceHtml(pr)}</div>
+          <div class="text-[12px] mt-0.5 leading-tight" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
         </div>`;
     }
     // "Peça de novo": último pedido com 1 toque (só para quem já comprou)
@@ -7112,7 +7270,7 @@
           ? `<span class="absolute top-2 left-2 h-[19px] px-2 rounded-full inline-flex items-center text-[10px] font-semibold text-white" style="background:rgba(16,16,18,0.88); border:1px solid rgba(255,77,84,0.38);"><span class="w-[5px] h-[5px] rounded-full mr-1" style="background:${DD.red};"></span>${r.recommendedBadge}</span>`
           : '');
         return `
-          <div onclick="FruviCollect.click('home',${ri},'${pr.id}',DD_HOME_META);openProductSheet('${pr.id}')" class="shrink-0 w-[142px] rounded-[18px] p-2 cursor-pointer active:scale-[0.97] transition-transform" style="background:linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.09);">
+          <div onclick="FruviCollect.click('home',${ri},'${pr.id}',DD_HOME_META);openProductSheet('${pr.id}')" class="shrink-0 rounded-[18px] p-2 cursor-pointer active:scale-[0.97] transition-transform" style="width:calc((100% - 30px) / 2 + 10px);background:linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.09);">
             <div class="relative">
               ${ddPhoto(pr.img, pr.name, 'w-full aspect-square rounded-[13px]')}
               ${badge}
@@ -7121,7 +7279,7 @@
             <div class="px-0.5 mt-2">
               <div class="text-[12.5px] font-medium text-white truncate">${pr.name}</div>
               <div class="text-[10.5px] truncate mt-0.5" style="color:${DD.muted};">${(r.reasons && r.reasons[0]) || ddSaleText(pr)}</div>
-              <div class="text-[12.5px] font-semibold mt-1 tabular-nums" style="color:${DD.red2};">${ddPriceHtml(pr)}</div>
+              <div class="text-[12.5px] font-semibold mt-1 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
             </div>
           </div>`;
       }).filter(Boolean).join('');
@@ -7142,25 +7300,14 @@
     function renderHomeScreen() {
       return `
         <div class="px-5 pt-3 pb-8 anim-enter">
-          <header class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <button onclick="ddGo('perfil')" aria-label="Perfil" class="w-[50px] h-[50px] rounded-full shrink-0 overflow-hidden cursor-pointer" style="background:linear-gradient(145deg, ${DD.red2}, ${DD.red});box-shadow:0 0 0 2px ${DD.bg}, 0 0 0 4px rgba(255,8,10,0.6);">${ddAvatar(19)}</button>
-              <div class="min-w-0">
-                <div class="text-[18px] font-medium leading-tight truncate">Olá, ${state.userName}</div>
-                <div class="text-[13px] mt-0.5 truncate" style="color:${DD.muted};">Hortifrúti fresco na sua porta hoje</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5">
-              ${ddCircleBtn('bell', 'ddOpenBell()', { size: 46, label: 'Notificações', dot: ddHasUnreadNotifs() })}
-            </div>
-          </header>
 
-          <div class="mt-5 flex items-center justify-between">
+          <div class="flex items-center justify-between">
             <button onclick="openAddressModal()" class="flex items-center gap-1.5 cursor-pointer active:opacity-70">
               <span style="color:${DD.red2};">${ddi('pin', 15, 2.2)}</span>
               <span class="text-[14px] font-medium">Jundiaí, SP</span>
               <span class="rotate-90" style="color:${DD.muted};">${ddi('right', 13, 2.4)}</span>
             </button>
+            ${ddCircleBtn('bell', 'ddOpenBell()', { size: 36, label: 'Notificações', dot: ddHasUnreadNotifs() })}
           </div>
           <button onclick="ddGo('busca'); setTimeout(() => document.getElementById('fruviSearchInput')?.focus(), 60)" aria-label="Buscar" class="dd-search-pill mt-3 w-full h-[42px] rounded-full flex items-center gap-3 pl-4 pr-1 text-left cursor-pointer active:scale-[0.99]">
             <span class="flex-1 text-[12.5px] text-zinc-400 truncate">Buscar frutas, folhas e cestas...</span>
@@ -7206,12 +7353,12 @@
               ${SUBSCRIPTION_PLANS.map(plan => `
                 <button onclick="ddOpenCesta('${plan.id}')" class="shrink-0 w-[min(72%,260px)] rounded-[20px] overflow-hidden text-left cursor-pointer active:scale-[0.98] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
                   <span class="relative block aspect-[16/10] overflow-hidden">${ddCestaStage(plan, '6px')}
-                    <span class="absolute top-2.5 left-2.5 h-[20px] px-2 rounded-full flex items-center text-[10.5px] font-medium text-white" style="background:rgba(18,18,18,0.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.12);"><span class="w-[5px] h-[5px] rounded-full mr-1.5" style="background:${DD.red};"></span>${plan.badge}</span>
+                    
                   </span>
                   <span class="block px-3.5 py-3">
-                    <span class="block text-[15px] font-medium truncate">${plan.name}</span>
+                    <span class="flex items-center gap-1.5 min-w-0"><span class="text-[15px] font-medium truncate">${plan.name}</span>${plan.badge ? `<span class="inline-block shrink-0 text-[9.5px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#FF3B45;">${plan.badge}</span>` : ''}</span>
                     <span class="block text-[12px] mt-1 leading-snug line-clamp-2" style="color:${DD.muted};">${plan.weight}</span>
-                    <span class="block text-[14px] font-medium mt-1.5" style="color:${DD.red2};">${formatBRL(plan.priceWeekly)}<span class="text-[12px] font-normal" style="color:${DD.muted};"> /semana</span></span>
+                    <span class="block text-[14px] font-medium mt-1.5" style="color:#FFFFFF;">${formatBRL(plan.priceWeekly)}<span class="text-[12px] font-normal" style="color:${DD.muted};"> /semana</span></span>
                   </span>
                 </button>`).join('')}
             </div>
@@ -7255,7 +7402,7 @@
           </div>
           <div class="px-0.5">
             <div class="text-[12.5px] font-medium leading-[1.2] mt-1.5 line-clamp-2 min-h-[30px]">${pr.name}</div>
-            <div class="text-[12px] mt-0.5 leading-tight" style="color:${DD.red2};">${ddPriceHtml(pr)}</div>
+            <div class="text-[12px] mt-0.5 leading-tight" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
           </div>
         </div>`;
     }
@@ -7306,13 +7453,8 @@
 
           <section class="mt-6">
             ${ddSectionTitle('Popular agora')}
-            <div class="-mx-5 px-5 flex gap-3 overflow-x-auto no-scrollbar">
-              ${popular.map(p => `
-                <button onclick="openProductSheet('${p.id}')" class="shrink-0 w-[104px] rounded-[16px] p-2 text-left cursor-pointer active:scale-95 transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
-                  <div class="relative">${ddPhoto(p.img, p.name, 'h-[76px] rounded-[11px]')}${ddPromoBadgeHtml(p)}</div>
-                  <div class="text-[13px] font-medium mt-2 truncate">${p.name.split(' ')[0]}</div>
-                  <div class="text-[11px] mt-0.5 leading-tight" style="color:${DD.muted};">${ddPriceHtml(p)}</div>
-                </button>`).join('')}
+            <div class="-mx-5 px-5 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              ${popular.map(ddSellerCard).join('')}
             </div>
           </section>
 
@@ -7327,13 +7469,17 @@
             </div>
           </section>
 
-          <div onclick="ddGo('cestas')" class="relative mt-7 h-[150px] rounded-[22px] overflow-hidden cursor-pointer" style="background:linear-gradient(135deg, ${DD.red2} 0%, ${DD.red} 70%);">
-            <div class="relative z-10 h-full pl-[18px] pr-[132px] py-4 flex flex-col">
-              <span class="self-start h-[23px] px-2.5 rounded-[7px] inline-flex items-center text-[11px] text-white" style="background:rgba(255,255,255,0.2);transform:rotate(-3deg);">Bateu vontade?</span>
-              <h3 class="dd-script text-[20px] leading-[1.1] text-white mt-2.5">Descubra as cestas da semana</h3>
-              <p class="text-[11.5px] text-white/85 mt-1.5 leading-snug">Hortifrúti fresco, direto na sua porta</p>
+          <div onclick="ddGo('cestas')" class="relative mt-7 h-[172px] rounded-[20px] overflow-hidden cursor-pointer select-none active:scale-[0.99] transition-transform flex" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
+            <div class="relative z-10 flex-1 min-w-0 pl-4 pr-3 py-4 flex flex-col">
+              <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] truncate" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>Bateu vontade?</span>
+              <h3 class="dd-script text-[16px] leading-[1.15] text-white mt-1.5 whitespace-nowrap">Descubra as<br>cestas da semana</h3>
+              <p class="text-[12px] leading-snug mt-1 line-clamp-2" style="color:${DD.muted};">Hortifrúti fresco, direto na sua porta</p>
+              <span class="mt-auto inline-flex self-start items-center gap-1 h-[30px] px-3.5 rounded-full text-[12px] font-medium text-white whitespace-nowrap" style="background:${DD.red};">Ver cestas ${ddi('right', 11, 2.6)}</span>
             </div>
-            <div class="absolute -right-6 -bottom-6 w-[160px] h-[160px] rounded-full overflow-hidden" style="box-shadow:0 0 0 6px rgba(0,0,0,0.12);"><img src="${IMG.cestaFamilia}" alt="Cesta Fruvi" class="w-full h-full object-cover" /></div>
+            <div class="relative shrink-0 w-[42%] h-full">
+              <img src="${IMG.cestaFrutas}" alt="Cesta de palha Fruvi" class="absolute inset-0 w-full h-full object-cover object-center" />
+              <span class="absolute inset-y-0 left-0 w-[30%]" style="background:linear-gradient(90deg, ${DD.card} 0%, rgba(30,29,29,0) 100%);"></span>
+            </div>
           </div>
         </div>`;
     }
@@ -7342,23 +7488,17 @@
       const f = state.listFilter || {};
       const promoCamp = f.type === 'campaign' ? (state.campaigns || []).find(c => c.id === f.value) : null;
       const promoPct = promoCamp ? Number(promoCamp.discountPct || 0) : 0;
+      const promoEyebrow = promoCamp ? String(promoCamp.eyebrow || '').replace(/^\s*fruvi\s*·\s*/i, '') : '';
+      const promoItems = `${list.length} ${list.length === 1 ? 'item' : 'itens'}`;
+      // Cabeçalho da campanha = o mesmo banner que a pessoa tocou (card grafite, desconto uma vez só)
       const promoBannerHtml = promoCamp ? `
-        <div class="relative mt-4 rounded-[22px] overflow-hidden p-4" style="background:linear-gradient(135deg, rgba(255,8,10,0.22) 0%, rgba(255,59,69,0.10) 50%, rgba(18,17,20,0.96) 100%); border:1px solid rgba(255,59,69,0.42); box-shadow:0 16px 36px rgba(255,8,10,0.16), inset 0 1px 0 rgba(255,255,255,0.14);">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="inline-flex items-center gap-1.5 h-[22px] px-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.12em] text-white" style="background:${DD.red}; box-shadow:0 4px 14px rgba(255,8,10,0.45);">
-                <span>Desconto do App Fruvi</span>
-                ${promoPct > 0 ? `<span>· -${promoPct}% OFF</span>` : ''}
-              </div>
-              <h2 class="text-[19px] font-bold leading-tight text-white mt-2.5">${promoCamp.title}</h2>
-              ${promoCamp.sub ? `<p class="text-[12.5px] mt-1 leading-snug text-zinc-300">${promoCamp.sub}</p>` : ''}
-            </div>
-            ${promoPct > 0 ? `<div class="shrink-0 text-right"><div class="text-[26px] font-black leading-none tabular-nums" style="color:${DD.red};">-${promoPct}%</div><div class="text-[10px] font-semibold uppercase tracking-[0.1em] text-zinc-400 mt-1">no app</div></div>` : ''}
-          </div>
-          <div class="mt-3 pt-2.5 flex items-center justify-between text-[11.5px] text-zinc-300" style="border-top:1px solid rgba(255,255,255,0.08);">
-            <span>${promoPct > 0 ? 'Preços já cortados com desconto automático' : 'Seleção especial da campanha'}</span>
-            <span class="font-semibold text-white tabular-nums">${list.length} ${list.length === 1 ? 'item' : 'itens'}</span>
-          </div>
+        <div class="mt-4 rounded-[20px] p-4" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
+          ${promoEyebrow ? `<span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em]" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>${promoEyebrow}</span>` : ''}
+          <h2 class="text-[19px] font-medium leading-tight text-white ${promoEyebrow ? 'mt-1.5' : ''}">${promoCamp.title}</h2>
+          ${promoPct > 0
+            ? `<div class="flex items-baseline gap-1.5 mt-1.5"><span class="text-[26px] font-semibold leading-none tabular-nums" style="color:${DD.red2};">${promoPct}%</span><span class="text-[11.5px] font-semibold uppercase text-white">OFF</span><span class="text-[11.5px]" style="color:${DD.muted};">· ${promoItems}</span></div>
+               <p class="text-[12px] mt-2 leading-snug" style="color:${DD.muted};">O desconto já aparece no preço de cada item.</p>`
+            : `<p class="text-[12.5px] mt-1 leading-snug" style="color:${DD.muted};">${promoCamp.sub || 'Seleção especial da campanha'} · ${promoItems}</p>`}
         </div>` : '';
       return `
         <div class="px-5 pt-3 pb-8 anim-enter">
@@ -7550,26 +7690,24 @@
       return `
         <div class="relative min-h-full flex flex-col anim-enter">
           <div class="relative ${ddIsStudio(prod.img) ? 'h-[340px]' : 'h-[300px]'} shrink-0 ${ddTileBg(prod.img)}">
-            <img src="${prod.img}" alt="${prod.name}" class="w-full h-full ${ddFit(prod.img, 'p-6')}" />
+            <img src="${IMG[prod.imgKey + '_hero'] || prod.img}" alt="${prod.name}" class="w-full h-full ${ddFit(IMG[prod.imgKey + '_hero'] || prod.img, 'p-6')}" />
             <div class="absolute top-3 inset-x-5 flex items-center justify-between">
               ${ddCircleBtn('back', 'closeProductSheet()', { size: 42, bg: 'rgba(18,18,18,0.82)', label: 'Voltar' })}
               ${ddCircleBtn('heart', `toggleProdFavorite('${prod.id}')`, { size: 42, bg: 'rgba(18,18,18,0.82)', color: fav ? DD.red : '#fff', fill: fav ? DD.red : 'none', label: 'Favoritar' })}
             </div>
-            ${promo.pct > 0 ? `<div class="absolute bottom-8 left-5 h-[26px] px-3 rounded-full inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-white" style="background:${DD.red}; box-shadow:0 8px 20px rgba(255,8,10,0.45);"><span>-${promo.pct}% OFF no App Fruvi</span></div>` : ''}
           </div>
           <div class="relative -mt-5 rounded-t-[24px] px-5 pt-5 pb-[118px] flex-1" style="background:${DD.bg};">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <h1 class="text-[21px] font-medium leading-tight">${prod.name}</h1>
-                <div class="text-[13px] mt-1 flex flex-wrap items-baseline gap-x-1.5" style="color:${DD.muted};">
-                  <span>${ddSaleText(prod)}</span>
-                  ${promo.pct > 0
-                    ? `<span>·</span><span class="line-through text-zinc-500 tabular-nums">${formatBRL(promo.basePrice)}${ddPer(prod)}</span><span class="font-bold text-[15px] tabular-nums" style="color:${DD.red};">${formatBRL(promo.finalPrice)}${ddPer(prod)}</span>`
-                    : (ddSale(prod) === 'kg' ? `<span>·</span><span class="font-medium tabular-nums" style="color:${DD.red2};">${formatBRL(prod.price)}/kg</span>` : '')}
+                <div class="text-[13px] mt-1" style="color:${DD.muted};">${ddSaleText(prod)}</div>
+                <div class="mt-3 flex flex-wrap items-baseline gap-x-2">
+                  <span class="text-[24px] font-bold tabular-nums leading-none text-white">${formatBRL(promo.finalPrice)}<span class="text-[14px] font-normal" style="color:${DD.muted};">${ddPer(prod)}</span></span>
+                  ${promo.pct > 0 ? `<span class="line-through text-[13px] tabular-nums" style="color:#6E6C6C;">${formatBRL(promo.basePrice)}</span><span class="text-[13px] font-bold tabular-nums" style="color:#FF3B45;">${promo.pct}% OFF</span>` : ''}
                 </div>
-                ${promo.pct > 0 ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background:rgba(255,8,10,0.14); border:1px solid rgba(255,59,69,0.38); color:#FF8A90;"><span>Desconto exclusivo do aplicativo</span><span>·</span><span class="text-white">Economize ${formatBRL(promo.savedUnit)}${ddPer(prod)}</span></div>` : ''}
+                ${promo.pct > 0 ? `<div class="text-[12.5px] mt-1.5" style="color:${DD.muted};">Você economiza <span class="font-semibold text-white tabular-nums">${formatBRL(promo.savedUnit)}</span> ${ddSale(prod) === 'kg' ? 'por kg' : 'por unidade'}</div>` : ''}
               </div>
-              ${DD_KCAL[prod.id] ? `<span class="shrink-0 h-[28px] px-3 rounded-full flex items-center gap-1 text-[12.5px] whitespace-nowrap" style="border:1px solid ${DD.red};color:${DD.red2};">${ddi('flame', 13, 2)}${DD_KCAL[prod.id]} kcal<span style="color:${DD.muted};">/100 g</span></span>` : ''}
+              ${DD_KCAL[prod.id] ? `<span class="shrink-0 h-[28px] px-3 rounded-full flex items-center gap-1 text-[12.5px] whitespace-nowrap" style="border:1px solid rgba(255,255,255,0.16);color:#CFCFCF;">${ddi('flame', 13, 2)}${DD_KCAL[prod.id]} kcal<span style="color:${DD.muted};">/100 g</span></span>` : ''}
             </div>
             <p class="text-[13.5px] leading-[1.55] mt-3" style="color:#BDBBBB;">${desc}</p>
 
@@ -7734,7 +7872,7 @@
                   <div class="min-w-0 flex-1">
                     <div class="text-[14px] font-medium truncate">${o.name}</div>
                     <div class="text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${ddSaleText(o)}</div>
-                    <div class="text-[13.5px] font-medium mt-0.5 tabular-nums" style="color:${DD.red2};">${ddPriceHtml(o)}</div>
+                    <div class="text-[13.5px] font-medium mt-0.5 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(o)}</div>
                   </div>
                   ${ctrl}
                 </div>`;
@@ -7747,7 +7885,7 @@
                   <h2 class="text-[17px] font-medium">Mais da feira</h2>
                   <span class="text-[11.5px] flex items-center gap-1" style="color:${DD.muted};">Deslize <span aria-hidden="true">→</span></span>
                 </div>
-                <div class="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5 pb-2 snap-x snap-mandatory">
+                <div class="flex gap-2.5 overflow-x-auto no-scrollbar -mx-5 px-5 pb-2 snap-x snap-mandatory" style="scroll-padding-inline:20px;">
                   ${moreStrip.map(item => {
                     const q = state.sheetExtras[item.id] || 0;
                     const ctrl = q
@@ -7758,7 +7896,7 @@
                         </div>`
                       : `<button onclick="event.stopPropagation(); ddExtraQty('${item.id}',1)" aria-label="Adicionar ${item.name}" class="dd-orb-add" style="width:30px;height:30px;">${ddi('plus', 14, 2.5)}</button>`;
                     return `
-                      <div onclick="openProductSheet('${item.id}')" class="dd-prod-carousel-card w-[142px] shrink-0 snap-start rounded-[20px] p-2.5 flex flex-col cursor-pointer">
+                      <div onclick="openProductSheet('${item.id}')" style="width:calc((100% - 30px) / 2 + 10px);" class="dd-prod-carousel-card shrink-0 snap-start rounded-[20px] p-2.5 flex flex-col cursor-pointer">
                         <div class="relative h-[94px] rounded-[14px] overflow-hidden ring-1 ring-white/10 ${ddTileBg(item.img)}">
                           <img src="${item.img}" alt="${item.name}" class="w-full h-full ${ddFit(item.img)}" />
                           ${ddPromoBadgeHtml(item)}
@@ -7766,7 +7904,7 @@
                         <div class="text-[13px] font-medium text-white truncate mt-2.5">${item.name}</div>
                         <div class="text-[11px] truncate mt-0.5" style="color:${DD.muted};">${ddSale(item) === 'kg' ? 'Por kg' : (item.unit || 'Unidade')}</div>
                         <div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2" style="border-top:1px solid rgba(255,255,255,0.06);">
-                          <span class="text-[12.5px] font-semibold tabular-nums truncate" style="color:${DD.red2};">${ddPriceHtml(item)}</span>
+                          <span class="text-[12.5px] font-semibold tabular-nums truncate" style="color:#FFFFFF;">${ddPriceHtml(item)}</span>
                           ${ctrl}
                         </div>
                       </div>`;
@@ -7835,11 +7973,11 @@
                 <div onclick="ddOpenCesta('${plan.id}')" class="cursor-pointer">
                   <div class="relative aspect-[16/9] rounded-[20px] overflow-hidden">
                     ${ddCestaStage(plan, '8px')}
-                    <span class="absolute top-2.5 left-2.5 h-[20px] px-2 rounded-full flex items-center text-[10.5px] font-medium text-white" style="background:rgba(18,18,18,0.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.12);"><span class="w-[5px] h-[5px] rounded-full mr-1.5" style="background:${DD.red};"></span>${plan.badge}</span>
+                    
                   </div>
                   <div class="flex items-center gap-3 mt-3">
                     <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-1.5"><span class="text-[16px] font-medium truncate">${plan.name}</span><span style="color:#4ADE80;">${ddi('verified', 15, 2)}</span></div>
+                      <div class="flex items-center gap-1.5"><span class="text-[16px] font-medium truncate">${plan.name}</span><span style="color:#4ADE80;">${ddi('verified', 15, 2)}</span>${plan.badge ? `<span class="inline-block shrink-0 text-[9.5px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#FF3B45;">${plan.badge}</span>` : ''}</div>
                       <div class="text-[12px] mt-0.5 leading-snug" style="color:${DD.muted};">${plan.weight}</div>
                       <div class="flex items-center gap-3 mt-1 text-[12px]" style="color:#CFCFCF;">
                         <span class="flex items-center gap-1 whitespace-nowrap">${ddi('truck', 13, 2)}${cestaFrete(plan, 'semanal').fee ? `Frete ${formatBRL(cestaFrete(plan, 'semanal').fee)}` : 'Frete grátis'}</span>
@@ -7958,7 +8096,7 @@
             ${ddStepper(pr, 'sm')}
           </div>
           <div class="text-[11.5px] font-medium leading-[1.2] mt-1.5 line-clamp-2 min-h-[28px] px-0.5">${pr.name}</div>
-          <div class="text-[11px] mt-0.5 truncate px-0.5 tabular-nums" style="color:${DD.red2};">${ddPriceHtml(pr)}</div>
+          <div class="text-[11px] mt-0.5 px-0.5 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
         </div>`;
     }
     function renderCompleteFrete(stats) {
@@ -8036,7 +8174,7 @@
         <div class="h-full flex flex-col overflow-hidden anim-enter" style="background:${DD.bg};">
           <div class="shrink-0">${ddTopBar('Minha sacola', "ddGo('home')")}</div>
           <div class="px-5 mt-1 space-y-3 flex-1 min-h-0 overflow-y-auto phone-scroll pb-4">
-            ${!stats.unlocked ? `<div class="rounded-[14px] px-3.5 py-2.5 text-[12.5px] flex items-center gap-2" style="background:rgba(255,8,10,0.1);color:#FFB3B5;">${ddi('gift', 15, 2)}Faltam ${formatBRL(stats.missing)} para ${stats.discountPct > 0 ? `${stats.discountPct}% OFF e ` : ''}entrega grátis</div>` : `<div class="rounded-[14px] px-3.5 py-2.5 text-[12.5px] flex items-center gap-2" style="background:rgba(74,222,128,0.1);color:#86EFAC;">${ddi('check', 15, 2.4)}${stats.discountPct > 0 ? `${stats.discountPct}% OFF e entrega grátis liberados` : 'Entrega grátis liberada'}</div>`}
+            ${!stats.unlocked ? `<div class="rounded-[14px] px-3.5 pt-2.5 pb-3 text-[12.5px]" style="background:${DD.card};border:1px solid ${DD.line};color:#CFCFCF;"><div class="flex items-center gap-2"><span style="color:#9C9A9A;">${ddi('gift', 15, 2)}</span><span>Faltam <b class="text-white font-semibold tabular-nums">${formatBRL(stats.missing)}</b> para ${stats.discountPct > 0 ? `${stats.discountPct}% OFF e ` : ''}entrega grátis</span></div><div class="mt-2 h-[3px] rounded-full overflow-hidden" style="background:#2B2929;"><div class="h-full rounded-full" style="width:${Math.max(4, Math.min(100, Math.round(stats.subtotal / Math.max(1, stats.subtotal + stats.missing) * 100)))}%;background:${DD.red};"></div></div></div>` : `<div class="rounded-[14px] px-3.5 py-2.5 text-[12.5px] flex items-center gap-2" style="background:rgba(74,222,128,0.1);color:#86EFAC;">${ddi('check', 15, 2.4)}${stats.discountPct > 0 ? `${stats.discountPct}% OFF e entrega grátis liberados` : 'Entrega grátis liberada'}</div>`}
             ${state.cart.map((c, idx) => {
               const p = getProd(c.prodId);
               if (!p) return '';
@@ -8045,22 +8183,22 @@
                 <div class="relative h-[86px] rounded-[16px] overflow-hidden">
                   ${open ? `<button onclick="ddRemoveCartItem(${idx})" aria-label="Remover" class="absolute right-0 top-0 bottom-0 w-[80px] rounded-r-[16px] flex items-center justify-end pr-[22px] cursor-pointer anim-fade" style="background:${DD.red};">${ddi('trash', 20, 2)}</button>` : ''}
                   <div class="absolute inset-0 flex items-center gap-3 pl-2.5 pr-3 transition-transform duration-300" style="background:${DD.card};transform:translateX(${open ? '-64px' : '0'});border:1px solid ${DD.line};border-radius:16px;">
-                    <button onclick="ddSwipeCart(${idx})" class="flex items-center gap-3 flex-1 min-w-0 text-left cursor-pointer">
+                    <div class="flex items-center gap-3 flex-1 min-w-0 text-left">
                       ${ddPhoto(p.img, p.name, 'w-[66px] h-[66px] rounded-[12px] shrink-0')}
                       <div class="min-w-0">
                         <div class="text-[15px] font-medium truncate">${p.name}</div>
                         <div class="text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${c.variant}</div>
                         <div class="text-[13px] mt-1.5 tabular-nums" style="color:#E6E6E6;">${c.qty}x ${formatBRL(c.unitPrice)}</div>
                       </div>
-                    </button>
-                    <div class="flex flex-col gap-1.5 shrink-0">
-                      <button onclick="updateCartQty(${idx}, 1)" aria-label="Mais" class="w-[28px] h-[28px] rounded-[8px] flex items-center justify-center cursor-pointer active:scale-90" style="background:${open ? DD.red : DD.field};">${ddi('plus', 15, 2.4)}</button>
-                      <button onclick="updateCartQty(${idx}, -1)" aria-label="Menos" class="w-[28px] h-[28px] rounded-[8px] flex items-center justify-center cursor-pointer active:scale-90" style="background:transparent;">${ddi('minus', 15, 2.4)}</button>
+                    </div>
+                    <div class="shrink-0 rounded-full flex items-center" style="height:30px;background:#2B2929;border:1px solid #3A3838;color:#FFFFFF;">
+                      <button onclick="updateCartQty(${idx}, -1)" aria-label="${c.qty === 1 ? 'Remover' : 'Tirar 1'}" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:30px;color:${c.qty === 1 ? '#9C9A9A' : '#FFFFFF'};">${c.qty === 1 ? ddi('trash', 13, 2.2) : ddi('minus', 14, 2.6)}</button>
+                      <span class="text-[13px] font-semibold tabular-nums min-w-[16px] text-center">${c.qty}</span>
+                      <button onclick="updateCartQty(${idx}, 1)" aria-label="Mais 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:30px;">${ddi('plus', 14, 2.6)}</button>
                     </div>
                   </div>
                 </div>`;
             }).join('')}
-            <p class="text-[11.5px] text-center pt-1" style="color:#6E6C6C;">Toque no item para ver a opção de remover</p>
             ${renderCompleteFrete(stats)}
           </div>
           <div class="shrink-0 relative z-20 rounded-t-[26px] px-5 pt-4 pb-2.5" style="background:#1A1919;border-top:1px solid ${DD.line};box-shadow:0 -14px 30px rgba(0,0,0,0.45);">
@@ -8158,7 +8296,6 @@
                   ${radio(on)}
                 </button>`;
               }).join('')}
-              <button onclick="state.cardFormOpen=true; ddGo('pagamentos')" class="mt-1.5 w-full h-[44px] rounded-full flex items-center justify-center gap-2 text-[13.5px] cursor-pointer" style="border:1px solid ${DD.red};color:${DD.red2};">${ddi('plus', 16, 2)}Adicionar forma de pagamento</button>
             </div>
 
             <div class="rounded-[18px] p-4 mt-5" style="${card}">${ddSummaryRows(stats, true)}</div>
@@ -8202,7 +8339,8 @@
             <h2 class="text-[24px] font-medium mt-5">Parabéns!</h2>
             <p class="text-[13.5px] mt-1.5" style="color:${DD.muted};">${state.payResult === 'delivery' ? 'Pedido recebido. Você paga na entrega.' : 'Pagamento confirmado.'}<br/>${state.order && state.order.when ? 'Sua entrega está agendada.' : 'Seu pedido já está sendo separado.'}</p>
             ${state.order && state.order.when ? `<div class="relative z-10 mt-3 mx-auto inline-flex items-center gap-2 h-[36px] px-4 rounded-full text-[13px] tabular-nums" style="background:${DD.field};color:#fff;">${ddi('calendar', 15, 2)}${state.order.when}</div>` : ''}
-            <div class="mt-6">${ddPrimaryBtn('Acompanhar pedido', "state.paySuccess=false; ddGo('rastreio')")}</div>
+            <div class="relative z-10">${ddSpamHint()}</div>
+            <div class="mt-5">${ddPrimaryBtn('Acompanhar pedido', "state.paySuccess=false; ddGo('rastreio')")}</div>
             <button onclick="state.paySuccess=false; ddGo('home')" class="mt-3 w-full h-[50px] rounded-full text-[15px] cursor-pointer" style="border:1px solid ${DD.red};color:${DD.red2};">Voltar ao início</button>
           </div>
         </div>`;
@@ -8434,7 +8572,7 @@
       const activeStep = [0, 1, 2, 3][Math.min(3, stage)];
       const pct = [22, 44, 62, 78][activeStep];
       const moving = stage < 3;
-      const destLabel = place === 'condominio' ? 'Condomínio' : 'Casa';
+      const destLabel = place === 'condominio' ? 'Condomínio' : 'Sua casa';
       const badgeTxt = stage >= 3
         ? (place === 'condominio' ? 'Entregue na portaria' : 'Entregue na sua porta')
         : stage === 2
@@ -8571,10 +8709,10 @@
             <div class="flex items-center justify-between mt-3 text-[11.5px]">
               <span class="inline-flex items-center gap-1.5 text-white/80 font-medium">
                 <span class="w-[7px] h-[7px] rounded-full" style="background:${DD.red};box-shadow:0 0 8px rgba(255,8,10,0.75);"></span>
-                CEASA · Manhã
+                <span style="color:${DD.muted};">Saída ·</span> CEASA
               </span>
               <span class="inline-flex items-center gap-1.5 text-white font-medium">
-                ${destLabel}
+                <span style="color:${DD.muted};">Destino ·</span> ${destLabel}
                 <span class="w-[7px] h-[7px] rounded-full" style="background:${stage >= 3 ? '#4ADE80' : 'rgba(255,255,255,0.45)'};box-shadow:${stage >= 3 ? '0 0 8px rgba(74,222,128,0.8)' : 'none'};"></span>
               </span>
             </div>
@@ -8803,7 +8941,7 @@
               <div class="rounded-[22px] p-4 flex items-center justify-between gap-3" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);">
                 <div class="min-w-0">
                   <div class="text-[14.5px] font-semibold text-white">Pronto para sua próxima feira?</div>
-                  <div class="text-[12px] mt-0.5" style="color:${DD.muted};">Compre hoje · Chega amanhã das 08h às 13h</div>
+                  <div class="text-[12px] mt-0.5" style="color:${DD.muted};">Você escolhe o dia e o horário da entrega</div>
                 </div>
                 <button type="button" onclick="ddOpenList('all',null,'Tudo da feira')" class="dd-prod-cta shrink-0" style="height:36px; padding:0 14px; font-size:12.5px;">Montar</button>
               </div>
@@ -8917,23 +9055,22 @@
                   <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                       <div class="text-[11px] font-medium uppercase tracking-[0.12em]" style="color:${DD.red2};">Entrega agendada</div>
-                      <div class="text-[17px] font-semibold text-white mt-0.5 leading-tight">${win.dayLabel}</div>
-                      <div class="text-[12.5px] mt-1" style="color:#BDBBBB;">Janela escolhida · ${win.slotLabel}</div>
+                      <div class="text-[17px] font-semibold text-white mt-0.5 leading-tight tabular-nums">Horário escolhido: ${win.slotLabel}</div>
                     </div>
-                    <span class="shrink-0 h-[28px] px-2.5 rounded-full inline-flex items-center text-[11.5px] font-semibold tabular-nums" style="background:rgba(255,8,10,0.16);border:1px solid rgba(255,77,84,0.34);color:${DD.red2};">${win.slotLabel}</span>
                   </div>
 
                   <!-- Onde receber: Casa OU Condomínio -->
                   <div class="mt-3.5 pt-3.5" style="border-top:1px solid rgba(255,255,255,0.08);">
-                    <div class="text-[11.5px] mb-2" style="color:${DD.muted};">Onde deixamos seu pedido</div>
+                    <div class="text-[13px] font-semibold text-white leading-tight">Onde deixamos seu pedido?</div>
+                    <div class="text-[11.5px] mt-0.5 mb-2.5" style="color:${DD.muted};">Toque para escolher</div>
                     <div class="grid grid-cols-2 gap-2">
                       <button type="button" onclick="ddSetDeliveryPlace('porta')" class="h-[36px] px-2.5 rounded-[12px] text-[12px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition" style="${place !== 'condominio'
-                        ? `background:rgba(255,8,10,0.16);border:1px solid rgba(255,77,84,0.45);color:#ffffff;`
+                        ? `background:#2B2929;border:1px solid rgba(255,255,255,0.55);color:#ffffff;`
                         : 'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:#B4B2B8;'}">
                         ${ddi('home', 13, 2.2)}Casa
                       </button>
                       <button type="button" onclick="ddSetDeliveryPlace('condominio')" class="h-[36px] px-2.5 rounded-[12px] text-[12px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition" style="${place === 'condominio'
-                        ? `background:rgba(255,8,10,0.16);border:1px solid rgba(255,77,84,0.45);color:#ffffff;`
+                        ? `background:#2B2929;border:1px solid rgba(255,255,255,0.55);color:#ffffff;`
                         : 'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:#B4B2B8;'}">
                         ${ddi('pin', 13, 2.2)}Condomínio
                       </button>
@@ -8941,7 +9078,7 @@
                     <div class="text-[11.5px] mt-2 leading-snug" style="color:#A8A6A6;">
                       ${place === 'condominio'
                         ? 'Entregamos na portaria do condomínio e avisamos assim que chegar.'
-                        : 'Entregamos diretamente na porta da sua casa na janela combinada.'}
+                        : 'Entregamos diretamente na porta da sua casa no horário combinado.'}
                     </div>
                   </div>
 
@@ -9092,35 +9229,6 @@
       renderStudio();
     }
 
-    function ddSaveNewCard() {
-      const d = state.cardDraft || {};
-      const digits = (d.number || '').replace(/\D/g, '');
-      if (digits.length < 4) { showToast('Informe pelo menos os últimos 4 dígitos'); return; }
-      const last4 = digits.slice(-4);
-      const brand = digits.startsWith('4') ? 'Visa' : (digits.startsWith('3') ? 'Elo' : 'Mastercard');
-      const card = {
-        id: 'card-' + Date.now(),
-        label: brand,
-        sub: `•••• ${last4}${d.exp ? ' · ' + d.exp : ''}`,
-        icon: 'card',
-        color: brand === 'Visa' ? '#60A5FA' : '#F79E1B',
-        custom: true
-      };
-      state.customCards = [...(state.customCards || []), card];
-      state.payMethod = card.id;
-      state.cardFormOpen = false;
-      state.cardDraft = { number: '', holder: '', exp: '', cvv: '' };
-      showToast(`${brand} •••• ${last4} salvo como padrão ✓`);
-      renderAppContent();
-    }
-
-    function ddRemoveCustomCard(id) {
-      state.customCards = (state.customCards || []).filter(c => c.id !== id);
-      if (state.payMethod === id) state.payMethod = 'pix';
-      showToast('Cartão removido');
-      renderAppContent();
-    }
-
     function ddApplyCouponFromProfile(rawCode) {
       const code = (rawCode || state.profileCouponDraft || '').trim().toUpperCase();
       if (!code) { showToast('Digite um código de cupom'); return; }
@@ -9189,10 +9297,10 @@
 
           <div class="px-5">
             <button type="button" onclick="ddOpenSetup('perfil')" aria-label="Trocar avatar" class="relative block mx-auto mt-1 w-[104px] h-[104px] cursor-pointer active:scale-95 transition">
-              <span class="block w-full h-full rounded-full overflow-hidden" style="border:3px solid #fff;">${ddAvatar(42)}</span>
+              <span class="block w-full h-full rounded-full overflow-hidden" style="border:3px solid #3A3838;">${ddAvatar(42)}</span>
               <span class="absolute right-0 bottom-0.5 w-[32px] h-[32px] rounded-full flex items-center justify-center text-white" style="background:${DD.red};border:3px solid ${DD.bg};">${ddi('camera', 14, 2)}</span>
             </button>
-            <h1 class="dd-script text-[24px] text-white text-center mt-2.5 truncate">${ddcEsc(state.userName)}</h1>
+            <h1 class="text-[21px] font-semibold tracking-[-0.01em] text-white text-center mt-2.5 truncate">${ddcEsc(state.userName)}</h1>
             <div class="text-[12px] text-center mt-1 truncate" style="color:${DD.muted};">${ddcEsc(state.userEmail)}</div>
 
             ${missing ? `
@@ -9236,13 +9344,13 @@
       return `
         <div class="min-h-full pb-12 anim-enter">
           ${ddTopBar('Gostei', "ddGo('perfil')", liked.length
-            ? `<span class="h-[30px] px-3 rounded-full inline-flex items-center text-[11.5px] font-semibold tabular-nums" style="background:rgba(255,8,10,0.16); border:1px solid rgba(255,77,84,0.34); color:${DD.red2};">${liked.length} ${liked.length === 1 ? 'item' : 'itens'}</span>`
+            ? `<span class="h-[30px] px-3 rounded-full inline-flex items-center text-[11.5px] font-semibold tabular-nums" style="background:#1E1D1D; border:1px solid #3A3838; color:#CFCFCF;">${liked.length} ${liked.length === 1 ? 'item' : 'itens'}</span>`
             : '<span class="w-[42px]"></span>')}
 
           <div class="px-5 pt-2 space-y-4">
             ${liked.length ? `
               <!-- 1-tap add all favorites bar -->
-              <div class="rounded-[20px] p-3.5 flex items-center justify-between gap-3" style="background:linear-gradient(155deg, rgba(255,8,10,0.12) 0%, rgba(255,255,255,0.035) 100%); border:1px solid rgba(255,77,84,0.32);">
+              <div class="rounded-[20px] p-3.5 flex items-center justify-between gap-3" style="background:${DD.card}; border:1px solid ${DD.line};">
                 <div class="min-w-0">
                   <div class="text-[13.5px] font-semibold text-white">Levar todos os favoritos</div>
                   <div class="text-[11.5px] mt-0.5 tabular-nums" style="color:${DD.muted};">${liked.length} produtos · ${formatBRL(totalLiked)}</div>
@@ -9272,10 +9380,10 @@
                       <div class="min-w-0 flex-1">
                         <div class="text-[14.5px] font-medium text-white truncate">${p.name}</div>
                         <div class="text-[11.5px] truncate mt-0.5" style="color:${DD.muted};">${ddSaleText(p)}</div>
-                        <div class="text-[13.5px] font-semibold tabular-nums mt-1" style="color:${DD.red2};">${ddPriceHtml(p)}</div>
+                        <div class="text-[13.5px] font-semibold tabular-nums mt-1" style="color:#FFFFFF;">${ddPriceHtml(p)}</div>
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="event.stopPropagation(); toggleProdFavorite('${p.id}')" aria-label="Remover de Gostei" class="w-[34px] h-[34px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition" style="background:rgba(255,8,10,0.12); border:1px solid rgba(255,77,84,0.28); color:${DD.red};">
+                        <button type="button" onclick="event.stopPropagation(); toggleProdFavorite('${p.id}')" aria-label="Remover de Gostei" class="w-[34px] h-[34px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition" style="background:#2B2929; border:1px solid #3A3838; color:${DD.red};">
                           ${ddi('heart', 16, 2, DD.red, DD.red)}
                         </button>
                         ${ctrl}
@@ -9369,9 +9477,9 @@
           <div class="px-5 pt-2 space-y-5">
             <!-- Liquid Glass Code Entry -->
             <div class="rounded-[22px] p-3 flex items-center gap-2" style="background:linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.025) 100%); border:1px solid rgba(255,255,255,0.11);">
-              <span class="pl-2" style="color:${DD.red2};">${ddi('tag', 18, 2)}</span>
-              <input type="text" value="${String(state.profileCouponDraft || '').replace(/"/g, '&quot;')}" oninput="state.profileCouponDraft=this.value.toUpperCase()" onkeydown="if(event.key==='Enter') ddApplyCouponFromProfile()" placeholder="Digite um cupom (ex: FRUVI10)" class="flex-1 min-w-0 bg-transparent text-[13.5px] font-medium text-white uppercase placeholder-zinc-500 outline-none" />
-              <button type="button" onclick="ddApplyCouponFromProfile()" class="dd-prod-cta shrink-0" style="height:38px; padding:0 16px; font-size:12.5px;">Aplicar</button>
+              <span class="pl-2" style="color:#9C9A9A;">${ddi('tag', 18, 2)}</span>
+              <input type="text" value="${String(state.profileCouponDraft || '').replace(/"/g, '&quot;')}" oninput="state.profileCouponDraft=this.value.toUpperCase()" onkeydown="if(event.key==='Enter') ddApplyCouponFromProfile()" placeholder="Digite seu cupom" class="dd-coupon-input flex-1 min-w-0 bg-transparent text-[13.5px] font-medium text-white uppercase placeholder-zinc-500 outline-none" />
+              <button type="button" onclick="ddApplyCouponFromProfile()" class="dd-prod-cta shrink-0" style="height:38px; padding:0 16px; font-size:12.5px; box-shadow:none;">Aplicar</button>
             </div>
 
             ${state.appliedCoupon ? `
@@ -9464,10 +9572,9 @@
 
     function renderPagamentosScreen() {
       const methods = ddAllPayments();
-      const d = state.cardDraft || { number: '', holder: '', exp: '', cvv: '' };
       return `
         <div class="min-h-full pb-12 anim-enter">
-          ${ddTopBar('Formas de pagamento', "ddGo('perfil')", `<button type="button" onclick="state.cardFormOpen=!state.cardFormOpen; renderAppContent();" class="h-[34px] px-3 rounded-full text-[12px] font-medium text-white cursor-pointer active:scale-95 transition" style="background:rgba(255,8,10,0.18); border:1px solid rgba(255,77,84,0.38);">${state.cardFormOpen ? 'Fechar' : '+ Cartão'}</button>`)}
+          ${ddTopBar('Formas de pagamento', "ddGo('perfil')", '<span class="w-[42px]"></span>')}
 
           <div class="px-5 pt-2 space-y-4">
             <div class="space-y-2.5">
@@ -9486,31 +9593,12 @@
                       </div>
                       <div class="text-[12px] mt-0.5" style="color:${DD.muted};">${pm.sub}</div>
                     </div>
-                    ${pm.custom
-                      ? `<button type="button" onclick="event.stopPropagation(); ddRemoveCustomCard('${pm.id}')" aria-label="Remover cartão" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer" style="background:rgba(255,255,255,0.06);">×</button>`
-                      : `<span class="w-[20px] h-[20px] rounded-full flex items-center justify-center shrink-0" style="border:1.5px solid ${on ? DD.red : '#5E5C5C'};">${on ? `<span class="w-[10px] h-[10px] rounded-full" style="background:${DD.red};"></span>` : ''}</span>`}
+                    <span class="w-[20px] h-[20px] rounded-full flex items-center justify-center shrink-0" style="border:1.5px solid ${on ? DD.red : '#5E5C5C'};">${on ? `<span class="w-[10px] h-[10px] rounded-full" style="background:${DD.red};"></span>` : ''}</span>
                   </div>`;
               }).join('')}
             </div>
 
-            ${state.cardFormOpen ? `
-              <!-- Add New Card Form -->
-              <div class="rounded-[22px] p-4 space-y-3.5" style="background:linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.12);">
-                <div class="text-[14px] font-semibold text-white">Novo cartão de crédito</div>
-                <input type="text" value="${String(d.number || '').replace(/"/g, '&quot;')}" oninput="state.cardDraft.number=this.value" placeholder="Número do cartão (ex: 5412 •••• 8891)" class="w-full py-2 bg-transparent text-[14px] text-white placeholder-zinc-500 outline-none tabular-nums" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
-                <input type="text" value="${String(d.holder || '').replace(/"/g, '&quot;')}" oninput="state.cardDraft.holder=this.value" placeholder="Nome impresso no cartão" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
-                <div class="grid grid-cols-2 gap-3">
-                  <input type="text" value="${String(d.exp || '').replace(/"/g, '&quot;')}" oninput="state.cardDraft.exp=this.value" placeholder="Validade (MM/AA)" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none tabular-nums" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
-                  <input type="password" value="${String(d.cvv || '').replace(/"/g, '&quot;')}" oninput="state.cardDraft.cvv=this.value" placeholder="CVV" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none tabular-nums" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
-                </div>
-                <button type="button" onclick="ddSaveNewCard()" class="dd-prod-cta w-full" style="height:44px;">Salvar cartão</button>
-              </div>
-            ` : `
-              <button type="button" onclick="state.cardFormOpen=true; renderAppContent();" class="w-full h-[46px] rounded-full flex items-center justify-center gap-2 text-[13.5px] font-medium cursor-pointer active:scale-[0.98] transition" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); color:#ffffff;">
-                ${ddi('plus', 16, 2.2)}
-                <span>Adicionar cartão de crédito</span>
-              </button>
-            `}
+            <p class="text-[12px] leading-snug text-center px-4" style="color:${DD.muted};">Os dados do cartão vão direto para o Mercado Pago. A Fruvi não vê nem guarda.</p>
           </div>
         </div>`;
     }
@@ -9801,16 +9889,34 @@
     function observeHomeReveals() {}
     function renderMomentScreen() { return renderListaScreen(); }
 
-    function runEntryExperience() {
+    // Abertura (splash + entrada) só na primeira visita. Depois de entrar, o F5 volta para a tela em que a pessoa estava.
+    const DD_ENTERED_KEY = 'fruvi_entered_v1';
+    const DD_ENTRY_TABS = ['onboarding', 'login'];
+    function ddMarkEntered(tab) {
+      try { if (tab && !DD_ENTRY_TABS.includes(tab)) localStorage.setItem(DD_ENTERED_KEY, '1'); } catch {}
+    }
+    function ddHasEntered() { try { return localStorage.getItem(DD_ENTERED_KEY) === '1'; } catch { return false; } }
+    function runEntryExperience(onLoad) {
       const splash = document.getElementById('fruviSplash');
       if (!splash) return;
-      state.tab = 'onboarding';
+      const logged = ddHasSavedLogin();
+      if (onLoad && (logged || ddHasEntered())) {
+        splash.classList.add('splash-out', 'hidden');
+        state.tab = 'home'; // a sessão salva (restoreLocalSession) troca pela última tela
+        renderAppOnly();
+        return;
+      }
+      state.tab = logged ? 'home' : 'onboarding';
       renderAppOnly();
       splash.classList.remove('splash-out', 'hidden');
       setTimeout(() => {
         splash.classList.add('splash-out');
         setTimeout(() => splash.classList.add('hidden'), 440);
-      }, 3000);
+      }, logged ? 1100 : 3000);
+    }
+    function ddHasSavedLogin() {
+      if (window.FRUVI_PAINEL) return false;
+      try { return !!localStorage.getItem('fruvi_jwt'); } catch { return false; }
     }
 
     // ---------- barra inferior (4 abas, ativa = bolinha vermelha + nome) ----------
@@ -10376,7 +10482,7 @@
                     <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
                       ${PHOTO_GALLERY.slice(0, 18).map(g => `
                         <button type="button" onclick="state.osFormCamp.imgKey='${g.key}'; renderOsDrawer();" class="p-1 rounded-[12px] cursor-pointer ${c.imgKey === g.key ? 'ring-2 ring-[#FF3B45] bg-[#FF080A]/20' : 'bg-white/5'}">
-                          <img src="${g.src}" alt="${g.label}" class="w-full h-11 rounded-[8px] object-cover" />
+                          <img src="${g.src}" alt="${g.label}" class="w-full aspect-square rounded-[8px] ${g.group === 'momentos' ? 'object-contain bg-[#1E1D1D]' : 'object-cover'}" />
                         </button>
                       `).join('')}
                     </div>
@@ -10436,7 +10542,7 @@
                     <div class="text-[12px] text-zinc-400 mt-0.5">${ord.place || 'Casa · Na porta'}</div>
                   </div>
                   <div>
-                    <div class="text-[10.5px] uppercase tracking-[0.1em] text-zinc-500">Janela agendada</div>
+                    <div class="text-[10.5px] uppercase tracking-[0.1em] text-zinc-500">Horário agendado</div>
                     <div class="text-[13px] font-semibold text-white mt-0.5">${ord.window || ddGetOrderWindow(ord).full}</div>
                     <div class="mt-1">
                       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium" style="${ord.timeConfirmed ? 'background:rgba(74,222,128,0.12); color:#4ADE80; border:1px solid rgba(74,222,128,0.24);' : 'background:rgba(255,255,255,0.06); color:#A1A1AA; border:1px solid rgba(255,255,255,0.10);'}">
@@ -10583,7 +10689,7 @@
                     <span class="text-zinc-200 truncate">${ord.place || 'Casa · Na porta'}</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-zinc-400">Janela</span>
+                    <span class="text-zinc-400">Horário</span>
                     <span class="text-zinc-200 truncate">${ord.window || ddGetOrderWindow(ord).full}</span>
                   </div>
                   <div class="pt-2 border-t border-white/[0.08] flex items-center justify-between gap-2">
@@ -11151,8 +11257,8 @@
                   const sel = m.id === curM.id;
                   return `
                     <button onclick="state.osSelectedMomentId='${m.id}'; renderDashboard();" class="group text-left cursor-pointer min-w-0">
-                      <div class="relative aspect-[4/5] rounded-[18px] overflow-hidden transition ${sel ? 'ring-2 ring-emerald-400' : 'ring-1 ring-white/10 opacity-75 group-hover:opacity-100'}">
-                        <img src="${getPhotoSrc(m.imgKey)}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover object-top" />
+                      <div class="relative aspect-[3/4] rounded-[18px] overflow-hidden bg-[#1E1D1D] transition ${sel ? 'ring-2 ring-emerald-400' : 'ring-1 ring-white/10 opacity-75 group-hover:opacity-100'}">
+                        <img src="${getPhotoSrc(m.imgKey)}" alt="${m.title}" class="absolute inset-0 w-full h-full object-contain" />
                       </div>
                       <div class="mt-2 px-0.5 text-[13px] truncate ${sel ? 'text-white font-semibold' : 'text-zinc-400'}">${m.title}</div>
                     </button>`;
@@ -11162,15 +11268,15 @@
               <div class="os-glass rounded-[22px] p-5">
                 <div class="grid grid-cols-1 @3xl:grid-cols-12 gap-6">
                   <div class="@3xl:col-span-5 space-y-3">
-                    <div class="relative aspect-[4/3] rounded-[18px] overflow-hidden ring-1 ring-white/10">
-                      <img src="${getPhotoSrc(curM.imgKey)}" alt="${curM.title}" class="absolute inset-0 w-full h-full object-cover object-[center_35%]" />
+                    <div class="relative w-full max-w-[240px] aspect-[3/4] rounded-[18px] overflow-hidden bg-[#1E1D1D] ring-1 ring-white/10">
+                      <img src="${getPhotoSrc(curM.imgKey)}" alt="${curM.title}" class="absolute inset-0 w-full h-full object-contain" />
                     </div>
                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
                       ${momPhotos.map(g => `
-                        <button onclick="osUpdateDDMoment('${curM.id}', 'imgKey', '${g.key}')" title="${g.label}" class="shrink-0 w-12 h-12 rounded-[10px] overflow-hidden cursor-pointer transition ${g.key === curM.imgKey ? 'ring-2 ring-emerald-400' : 'ring-1 ring-white/10 opacity-70 hover:opacity-100'}">
-                          <img src="${g.src}" alt="${g.label}" class="w-full h-full object-cover object-top" />
+                        <button onclick="osUpdateDDMoment('${curM.id}', 'imgKey', '${g.key}')" title="${g.label}" class="shrink-0 w-12 h-16 rounded-[10px] overflow-hidden bg-[#1E1D1D] cursor-pointer transition ${g.key === curM.imgKey ? 'ring-2 ring-emerald-400' : 'ring-1 ring-white/10 opacity-70 hover:opacity-100'}">
+                          <img src="${g.src}" alt="${g.label}" class="w-full h-full object-contain" />
                         </button>`).join('')}
-                      <label class="shrink-0 w-12 h-12 rounded-[10px] border border-dashed border-white/20 text-zinc-400 hover:text-white flex items-center justify-center text-lg cursor-pointer transition" title="Subir foto">+
+                      <label class="shrink-0 w-12 h-16 rounded-[10px] border border-dashed border-white/20 text-zinc-400 hover:text-white flex items-center justify-center text-lg cursor-pointer transition" title="Subir foto">+
                         <input type="file" accept="image/*" onchange="osUploadPhotoFor(this, 'moment', '${curM.id}')" class="hidden" />
                       </label>
                     </div>
@@ -12079,7 +12185,7 @@
               ${filtered.map(g => `
                 <figure class="group min-w-0">
                   <div class="relative aspect-square rounded-[18px] overflow-hidden ${ddTileBg(g.src)} ring-1 ring-white/8">
-                    <img src="${g.src}" alt="${g.label}" class="absolute inset-0 w-full h-full object-cover ${g.group === 'momentos' ? 'object-top' : 'object-center'} transition-transform duration-500 group-hover:scale-[1.04]" />
+                    <img src="${g.src}" alt="${g.label}" class="absolute inset-0 w-full h-full ${g.group === 'momentos' ? 'object-contain bg-[#1E1D1D]' : 'object-cover object-center'} transition-transform duration-500 group-hover:scale-[1.04]" />
                     <div class="absolute inset-x-2 bottom-2 grid grid-cols-2 gap-1.5 opacity-0 group-hover:opacity-100 transition">
                       <button onclick="osOpenCampDrawer(null, '${g.key}')" class="h-[28px] rounded-full text-xs font-semibold bg-black/85 border border-white/15 text-white hover:bg-emerald-500 cursor-pointer transition">Campanha</button>
                       <button onclick="osOpenProdDrawer(null, '${g.key}')" class="h-[28px] rounded-full text-xs font-semibold bg-black/85 border border-white/15 text-white hover:bg-white hover:text-zinc-950 cursor-pointer transition">Produto</button>
@@ -12582,7 +12688,7 @@
     fitPhoneToViewport();
     setInterval(tickTimers, 1000);
     resetHeroAutoplay();
-    runEntryExperience();
+    runEntryExperience(true);
     setTimeout(osPlayEntryGlassSheen, 240);
 
     // =========================================================================
@@ -12834,6 +12940,12 @@
             else localStorage.removeItem(key);
           } catch {}
         },
+        tokenAgeHours() {
+          try {
+            const body = JSON.parse(atob(api.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            return (Date.now() / 1000 - Number(body.iat)) / 3600;
+          } catch { return 0; }
+        },
         async req(path, opts = {}) {
           try {
             const method = (opts.method || 'GET').toUpperCase();
@@ -12983,6 +13095,13 @@
           data.conversations = fvSafe(data.conversations);
           state.viewer = data.viewer || '';
           fvGateSync();
+          if (!window.FRUVI_PAINEL && api.token && data.viewer === 'anonymous') {
+            ddLogout();
+            showToast('Sua entrada venceu. Entre de novo.');
+          } else if (!window.FRUVI_PAINEL && data.viewer === 'customer' && api.tokenAgeHours() > 24) {
+            const renewed = await api.req('/api/auth/renew', { method: 'POST' });
+            if (renewed && renewed.token) api.setToken(renewed.token);
+          }
           const firstConnect = !api.connected;
           api.connected = true;
 
@@ -12998,6 +13117,12 @@
               expires: c.expires || 'Tempo limitado',
               active: c.active !== false
             }));
+          }
+
+          // servidor sem nenhuma promoção para esta pessoa: não mostrar desconto que ele não vai dar
+          if (Array.isArray(data.campaigns) && !data.campaigns.length) {
+            state.campaigns = state.campaigns.map(c => ({ ...c, discountPct: 0, productIds: [] }));
+            if (typeof osSyncAllCartPromoPrices === 'function') osSyncAllCartPromoPrices();
           }
 
           if (Array.isArray(data.campaigns) && data.campaigns.length) {
@@ -13062,20 +13187,6 @@
             if (defAddr) {
               state.activeAddrId = defAddr.id;
               state.appConfig.address = defAddr.street;
-            }
-          }
-
-          if (Array.isArray(data.payments) && data.payments.length) {
-            const cards = data.payments.filter(p => p.kind === 'card');
-            if (cards.length) {
-              state.customCards = cards.map(c => ({
-                id: c.id,
-                label: c.label,
-                sub: c.subtitle || '',
-                icon: 'card',
-                color: c.label.toLowerCase().includes('visa') ? '#60A5FA' : '#F79E1B',
-                custom: true
-              }));
             }
           }
 
@@ -13299,8 +13410,15 @@
           if (typeof s.osTab === 'string') state.osTab = s.osTab;
           if (typeof s.osOrdersSubTab === 'string') state.osOrdersSubTab = s.osOrdersSubTab;
           if (typeof s.osView === 'string') state.osView = s.osView;
+          const logged = ddHasSavedLogin();
           const safeTabs = ['home', 'busca', 'cestas', 'sacola', 'rastreio', 'perfil', 'cupons', 'lista'];
-          if (typeof s.tab === 'string' && safeTabs.includes(s.tab)) state.tab = s.tab;
+          if (logged) safeTabs.push('checkout', 'product', 'pedidos', 'gostei', 'dados', 'enderecos', 'pagamentos', 'momentos', 'notificacoes');
+          let tab = s.tab === 'cesta' ? 'cestas' : s.tab;
+          if (tab === 'product') {
+            if (s.sheetProdId && getProd(s.sheetProdId)) state.sheetProdId = s.sheetProdId; else tab = 'home';
+          }
+          if (tab === 'checkout' && !(state.cart || []).length) tab = s.focusedOrderId ? 'rastreio' : 'home';
+          if (typeof tab === 'string' && safeTabs.includes(tab)) state.tab = tab;
           if (s.listFilter && typeof s.listFilter === 'object') state.listFilter = s.listFilter;
           if (typeof s.focusedOrderId === 'string') state.focusedOrderId = s.focusedOrderId;
           if (typeof osSyncAllCartPromoPrices === 'function') osSyncAllCartPromoPrices();
@@ -13322,6 +13440,7 @@
                 osOrdersSubTab: state.osOrdersSubTab || 'separacao',
                 osView: state.osView || 'split',
                 tab: state.tab || 'home',
+                sheetProdId: state.sheetProdId || null,
                 listFilter: state.listFilter || null,
                 focusedOrderId: state.order?.id || state.focusedOrderId || null
               }));
@@ -13332,6 +13451,8 @@
       restoreLocalSession();
       if (!window.FRUVI_PAINEL) state.osView = 'app';
       setOsView(state.osView);
+      // F5: quem já entrou volta direto para a última tela salva
+      if (!window.FRUVI_PAINEL && typeof ddHasEntered === 'function' && ddHasEntered() && typeof renderAppOnly === 'function') renderAppOnly();
 
       window.FruviApi = api;
       api.bootstrap(false);
@@ -13455,10 +13576,190 @@
       let ddPayTimer = null, ddPayTick = null;
       function ddClosePayment() {
         clearInterval(ddPayTimer); clearInterval(ddPayTick); ddPayTimer = ddPayTick = null;
+        ddkUnmount();
         document.getElementById('ddPayOverlay')?.remove();
       }
+      // ---------- Cartão dentro do app (campos seguros do Mercado Pago) ----------
+      // Número, validade e CVV são caixas do próprio Mercado Pago: a Fruvi recebe só um código.
+      let ddkFields = [];
+      function ddkUnmount() { ddkFields.forEach(f => { try { f.unmount(); } catch {} }); ddkFields = []; }
+      function ddkLoadSdk() {
+        if (window.MercadoPago) return Promise.resolve(true);
+        return new Promise(done => {
+          const sc = document.createElement('script');
+          sc.src = 'https://sdk.mercadopago.com/js/v2';
+          sc.onload = () => done(!!window.MercadoPago);
+          sc.onerror = () => { sc.remove(); done(false); };
+          setTimeout(() => done(!!window.MercadoPago), 8000);
+          document.head.appendChild(sc);
+        });
+      }
+      const ddkLock = (s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+      const ddkSvg = (paths, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths.map(d => `<path class="ddk-traco" pathLength="100" d="${d}"/>`).join('')}</svg>`;
+      const ddkSleep = ms => new Promise(r => setTimeout(r, ms));
+      async function ddShowCard(orderId, key) {
+        ddClosePayment();
+        const host = document.getElementById('appContent')?.parentElement;
+        if (!host) return;
+        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        const ov = document.createElement('div');
+        ov.id = 'ddPayOverlay';
+        ov.className = 'ddk';
+        ov.innerHTML = '<div class="ddk-espera on"><p>Abrindo o pagamento seguro...</p></div>';
+        host.appendChild(ov);
+        const info = await api.req(`/api/orders/${encodeURIComponent(orderId)}/payment`);
+        if (!ov.isConnected) return;
+        if (info && info.status === 'paid') { ddPaymentDone(orderId); return; }
+        const total = formatBRL((info && info.amount) || state.order?.total);
+        const field = (id, label, extra = '', lock = false) => `<div class="ddk-campo ${extra}" data-k="${id}"><span>${label}</span>${id === 'nome' || id === 'cpf'
+          ? `<input id="ddk-${id}" autocomplete="off" ${id === 'cpf' ? 'inputmode="numeric" placeholder="000.000.000-00" maxlength="14"' : 'placeholder="Como está no cartão" maxlength="40"'}>`
+          : `<div class="ddk-mp" id="ddk-${id}"></div>`}${lock ? `<i class="ddk-cad">${ddkLock(17)}</i>` : ''}<i class="ddk-ok">✓</i></div>`;
+        ov.innerHTML = `
+          <div class="ddk-form">
+            <div class="ddk-topo"><button type="button" class="ddk-volta" aria-label="Voltar">‹</button><span class="ddk-pilula"><i></i>Pagamento protegido</span><span style="width:38px"></span></div>
+            <div class="ddk-total"><small>Total à vista</small><b>${total}</b></div>
+            <div class="ddk-palco"><div class="ddk-cartao">
+              <div class="ddk-face"><div class="ddk-marca">Fruvi</div><div class="ddk-bandeira"></div><div class="ddk-chip"></div><div class="ddk-num">•••• •••• •••• ••••</div>
+                <div class="ddk-baixo"><div><small>TITULAR</small><span class="ddk-vnome">SEU NOME</span></div><div><small>VALIDADE</small><span class="ddk-vval">••/••</span></div></div></div>
+              <div class="ddk-face ddk-verso"><div class="ddk-tarja"></div><div class="ddk-assina">•••</div><p>Código protegido: a Fruvi nunca vê.</p></div>
+            </div></div>
+            <div class="ddk-grade">${field('num', 'Número do cartão', '', true)}${field('exp', 'Validade', 'meio', true)}${field('cvv', 'CVV', 'meio', true)}${field('nome', 'Nome no cartão')}${field('cpf', 'CPF do titular')}</div>
+            <div class="ddk-erro" role="alert"></div>
+            <button type="button" class="ddk-pagar"><b class="ddk-enche"></b><span>${ddkLock(18)}Pagar ${total}</span></button>
+            <div class="ddk-rodape">Processado pelo <b>Mercado Pago</b></div>
+          </div>
+          <div class="ddk-espera"></div>`;
+        const q = sel => ov.querySelector(sel);
+        const wrapOf = k => q(`[data-k="${k}"]`);
+        const ready = { num: false, exp: false, cvv: false, nome: false, cpf: false };
+        let brand = '';
+        const mark = (k, ok) => {
+          ready[k] = ok;
+          wrapOf(k).classList.toggle('feito', ok);
+          const n = Object.values(ready).filter(Boolean).length;
+          q('.ddk-enche').style.width = `${n * 20}%`;
+          q('.ddk-pagar').classList.toggle('pronto', n === 5);
+          if (k === 'num') q('.ddk-num').classList.toggle('cheio', ok);
+          if (k === 'exp') q('.ddk-vval').textContent = ok ? '✓' : '••/••';
+        };
+        const shake = el => { el.classList.add('treme'); setTimeout(() => el.classList.remove('treme'), 500); };
+        const fail = text => { q('.ddk-erro').textContent = text; };
+        q('.ddk-volta').onclick = ddClosePayment;
+        const nome = q('#ddk-nome'), cpf = q('#ddk-cpf');
+        nome.oninput = () => { q('.ddk-vnome').textContent = nome.value || 'SEU NOME'; mark('nome', nome.value.trim().length >= 3); };
+        cpf.oninput = () => {
+          const d = cpf.value.replace(/\D/g, '').slice(0, 11);
+          cpf.value = d.replace(/(\d{3})(?=\d)/, '$1.').replace(/(\d{3})(?=\d)/, '$1.').replace(/(\d{3})(?=\d{1,2}$)/, '$1-');
+          mark('cpf', d.length === 11);
+        };
+        if (state.userCpf) { cpf.value = state.userCpf; cpf.oninput(); }
+
+        let mp;
+        try {
+          mp = new window.MercadoPago(key, { locale: 'pt-BR' });
+          const style = { color: '#ffffff', fontSize: '15px', placeholderColor: '#6F6D72' };
+          const make = (type, k, placeholder) => {
+            const f = mp.fields.create(type, { placeholder, style }).mount(`ddk-${k}`);
+            f.on('validityChange', e => mark(k, !(e && e.errorMessages && e.errorMessages.length)));
+            f.on('focus', () => { wrapOf(k).classList.add('foco'); if (k === 'cvv') q('.ddk-cartao').classList.add('virado'); });
+            f.on('blur', () => { wrapOf(k).classList.remove('foco'); if (k === 'cvv') q('.ddk-cartao').classList.remove('virado'); });
+            ddkFields.push(f);
+            return f;
+          };
+          const num = make('cardNumber', 'num', '0000 0000 0000 0000');
+          make('expirationDate', 'exp', 'MM/AA');
+          make('securityCode', 'cvv', '123');
+          let lastBin = '';
+          num.on('binChange', async e => {
+            const bin = String((e && e.bin) || '');
+            if (bin === lastBin) return;
+            lastBin = bin; brand = '';
+            q('.ddk-num').textContent = (bin + '••••••••••••••••').slice(0, 16).replace(/(.{4})(?=.)/g, '$1 ');
+            q('.ddk-bandeira').innerHTML = '';
+            fail('');
+            if (bin.length < 6) return;
+            try {
+              const res = await mp.getPaymentMethods({ bin });
+              if (lastBin !== bin || !ov.isConnected) return;
+              const list = (res && res.results) || [];
+              const credit = list.find(m => m.payment_type_id === 'credit_card');
+              if (!credit) { if (list.length) fail('Use um cartão de crédito.'); return; }
+              brand = credit.id;
+              q('.ddk-bandeira').innerHTML = brand === 'master' ? '<u></u><u></u>' : brand === 'visa' ? 'VISA' : String(credit.name || '').replace(/[<>&]/g, '').slice(0, 12);
+            } catch { /* sem bandeira: o envio avisa */ }
+          });
+        } catch { fail('Não consegui abrir o cartão agora. Tente o Pix.'); }
+
+        const result = (ok, title, text, extra, actions) => {
+          const box = q('.ddk-espera');
+          box.innerHTML = `<div class="ddk-meio"><div class="ddk-selo ${ok ? 'verde' : 'verm'}">${ok
+            ? ddkSvg(['M12 3l8 3v5.5c0 4.8-3.3 8.2-8 9.5-4.7-1.3-8-4.7-8-9.5V6z', 'M8.5 12.2l2.4 2.4 4.6-4.8'], 66)
+            : ddkSvg(['M7 7l10 10', 'M17 7L7 17'], 60)}</div><h1>${title}</h1><p>${text}</p>${extra}</div><div class="ddk-acoes">${actions.map((a, i) => `<button type="button" data-a="${i}" class="${i ? 'sec' : ''}">${a[0]}</button>`).join('')}</div>`;
+          box.querySelectorAll('[data-a]').forEach(b => { b.onclick = actions[Number(b.dataset.a)][1]; });
+        };
+        const payPix = () => {
+          if (state.payOrder?.id === orderId) state.payOrder.method = 'pix';
+          if (state.order?.id === orderId) state.order.paymentMethod = 'pix';
+          ddShowPayment(orderId, 'pix');
+        };
+        const goTrack = () => { ddPaymentDone(orderId); ddGo('rastreio'); };
+        let busy = false;
+        q('.ddk-pagar').onclick = async () => {
+          if (busy) return;
+          const missing = Object.keys(ready).find(k => !ready[k]);
+          if (missing) { shake(wrapOf(missing)); fail('Falta preencher o campo marcado.'); return; }
+          if (!brand) { shake(wrapOf('num')); fail('Confira o número do cartão (somente crédito).'); return; }
+          busy = true; fail('');
+          document.activeElement?.blur();
+          const box = q('.ddk-espera');
+          box.innerHTML = `<div class="ddk-meio"><div class="ddk-roda"><i></i>${ddkLock(48)}</div><h1>Confirmando com segurança</h1><p>Não feche esta tela.</p>
+            <div class="ddk-passos"><div><i></i>Protegendo seus dados</div><div><i></i>Enviando ao Mercado Pago</div><div><i></i>Confirmando com o seu banco</div></div></div>`;
+          box.classList.add('on');
+          const steps = [...box.querySelectorAll('.ddk-passos div')];
+          const step = n => steps.forEach((el, i) => { el.className = i < n ? 'ja' : i === n ? 'agora' : ''; el.firstElementChild.textContent = i < n ? '✓' : ''; });
+          const back = text => { busy = false; box.classList.remove('on'); fail(text); };
+          step(0);
+          let token;
+          try {
+            token = await mp.fields.createCardToken({ cardholderName: nome.value.trim(), identificationType: 'CPF', identificationNumber: cpf.value.replace(/\D/g, '') });
+          } catch { back('Confira os dados do cartão.'); return; }
+          if (!ov.isConnected) return;
+          await ddkSleep(450); step(1);
+          const send = api.req(`/api/orders/${encodeURIComponent(orderId)}/card`, { method: 'POST', body: JSON.stringify({ token: token.id, brand }) });
+          await ddkSleep(550); step(2);
+          const r = await send;
+          const why = api.lastError && api.lastError.message;
+          if (!ov.isConnected) return;
+          if (!r || !r.status) { back(why || 'Não consegui pagar agora. Tente de novo.'); return; }
+          await ddkSleep(500); step(3); await ddkSleep(300);
+          const last = String(token.last_four_digits || '').replace(/\D/g, '');
+          if (r.status === 'paid') {
+            clearInterval(ddPayTimer);
+            const when = String((info && info.window) || '').replace(/\d{4}-(\d{2})-(\d{2})/, '$2/$1');
+            result(true, 'Pagamento aprovado', 'Sua feira já está garantida.',
+              `<div class="ddk-recibo"><div>Valor<b>${total}</b></div>${last ? `<div>Cartão<b>final ${last}</b></div>` : ''}${when ? `<div>Entrega<b>${ddcEsc(when)}</b></div>` : ''}</div>`,
+              [['Acompanhar pedido', goTrack]]);
+          } else if (r.status === 'rejected') {
+            result(false, 'O cartão não passou', `${ddcEsc(r.message || '')} <b>Nada foi cobrado</b> e seu pedido continua guardado.`, '',
+              [['Tentar outro cartão', () => ddShowCard(orderId, key)], ['Pagar com Pix', payPix]]);
+          } else {
+            box.innerHTML = `<div class="ddk-meio"><div class="ddk-roda"><i></i>${ddkLock(48)}</div><h1>Pagamento em análise</h1><p>O banco está conferindo. Avisamos assim que confirmar.</p></div><div class="ddk-acoes"><button type="button">Acompanhar pedido</button></div>`;
+            box.querySelector('button').onclick = () => { ddClosePayment(); ddRefreshOrders(); ddGo('rastreio'); };
+            ddPayTimer = setInterval(async () => {
+              const st = await api.req(`/api/orders/${encodeURIComponent(orderId)}/payment`);
+              if (st && st.status === 'paid') goTrack();
+            }, 4000);
+          }
+        };
+      }
+      window.ddShowCard = ddShowCard;
       async function ddShowPayment(orderId, method) {
         ddClosePayment();
+        if (method === 'card') {
+          const cfg = await api.req('/api/payments/config');
+          // sem chave pública ou sem o script deles, o cartão segue pela página do Mercado Pago
+          if (cfg && cfg.cardKey && await ddkLoadSdk()) { ddShowCard(orderId, cfg.cardKey); return; }
+        }
         const host = document.getElementById('appContent')?.parentElement;
         if (!host) return;
         if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
@@ -13481,11 +13782,27 @@
           const qr = pay.pix.qrBase64 ? `<img alt="QR Code Pix" src="data:image/png;base64,${pay.pix.qrBase64}" style="width:190px;height:190px;border-radius:14px;background:#fff;padding:8px;margin:14px auto 0;display:block;" />` : '';
           body().innerHTML = `<div class="text-[18px] font-medium text-white">Pague com Pix</div>
             <div class="mt-1 text-[13px]">Abra o app do seu banco e use o QR Code ou o código copia-e-cola.</div>${qr}
-            <div class="mt-4 px-3 py-2.5 rounded-[14px] text-[11.5px] break-all text-left" style="background:${DD.field};color:#CFCFCF;max-height:76px;overflow:auto;">${esc(pay.pix.copyPaste)}</div>
+            <div id="ddPayCode" class="mt-4 px-3 py-2.5 rounded-[14px] text-[11.5px] break-all text-left" style="background:${DD.field};color:#CFCFCF;max-height:76px;overflow:auto;border:1.5px solid transparent;">${esc(pay.pix.copyPaste)}</div>
             <button id="ddPayCopy" class="mt-3 w-full h-[46px] rounded-full text-white font-medium cursor-pointer" style="background:${DD.red};">Copiar código Pix</button>
             <div class="mt-3 text-[12.5px]"><span id="ddPayState">Aguardando pagamento…</span> · vence em <span id="ddPayLeft">--:--</span></div>
             <button onclick="ddClosePayment()" class="mt-3 text-[13px] cursor-pointer" style="color:${DD.muted};">Pagar depois (o pedido espera 30 min)</button>`;
-          document.getElementById('ddPayCopy').onclick = async () => { try { await navigator.clipboard.writeText(pay.pix.copyPaste); showToast('Código Pix copiado'); } catch { showToast('Copie o código manualmente'); } };
+          // O aviso comum fica atrás desta folha, então o próprio botão confirma a cópia.
+          document.getElementById('ddPayCopy').onclick = async () => {
+            const btn = document.getElementById('ddPayCopy'), code = document.getElementById('ddPayCode');
+            let ok = true;
+            try { await navigator.clipboard.writeText(pay.pix.copyPaste); }
+            catch {
+              // navegador que bloqueia a área de transferência: seleciona o código e tenta do jeito antigo
+              getSelection().selectAllChildren(code);
+              try { ok = document.execCommand('copy'); } catch { ok = false; }
+            }
+            btn.textContent = ok ? '✓ Copiado! Agora cole no app do banco' : 'Segure no código acima para copiar';
+            btn.style.background = ok ? '#15803D' : '#3A3838';
+            code.style.borderColor = ok ? '#4ADE80' : 'transparent';
+            btn.setAttribute('aria-live', 'polite');
+            clearTimeout(btn._volta);
+            btn._volta = setTimeout(() => { btn.textContent = 'Copiar código Pix'; btn.style.background = DD.red; code.style.borderColor = 'transparent'; }, 5000);
+          };
         } else if (pay.checkoutUrl) {
           body().innerHTML = `<div class="text-[18px] font-medium text-white">Pague com cartão</div>
             <div class="mt-1 text-[13px]">Você vai para o ambiente seguro do Mercado Pago. Seus dados do cartão não passam pela Fruvi.</div>
@@ -13576,6 +13893,7 @@
             state.osSelectedOrderId = saved.id;
           }
           await api.loadAvailability();
+          await api.bootstrap(true); // a promoção de primeira compra some assim que o pedido fecha
           renderStudio();
           api.refreshRecommendations();
           if (saved.paymentStatus === 'pending') ddShowPayment(saved.id, saved.paymentMethod);
@@ -13680,15 +13998,6 @@
       wrap('ddSelectUserAddress', ([addrId]) => api.req(`/api/profile/addresses/${encodeURIComponent(addrId)}/default`, { method: 'PATCH' }));
       wrap('ddDeleteUserAddress', ([addrId]) => api.req(`/api/profile/addresses/${encodeURIComponent(addrId)}`, { method: 'DELETE' }));
 
-      wrap('ddSaveNewCard', () => {
-        const card = (state.customCards || []).slice(-1)[0];
-        if (!card) return;
-        api.req('/api/profile/payments', {
-          method: 'POST',
-          body: JSON.stringify({ id: card.id, kind: 'card', label: card.label, subtitle: card.sub || '', isDefault: true })
-        });
-      });
-      wrap('ddRemoveCustomCard', ([id]) => api.req(`/api/profile/payments/${encodeURIComponent(id)}`, { method: 'DELETE' }));
       wrap('ddSetPay', ([id]) => api.req(`/api/profile/payments/${encodeURIComponent(id)}/default`, { method: 'PATCH' }));
 
       // --- Conversas (Chat bidirecional) ---
@@ -13772,6 +14081,7 @@
       wrap('osUpdateGeoRadius', persistGlobalConfigDebounced);
     })();
     ddCheckResetLink();
+    window.addEventListener('hashchange', ddCheckResetLink); // app já aberto quando a pessoa toca no link
   </script>
 </body>
 </html>

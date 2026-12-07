@@ -11,6 +11,9 @@ namespace Fruvi.Api.Payments;
 public static class PaymentEndpoints
 {
     public sealed record PayRequest(string? Method);
+    public sealed record CardRequest(string? Token, string? Brand);
+    // um pagamento por pedido de cada vez (dois toques no botao nao cobram duas vezes)
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> Charging = new();
     public sealed record ManualPaidRequest(string? Reason);
     public sealed record SimulateRequest(string OrderId, string Status, decimal? Amount);
 
@@ -23,7 +26,7 @@ public static class PaymentEndpoints
 
     private static object View(Order o, ProviderPayment? live = null) => new
     {
-        orderId = o.Id, method = o.PaymentMethod, status = o.PaymentStatus, paidAtUtc = AsUtc(o.PaidAtUtc),
+        orderId = o.Id, amount = o.Total, window = o.DeliveryWindow, method = o.PaymentMethod, status = o.PaymentStatus, paidAtUtc = AsUtc(o.PaidAtUtc),
         expiresAtUtc = AsUtc(o.PaymentExpiresAtUtc), stage = (int)o.Stage, rejectReason = o.RejectReason,
         pix = o.PaymentMethod == "pix" && o.PixCopyPaste.Length > 0 ? new { copyPaste = o.PixCopyPaste, qrBase64 = live?.QrBase64 } : null,
         checkoutUrl = o.PaymentMethod == "card" && o.CheckoutUrl.Length > 0 ? o.CheckoutUrl : null
@@ -81,6 +84,68 @@ public static class PaymentEndpoints
                 return Results.Json(new { error = "Não foi possível gerar a cobrança agora. Tente de novo em instantes.", code = "gateway_error" }, statusCode: 502);
             }
             return Results.Ok(View(o, live));
+        }).RequireAuthorization("Customer").RequireRateLimiting("pay");
+
+        // Chave publica (nao e segredo) para o navegador montar os campos seguros do cartao.
+        app.MapGet("/api/payments/config", (IPaymentGateway gw, IConfiguration config) => Results.Ok(new
+        {
+            cardKey = gw.IsConfigured && config["MercadoPago:PublicKey"]?.Trim() is { Length: > 10 } k ? k : null
+        })).RequireAuthorization("Customer");
+
+        // Cartao dentro do app: chega so o codigo gerado pelo Mercado Pago no navegador.
+        app.MapPost("/api/orders/{id}/card", async (string id, HttpContext ctx, CardRequest req, FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, ILoggerFactory lf, CancellationToken ct) =>
+        {
+            var token = req.Token?.Trim() ?? "";
+            var brand = req.Brand?.Trim().ToLowerInvariant() ?? "";
+            if (token.Length is < 8 or > 80 || !token.All(char.IsAsciiLetterOrDigit) || brand.Length is < 2 or > 20 || !brand.All(c => char.IsAsciiLetterLower(c) || c == '_'))
+                return Results.BadRequest(new { error = "Confira os dados do cartão." });
+            var o = await db.Orders.Include(x => x.LineItems).FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (o is null || o.UserId != ctx.GetFruviUserId()) return Results.NotFound();
+            if (o.PaymentStatus == "paid") return Results.Ok(new { status = "paid" });
+            if (o.PaymentStatus != "pending" || o.Stage != OrderStage.Novo)
+                return Results.Conflict(new { error = "Esse pedido não está aguardando pagamento.", code = "not_pending" });
+            if (o.PaymentExpiresAtUtc is { } exp && exp < DateTime.UtcNow)
+                return Results.Conflict(new { error = "O prazo para pagar acabou. Faça um novo pedido.", code = "payment_expired" });
+            if (!gw.IsConfigured) return Results.Json(new { error = "Pagamento online indisponível no momento.", code = "payment_unavailable" }, statusCode: 503);
+            if (o.PaymentMethod == "pix" && o.PaymentProviderId.Length > 0)
+                return Results.Conflict(new { error = "Esse pedido já tem um Pix gerado.", code = "method_locked" });
+            if (o.PaymentMethod == "card" && o.PaymentProviderId.StartsWith("ORD", StringComparison.Ordinal))
+                return Results.Conflict(new { error = "Seu pagamento está em análise. Já avisamos assim que confirmar.", code = "in_review" });
+            if (await db.PaymentLogs.CountAsync(l => l.OrderId == o.Id && l.Event == "card_rejected", ct) >= PaymentRules.MaxCardTries)
+                return Results.Conflict(new { error = "Muitas tentativas neste pedido. Pague com Pix ou faça um novo.", code = "too_many_tries" });
+            if (!Charging.TryAdd(o.Id, 0)) return Results.Conflict(new { error = "Já estamos processando esse pagamento.", code = "busy" });
+
+            var log = lf.CreateLogger("Fruvi.Payments");
+            try
+            {
+                // se uma tentativa anterior passou e a resposta se perdeu, nao cobra de novo
+                var before = await gw.FindApprovedAsync(o.Id, ct);
+                if (before is not null && await PaymentService.ApplyAsync(db, hub, gw, o, before, ct) is "paid" or "already_paid")
+                    return Results.Ok(new { status = "paid" });
+
+                var email = await db.UserProfiles.AsNoTracking().Where(u => u.Id == o.UserId).Select(u => u.Email).FirstAsync(ct);
+                var charge = await gw.CreateCardAsync(o, email, token, brand, ct);
+                o.PaymentMethod = "card";
+                if (charge.Status == "rejected")
+                {
+                    PaymentService.Log(db, o, gw.Name, charge.ProviderId, "card_rejected", o.Total, charge.Detail);
+                    await db.SaveChangesAsync(ct);
+                    return Results.Ok(new { status = "rejected", message = PaymentRules.CardRefusal(charge.Detail) });
+                }
+                o.PaymentProviderId = charge.ProviderId;
+                o.CheckoutUrl = "";
+                PaymentService.Log(db, o, gw.Name, charge.ProviderId, "created", o.Total, "card_app");
+                await db.SaveChangesAsync(ct);
+                if (charge.Status != "approved") return Results.Ok(new { status = "pending" });
+                await PaymentService.ApplyAsync(db, hub, gw, o, new ProviderPayment(charge.ProviderId, "approved", o.Id, o.Total, null, null), ct);
+                return Results.Ok(new { status = "paid" });
+            }
+            catch (Exception ex) when (ex is PaymentGatewayException or HttpRequestException or TaskCanceledException)
+            {
+                log.LogWarning("Cartao do pedido {Order} falhou: {Erro}", o.Id, ex.Message);
+                return Results.Json(new { error = "Não recebemos a resposta do pagamento. Confira o cartão e, em um instante, tente de novo.", code = "gateway_error" }, statusCode: 502);
+            }
+            finally { Charging.TryRemove(o.Id, out _); }
         }).RequireAuthorization("Customer").RequireRateLimiting("pay");
 
         // Situacao do pagamento (o app consulta enquanto o cliente paga). Se o webhook atrasar, confere direto no provedor.

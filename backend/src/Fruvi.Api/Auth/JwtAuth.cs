@@ -38,11 +38,14 @@ public sealed class JwtTokenService(IConfiguration config, IHostEnvironment env)
     private readonly string _issuer = config["Auth:Issuer"] ?? "fruvi-api";
     private readonly string _audience = config["Auth:Audience"] ?? "fruvi-clients";
     private readonly int _lifetimeDays = int.TryParse(config["Auth:TokenLifetimeDays"], out var d) ? Math.Clamp(d, 1, 30) : 7;
+    // Cliente fica 30 dias e o app renova enquanto ele usa; a equipe continua em 7.
+    private readonly int _customerDays = int.TryParse(config["Auth:CustomerLifetimeDays"], out var c) ? Math.Clamp(c, 1, 90) : 30;
 
     public string GenerateToken(UserProfile user, out DateTime expiresAtUtc)
     {
         var now = DateTimeOffset.UtcNow;
-        var exp = now.AddDays(_lifetimeDays);
+        var admin = string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase);
+        var exp = now.AddDays(admin ? _lifetimeDays : _customerDays);
         expiresAtUtc = exp.UtcDateTime;
 
         var header = Base64UrlEncode(Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}"));

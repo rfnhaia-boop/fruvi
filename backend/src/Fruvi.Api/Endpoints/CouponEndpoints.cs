@@ -1,3 +1,4 @@
+using Fruvi.Api.Payments;
 using Fruvi.Algorithms.Models;
 using Fruvi.Algorithms.Services;
 using Fruvi.Api.Auth;
@@ -150,7 +151,8 @@ public static class CouponEndpoints
 
         int? prior = null;
         var uid = ctx.GetFruviUserId();
-        if (uid.Length > 0) prior = await db.Orders.CountAsync(o => o.UserId == uid, ct);
+        if (uid.Length > 0) prior = await FirstPurchase.PriorAsync(db, uid, ct);
+        campaigns = FirstPurchase.For(campaigns, prior ?? 0);
 
         var serverItems = items
             .Where(i => byId.ContainsKey(i.ProductId.Trim()))

@@ -12,6 +12,9 @@ public sealed record CheckoutLink(string ProviderId, string Url);
 /// <summary>Status ja traduzido: approved | pending | rejected | cancelled | refunded.</summary>
 public sealed record ProviderPayment(string ProviderId, string Status, string? ExternalReference, decimal Amount, string? CopyPaste, string? QrBase64);
 
+/// <summary>Resposta da cobranca no cartao: approved | pending | rejected. Detail = motivo do provedor.</summary>
+public sealed record CardCharge(string ProviderId, string Status, string Detail);
+
 public interface IPaymentGateway
 {
     string Name { get; }
@@ -19,6 +22,8 @@ public interface IPaymentGateway
     bool IsConfigured { get; }
     Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct);
     Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct);
+    /// <summary>Cobra o cartao ja transformado em codigo (token) pelo navegador; o numero nunca chega aqui.</summary>
+    Task<CardCharge> CreateCardAsync(Order order, string payerEmail, string cardToken, string brand, CancellationToken ct);
     Task<ProviderPayment?> GetPaymentAsync(string providerId, CancellationToken ct);
     /// <summary>Procura um pagamento aprovado pelo numero do pedido (cartao: nao sabemos o id antes do aviso chegar).</summary>
     Task<ProviderPayment?> FindApprovedAsync(string orderId, CancellationToken ct);
@@ -87,6 +92,52 @@ public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) :
         var id = Text(root, "id");
         if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(copy)) throw new PaymentGatewayException("Mercado Pago nao devolveu o codigo Pix.", 502);
         return new PixCharge(id, copy, qr, expiresAtUtc);
+    }
+
+    public async Task<CardCharge> CreateCardAsync(Order order, string payerEmail, string cardToken, string brand, CancellationToken ct)
+    {
+        var body = new
+        {
+            type = "online",
+            processing_mode = "automatic",
+            external_reference = order.Id,
+            total_amount = Money(order.Total),
+            payer = new { email = _testPayer.Length > 0 ? "test_payer@testuser.com" : payerEmail },
+            transactions = new
+            {
+                payments = new[] { new { amount = Money(order.Total), payment_method = new { id = brand, type = "credit_card", token = cardToken, installments = 1, statement_descriptor = "FRUVI" } } }
+            }
+        };
+        // cada codigo de cartao vale uma cobranca: repetir o mesmo envio nao cobra duas vezes
+        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{order.Id}:{cardToken}")))[..40];
+        try
+        {
+            using var doc = await SendAsync(HttpMethod.Post, "https://api.mercadopago.com/v1/orders", body, $"fruvi-{key}", ct);
+            return ReadCard(doc.RootElement);
+        }
+        // 402 = o banco recusou; o corpo traz a ordem com o motivo
+        catch (PaymentGatewayException ex) when (ex.StatusCode == 402)
+        {
+            return new CardCharge("", "rejected", RefusalReason(ex.Message));
+        }
+    }
+
+    /// <summary>Tira so o motivo da recusa (ex.: "insufficient_amount") da resposta 402; o resto do texto tem datas e confunde.</summary>
+    public static string RefusalReason(string error)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(error ?? "", @"""details""\s*:\s*\[\s*""[^""]*?:\s*([a-z0-9_]+)");
+        return m.Success ? m.Groups[1].Value : "";
+    }
+
+    public static CardCharge ReadCard(JsonElement root)
+    {
+        var id = Text(root, "id") ?? "";
+        var status = Text(root, "status") ?? "";
+        var detail = Text(root, "status_detail") ?? "";
+        if (root.TryGetProperty("transactions", out var t) && t.TryGetProperty("payments", out var list)
+            && list.ValueKind == JsonValueKind.Array && list.GetArrayLength() > 0 && Text(list[0], "status_detail") is { Length: > 0 } d) detail = d;
+        var mapped = status switch { "processed" => "approved", "failed" or "canceled" => "rejected", _ => "pending" };
+        return new CardCharge(id, mapped, detail);
     }
 
     private static (string? copy, string? qr) PixData(JsonElement order)
@@ -212,6 +263,15 @@ public sealed class FakePaymentGateway : IPaymentGateway
         var id = "8" + Random.Shared.NextInt64(100_000_000, 999_999_999);
         lock (_lock) _payments[id] = new ProviderPayment(id, "pending", order.Id, Math.Round(order.Total, 2), null, null);
         return Task.FromResult(new CheckoutLink(id, $"https://fake.checkout.local/{id}"));
+    }
+
+    /// <summary>Teste: codigo que comeca com "recusar" e recusado; o resto aprova.</summary>
+    public Task<CardCharge> CreateCardAsync(Order order, string payerEmail, string cardToken, string brand, CancellationToken ct)
+    {
+        if (cardToken.StartsWith("recusar", StringComparison.Ordinal)) return Task.FromResult(new CardCharge("", "rejected", "insufficient_amount"));
+        var id = "ORDFAKE" + Random.Shared.NextInt64(100_000_000, 999_999_999);
+        lock (_lock) _payments[id] = new ProviderPayment(id, "approved", order.Id, Math.Round(order.Total, 2), null, null);
+        return Task.FromResult(new CardCharge(id, "approved", "accredited"));
     }
 
     public Task<ProviderPayment?> GetPaymentAsync(string providerId, CancellationToken ct)

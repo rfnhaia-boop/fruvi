@@ -58,6 +58,7 @@ public static class FruviDataSeeder
         // Safe schema upgrade for existing PostgreSQL / SQLite volumes (adds Auth columns without wiping data)
         var isPg = db.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
         var hadFirstOrderOnly = await ColumnExistsAsync(db, "Coupons", "FirstOrderOnly", isPg, ct);
+        var hadPromoFirstOnly = await ColumnExistsAsync(db, "Campaigns", "FirstOrderOnly", isPg, ct);
         var hadAllowEarly = await ColumnExistsAsync(db, "Orders", "AllowEarlyDelivery", isPg, ct);
         if (isPg)
         {
@@ -77,6 +78,7 @@ public static class FruviDataSeeder
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "AppConfigSettings" ADD COLUMN IF NOT EXISTS "GoogleClientId" text NULL;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Campaigns" ADD COLUMN IF NOT EXISTS "DiscountPct" numeric NOT NULL DEFAULT 0;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Campaigns" ADD COLUMN IF NOT EXISTS "ProductIdsCsv" text NOT NULL DEFAULT '';""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Campaigns" ADD COLUMN IF NOT EXISTS "FirstOrderOnly" boolean NOT NULL DEFAULT false;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN IF NOT EXISTS "TimeConfirmed" boolean NOT NULL DEFAULT false;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Coupons" ADD COLUMN IF NOT EXISTS "FirstOrderOnly" boolean NOT NULL DEFAULT false;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Conversations" ADD COLUMN IF NOT EXISTS "UserId" text NOT NULL DEFAULT '';""", ct);
@@ -150,6 +152,7 @@ public static class FruviDataSeeder
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "AppConfigSettings" ADD COLUMN "GoogleClientId" TEXT NULL;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Campaigns" ADD COLUMN "DiscountPct" REAL NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Campaigns" ADD COLUMN "ProductIdsCsv" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Campaigns" ADD COLUMN "FirstOrderOnly" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN "TimeConfirmed" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Coupons" ADD COLUMN "FirstOrderOnly" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Conversations" ADD COLUMN "UserId" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
@@ -210,6 +213,13 @@ public static class FruviDataSeeder
         {
             var welcome = await db.Coupons.FirstOrDefaultAsync(c => c.Code == "BEMVINDO15", ct);
             if (welcome is not null) welcome.FirstOrderOnly = true;
+        }
+
+        // Upgrade: coluna nova => a promocao "PRIMEIRA COMPRA" passa a valer so na 1a compra.
+        if (!hadPromoFirstOnly)
+        {
+            var firstBuy = await db.Campaigns.FirstOrDefaultAsync(c => c.Id == "camp-1", ct);
+            if (firstBuy is not null) firstBuy.FirstOrderOnly = true;
         }
 
         if (!await db.AppConfigSettings.AnyAsync(ct))
@@ -310,7 +320,7 @@ public static class FruviDataSeeder
         if (!await db.Campaigns.AnyAsync(ct))
         {
             db.Campaigns.AddRange(
-                new Campaign { Id = "camp-1", Active = true, Eyebrow = "PRIMEIRA COMPRA", Title = "Sua primeira compra com desconto", Subtitle = "15% OFF exclusivo no app Fruvi", Cta = "Ver seleção", Tone = "dark", ImgKey = "campPrimeira", ActionScript = "ddOpenCampaignPromo('camp-1')", DiscountPct = 15m, ProductIdsCsv = "morango-organico,uva-thompson,manga-palmer,banana-prata,abacaxi-perola,maca-gala,laranja-pera,kiwi-verde", SortOrder = 1 },
+                new Campaign { Id = "camp-1", FirstOrderOnly = true, Active = true, Eyebrow = "PRIMEIRA COMPRA", Title = "Sua primeira compra com desconto", Subtitle = "15% OFF exclusivo no app Fruvi", Cta = "Ver seleção", Tone = "dark", ImgKey = "campPrimeira", ActionScript = "ddOpenCampaignPromo('camp-1')", DiscountPct = 15m, ProductIdsCsv = "morango-organico,uva-thompson,manga-palmer,banana-prata,abacaxi-perola,maca-gala,laranja-pera,kiwi-verde", SortOrder = 1 },
                 new Campaign { Id = "camp-2", Active = true, Eyebrow = "CAFÉ DA MANHÃ", Title = "Café da manhã com fruta de verdade", Subtitle = "Mamão, melão, laranja e maçã para o café da semana", Cta = "Montar meu café", Tone = "dark", ImgKey = "campCafe", ActionScript = "ddOpenMoment('cafe')", DiscountPct = 0m, ProductIdsCsv = "", SortOrder = 2 },
                 new Campaign { Id = "camp-3", Active = true, Eyebrow = "FEIRA DA SEMANA", Title = "A feira da semana sem sair de casa", Subtitle = "Frutas, folhas e legumes escolhidos um a um", Cta = "Montar minha feira", Tone = "dark", ImgKey = "campFeira", ActionScript = "ddOpenList('all', null, 'Tudo da feira')", DiscountPct = 0m, ProductIdsCsv = "", SortOrder = 3 },
                 new Campaign { Id = "camp-4", Active = true, Eyebrow = "FRETE GRÁTIS", Title = "Frete grátis acima de R$ 150", Subtitle = "Entrega refrigerada na sua porta", Cta = "Montar minha sacola", Tone = "dark", ImgKey = "campFrete", ActionScript = "ddOpenList('all', null, 'Tudo da feira')", DiscountPct = 0m, ProductIdsCsv = "", SortOrder = 4 }

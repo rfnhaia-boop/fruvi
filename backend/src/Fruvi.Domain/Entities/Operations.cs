@@ -13,6 +13,8 @@ public sealed class Campaign
     public string ActionScript { get; set; } = string.Empty;
     public decimal DiscountPct { get; set; } = 0m;
     public string ProductIdsCsv { get; set; } = string.Empty;
+    /// <summary>Promocao so para quem ainda nao comprou.</summary>
+    public bool FirstOrderOnly { get; set; }
     public int SortOrder { get; set; }
 }
 

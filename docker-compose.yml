@@ -52,6 +52,7 @@ services:
       App__PublicBaseUrl: ${PUBLIC_BASE_URL:-}
       MercadoPago__AccessToken: ${MP_ACCESS_TOKEN:-}
       MercadoPago__WebhookSecret: ${MP_WEBHOOK_SECRET:-}
+      MercadoPago__PublicKey: ${MP_PUBLIC_KEY:-}
       Email__Smtp__Host: ${SMTP_HOST:-}
       Email__Smtp__Port: ${SMTP_PORT:-587}
       Email__Smtp__User: ${SMTP_USER:-}

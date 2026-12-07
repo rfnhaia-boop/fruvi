@@ -81,6 +81,20 @@ public class CustomerEmailTests
     }
 
     [Fact]
+    public async Task Pedido_em_dinheiro_recebe_o_email_na_hora_e_nao_diz_que_foi_pago()
+    {
+        var (worker, mail, db, conn) = Setup(); using var _ = conn;
+        var cash = Paid("FRV-D"); cash.PaymentStatus = "none"; cash.PaidAtUtc = null; cash.AcceptedAtUtc = null; cash.CreatedAtUtc = DateTime.UtcNow;
+        db.Orders.Add(cash); await db.SaveChangesAsync();
+
+        Assert.Equal(1, await worker.SendPendingAsync(default));
+        Assert.Contains(">Recebido<", mail.Sent[0].Html);
+        Assert.DoesNotContain(">Pago<", mail.Sent[0].Html);
+        cash.AcceptedAtUtc = DateTime.UtcNow; await db.SaveChangesAsync();
+        Assert.Equal(0, await worker.SendPendingAsync(default)); // aceitar nao repete o e-mail
+    }
+
+    [Fact]
     public async Task Pedido_nao_pago_ou_antigo_nao_gera_email()
     {
         var (worker, mail, db, conn) = Setup(); using var _ = conn;

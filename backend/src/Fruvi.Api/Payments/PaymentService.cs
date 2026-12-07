@@ -11,6 +11,17 @@ public static class PaymentRules
 {
     public const int PendingMinutes = 30;
     public static bool IsOnline(string? method) => method is "pix" or "card";
+    public const int MaxCardTries = 5;
+
+    /// <summary>Motivo da recusa em palavras de gente.</summary>
+    public static string CardRefusal(string detail)
+    {
+        var d = (detail ?? "").ToLowerInvariant();
+        if (d.Contains("insufficient")) return "O cartão está sem limite para essa compra.";
+        if (d.Contains("security_code") || d.Contains("cvv")) return "Confira o código de segurança (CVV).";
+        if (d.Contains("date") || d.Contains("expired_card")) return "Confira a validade do cartão.";
+        return "Seu banco recusou o cartão.";
+    }
 }
 
 public static class PaymentService
@@ -40,7 +51,8 @@ public static class PaymentService
 
     /// <summary>Pergunta ao provedor como esta a cobranca, sem depender do aviso (webhook).</summary>
     public static Task<ProviderPayment?> CheckAsync(IPaymentGateway gw, Order o, CancellationToken ct)
-        => o.PaymentMethod == "pix" ? gw.GetPaymentAsync(o.PaymentProviderId, ct) : gw.FindApprovedAsync(o.Id, ct);
+        => o.PaymentMethod == "pix" || o.PaymentProviderId.StartsWith("ORD", StringComparison.Ordinal)
+            ? gw.GetPaymentAsync(o.PaymentProviderId, ct) : gw.FindApprovedAsync(o.Id, ct);
 
     /// <summary>Aplica o que o provedor informou. Idempotente: repetir o mesmo webhook nao muda nada.</summary>
     public static async Task<string> ApplyAsync(FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, Order order, ProviderPayment p, CancellationToken ct)

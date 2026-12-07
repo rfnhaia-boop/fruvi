@@ -53,7 +53,7 @@ public static class EmailTemplates
         var list = new StringBuilder();
         foreach (var i in items) list.Append(ItemRow(i));
         var body = Title(With(first, "Tudo certo", "!"), paid ? "Pagamento recebido. Agora é com a gente." : "Pedido confirmado. Agora é com a gente.")
-            + Steps(1)
+            + Steps(1, paid)
             + Highlight("Chega em", day.Length > 0 ? day : window, day.Length > 0 ? $"{window} · {o.DeliveryPlace}" : o.DeliveryPlace)
             + Box(list + Total(paid ? "Total pago" : "Total", Money(o.Total)))
             + Button(baseUrl, "Acompanhar meu pedido");
@@ -69,7 +69,7 @@ public static class EmailTemplates
         var first = FirstName(o.CustomerName);
         var window = Window(o.DeliveryWindow);
         var body = Title("Já saiu daqui!", $"Seu pedido está a caminho: {o.DeliveryPlace}.")
-            + Steps(3)
+            + Steps(3, o.PaymentStatus == "paid")
             + Highlight(o.EarlyDispatch ? "Saiu antes do combinado" : "Hoje", o.EarlyDispatch || window.Length == 0 ? "A caminho" : window, "Avise a portaria, se precisar")
             + Button(baseUrl, "Ver meu pedido");
         var text = $"{With(first, "Está chegando", "!")}\nO pedido {o.Id} saiu para entrega.\nAcompanhe: {baseUrl}";
@@ -157,9 +157,9 @@ public static class EmailTemplates
     private static string Title(string title, string subtitle)
         => $"<h1 style=\"margin:0;font-size:27px;line-height:1.15;color:#ffffff\">{E(title)}</h1><p style=\"margin:8px 0 0;color:{Soft}\">{E(subtitle)}</p>";
 
-    private static string Steps(int done)
+    private static string Steps(int done, bool paid)
     {
-        var names = new[] { "Pago", "Separando", "A caminho", "Entregue" };
+        var names = new[] { paid ? "Pago" : "Recebido", "Separando", "A caminho", "Entregue" };
         var sb = new StringBuilder("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:20px 0 4px\"><tr>");
         for (var i = 0; i < names.Length; i++)
             sb.Append($"<td width=\"25%\" style=\"padding:0 2px;text-align:center\"><div style=\"height:5px;border-radius:9px;background:{(i < done ? "#FF2A2D" : "#302E32")};line-height:5px;font-size:1px\">&nbsp;</div><div style=\"font-size:11px;margin-top:7px;color:{(i < done ? "#ffffff" : "#6F6B71")}\">{names[i]}</div></td>");

@@ -300,6 +300,17 @@ public static class AuthEndpoints
             return user is null ? Results.NotFound() : Results.Ok(user);
         }).RequireAuthorization();
 
+        // O app chama de vez em quando: quem usa não precisa entrar de novo. A equipe não renova.
+        group.MapPost("/renew", async (HttpContext ctx, FruviDbContext db, IJwtTokenService jwt, CancellationToken ct) =>
+        {
+            var uid = ctx.GetFruviUserId();
+            var user = await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == uid, ct);
+            if (user is null) return Results.Unauthorized();
+            if (string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase)) return Results.NoContent();
+            var token = jwt.GenerateToken(user, out var expiresAtUtc);
+            return Results.Ok(new { token, expiresAtUtc });
+        }).RequireAuthorization("Customer");
+
         group.MapPost("/change-password", async (
             HttpContext ctx,
             ChangePasswordRequest req,

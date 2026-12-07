@@ -8,7 +8,7 @@ namespace Fruvi.Api.Emails;
 
 /// <summary>
 /// Manda os e-mails do cliente sem tocar no fluxo de pedido: de tempos em tempos olha o que aconteceu
-/// (pago, saiu, entregue, conta nova) e envia o que ainda não foi. Cada aviso tem uma linha em EmailLogs,
+/// (pedido fechado, saiu, entregue, conta nova) e envia o que ainda não foi. Cada aviso tem uma linha em EmailLogs,
 /// então não repete nem depois de reiniciar. Só olha as últimas horas, para ligar o envio não disparar o passado.
 /// </summary>
 public sealed class CustomerEmailWorker(
@@ -44,7 +44,7 @@ public sealed class CustomerEmailWorker(
 
         var confirmed = await db.Orders.AsNoTracking()
             .Where(o => o.Stage != OrderStage.Recusado
-                && ((o.PaymentStatus == "paid" && o.PaidAtUtc > day) || (o.PaymentStatus == "none" && o.AcceptedAtUtc > day)))
+                && ((o.PaymentStatus == "paid" && o.PaidAtUtc > day) || (o.PaymentStatus == "none" && o.CreatedAtUtc > day)))
             .Select(o => o.Id).ToListAsync(ct);
         var route = await db.Orders.AsNoTracking()
             .Where(o => o.Stage == OrderStage.EmRota && o.OutForDeliveryAtUtc > half).Select(o => o.Id).ToListAsync(ct);

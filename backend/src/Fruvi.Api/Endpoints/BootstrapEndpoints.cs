@@ -1,3 +1,4 @@
+using Fruvi.Api.Payments;
 using Fruvi.Algorithms.Models;
 using Fruvi.Algorithms.Services;
 using Fruvi.Api.Auth;
@@ -78,6 +79,8 @@ public static class BootstrapEndpoints
                 if (!isAdmin) ordersQuery = ordersQuery.Where(o => o.UserId == userId);
                 orders = await ordersQuery.OrderByDescending(o => o.CreatedAtUtc).Take(isAdmin ? 300 : 50).ToListAsync(ct);
                 myOrders = orders.Where(o => o.UserId == userId).ToList();
+                // quem ja comprou nao ve (nem paga) o preco de primeira compra; a equipe ve tudo
+                if (!isAdmin) campaigns = FirstPurchase.For(campaigns, await FirstPurchase.PriorAsync(db, userId, ct));
 
                 if (isAdmin)
                 {

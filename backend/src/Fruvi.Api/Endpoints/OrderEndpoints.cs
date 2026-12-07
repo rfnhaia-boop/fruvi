@@ -127,7 +127,8 @@ public static class OrderEndpoints
                 return Results.UnprocessableEntity(new { error = "Escolha um endereço dentro da área de entrega.", code = "delivery_zone" });
             }
             var coupons = await db.Coupons.AsNoTracking().ToListAsync(ct);
-            var priorOrders = await db.Orders.CountAsync(o => o.UserId == userId, ct);
+            var priorOrders = await FirstPurchase.PriorAsync(db, userId, ct);
+            campaigns = FirstPurchase.For(campaigns, priorOrders);
 
             // Preço oficial por linha (catálogo + campanha + porção), nunca o que o app mandou.
             var priced = items.Select(i =>
