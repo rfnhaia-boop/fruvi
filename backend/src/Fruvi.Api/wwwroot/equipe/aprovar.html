@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#121212">
+<title>Fruvi: pedido de acesso</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(120% 60% at 50% 0%,rgba(255,8,10,.2),transparent 60%),#121212;color:#fff;font-family:Roboto,-apple-system,'Segoe UI',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+main{width:100%;max-width:400px}
+.marca{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:24px}
+.marca img{width:132px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.selo{font-size:11px;font-weight:700;letter-spacing:.32em;padding:5px 8px 5px 12px;border-radius:99px;background:linear-gradient(160deg,#FF4D54,#FF080A 55%,#BD0006)}
+h1{font-family:Shrikhand,Roboto,cursive;font-weight:400;font-size:27px;margin-bottom:6px}
+p{color:#9b9899;font-size:14.5px;line-height:1.5}
+.quem{display:flex;align-items:center;gap:14px;text-align:left;margin:20px 0 14px;padding:18px;border-radius:24px;background:#1d1c1d;border:1px solid rgba(255,255,255,.09)}
+.quem i{width:56px;height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none;font-style:normal;font-size:22px;font-weight:700;background:linear-gradient(155deg,#FF555C,#FF080A 54%,#BD0006)}
+.quem div{min-width:0;overflow-wrap:anywhere}
+.quem b{display:block;font-size:19px} .quem span{color:#bdbabc;font-size:14.5px}
+button{font:inherit;color:#fff;cursor:pointer;width:100%;min-height:60px;border-radius:99px;font-size:17.5px;font-weight:700;margin-top:12px}
+.sim{background:linear-gradient(160deg,#FF4D54,#FF080A 54%,#BD0006);border:1px solid rgba(255,176,180,.46);box-shadow:0 10px 24px rgba(255,8,10,.4)}
+.nao{background:linear-gradient(180deg,#2c292b,#1a191b);border:1px solid rgba(255,255,255,.13);font-weight:500;min-height:56px;font-size:16px}
+button[disabled]{opacity:.5}
+.bola{width:76px;height:76px;margin:0 auto 18px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;background:#22b45b}
+.bola.nao-foi{background:#48454a}
+</style>
+</head>
+<body>
+<main>
+  <div class="marca"><img src="/equipe/icones/fruvi.webp" alt="Fruvi"><span class="selo">EQUIPE</span></div>
+  <div id="conteudo"><p>Carregando…</p></div>
+</main>
+<script>
+const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
+const caixa = document.getElementById('conteudo');
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pronto = status => {
+  caixa.innerHTML = status === 'approved'
+    ? '<div class="bola">✓</div><h1>Acesso liberado</h1><p>A pessoa já foi avisada e pode entrar.</p>'
+    : '<div class="bola nao-foi">✕</div><h1>Pedido recusado</h1><p>Essa conta continua sem acesso à equipe.</p>';
+};
+async function pedir(caminho, corpo) {
+  const r = await fetch(caminho, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  const dados = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(dados?.error || 'Não deu certo. Tente de novo em um minuto.');
+  return dados;
+}
+(async () => {
+  try {
+    const p = await pedir('/api/team/review', { token });
+    if (p.status !== 'pending') return pronto(p.status);
+    caixa.innerHTML = `<h1>Pedido de acesso</h1><p>Quer entrar no app da equipe</p>
+      <div class="quem"><i>${esc((p.name || '?').trim().charAt(0).toUpperCase())}</i><div><b>${esc(p.name)}</b><span>${esc(p.email)}</span></div></div>
+      <p>Só aprove se essa pessoa te avisou que pediu.<br>Quem entra vê pedidos, clientes e vendas.</p>
+      <button class="sim" data-ok="1">Aprovar</button><button class="nao" data-ok="">Recusar</button>`;
+    caixa.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      caixa.querySelectorAll('button').forEach(x => x.disabled = true);
+      try { pronto((await pedir('/api/team/decide', { token, approve: !!b.dataset.ok })).status); }
+      catch (e) { caixa.innerHTML = `<h1>Ops</h1><p>${esc(e.message)}</p>`; }
+    });
+  } catch (e) { caixa.innerHTML = `<h1>Link não vale mais</h1><p>${esc(e.message)}</p>`; }
+})();
+</script>
+</body>
+</html>

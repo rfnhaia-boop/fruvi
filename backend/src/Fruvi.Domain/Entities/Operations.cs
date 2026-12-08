@@ -76,6 +76,46 @@ public sealed class EmailLog
     public DateTime? SentAtUtc { get; set; }
 }
 
+/// <summary>Um celular que aceitou receber avisos. Team = aparelho da equipe (pedido novo).</summary>
+public sealed class PushDevice
+{
+    public string Id { get; set; } = string.Empty;
+    public string UserId { get; set; } = string.Empty;
+    public string Endpoint { get; set; } = string.Empty;
+    public string P256dh { get; set; } = string.Empty;
+    public string Auth { get; set; } = string.Empty;
+    public bool Team { get; set; }
+    public bool Promos { get; set; } = true;
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Um aviso no celular já tratado ("tipo:referência"). Impede repetir.</summary>
+public sealed class PushLog
+{
+    public string Id { get; set; } = string.Empty;
+    public string Kind { get; set; } = string.Empty;
+    public string UserId { get; set; } = string.Empty;
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Quem pediu para entrar no app da equipe. Id = o próprio usuário (um pedido por conta).</summary>
+public sealed class TeamRequest
+{
+    public string Id { get; set; } = string.Empty;
+    public string TokenHash { get; set; } = string.Empty;
+    public string Status { get; set; } = "pending"; // "pending" | "approved" | "rejected"
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime ExpiresAtUtc { get; set; }
+    public DateTime? SentAtUtc { get; set; }
+    public DateTime? DecidedAtUtc { get; set; }
+}
+
+public sealed class PushKey
+{
+    public int Id { get; set; }
+    public string PrivateKey { get; set; } = string.Empty;
+}
+
 public sealed class MediaAsset
 {
     public string Key { get; set; } = string.Empty;

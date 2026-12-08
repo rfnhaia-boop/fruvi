@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia · Excluir conta</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:22px 14px;background:#2A282C;color:#fff;font:14px/1.45 Roboto,system-ui,sans-serif}
+.linha{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}
+figure{margin:0;width:300px}
+figcaption{text-align:center;font-weight:700;margin-bottom:8px;font-size:13px}
+.tela{height:600px;background:#121212;border-radius:34px;border:6px solid #050505;padding:18px 18px 16px;display:flex;flex-direction:column;overflow:hidden}
+.topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.volta{width:38px;height:38px;border-radius:50%;background:#2B2929;display:flex;align-items:center;justify-content:center;font-size:18px}
+.topo b{font-size:16px;font-weight:500}.topo i{width:38px}
+.card{background:#1E1D1D;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:12px 14px}
+.campo{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.campo small{display:block;color:#9C9A9A;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.btn{display:block;text-align:center;border-radius:999px;padding:13px;font-weight:700;background:#FF080A}
+.sec{background:#2B2929}
+.apagado{opacity:.35}
+.link{display:block;text-align:center;color:#FF6B72;font-size:13.5px;margin-top:16px}
+.novo{outline:2px dashed #FBBF24;outline-offset:3px;border-radius:12px;padding:8px}
+h1{font:400 23px/1.25 Shrikhand,Georgia,serif;text-align:center;margin:6px 0 6px}
+p{margin:0;color:#9C9A9A;text-align:center;font-size:13px}
+.selo{width:70px;height:70px;margin:6px auto 10px;border-radius:50%;background:rgba(255,8,10,.16);border:1px solid rgba(255,77,84,.4);display:flex;align-items:center;justify-content:center;color:#FF6B72}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:9px;padding:4px 0;font-size:13px}
+li span{color:#FF6B72;font-weight:700}
+.tit{font-size:12px;color:#9C9A9A;margin:14px 4px 6px}
+.digite{height:44px;border-radius:22px;background:#2B2929;display:flex;align-items:center;justify-content:center;letter-spacing:.3em;font-weight:700;border:1px solid rgba(255,77,84,.5)}
+.fim{margin-top:auto}
+.site{width:300px;height:600px;background:#fff;color:#1c1b1d;border-radius:16px;overflow:hidden}
+.site header{background:#E5090B;padding:16px 20px;color:#fff;font:400 22px Shrikhand,Georgia,serif}
+.site div{padding:18px 20px}
+.site h2{margin:0 0 8px;font-size:19px}
+.site ol{padding-left:18px;margin:8px 0 16px}.site li{display:list-item;font-size:13.5px}
+.site p{text-align:left;color:#55525A}
+</style>
+</head>
+<body>
+<div class="linha">
+
+<figure><figcaption>1. Onde fica: no fim de "Meus dados"</figcaption>
+<div class="tela">
+  <div class="topo"><span class="volta">‹</span><b>Dados do perfil</b><i></i></div>
+  <div class="card">
+    <div class="campo"><small>Nome completo</small>Ana Souza</div>
+    <div class="campo"><small>E-mail</small>ana@exemplo.com</div>
+    <div class="campo"><small>Celular</small>(11) 99999-0000</div>
+    <div class="campo" style="border:0"><small>CPF na nota</small>—</div>
+  </div>
+  <span class="btn" style="margin-top:16px">Salvar alterações</span>
+  <div class="novo" style="margin-top:18px"><span class="link" style="margin:0">Excluir minha conta</span></div>
+</div></figure>
+
+<figure><figcaption>2. Confirmação</figcaption>
+<div class="tela">
+  <div class="topo" style="margin-bottom:4px"><span class="volta">‹</span><b>Excluir conta</b><i></i></div>
+  <h1>Vai embora, Ana?</h1>
+  <p>Isso não tem volta.</p>
+  <div class="tit">Apagamos</div>
+  <div class="card"><ul>
+    <li><span>✕</span>Nome, e-mail, telefone e CPF</li>
+    <li><span>✕</span>Endereços e foto</li>
+    <li><span>✕</span>Favoritos, cestas e cupons</li>
+  </ul></div>
+  <div class="tit">Fica guardado</div>
+  <div class="card" style="font-size:12.5px;color:#CFCFCF">O registro dos pedidos, sem seu nome nem contato, para a contabilidade.</div>
+  <div class="tit" style="text-align:center">Para confirmar, escreva EXCLUIR</div>
+  <div class="digite">EXCLUIR</div>
+  <div class="fim"><span class="btn">Excluir para sempre</span><span class="link" style="margin-top:10px;color:#fff">Quero continuar na Fruvi</span></div>
+</div></figure>
+
+<figure><figcaption>3. Se tiver pedido em andamento</figcaption>
+<div class="tela">
+  <div class="topo"><span class="volta">‹</span><b>Excluir conta</b><i></i></div>
+  <div class="selo" style="margin-top:80px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></div>
+  <h1>Tem fruta a caminho</h1>
+  <p>Você tem um pedido em andamento. Quando ele chegar, dá para excluir a conta.</p>
+  <div class="fim"><span class="btn">Ver meu pedido</span></div>
+</div></figure>
+
+<figure><figcaption>4. Pronto</figcaption>
+<div class="tela">
+  <div class="selo" style="margin-top:130px"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>
+  <h1>Conta excluída</h1>
+  <p>Seus dados foram apagados.<br>Quando quiser voltar, é só criar de novo.</p>
+  <div class="fim"><span class="btn sec">Voltar ao início</span></div>
+</div></figure>
+
+<figure><figcaption>5. Página na internet (o Google exige)</figcaption>
+<div class="site">
+  <header>Fruvi</header>
+  <div>
+    <h2>Excluir sua conta Fruvi</h2>
+    <p>Pelo aplicativo ou pelo site:</p>
+    <ol><li>Entre na sua conta</li><li>Toque em <b>Perfil</b></li><li>Toque em <b>Meus dados</b></li><li>Toque em <b>Excluir minha conta</b></li></ol>
+    <p>Não consegue entrar? Escreva do e-mail da sua conta para <b>fruvi@newflowsys.cloud</b>.</p>
+  </div>
+</div></figure>
+
+</div>
+</body>
+</html>

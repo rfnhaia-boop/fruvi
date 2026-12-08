@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Fruvi.Algorithms.Models;
 using Fruvi.Algorithms.Services;
 using Fruvi.Api.Auth;
+using Fruvi.Api.Catalog;
 using Fruvi.Api.Hubs;
 using Fruvi.Api.Payments;
 using Fruvi.Domain.Entities;
@@ -194,6 +195,14 @@ public static class OrderEndpoints
                 }).ToList()
             };
 
+            if (await StockControl.TakeAsync(db, byId, order.LineItems.ToList(), ct) is { } shortOf)
+            {
+                var left = (shortOf.StockMilli / 1000m).ToString("0.###", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+                var unit = shortOf.SaleMode == "kg" ? "kg" : "un";
+                var message = shortOf.StockMilli > 0 ? $"Restam só {left} {unit} de {shortOf.Name}. Ajuste a sacola." : $"{shortOf.Name} acabou. Tire da sacola para continuar.";
+                return Results.BadRequest(new { error = message, unavailable = new[] { shortOf.Id } });
+            }
+
             db.Orders.Add(order);
             // Compra so conta para os algoritmos quando o pedido vale: sem cobranca online agora, com cobranca online ao confirmar o pagamento.
             if (!onlinePay) PaymentService.RecordPurchase(db, order);
@@ -292,6 +301,7 @@ public static class OrderEndpoints
             if (ord is null) return Results.NotFound();
             loggerFactory.CreateLogger("Fruvi.Orders").LogWarning(
                 "Pedido {OrderId} (R$ {Total}) apagado por {Admin}.", ord.Id, ord.Total, ctx.User.Identity?.Name);
+            if (ord.Stage != OrderStage.Entregue) await StockControl.ReturnAsync(db, ord, ct);
             if (ord.Review is not null) db.OrderReviews.Remove(ord.Review);
             if (ord.LineItems.Count > 0) db.OrderLineItems.RemoveRange(ord.LineItems);
             db.Orders.Remove(ord);
@@ -324,6 +334,7 @@ public static class OrderEndpoints
             if (ord is null) return Results.NotFound();
             if (ord.Stage is not (OrderStage.Novo or OrderStage.Agendado))
                 return Results.Conflict(new { error = "Só dá para recusar pedido novo ou agendado.", code = "wrong_stage", stage = (int)ord.Stage });
+            await StockControl.ReturnAsync(db, ord, ct);
             ord.Stage = OrderStage.Recusado;
             ord.RejectReason = reason;
             ord.RejectedAtUtc = DateTime.UtcNow;

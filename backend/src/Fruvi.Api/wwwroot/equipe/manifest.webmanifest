@@ -1,0 +1,16 @@
+{
+  "id": "/equipe/",
+  "name": "Fruvi Equipe",
+  "short_name": "Fruvi Equipe",
+  "lang": "pt-BR",
+  "start_url": "/equipe/",
+  "scope": "/equipe/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    { "src": "/equipe/icones/equipe-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/equipe/icones/equipe-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,4 +1,5 @@
 using Fruvi.Algorithms.Services;
+using Fruvi.Api.Catalog;
 using Fruvi.Api.Hubs;
 using Fruvi.Domain.Entities;
 using Fruvi.Infrastructure.Persistence;
@@ -30,6 +31,9 @@ public static class CatalogEndpoints
 
     public sealed record ApplyMarkupRequest(decimal GlobalMarkupPct);
 
+    /// <summary>Quantity null = parar de controlar a quantidade deste produto.</summary>
+    public sealed record UpdateStockRequest(decimal? Quantity);
+
     public sealed record UpdatePricingRequest(decimal? Cost, decimal? MarkupPct, decimal? Price, decimal? BoxCost);
 
     public sealed record UpdateConfigRequest(
@@ -57,7 +61,7 @@ public static class CatalogEndpoints
         {
             var isAdmin = Fruvi.Api.Auth.HttpContextAuthExtensions.IsFruviAdmin(ctx);
             var query = db.Products.AsNoTracking().AsQueryable();
-            if (!isAdmin) query = query.Where(p => p.Active);
+            if (!isAdmin) query = query.Where(p => p.Active && (!p.TrackStock || p.StockMilli > 0));
             if (!string.IsNullOrWhiteSpace(category) && !category.Equals("todas", StringComparison.OrdinalIgnoreCase))
                 query = query.Where(p => p.Category == category);
 
@@ -105,7 +109,9 @@ public static class CatalogEndpoints
             prod.Cost = Math.Max(0m, req.Cost);
             prod.MarkupPct = Math.Max(0m, req.MarkupPct);
             prod.Price = req.Price is > 0m ? Math.Round(req.Price.Value, 2) : pricing.CalculateRetailPrice(prod.Cost, prod.MarkupPct);
-            prod.Stock = Math.Max(0, req.Stock);
+            // com quantidade controlada, só regrava se alguém mudou o número (senão apagaria as gramas)
+            if (prod.TrackStock && Math.Max(0, req.Stock) != prod.Stock) StockControl.Set(prod, req.Stock);
+            else if (!prod.TrackStock) prod.Stock = Math.Max(0, req.Stock);
             if (!string.IsNullOrWhiteSpace(req.ImgKey)) prod.ImgKey = req.ImgKey;
             // Só aceita imagem servida pela própria API (evita apontar para site externo / javascript:).
             if (!string.IsNullOrWhiteSpace(req.CustomImageUrl) && req.CustomImageUrl.StartsWith("/api/media/", StringComparison.Ordinal))
@@ -140,6 +146,18 @@ public static class CatalogEndpoints
             prod.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
             await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", id, active = prod.Active }, ct);
+            return Results.Ok(prod);
+        });
+
+        admin.MapPatch("/{id}/stock", async (string id, UpdateStockRequest req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
+        {
+            var prod = await db.Products.FirstOrDefaultAsync(p => p.Id == id, ct);
+            if (prod is null) return Results.NotFound();
+            if (req.Quantity is { } quantity) StockControl.Set(prod, quantity);
+            else prod.TrackStock = false;
+            prod.UpdatedAtUtc = DateTime.UtcNow;
+            await db.SaveChangesAsync(ct);
+            await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", id, stock = prod.Stock }, ct);
             return Results.Ok(prod);
         });
 

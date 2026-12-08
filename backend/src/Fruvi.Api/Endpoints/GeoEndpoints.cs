@@ -35,18 +35,29 @@ public static class GeoEndpoints
                 return Results.Json(new { error = "Muita gente buscando agora. Escreva o endereço." }, statusCode: 503);
             try
             {
-                var wait = _last.AddSeconds(1.1) - DateTime.UtcNow;
-                if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
-                _last = DateTime.UtcNow;
-
                 var baseUrl = config["Geo:ReverseUrl"] ?? "https://nominatim.openstreetmap.org/reverse";
-                using var message = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}?format=jsonv2&addressdetails=1&zoom=18&accept-language=pt-BR&lat={lat}&lon={lng}");
-                message.Headers.UserAgent.ParseAdd(config["Geo:UserAgent"] ?? "hortifruti-delivery-app/1.0");
                 var client = http.CreateClient("geo");
                 client.Timeout = TimeSpan.FromSeconds(8);
-                using var response = await client.SendAsync(message, ct);
-                response.EnsureSuccessStatusCode();
-                var found = Parse(await response.Content.ReadAsStringAsync(ct));
+
+                async Task<FoundAddress> Ask(int zoom)
+                {
+                    var wait = _last.AddSeconds(1.1) - DateTime.UtcNow;
+                    if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
+                    _last = DateTime.UtcNow;
+                    using var message = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}?format=jsonv2&addressdetails=1&zoom={zoom}&accept-language=pt-BR&lat={lat}&lon={lng}");
+                    message.Headers.UserAgent.ParseAdd(config["Geo:UserAgent"] ?? "hortifruti-delivery-app/1.0");
+                    using var response = await client.SendAsync(message, ct);
+                    response.EnsureSuccessStatusCode();
+                    return Parse(await response.Content.ReadAsStringAsync(ct));
+                }
+
+                // No nível da casa o mapa às vezes cai num ponto sem rua (condomínio, praça): pede a rua mais próxima
+                var found = await Ask(18);
+                if (found.Street.Length == 0)
+                {
+                    var near = await Ask(17);
+                    if (near.Street.Length > 0) found = near with { Number = "" };
+                }
                 if (Cache.Count > 2000) Cache.Clear();
                 Cache[key] = found;
                 return Results.Ok(found);

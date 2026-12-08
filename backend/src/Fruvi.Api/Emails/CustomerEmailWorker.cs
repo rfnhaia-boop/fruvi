@@ -81,11 +81,7 @@ public sealed class CustomerEmailWorker(
         {
             var created = await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == row.RefId, ct);
             if (created is null || created.Email.Length == 0) return default;
-            string[] favorites = ["morango-organico", "manga-palmer", "banana-prata", "uva-thompson"];
-            var products = await db.Products.AsNoTracking().Where(p => p.Active && p.Stock > 0).ToListAsync(ct);
-            var picks = products.OrderBy(p => Array.IndexOf(favorites, p.Id) is var i && i >= 0 ? i : 100).ThenBy(p => p.Name).Take(3)
-                .Select(p => new EmailItem(ProductImage(baseUrl, p.Id, p), p.Name, p.Unit, EmailTemplates.Money(p.Price))).ToList();
-            return (created.Email, EmailTemplates.Welcome(baseUrl, AvatarImage(env.WebRootPath, baseUrl, created.Avatar), created.Name, picks));
+            return (created.Email, EmailTemplates.Welcome(baseUrl, AvatarImage(env.WebRootPath, baseUrl, created.Avatar), created.Name));
         }
 
         var order = await db.Orders.AsNoTracking().Include(o => o.LineItems).FirstOrDefaultAsync(o => o.Id == row.RefId, ct);

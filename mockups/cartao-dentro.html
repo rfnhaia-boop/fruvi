@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia · Cartão animado</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:34px;flex-wrap:wrap;padding:18px;color:#fff;font:14px/1.4 Roboto,system-ui,sans-serif;background:radial-gradient(900px 600px at 30% 20%,#3a1214,#1c1b1e 60%)}
+button,input{font:inherit;color:inherit}
+.tela{position:relative;width:360px;height:744px;background:#0F0F10;border-radius:46px;border:8px solid #040404;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.tela::before{content:"";position:absolute;inset:-120px -80px auto;height:420px;background:radial-gradient(closest-side,rgba(255,8,10,.22),transparent);pointer-events:none}
+.conteudo{position:relative;height:100%;display:flex;flex-direction:column;padding:16px 20px 16px}
+.topo{display:flex;align-items:center;justify-content:space-between}
+.volta{width:38px;height:38px;border-radius:50%;background:#222123;display:flex;align-items:center;justify-content:center;font-size:19px}
+.pilula{display:flex;align-items:center;gap:6px;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:#4ADE80;background:rgba(34,197,94,.12);border:1px solid rgba(74,222,128,.32)}
+.pilula i{width:7px;height:7px;border-radius:50%;background:#4ADE80;animation:pulso 1.8s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.total{text-align:center;margin:8px 0 10px}
+.total small{color:#9C9A9A;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.total b{display:block;font:400 34px/1.15 Shrikhand,Georgia,serif}
+.palco{perspective:1100px;height:180px}
+.cartao{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.35,.4,1)}
+.face{position:absolute;inset:0;border-radius:20px;overflow:hidden;backface-visibility:hidden;padding:18px 20px;background:linear-gradient(125deg,#FF3B3D 0%,#E00007 38%,#7A0004 74%,#3B0002 100%);border:1px solid rgba(255,255,255,.18);box-shadow:0 22px 40px rgba(180,0,6,.36)}
+.face::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-150px;border:34px solid rgba(255,255,255,.07)}
+.face::after{content:"";position:absolute;top:-40%;bottom:-40%;width:34%;left:-60%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:brilho 4.2s ease-in-out infinite}
+@keyframes brilho{0%,55%{left:-60%}85%,100%{left:140%}}
+.verso{transform:rotateY(180deg);padding:0}
+.marca{font:400 20px Shrikhand,Georgia,serif}
+.bandeira{position:absolute;right:20px;top:18px;height:26px;display:flex;align-items:center;font-weight:900;font-style:italic;font-size:19px;z-index:1}
+.bandeira u{display:inline-block;width:26px;height:26px;border-radius:50%;text-decoration:none;background:#EB001B;border:1px solid rgba(255,255,255,.35)}
+.bandeira u+u{background:#F79E1B;margin-left:-10px;opacity:.92}
+.chip{width:40px;height:29px;border-radius:7px;margin:16px 0 12px;background:linear-gradient(135deg,#FFE9A8,#C69A3C 55%,#F3D27A);position:relative}
+.chip::before{content:"";position:absolute;inset:8px 0;border-block:1px solid rgba(0,0,0,.3)}
+.num{font:500 19px 'Roboto Mono',monospace;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.45);white-space:nowrap}
+.num span{display:inline-block}
+.num span.novo{animation:cai .28s ease-out}
+@keyframes cai{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:none}}
+.baixo{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.baixo small{display:block;font-size:8.5px;color:#FFC9CA;letter-spacing:.16em}
+.tarja{height:40px;background:#140304;margin-top:22px}
+.assina{margin:18px 20px 0;height:36px;border-radius:6px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#eee 6px,#eee 12px);color:#111;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font:500 17px 'Roboto Mono',monospace;letter-spacing:.2em}
+.verso p{margin:14px 20px 0;font-size:11px;color:#FFC9CA}
+.form{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.campo{position:relative;grid-column:span 2;height:52px;border-radius:16px;background:#1B1A1C;border:1.5px solid rgba(255,255,255,.08);transition:border-color .2s,box-shadow .2s,transform .2s}
+.campo.meio{grid-column:span 1}
+.campo input{width:100%;height:100%;background:none;border:0;outline:0;padding:17px 40px 0 15px;font-size:15px}
+.campo label{position:absolute;left:15px;top:16px;color:#8E8C8C;font-size:14px;pointer-events:none;transition:.18s}
+.campo input:focus+label,.campo input:not(:placeholder-shown)+label{top:7px;font-size:10.5px;color:#BDBBBB}
+.campo:focus-within{border-color:#4ADE80;box-shadow:0 0 0 4px rgba(74,222,128,.13);transform:translateY(-1px)}
+.campo .ic{position:absolute;right:13px;top:50%;margin-top:-9px;width:18px;height:18px;color:#5E5C60;transition:color .2s}
+.campo:focus-within .ic{color:#4ADE80}
+.campo .ok{position:absolute;right:12px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:#22C55E;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.8,.5,1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#06210F}
+.campo.feito{border-color:rgba(74,222,128,.4)}
+.campo.feito .ok{transform:scale(1)}
+.campo.feito .ic{opacity:0}
+.pagar{position:relative;margin-top:auto;width:100%;height:54px;border:0;border-radius:999px;background:#3A1516;overflow:hidden;font-weight:700;font-size:15.5px;cursor:pointer}
+.pagar .enche{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#E00007,#FF2A2C);transition:width .45s cubic-bezier(.3,.8,.3,1)}
+.pagar span{position:relative;display:flex;align-items:center;justify-content:center;gap:9px}
+.pagar.pronto{animation:chama 1.9s infinite}
+@keyframes chama{0%{box-shadow:0 0 0 0 rgba(255,8,10,.55)}70%{box-shadow:0 0 0 12px rgba(255,8,10,0)}100%{box-shadow:0 0 0 0 rgba(255,8,10,0)}}
+.rodape{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:11.5px;color:#8E8C8C}
+.rodape b{color:#5CC8FF}
+.rodape svg{width:14px;height:14px}
+.camada{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 24px;background:#0C0C0D;opacity:0;visibility:hidden;transition:.35s;z-index:5}
+.camada.on{opacity:1;visibility:visible}
+.roda{position:relative;width:128px;height:128px;margin-bottom:22px}
+.roda svg{width:100%;height:100%}
+.gira{transform-origin:center;animation:gira 1.1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.camada h1{font:400 23px/1.25 Shrikhand,Georgia,serif;margin-bottom:8px}
+.camada p{color:#9C9A9A;font-size:13.5px}
+.passos{width:100%;margin-top:26px;text-align:left}
+.passos div{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:14px;color:#6F6D72;transition:.3s}
+.passos div i{width:22px;height:22px;border-radius:50%;border:2px solid #3A383D;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:900;flex:none}
+.passos div.agora{background:#19181B;color:#fff}
+.passos div.agora i{border-color:#4ADE80;border-top-color:transparent;animation:gira .8s linear infinite}
+.passos div.ja{color:#A7D8BA}
+.passos div.ja i{background:#22C55E;border-color:#22C55E;color:#06210F}
+.traco{stroke-dasharray:100;stroke-dashoffset:100}
+.on .traco{animation:desenha .7s .25s cubic-bezier(.4,.9,.3,1) forwards}
+@keyframes desenha{to{stroke-dashoffset:0}}
+.selo{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:24px;transform:scale(.4);transition:transform .55s cubic-bezier(.3,1.7,.45,1)}
+.on .selo{transform:scale(1)}
+.verde{color:#4ADE80;background:rgba(34,197,94,.15);box-shadow:0 0 0 14px rgba(34,197,94,.07),0 0 0 30px rgba(34,197,94,.03)}
+.verm{color:#FF6B72;background:rgba(255,8,10,.16);box-shadow:0 0 0 14px rgba(255,8,10,.06)}
+.recibo{width:100%;margin-top:24px;border-radius:20px;background:#19181B;padding:8px 16px;transform:translateY(26px);opacity:0;transition:.5s .45s}
+.on .recibo{transform:none;opacity:1}
+.recibo div{display:flex;justify-content:space-between;padding:9px 0;color:#8E8C8C;font-size:13px;border-bottom:1px dashed rgba(255,255,255,.09)}
+.recibo div:last-child{border:0}
+.recibo b{color:#fff;font-weight:500}
+.acoes{width:100%;margin-top:auto}
+.acoes button{width:100%;height:50px;border:0;border-radius:999px;background:#FF080A;font-weight:700;cursor:pointer;margin-top:10px}
+.acoes button.sec{background:#222123}
+.meio-tela{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.gota{position:absolute;width:9px;height:9px;border-radius:50%;left:50%;top:34%;pointer-events:none}
+.treme{animation:treme .45s}
+@keyframes treme{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.painel{width:230px}
+.painel h2{font:400 22px Shrikhand,Georgia,serif;margin-bottom:8px}
+.painel p{color:#BDBBBB;font-size:13px;margin-bottom:16px}
+.painel button{width:100%;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);cursor:pointer;margin-bottom:10px;font-weight:700}
+.painel button.forte{background:#FF080A;border-color:#FF080A}
+.painel em{display:block;margin-top:8px;font-style:normal;color:#FBBF24;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="tela">
+  <div class="conteudo">
+    <div class="topo"><span class="volta">‹</span><span class="pilula"><i></i>Pagamento protegido</span><span style="width:38px"></span></div>
+    <div class="total"><small>Total à vista</small><b>R$ 29,45</b></div>
+    <div class="palco" id="palco"><div class="cartao" id="cartao">
+      <div class="face">
+        <div class="marca">Fruvi</div><div class="bandeira" id="bandeira"></div>
+        <div class="chip"></div><div class="num" id="vNum"></div>
+        <div class="baixo"><div><small>TITULAR</small><span id="vNome">SEU NOME</span></div><div><small>VALIDADE</small><span id="vVal">MM/AA</span></div></div>
+      </div>
+      <div class="face verso"><div class="tarja"></div><div class="assina" id="vCvv">•••</div><p>Código protegido: a Fruvi nunca vê.</p></div>
+    </div></div>
+    <div class="form" id="form">
+      <div class="campo"><input id="num" inputmode="numeric" placeholder=" " autocomplete="off"><label>Número do cartão</label></div>
+      <div class="campo meio"><input id="val" inputmode="numeric" placeholder=" " autocomplete="off"><label>Validade</label></div>
+      <div class="campo meio"><input id="cvv" inputmode="numeric" placeholder=" " autocomplete="off"><label>CVV</label></div>
+      <div class="campo"><input id="nome" placeholder=" " autocomplete="off"><label>Nome no cartão</label></div>
+      <div class="campo"><input id="cpf" inputmode="numeric" placeholder=" " autocomplete="off"><label>CPF do titular</label></div>
+    </div>
+    <button class="pagar" id="pagar"><div class="enche" id="enche"></div><span id="rotulo"></span></button>
+    <div class="rodape"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v5.5c0 4.8-3.3 8.2-8 9.5-4.7-1.3-8-4.7-8-9.5V6z"/></svg>Processado pelo <b>Mercado Pago</b></div>
+  </div>
+
+  <div class="camada" id="cEspera">
+    <div class="roda">
+      <svg viewBox="0 0 128 128" fill="none"><circle cx="64" cy="64" r="58" stroke="#222123" stroke-width="6"/><circle class="gira" cx="64" cy="64" r="58" stroke="#4ADE80" stroke-width="6" stroke-linecap="round" stroke-dasharray="90 400"/>
+      <g stroke="#4ADE80" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="46" y="60" width="36" height="28" rx="7"/><path d="M53 60V50a11 11 0 0 1 22 0v10"/></g></svg>
+    </div>
+    <h1>Confirmando com segurança</h1><p>Não feche esta tela.</p>
+    <div class="passos" id="passos"><div><i></i>Criptografando seus dados</div><div><i></i>Enviando ao Mercado Pago</div><div><i></i>Confirmando com o seu banco</div></div>
+  </div>
+
+  <div class="camada" id="cOk">
+    <div class="meio-tela">
+      <div class="selo verde"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="traco" pathLength="100" d="M12 3l8 3v5.5c0 4.8-3.3 8.2-8 9.5-4.7-1.3-8-4.7-8-9.5V6z"/><path class="traco" pathLength="100" d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg></div>
+      <h1>Pagamento aprovado</h1><p>Sua feira já está sendo separada.</p>
+      <div class="recibo"><div>Valor<b>R$ 29,45</b></div><div>Cartão<b id="rFinal">final 0000</b></div><div>Entrega<b>Quinta, 07h–09h</b></div></div>
+    </div>
+    <div class="acoes"><button onclick="limpar()">Acompanhar pedido</button></div>
+  </div>
+
+  <div class="camada" id="cNao">
+    <div class="meio-tela">
+      <div class="selo verm"><svg width="66" height="66" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="traco" pathLength="100" d="M7 7l10 10"/><path class="traco" pathLength="100" d="M17 7L7 17"/></svg></div>
+      <h1>O cartão não passou</h1><p>Seu banco recusou. <b style="color:#fff">Nada foi cobrado</b><br>e sua sacola continua guardada.</p>
+    </div>
+    <div class="acoes"><button onclick="outro()">Tentar outro cartão</button><button class="sec" onclick="limpar()">Pagar com Pix</button></div>
+  </div>
+</div>
+
+<div class="painel">
+  <h2>Teste você</h2>
+  <p>Aperte o botão e assista, ou digite nos campos e veja o cartão mudar. Clique no CVV para o cartão virar.</p>
+  <button class="forte" onclick="demo(false)">▶ Ver aprovado</button>
+  <button onclick="demo(true)">▶ Ver recusado</button>
+  <button onclick="limpar()">Limpar</button>
+  <em>É só desenho: não cobra nada. Não digite um cartão de verdade.</em>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const campos = ['num', 'val', 'cvv', 'nome', 'cpf'];
+const soDig = v => v.replace(/\D/g, '');
+const mascara = {
+  num: v => soDig(v).slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '),
+  val: v => soDig(v).slice(0, 4).replace(/^(\d{2})(?=\d)/, '$1/'),
+  cvv: v => soDig(v).slice(0, 4),
+  nome: v => v.replace(/[^A-Za-zÀ-ÿ ]/g, '').slice(0, 26),
+  cpf: v => soDig(v).slice(0, 11).replace(/(\d{3})(?=\d)/, '$1.').replace(/(\d{3})(?=\d)/, '$1.').replace(/(\d{3})(?=\d{1,2}$)/, '$1-')
+};
+const pronto = {
+  num: v => soDig(v).length === 16, val: v => /^(0[1-9]|1[0-2])\/\d{2}$/.test(v), cvv: v => v.length >= 3,
+  nome: v => v.trim().includes(' '), cpf: v => soDig(v).length === 11
+};
+let anterior = '', recusar = false, rodada = 0;
+
+function desenhaNumero() {
+  const d = soDig($('num').value);
+  const cheio = (d + '•'.repeat(16)).slice(0, 16);
+  $('vNum').innerHTML = [...cheio].map((c, i) => `<span class="${i < d.length && i >= anterior.length ? 'novo' : ''}">${c}</span>${i % 4 === 3 && i < 15 ? '&nbsp;' : ''}`).join('');
+  anterior = d;
+  $('bandeira').innerHTML = d[0] === '4' ? 'VISA' : d[0] === '5' ? '<u></u><u></u>' : '';
+  $('rFinal').textContent = 'final ' + (d.slice(-4) || '0000');
+}
+function atualiza() {
+  desenhaNumero();
+  $('vNome').textContent = $('nome').value || 'SEU NOME';
+  $('vVal').textContent = $('val').value || 'MM/AA';
+  $('vCvv').textContent = $('cvv').value.replace(/./g, '•') || '•••';
+  let n = 0;
+  campos.forEach(id => { const ok = pronto[id]($(id).value); $(id).parentElement.classList.toggle('feito', ok); n += ok; });
+  $('enche').style.width = (n / campos.length * 100) + '%';
+  $('pagar').classList.toggle('pronto', n === campos.length);
+  $('rotulo').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pagar R$ 29,45`;
+}
+const cadeado = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+campos.forEach(id => {
+  const el = $(id);
+  el.parentElement.insertAdjacentHTML('beforeend', (['num', 'val', 'cvv'].includes(id) ? cadeado : '') + '<i class="ok" style="font-style:normal">✓</i>');
+  el.addEventListener('input', () => { el.value = mascara[id](el.value); atualiza(); });
+});
+$('cvv').addEventListener('focus', () => $('cartao').style.transform = 'rotateY(180deg)');
+$('cvv').addEventListener('blur', () => $('cartao').style.transform = '');
+$('palco').addEventListener('pointermove', e => {
+  if (document.activeElement === $('cvv')) return;
+  const r = $('palco').getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  $('cartao').style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 14}deg)`;
+});
+$('palco').addEventListener('pointerleave', () => { if (document.activeElement !== $('cvv')) $('cartao').style.transform = ''; });
+
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const some = () => ['cEspera', 'cOk', 'cNao'].forEach(id => $(id).classList.remove('on'));
+async function paga() {
+  const minha = ++rodada;
+  document.activeElement.blur();
+  const passos = [...$('passos').children];
+  passos.forEach(p => { p.className = ''; p.firstElementChild.textContent = ''; });
+  $('cEspera').classList.add('on');
+  for (const p of passos) {
+    p.className = 'agora'; await espera(900); if (minha !== rodada) return;
+    p.className = 'ja'; p.firstElementChild.textContent = '✓';
+  }
+  await espera(350); if (minha !== rodada) return;
+  $('cEspera').classList.remove('on');
+  $(recusar ? 'cNao' : 'cOk').classList.add('on');
+  if (!recusar) comemora(); else { const t = document.querySelector('#cNao .selo'); await espera(500); t.classList.add('treme'); setTimeout(() => t.classList.remove('treme'), 500); }
+}
+function comemora() {
+  const cores = ['#4ADE80', '#FF2A2C', '#FBBF24', '#FF8A3D'];
+  for (let i = 0; i < 26; i++) {
+    const g = document.createElement('i'); g.className = 'gota'; g.style.background = cores[i % 4]; $('cOk').appendChild(g);
+    const a = Math.PI * 2 * i / 26, d = 90 + Math.random() * 90;
+    g.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 60}px) scale(.2)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, delay: 250, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'forwards' }).onfinish = () => g.remove();
+  }
+}
+function limpar() { rodada++; recusar = false; some(); campos.forEach(id => $(id).value = ''); anterior = ''; $('cartao').style.transform = ''; atualiza(); }
+function outro() { limpar(); setTimeout(() => $('num').focus(), 400); }
+async function demo(nao) {
+  limpar(); recusar = nao;
+  const minha = rodada;
+  const dados = { num: '5031433215406351', val: '1130', cvv: '123', nome: 'Ana Souza', cpf: '12345678909' };
+  for (const id of campos) {
+    $(id).focus({ preventScroll: true });
+    if (id === 'cvv') { $('cartao').style.transform = 'rotateY(180deg)'; await espera(500); }
+    for (let i = 1; i <= dados[id].length; i++) {
+      if (minha !== rodada) return;
+      $(id).value = mascara[id](dados[id].slice(0, i)); atualiza(); await espera(id === 'num' ? 75 : 95);
+    }
+    await espera(id === 'cvv' ? 700 : 220);
+    if (id === 'cvv') $('cartao').style.transform = '';
+  }
+  await espera(900); if (minha !== rodada) return;
+  paga();
+}
+$('pagar').addEventListener('click', () => { if ($('pagar').classList.contains('pronto')) paga(); else { const v = campos.find(id => !pronto[id]($(id).value)); $(v).parentElement.classList.add('treme'); setTimeout(() => $(v).parentElement.classList.remove('treme'), 500); $(v).focus(); } });
+atualiza();
+setTimeout(() => demo(false), 900);
+</script>
+</body>
+</html>

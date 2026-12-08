@@ -79,6 +79,8 @@ public sealed class OrderLineItem
     public string Label { get; set; } = string.Empty;
     public string Note { get; set; } = string.Empty;
     public bool Picked { get; set; }
+    /// <summary>Quanto este item tirou do estoque (milésimos), para devolver se o pedido cair.</summary>
+    public int StockMilli { get; set; }
 }
 
 public sealed class OrderReview

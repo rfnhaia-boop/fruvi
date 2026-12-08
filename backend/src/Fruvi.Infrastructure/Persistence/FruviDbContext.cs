@@ -14,6 +14,10 @@ public sealed class FruviDbContext(DbContextOptions<FruviDbContext> options) : D
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<PaymentLog> PaymentLogs => Set<PaymentLog>();
     public DbSet<EmailLog> EmailLogs => Set<EmailLog>();
+    public DbSet<PushDevice> PushDevices => Set<PushDevice>();
+    public DbSet<PushLog> PushLogs => Set<PushLog>();
+    public DbSet<PushKey> PushKeys => Set<PushKey>();
+    public DbSet<TeamRequest> TeamRequests => Set<TeamRequest>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<UserAddress> UserAddresses => Set<UserAddress>();
     public DbSet<UserPaymentMethod> UserPaymentMethods => Set<UserPaymentMethod>();
@@ -52,6 +56,9 @@ public sealed class FruviDbContext(DbContextOptions<FruviDbContext> options) : D
         });
 
         modelBuilder.Entity<Campaign>(e => e.HasKey(x => x.Id));
+        modelBuilder.Entity<PushDevice>(e => { e.HasKey(x => x.Id); e.HasIndex(x => x.UserId); });
+        modelBuilder.Entity<PushLog>(e => { e.HasKey(x => x.Id); e.HasIndex(x => x.UserId); });
+        modelBuilder.Entity<PushKey>(e => e.Property(x => x.Id).ValueGeneratedNever());
 
         modelBuilder.Entity<Order>(e =>
         {

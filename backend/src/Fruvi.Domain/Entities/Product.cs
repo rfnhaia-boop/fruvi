@@ -18,6 +18,10 @@ public sealed class Product
     public string Note { get; set; } = string.Empty;
     public bool Active { get; set; } = true;
     public int Stock { get; set; } = 24;
+    /// <summary>A equipe informou quanto tem: baixa a cada venda e some da loja no zero.</summary>
+    public bool TrackStock { get; set; }
+    /// <summary>Quanto sobra, em milésimos (gramas para quem vende por kg).</summary>
+    public int StockMilli { get; set; }
     public string Description { get; set; } = string.Empty;
     public bool IsSeasonalPeak { get; set; }
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;

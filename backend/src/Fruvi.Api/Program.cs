@@ -191,6 +191,8 @@ builder.Services.AddSingleton<IPaymentGateway>(sp =>
 });
 builder.Services.AddHostedService<PendingPaymentSweeper>();
 builder.Services.AddHostedService<Fruvi.Api.Emails.CustomerEmailWorker>();
+builder.Services.AddSingleton<Fruvi.Api.Push.IPushSender, Fruvi.Api.Push.WebPushSender>();
+builder.Services.AddHostedService<Fruvi.Api.Push.PushWorker>();
 builder.Services.AddAuthentication(JwtAuthHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, JwtAuthHandler>(JwtAuthHandler.SchemeName, _ => { });
 builder.Services.AddAuthorization(opt =>
@@ -294,7 +296,8 @@ app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
     {
-        var isHtml = ctx.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase);
+        // o sw.js e o manifest também sempre conferem versão nova
+        var isHtml = ctx.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase) || ctx.File.Name == "sw.js" || ctx.File.Name.EndsWith(".webmanifest", StringComparison.Ordinal);
         ctx.Context.Response.Headers.CacheControl = isHtml ? "no-cache" : "public, max-age=86400";
     }
 });
@@ -319,6 +322,8 @@ app.MapCampaignEndpoints();
 app.MapCouponEndpoints();
 app.MapDeliveryEndpoints();
 app.MapGeoEndpoints();
+app.MapPushEndpoints();
+app.MapTeamEndpoints();
 app.MapOrderEndpoints();
 app.MapProfileAndFavoritesEndpoints();
 app.MapAlgorithmEndpoints();

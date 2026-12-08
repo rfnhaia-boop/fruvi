@@ -72,6 +72,7 @@ public class CustomerEmailTests
         Assert.Equal("Ana, seu pedido está garantido 🍓", mail.Sent[0].Subject);
         Assert.Contains("Quarta, 09/12", mail.Sent[0].Html);
         Assert.Contains("R$ 50,00", mail.Sent[0].Html);
+        Assert.Contains("https://loja.teste/#pedido=FRV-1", mail.Sent[0].Html); // o botao abre aquele pedido
 
         var o = await db.Orders.FirstAsync(); o.Stage = OrderStage.EmRota; o.OutForDeliveryAtUtc = DateTime.UtcNow; await db.SaveChangesAsync();
         Assert.Equal(1, await worker.SendPendingAsync(default));
@@ -92,6 +93,14 @@ public class CustomerEmailTests
         Assert.DoesNotContain(">Pago<", mail.Sent[0].Html);
         cash.AcceptedAtUtc = DateTime.UtcNow; await db.SaveChangesAsync();
         Assert.Equal(0, await worker.SendPendingAsync(default)); // aceitar nao repete o e-mail
+    }
+
+    [Fact]
+    public void Boas_vindas_leva_cada_cesta_montada_para_o_app()
+    {
+        var html = EmailTemplates.Welcome("https://loja.teste", null, "Ana").Html;
+        foreach (var id in new[] { "feira-casa", "familia-ceasa", "reserva-exoticas" })
+            Assert.Contains($"https://loja.teste/#cesta={id}", html);
     }
 
     [Fact]

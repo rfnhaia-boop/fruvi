@@ -24,7 +24,7 @@ public static class AuthEndpoints
 
     public const int MinPasswordLength = 8;
 
-    private static string? ValidateNewPassword(string? password)
+    internal static string? ValidateNewPassword(string? password)
     {
         if (string.IsNullOrWhiteSpace(password) || password.Length < MinPasswordLength)
             return $"A senha precisa ter pelo menos {MinPasswordLength} caracteres.";
@@ -53,7 +53,7 @@ public static class AuthEndpoints
            && string.Equals(parsed.Address, email, StringComparison.OrdinalIgnoreCase)
            && email.IndexOf('.', email.IndexOf('@')) > 0;
 
-    private static async Task<string> ResolveGoogleClientIdAsync(IConfiguration config, FruviDbContext db, CancellationToken ct)
+    internal static async Task<string> ResolveGoogleClientIdAsync(IConfiguration config, FruviDbContext db, CancellationToken ct)
     {
         var envId = config["Auth:GoogleClientId"]?.Trim();
         if (!string.IsNullOrWhiteSpace(envId)) return envId;

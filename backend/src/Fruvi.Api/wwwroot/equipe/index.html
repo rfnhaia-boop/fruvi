@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Fruvi Equipe">
+<title>Fruvi Equipe</title>
+<link rel="manifest" href="/equipe/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/equipe/icones/equipe-180.png">
+<link rel="icon" href="/equipe/icones/equipe-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#121212;color:#fff;font-family:Roboto,-apple-system,'Segoe UI',sans-serif;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;outline:0}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#app{--rodape:max(28px,env(safe-area-inset-bottom));height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
+/* na tela inicial do iPhone o conteúdo sobe um pouco, como no app do cliente */
+.instalado #app{--rodape:max(54px,env(safe-area-inset-bottom))}
+#tela{flex:1;overflow-y:auto;padding:16px 20px calc(var(--rodape) + 96px);scrollbar-width:none}
+#tela::-webkit-scrollbar,.chips::-webkit-scrollbar,#folha>div::-webkit-scrollbar{display:none}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:28px;font-weight:500;letter-spacing:-.5px}
+h2{font-size:20px;font-weight:500;letter-spacing:-.2px;margin:24px 0 12px;display:flex;justify-content:space-between;align-items:center}
+h2 button{font-size:14px;color:#ff4d54}
+.mut{color:#9b9899;font-size:14px}
+
+#app::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--rodape) + 96px);background:linear-gradient(transparent,#121212 68%);pointer-events:none}
+.nav{z-index:2;position:absolute;left:16px;right:16px;bottom:var(--rodape);display:flex;align-items:center;justify-content:space-between;height:68px;padding:6px;border-radius:9999px;background:linear-gradient(180deg,#272527 0%,#1B1A1C 55%,#131214 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 36px -8px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.4)}
+.nav-on{position:relative;height:54px;padding:0 17px 0 4px;border-radius:9999px;display:inline-flex;align-items:center;gap:9px;background:linear-gradient(155deg,rgba(255,59,69,.2),rgba(255,255,255,.065));border:1px solid rgba(255,110,116,.28);box-shadow:0 6px 18px -4px rgba(255,8,10,.28),inset 0 1px 0 rgba(255,255,255,.24);font-size:14.5px;font-weight:700}
+.nav-off{position:relative;width:52px;height:52px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.68)}
+.nav em{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#ff080a;border-radius:99px;min-width:18px;height:18px;padding:0 5px;line-height:18px;box-shadow:0 0 0 2px #1b1a1c}
+.orb{position:relative;overflow:hidden;width:44px;height:44px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff;background:linear-gradient(155deg,#FF555C 0%,#FF080A 54%,#BD0006 100%);border:1px solid rgba(255,184,188,.48);box-shadow:0 6px 18px rgba(255,8,10,.5),inset 0 1.5px 1px rgba(255,255,255,.54),inset 0 -2px 4px rgba(105,0,4,.46)}
+.orb::before,.cta::before{content:'';position:absolute;inset:1.5px 8px auto 8px;height:42%;border-radius:9999px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));pointer-events:none}
+.orb svg{position:relative}
+.orb.cinza{background:linear-gradient(180deg,#3a373a,#222022);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.orb.g{width:58px;height:58px}
+.cta{position:relative;overflow:hidden;width:100%;min-height:58px;padding:0 20px;border-radius:9999px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;font-weight:700;background:linear-gradient(160deg,#FF4D54 0%,#FF080A 54%,#BD0006 100%);border:1px solid rgba(255,176,180,.46);box-shadow:0 10px 24px rgba(255,8,10,.46),inset 0 1.5px 1px rgba(255,255,255,.48),inset 0 -2px 4px rgba(105,0,4,.44);transition:transform .16s}
+.vidro{width:100%;min-height:56px;padding:0 16px;border-radius:9999px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15.5px;font-weight:500;text-decoration:none;color:#fff;background:linear-gradient(180deg,#2c292b,#1a191b);border:1px solid rgba(255,255,255,.13);box-shadow:0 10px 22px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .16s}
+.cta:active,.vidro:active,button.card:active,.bloco:active,.step:active{transform:scale(.97)}
+.cta[disabled]{filter:grayscale(1);opacity:.45;box-shadow:none}
+.redondo{position:relative;width:48px;height:48px;border-radius:99px;background:#1f1e1f;display:flex;align-items:center;justify-content:center;flex:none}
+.redondo i{position:absolute;top:11px;right:12px;width:9px;height:9px;border-radius:9px;background:#ff080a;box-shadow:0 0 0 2px #1f1e1f}
+.card{display:block;width:100%;text-align:left;border-radius:24px;padding:18px;margin-top:12px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.022));border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .14s}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bloco{position:relative;text-align:left;border-radius:26px;padding:16px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:linear-gradient(180deg,#252325,#171618);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 24px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .14s}
+.bloco b{font-size:17px;font-weight:500;display:block} .bloco div span{font-size:13px;color:#9b9899}
+.bloco .tag{position:absolute;top:18px;right:16px}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:5px 11px;white-space:nowrap;background:rgba(255,255,255,.1);color:#d9d7d9;display:inline-block}
+.tag.v{background:rgba(74,222,128,.16);color:#6ee79a} .tag.r{background:rgba(255,8,10,.2);color:#ff8a8f} .tag.a{background:rgba(250,190,40,.17);color:#ffd069}
+.heroi{margin-top:16px;border-radius:30px;padding:22px;position:relative;overflow:hidden;background:linear-gradient(150deg,#ff2329 0%,#d1040b 45%,#7c0205 100%);box-shadow:0 20px 38px -18px rgba(255,8,10,.75),inset 0 1.5px 1px rgba(255,255,255,.35)}
+.heroi .mut{color:#ffd3d5} .valor{font-size:46px;font-weight:700;letter-spacing:-1.5px;margin:2px 0}
+.barras{display:flex;align-items:flex-end;gap:8px;height:74px;margin-top:16px}
+.barras div{flex:1;text-align:center;font-size:11px;color:#ffd3d5} .barras b{display:block;background:rgba(255,255,255,.3);border-radius:8px;margin-bottom:5px} .barras div:last-child b{background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:2px}
+.chips button{flex:none;height:44px;border-radius:99px;padding:0 18px;font-size:14.5px;font-weight:500;background:#1f1e1f;border:1px solid rgba(255,255,255,.08);color:#d3d1d3}
+.chips button.on{background:linear-gradient(160deg,#FF4D54,#FF080A 55%,#BD0006);border-color:rgba(255,176,180,.46);color:#fff;font-weight:700}
+.busca{display:flex;align-items:center;gap:8px;height:62px;border-radius:99px;padding:0 7px 0 22px;margin-top:14px;background:linear-gradient(180deg,#242224,#1a191a);border:1px solid rgba(255,255,255,.11)}
+.busca input{flex:1;min-width:0;font-size:16px}
+.foto{width:84px;height:84px;border-radius:20px;object-fit:cover;background:#222;flex:none}
+.prod{display:flex;align-items:center;gap:14px;padding:12px}
+.nome{flex:1;min-width:0} .nome b{display:block;font-size:17px;font-weight:500;line-height:1.25;margin-bottom:6px}
+.preco{font-size:20px;font-weight:700;text-align:right} .preco small{display:block;font-size:12px;color:#9b9899;font-weight:400}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.campos label,.campo{font-size:12px;color:#9b9899;display:block;background:#141314;border:1.5px solid rgba(255,255,255,.1);border-radius:18px;padding:10px 14px}
+.campos label.mudou{border-color:#ffd069}
+.campos input{width:100%;font-size:24px;font-weight:700;color:#fff}
+.campo{margin-top:10px} .campo input,.campo select{display:block;width:100%;font-size:18px;font-weight:500;color:#fff;padding-top:3px} .campo select option{background:#1a191b}
+.passos{display:flex;align-items:center;gap:10px;padding:7px;border-radius:99px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1)}
+.step{width:56px;height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:transform .14s}
+.passos input{flex:1;min-width:0;width:100%;text-align:center;font-size:30px;font-weight:700}
+.passos input::placeholder{font-size:15px;font-weight:500;color:#8d8a8d}
+.opcao{display:flex;align-items:center;gap:14px;min-height:76px;padding:13px 14px}
+.opcao .nome b{margin-bottom:2px}
+.chave{width:56px;height:33px;border-radius:99px;background:#3d3b3e;position:relative;flex:none;transition:.2s}
+.chave::after{content:'';position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.chave.on{background:#22b45b} .chave.on::after{left:26px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;font-size:16px;border-top:1px solid rgba(255,255,255,.08);padding:8px 0}
+.item small{display:block;color:#ffd069;font-size:13px}
+.item .qtd{text-align:right;white-space:nowrap}
+.marca{width:30px;height:30px;border-radius:99px;border:2px solid #56535a;display:flex;align-items:center;justify-content:center;flex:none;font-style:normal;color:transparent}
+.item.ok .marca{background:#22b45b;border-color:#22b45b;color:#fff} .item.ok .oque{color:#8d8a8d;text-decoration:line-through}
+.trilha{display:flex;gap:6px;margin:14px 0 4px} .trilha i{flex:1;height:7px;border-radius:9px;background:#37353a} .trilha i.on{background:#ff080a}
+#folha{position:absolute;inset:0;background:rgba(0,0,0,.68);display:none;align-items:flex-end;z-index:5}
+#folha.on{display:flex}
+#folha>div{width:100%;max-height:92%;overflow-y:auto;background:#1a191b;border-radius:36px 36px 0 0;border-top:1px solid rgba(255,255,255,.12);padding:12px 20px calc(var(--rodape) + 16px);animation:sobe .24s cubic-bezier(.22,1,.36,1)}
+@keyframes sobe{from{transform:translateY(60px);opacity:.3}}
+.pega{width:46px;height:5px;border-radius:9px;background:#4a474c;margin:0 auto 18px}
+#aviso{position:absolute;left:20px;right:20px;bottom:calc(var(--rodape) + 80px);background:#fff;color:#111;border-radius:20px;padding:16px 18px;font-size:15px;font-weight:700;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:6;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+#aviso.on{opacity:1;transform:none}
+.salvar{position:sticky;bottom:-6px;padding:14px 0 6px;z-index:1}
+.vazio{text-align:center;color:#9b9899;padding:60px 20px;font-size:15px;line-height:1.7}
+.balao{max-width:82%;width:fit-content;padding:13px 16px;border-radius:20px 20px 20px 6px;background:#2a282b;font-size:15.5px;line-height:1.4;margin-top:10px;overflow-wrap:anywhere}
+.balao.eu{margin-left:auto;border-radius:20px 20px 6px 20px;background:#a80409}
+.balao small{display:block;font-size:11px;opacity:.6;margin-top:3px}
+.escreve{display:flex;gap:8px;align-items:center;margin-top:16px;padding:6px 6px 6px 20px;border-radius:99px;background:#232224;border:1px solid rgba(255,255,255,.1)}
+.escreve input{flex:1;min-width:0;font-size:16px}
+.sem-menu .nav{display:none}
+.sem-menu#app::after{display:none}
+.sem-menu #tela{padding:0}
+
+/* entrar, criar conta, aguardar: mesma cara do login do app do cliente */
+.porta{min-height:100%;display:flex;flex-direction:column}
+.capa{position:relative;flex:none;height:clamp(180px,28dvh,300px);background:#232122 url(/equipe/icones/entrar.webp) center 39%/cover no-repeat}
+.porta.cheia .capa{height:clamp(150px,23dvh,230px);background-position:center 42%}
+.capa::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,18,18,.15) 0%,rgba(18,18,18,0) 40%,rgba(18,18,18,.75) 74%,#121212 100%)}
+.marcas{position:absolute;z-index:1;left:0;right:0;bottom:6px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.marcas img{width:136px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.selo{font-size:11px;font-weight:700;letter-spacing:.32em;padding:5px 8px 5px 12px;border-radius:99px;background:linear-gradient(160deg,#FF4D54,#FF080A 55%,#BD0006);box-shadow:0 6px 16px rgba(255,8,10,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.frase{display:none}
+.entrar{width:100%;max-width:420px;margin:0 auto;flex:1;display:flex;flex-direction:column;padding:10px 24px calc(var(--rodape) - 4px)}
+.titulo{font-family:Shrikhand,Roboto,cursive;font-weight:400;font-size:27px;text-align:center;letter-spacing:.005em}
+.sub{color:#9b9899;font-size:14px;line-height:1.5;text-align:center;margin-top:4px}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;height:54px;border-radius:99px;background:#2b2929;margin-top:18px;flex:none}
+.abas button{border-radius:99px;font-size:15px;color:#d6d6d6}
+.abas button.on{background:#ff080a;color:#fff;font-weight:700}
+.rot{display:block;font-size:13px;color:#cfcfcf;margin-top:14px}
+.pilula{display:flex;align-items:center;gap:12px;height:56px;margin-top:7px;padding:0 6px 0 18px;border-radius:99px;background:#2b2929;border:1.5px solid transparent;color:#9c9a9a;transition:border-color .18s}
+.pilula:focus-within{border-color:rgba(255,77,84,.65)}
+.pilula input{flex:1;min-width:0;height:100%;font-size:16px;color:#fff}
+.pilula input::placeholder{color:#8e8c8c}
+.pilula input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #2b2929 inset;-webkit-text-fill-color:#fff}
+.olho{width:46px;height:46px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none;color:#cfcfcf}
+.recado{color:#ff9da2;font-size:13.5px;text-align:center;line-height:1.4;padding:11px 14px;margin-top:14px;border-radius:16px;background:rgba(255,8,10,.14);border:1px solid rgba(255,77,84,.34)}
+.recado:empty{display:none}
+.google{position:relative;height:56px;margin-top:16px;border-radius:99px;overflow:hidden;background:#2b2929;flex:none}
+.google[hidden],.ou[hidden]{display:none}
+.google-oficial{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color-scheme:light;transform:scaleY(1.4)}
+.google-cara{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15.5px;font-weight:500;background:#2b2929;pointer-events:none}
+.ou{display:flex;align-items:center;gap:12px;margin-top:16px;color:#9b9899;font-size:12.5px;flex:none}
+.ou::before,.ou::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.09)}
+.ou+.rot{margin-top:12px}
+.recado.bom{color:#8fe3b5;background:rgba(40,200,120,.14);border-color:rgba(40,200,120,.34)}
+.entrar .cta{margin-top:20px;flex:none}
+.entrar .vidro{margin-top:12px;flex:none}
+.solto{align-self:center;min-height:46px;padding:0 14px;color:#ff6a70;font-size:15px;font-weight:500;margin-top:6px}
+.passo-a-passo{list-style:none;margin-top:20px;padding:6px 18px;border-radius:24px;background:#1d1c1d;border:1px solid rgba(255,255,255,.08)}
+.passo-a-passo li{position:relative;display:flex;align-items:center;gap:14px;min-height:60px;font-size:15.5px;color:#8d8a8d}
+.passo-a-passo li+li::before{content:'';position:absolute;left:14px;top:-14px;height:28px;width:2px;background:#37353a}
+.passo-a-passo i{position:relative;width:30px;height:30px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none;font-style:normal;border:2px solid #48454a}
+.passo-a-passo li.feito{color:#fff} .passo-a-passo li.feito i{background:#22b45b;border-color:#22b45b;color:#fff}
+.passo-a-passo li.agora{color:#fff;font-weight:700} .passo-a-passo li.agora i{border-color:#ff080a;color:#ff6a70;animation:pulsa 1.6s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(255,8,10,.55)}100%{box-shadow:0 0 0 12px rgba(255,8,10,0)}}
+.exemplo{display:flex;align-items:center;gap:12px;text-align:left;padding:13px;margin:0 0 18px;border-radius:22px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12)}
+.exemplo img{width:42px;height:42px;border-radius:11px;flex:none}
+.exemplo b{display:block;font-size:14.5px} .exemplo span{font-size:13.5px;color:#c9c6c9} .exemplo small{margin-left:auto;align-self:flex-start;font-size:11.5px;color:#9b9899}
+
+/* computador: foto de um lado, formulário do outro */
+@media (min-width:900px){
+  .sem-menu#app{max-width:none}
+  .porta,.porta.cheia{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:minmax(100%,auto);height:100%}
+  .capa,.porta.cheia .capa{margin:14px 0 14px 14px;height:calc(100% - 28px);min-height:560px;border-radius:32px;overflow:hidden;background-position:center 30%}
+  .capa::after{background:linear-gradient(180deg,rgba(18,18,18,0) 45%,rgba(18,18,18,.9) 100%)}
+  .marcas{left:44px;right:44px;bottom:40px;align-items:flex-start;gap:12px}
+  .marcas img{width:190px}
+  .frase{display:block;font-size:19px;line-height:1.45;color:#e6e3e5;max-width:380px}
+  .entrar{align-self:center;flex:none;padding:32px}
+  .titulo{font-size:32px}
+  .sem-menu #folha{align-items:center;justify-content:center}
+  .sem-menu #folha>div{max-width:420px;border-radius:32px;border:1px solid rgba(255,255,255,.12);padding:18px 24px 24px}
+  .sem-menu .pega{visibility:hidden;height:2px;margin-bottom:8px}
+  .sem-menu #aviso{left:auto;right:24px;bottom:24px;max-width:380px}
+}
+
+/* alvos de toque: um pouco maiores que o normal */
+.nav{left:14px;right:14px;height:72px}
+.nav-off{width:50px;height:58px}
+.nav-off svg{width:25px;height:25px}
+.nav-on{height:58px;font-size:15px}
+.nav .orb{width:48px;height:48px}
+.nav .orb svg{width:23px;height:23px}
+#tela{padding-bottom:calc(var(--rodape) + 102px)}
+#app::after{height:calc(var(--rodape) + 100px)}
+#aviso{bottom:calc(var(--rodape) + 86px)}
+.cta{min-height:60px;font-size:17.5px}
+.vidro{min-height:56px;font-size:16px}
+.chips button{height:46px;padding:0 19px;font-size:15px}
+.redondo{width:50px;height:50px}
+.redondo svg{width:23px;height:23px}
+.orb{width:46px;height:46px}
+.orb.g{width:58px;height:58px}
+.orb.g svg{width:27px;height:27px}
+.escreve .orb{width:50px;height:50px}
+.bloco{min-height:134px}
+.opcao{min-height:78px}
+.step{width:58px;height:58px}
+.step svg{width:23px;height:23px}
+.passos input{font-size:29px}
+.chave{width:60px;height:36px}
+.chave::after{width:30px;height:30px}
+.chave.on::after{left:27px}
+.busca{height:62px}
+.item{min-height:58px;font-size:16.5px}
+.marca{width:32px;height:32px}
+.rotulo{margin:20px 0 8px;font-size:15px}
+.porcentos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.porcentos button{height:52px;border-radius:18px;font-size:16.5px;font-weight:700;background:#1f1e1f;border:1px solid rgba(255,255,255,.1)}
+.porcentos button.on{background:linear-gradient(160deg,#FF4D54,#FF080A 55%,#BD0006);border-color:rgba(255,176,180,.46)}
+.porcentos label{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:4px;height:50px;border-radius:18px;background:#141314;border:1.5px solid rgba(255,255,255,.1);font-size:20px;font-weight:700;color:#9b9899}
+.porcentos label input{width:90px;text-align:right;font-size:20px;font-weight:700;color:#fff}
+.porcentos label input::placeholder{font-size:16px;color:#8d8a8d}
+#folha .salvar{bottom:calc(-1 * (var(--rodape) + 16px));margin-bottom:calc(-1 * (var(--rodape) + 16px));padding:14px 0 calc(var(--rodape) + 8px);background:linear-gradient(transparent,#1a191b 28%)}
+</style>
+</head>
+<body>
+<div id="app" class="sem-menu">
+  <div id="tela"></div>
+  <nav class="nav" id="nav"></nav>
+  <div id="folha"><div></div></div>
+  <div id="aviso" role="status"></div>
+</div>
+<input id="camera" type="file" accept="image/*" hidden>
+
+<script>
+const $ = s => document.querySelector(s);
+const brl = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dec = v => Number(v || 0).toFixed(2).replace('.', ',');
+const qtd = v => Number(v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3, useGrouping: false });
+const num = t => { const s = String(t).trim(); return Math.max(0, parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s) || 0); };
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const POUCO = 5;
+
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('instalado');
+
+// os mesmos desenhos de ícone do app do cliente
+const I = {"mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "eye": "<path d=\"M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eyeOff": "<path d=\"M9.88 9.88a3 3 0 1 0 4.24 4.24\"/><path d=\"M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68\"/><path d=\"M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61\"/><line x1=\"2\" x2=\"22\" y1=\"2\" y2=\"22\"/>", "home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "back": "<path d=\"m15 18-6-6 6-6\"/>", "right": "<path d=\"m9 18 6-6-6-6\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "minus": "<path d=\"M5 12h14\"/>", "pin": "<path d=\"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>", "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>", "chat": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>", "basket": "<path d=\"m15 11-1 9\"/><path d=\"m19 11-4-7\"/><path d=\"M2 11h20\"/><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\"/><path d=\"M4.5 15.5h15\"/><path d=\"m5 11 4-7\"/><path d=\"m9 11 1 9\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "refresh": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>", "grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\"/>", "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>", "send": "<path d=\"m22 2-7 20-4-9-9-4Z\"/><path d=\"M22 2 11 13\"/>", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>"};
+const ic = (n, t = 22, w = 2) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n] || ''}</svg>`;
+const orb = (n, cls = '') => `<span class="orb ${cls}">${ic(n, cls.includes('g') ? 26 : 21)}</span>`;
+
+// ---------------- servidor ----------------
+let token = localStorage.getItem('fruvi_equipe_jwt') || '';
+let D = null;                 // tudo que o servidor mandou
+let clientes = null;          // carrega quando precisa (telefone para o WhatsApp)
+let midias = {};              // fotos enviadas pela equipe, por chave
+let online = true;
+
+async function api(path, method = 'GET', body, outro) {
+  const acesso = outro || token;
+  let res;
+  try {
+    res = await fetch(path, {
+      method,
+      cache: 'no-store',
+      headers: { ...(acesso ? { Authorization: 'Bearer ' + acesso } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch { const e = new Error('Sem internet. Tente de novo.'); e.rede = true; throw e; }
+  const data = await res.json().catch(() => null);
+  if (res.status === 401 && token && !outro) { sair(); throw new Error('Entre de novo para continuar.'); }
+  if (!res.ok) {
+    const e = new Error(data?.error || (res.status === 429 ? 'Muitos toques seguidos. Espere um pouco.' : 'Não deu certo. Tente de novo.'));
+    e.status = res.status; e.code = data?.code; throw e;
+  }
+  return data;
+}
+
+async function carregar() {
+  const [estado, lista] = await Promise.all([api('/api/state/bootstrap'), api('/api/media').catch(() => [])]);
+  if (estado.viewer !== 'admin') { sair(); throw new Error('Essa conta não é da equipe.'); }
+  midias = Object.fromEntries((Array.isArray(lista) ? lista : []).map(m => [m.key, '/api/media/' + encodeURIComponent(m.key)]));
+  D = estado;
+}
+
+function sair() {
+  token = ''; D = null; clientes = null;
+  localStorage.removeItem('fruvi_equipe_jwt');
+  fechar(); telaEntrar();
+}
+
+// ---------------- dados ----------------
+const fusoDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });
+const data = iso => new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + 'Z');
+const dia = iso => fusoDia.format(data(iso));
+const hora = iso => data(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+const dataCurta = ymd => ymd ? ymd.split('-').reverse().slice(0, 2).join('/') : '';
+
+// "Amanhã · 08h–10h": o dia certo vem da data do pedido, não do texto gravado na hora da compra
+const quando = p => {
+  if (!p.deliveryDate) return p.deliveryWindow;
+  const d = p.deliveryDate, hoje = fusoDia.format(new Date()), amanha = fusoDia.format(new Date(Date.now() + 864e5));
+  return `${d === hoje ? 'Hoje' : d === amanha ? 'Amanhã' : dataCurta(d)} · ${p.deliveryWindow.split('·').pop().trim()}`;
+};
+
+const vale = p => p.stage !== -3 && (p.paymentStatus === 'paid' || p.paymentStatus === 'none');
+const esperandoPix = p => p.paymentStatus === 'pending' && p.stage === -2;
+const GRUPOS = { novo: [-2], separar: [-1, 0, 1], rota: [2], entregue: [3] };
+const doGrupo = g => D.orders.filter(p => GRUPOS[g].includes(p.stage));
+const ETAPA = { '-3': ['recusado', ''], '-2': ['novo', 'r'], '-1': ['aceito', 'a'], 0: ['separando', 'a'], 1: ['pronto', 'v'], 2: ['na rua', 'a'], 3: ['entregue', 'v'] };
+const pagamento = p => p.paymentStatus === 'paid' ? (p.paymentMethod === 'card' ? 'Pago no cartão' : 'Pago no Pix')
+  : p.paymentStatus === 'pending' ? 'Esperando o cliente pagar' : p.paymentStatus === 'refunded' ? 'Dinheiro devolvido'
+  : p.paymentStatus === 'expired' ? 'Pagamento venceu' : 'Paga na entrega';
+
+const emKg = p => p.saleMode === 'kg';
+const un = p => emKg(p) ? 'kg' : 'un';
+const quanto = p => p.trackStock ? p.stockMilli / 1000 : null;
+const esgotado = p => p.trackStock && p.stockMilli <= 0;
+const acabando = p => p.active && p.trackStock && p.stockMilli <= POUCO * 1000;
+const estado = p => !p.active ? '<span class="tag">pausado</span>' : !p.trackStock ? '<span class="tag">sem contagem</span>'
+  : esgotado(p) ? '<span class="tag r">esgotado</span>' : `<span class="tag ${acabando(p) ? 'a' : 'v'}">${qtd(quanto(p))} ${un(p)}</span>`;
+const foto = p => p.customImageUrl || midias[p.imgKey] || `/equipe/fotos/${encodeURIComponent(p.imgKey || p.id)}.webp`;
+const img = (p, extra = '') => `<img class="foto" ${extra} src="${esc(foto(p))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/equipe/icones/equipe-192.png'">`;
+const CATS = { 'dia-a-dia': 'Dia a dia', todas: 'Todas', acabando: 'Acabando' };
+const catNome = c => CATS[c] || (c ? c[0].toUpperCase() + c.slice(1) : '');
+const naoLidas = () => D.conversations.filter(c => c.unread > 0).length;
+const promoLigadas = () => D.coupons.filter(c => c.active).length + D.campaigns.filter(c => c.active).length;
+
+// ---------------- tela ----------------
+const ed = { aba: 'hoje', sub: '', filtro: 'novo', busca: '', cat: 'todas', lote: false, mud: {}, conversa: '', cliente: '' };
+const ABAS = [['hoje', 'Hoje', 'home'], ['pedidos', 'Pedidos', 'bag'], ['precos', 'Preços', 'tag'], ['vigia', 'Vigia', 'shield'], ['mais', 'Mais', 'grid']];
+
+function avisar(texto) {
+  const a = $('#aviso'); a.textContent = texto; a.classList.add('on');
+  clearTimeout(a.t); a.t = setTimeout(() => a.classList.remove('on'), 3200);
+}
+const abrir = html => { const f = $('#folha>div'); f.innerHTML = '<div class="pega"></div>' + html; $('#folha').classList.add('on'); f.scrollTop = 0; };
+const fechar = () => { $('#folha').classList.remove('on'); $('#folha>div').innerHTML = ''; };
+const voltar = t => `<div class="linha" style="justify-content:flex-start"><button class="redondo" data-aba="mais" aria-label="Voltar">${ic('back')}</button><h1 style="font-size:24px">${esc(t)}</h1></div>`;
+const opcao = (attr, icone, titulo, texto, fim = ic('right'), cls = 'cinza') => `<button class="card opcao" ${attr}>${orb(icone, cls)}<span class="nome"><b>${titulo}</b><span class="mut">${texto}</span></span>${fim}</button>`;
+
+const cartaoPedido = p => `<button class="card" data-pedido="${esc(p.id)}">
+  <div class="linha"><b style="font-size:18px;font-weight:500">${esc(p.customerName)}</b>${esperandoPix(p) ? '<span class="tag">esperando Pix</span>' : `<span class="tag ${ETAPA[p.stage][1]}">${ETAPA[p.stage][0]}</span>`}</div>
+  <div class="mut" style="margin-top:5px">${esc(quando(p))}</div>
+  <div class="linha" style="margin-top:12px"><b style="font-size:22px">${brl(p.total)}</b><span class="mut">${plural(p.lineItems.length, 'item', 'itens')} ›</span></div></button>`;
+
+const fila = () => ['novo', 'separar', 'rota'].flatMap(g => doGrupo(g).sort((a, b) => a.createdAtUtc.localeCompare(b.createdAtUtc)));
+
+const TELAS = {
+  hoje() {
+    const agora = new Date();
+    const dias = [...Array(7)].map((_, i) => new Date(agora - (6 - i) * 864e5));
+    const porDia = dias.map(d => D.orders.filter(p => vale(p) && dia(p.createdAtUtc) === fusoDia.format(d)));
+    const soma = lista => lista.reduce((s, p) => s + p.total, 0);
+    const hoje = porDia[6], maior = Math.max(1, ...porDia.map(soma));
+    const novos = doGrupo('novo').filter(p => !esperandoPix(p)).length;
+    const bloco = (attr, icone, t, s, tag = '') => `<button class="bloco" ${attr}>${orb(icone, 'g')}${tag}<div><b>${t}</b><span>${s}</span></div></button>`;
+    const poucos = D.products.filter(acabando).length, emFila = fila();
+    return `<div class="linha"><div><div class="mut">${agora.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long' })}</div><h1>Hoje na Fruvi</h1></div><button class="redondo" data-atualizar aria-label="Atualizar">${ic('refresh')}</button></div>
+      <div class="heroi"><div class="linha"><span class="mut">Vendido hoje</span><span class="tag" style="background:rgba(0,0,0,.25);color:#fff">${online ? '● loja no ar' : 'sem conexão'}</span></div>
+        <div class="valor">${brl(soma(hoje))}</div><div class="mut">${hoje.length ? `${plural(hoje.length, 'pedido', 'pedidos')} · média ${brl(soma(hoje) / hoje.length)}` : 'nenhum pedido ainda'}</div>
+        <div class="barras">${porDia.map((l, i) => `<div><b style="height:${Math.max(3, soma(l) / maior * 52)}px"></b>${i === 6 ? 'hoje' : dias[i].toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).slice(0, 3)}</div>`).join('')}</div></div>
+      <div class="grade">
+        ${bloco('data-ir="novo"', 'bag', 'Pedidos', `${doGrupo('separar').length} para separar`, novos ? `<span class="tag r">${plural(novos, 'novo', 'novos')}</span>` : '')}
+        ${bloco('data-rapida', 'tag', 'Mudar preços', 'preço e quantidade')}
+        ${bloco('data-sub="msgs"', 'chat', 'Mensagens', 'clientes', naoLidas() ? `<span class="tag r">${plural(naoLidas(), 'nova', 'novas')}</span>` : '')}
+        ${bloco('data-sub="promos"', 'gift', 'Promoções', `${promoLigadas()} no ar`)}
+      </div>
+      ${poucos ? opcao('data-acabando', 'basket', plural(poucos, 'produto acabando', 'produtos acabando'), 'toque para repor') : ''}
+      <h2>Na fila ${emFila.length ? '<button data-ir="novo">Ver todos</button>' : ''}</h2>${emFila.length ? emFila.slice(0, 3).map(cartaoPedido).join('') : '<div class="card mut">Nenhum pedido esperando.</div>'}`;
+  },
+  pedidos() {
+    const lista = ed.filtro === 'entregue' ? doGrupo('entregue').slice(0, 40) : doGrupo(ed.filtro);
+    const nomes = { novo: 'Novos', separar: 'Separar', rota: 'Na rua', entregue: 'Entregues' };
+    return `<h1>Pedidos</h1><div class="chips">${Object.keys(nomes).map(f =>
+      `<button data-filtro="${f}" class="${ed.filtro === f ? 'on' : ''}">${nomes[f]}${f === 'entregue' ? '' : ' ' + doGrupo(f).length}</button>`).join('')}</div>
+      ${lista.length ? lista.map(cartaoPedido).join('') : '<div class="vazio">Nada aqui agora.</div>'}`;
+  },
+  precos() {
+    const n = Object.keys(ed.mud).length;
+    return `<div class="linha"><h1>Preços</h1><button class="redondo" data-novo aria-label="Produto novo">${ic('plus', 24)}</button></div>
+      <label class="busca"><input id="busca" placeholder="Buscar fruta, legume…" value="${esc(ed.busca)}" autocomplete="off">${orb('search')}</label>
+      <div class="chips">${['todas', 'acabando', ...new Set(D.products.map(p => p.category))].map(c => `<button data-cat="${esc(c)}" class="${ed.cat === c ? 'on' : ''}">${esc(catNome(c))}</button>`).join('')}</div>
+      <div style="margin-top:12px"><button class="${ed.lote ? 'cta' : 'vidro'}" data-lote>${ic(ed.lote ? 'check' : 'bolt', 20)} ${ed.lote ? 'Mudando vários — toque para sair' : 'Mudar vários de uma vez'}</button></div>
+      <div id="lista">${linhas()}</div>
+      ${ed.lote ? `<div class="salvar"><button class="cta" data-salvar ${n ? '' : 'disabled'}>${textoSalvar(n)}</button></div>` : ''}`;
+  },
+  vigia() {
+    return `<h1>Vigia</h1><div class="mut">Vai caçar erros no app e te avisar</div>
+      <div class="vazio">${orb('shield', 'g')}<br><br>O Vigia ainda não está ligado.<br>Ele chega na próxima etapa: quando algo quebrar para um cliente, aparece aqui e o celular apita.</div>`;
+  },
+  mais() {
+    if (ed.sub === 'promos') return telaPromos();
+    if (ed.sub === 'entrega') return telaEntrega();
+    if (ed.sub === 'msgs') {
+      const lista = [...D.conversations].sort((a, b) => (b.messages.at(-1)?.createdAtUtc || '').localeCompare(a.messages.at(-1)?.createdAtUtc || ''));
+      return voltar('Mensagens') + (lista.length ? lista.map(c => opcao(`data-conversa="${esc(c.id)}"`, 'chat', esc(c.customerName), esc((c.messages.at(-1)?.text || '').slice(0, 34)), c.unread ? '<span class="tag r">nova</span>' : ic('right'))).join('') : '<div class="vazio">Nenhuma mensagem ainda.</div>');
+    }
+    if (ed.sub === 'conversa') {
+      const c = D.conversations.find(x => x.id === ed.conversa);
+      if (!c) return voltar('Mensagens');
+      return voltar(c.customerName) + c.messages.map(m => `<div class="balao ${m.from === 'agent' ? 'eu' : ''}">${esc(m.text)}<small>${esc(m.timeLabel)}</small></div>`).join('') +
+        `<div class="escreve"><input id="resposta" placeholder="Responder…" autocomplete="off"><button class="orb" data-responder aria-label="Enviar">${ic('send', 20)}</button></div>`;
+    }
+    if (ed.sub === 'clientes') {
+      if (!clientes) return voltar('Clientes') + '<div class="vazio">Carregando…</div>';
+      return voltar('Clientes') + (clientes.length ? clientes.map(c => opcao(`data-cliente="${esc(c.userId)}"`, 'user', esc(c.name), `${c.neighborhood ? esc(c.neighborhood) + ' · ' : ''}${plural(c.orders, 'pedido', 'pedidos')}`, `<b style="font-size:16px">${brl(c.total)}</b>`)).join('') : '<div class="vazio">Ninguém comprou ainda.</div>');
+    }
+    return `<h1>Mais</h1>
+      ${opcao('data-sub="msgs"', 'chat', 'Mensagens', 'Responder clientes', naoLidas() ? `<span class="tag r">${naoLidas()}</span>` : ic('right'))}
+      ${opcao('data-sub="promos"', 'gift', 'Promoções e cupons', 'Ligar, desligar, criar')}
+      ${opcao('data-sub="entrega"', 'truck', 'Entrega', 'Taxa, frete grátis e horários')}
+      ${opcao('data-sub="clientes"', 'user', 'Clientes', 'Quem compra e quanto')}
+      ${opcao('data-novo', 'camera', 'Produto novo', 'Foto pela câmera do celular')}
+      ${opcao('data-avisos', 'bell', 'Avisos no celular', textoAvisos(), `<div class="chave ${avisosLigados ? 'on' : ''}"></div>`)}
+      ${opcao('data-completo', 'grid', 'Painel completo', 'A versão do computador')}
+      ${opcao('data-sair', 'logout', 'Sair', 'Desconectar este celular')}`;
+  },
+};
+
+function telaPromos() {
+  const linha = (attr, icone, titulo, texto, on) => `<button class="card opcao" ${attr}>${orb(icone, on ? '' : 'cinza')}<span class="nome"><b>${esc(titulo)}</b><span class="mut">${esc(texto)}</span></span><div class="chave ${on ? 'on' : ''}"></div></button>`;
+  return voltar('Promoções') +
+    (D.campaigns.length ? '<h2>Promoções da loja</h2>' + D.campaigns.map(c => linha(`data-campanha="${esc(c.id)}"`, 'flame', c.title || c.id, c.subtitle || c.eyebrow, c.active)).join('') : '') +
+    '<h2>Cupons</h2>' + (D.coupons.length ? D.coupons.map(c => linha(`data-cupom="${esc(c.code)}"`, 'gift', c.code, c.description, c.active)).join('') : '<div class="card mut">Nenhum cupom.</div>') +
+    `<div style="margin-top:16px"><button class="cta" data-novo-cupom>${ic('plus', 20)} Criar cupom</button></div>`;
+}
+
+function telaEntrega() {
+  const passo = (campo, d, v) => `<div class="passos"><button class="step" data-ent="${campo}:${-d}">${ic('minus')}</button><input readonly value="${brl(v)}"><button class="step" data-ent="${campo}:${d}">${ic('plus')}</button></div>`;
+  return voltar('Entrega') +
+    `<h2>Taxa de entrega</h2>${passo('standardDeliveryFee', 1, D.config.standardDeliveryFee)}
+     <h2>Frete grátis a partir de</h2>${passo('minOrderForFreeShipping', 10, D.config.minOrderForFreeShipping)}
+     <h2>Horários</h2>${D.deliverySlots.map(s => `<button class="card opcao" data-horario="${esc(s.id)}">${orb('clock', s.active ? '' : 'cinza')}<span class="nome"><b>${esc(s.name || s.label)}</b><span class="mut">${esc(s.label)}</span></span><div class="chave ${s.active ? 'on' : ''}"></div></button>`).join('')}`;
+}
+
+const textoSalvar = n => n ? `Salvar ${plural(n, 'produto', 'produtos')}` : 'Mude um preço ou quantidade';
+
+function linhas() {
+  const semAcento = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const t = semAcento(ed.busca.trim());
+  const lista = D.products.filter(p => (!t || semAcento(p.name).includes(t)) && (ed.cat === 'todas' || (ed.cat === 'acabando' ? acabando(p) : p.category === ed.cat)));
+  if (!lista.length) return '<div class="vazio">Nenhum produto encontrado.</div>';
+  return lista.map(p => {
+    if (!ed.lote) return `<button class="card prod" data-prod="${esc(p.id)}">${img(p)}<span class="nome"><b>${esc(p.name)}</b>${estado(p)}</span><span class="preco">${brl(p.price)}<small>por ${un(p)}</small></span></button>`;
+    const m = ed.mud[p.id] || {};
+    return `<div class="card" style="padding:14px"><div class="linha" style="justify-content:flex-start">${img(p, 'style="width:56px;height:56px;border-radius:15px"')}<span class="nome"><b style="margin:0">${esc(p.name)}</b></span></div>
+      <div class="campos"><label class="${m.cost !== undefined ? 'mudou' : ''}">Custo R$<input inputmode="decimal" data-lc="${esc(p.id)}" placeholder="0,00" value="${(m.cost ?? p.cost) > 0 ? dec(m.cost ?? p.cost) : ''}"></label>
+      <label>Por cima %<input inputmode="decimal" data-lm="${esc(p.id)}" placeholder="—" value="${margem(m.price ?? p.price, m.cost ?? p.cost) ?? ''}"></label>
+      <label class="${m.price !== undefined ? 'mudou' : ''}">Preço R$<input inputmode="decimal" data-lp="${esc(p.id)}" value="${dec(m.price ?? p.price)}"></label>
+      <label class="${m.stock !== undefined ? 'mudou' : ''}">Quantidade (${un(p)})<input inputmode="decimal" data-lq="${esc(p.id)}" placeholder="—" value="${m.stock !== undefined ? qtd(m.stock) : p.trackStock ? qtd(quanto(p)) : ''}"></label></div></div>`;
+  }).join('');
+}
+
+function menu() {
+  const novos = doGrupo('novo').filter(p => !esperandoPix(p)).length;
+  $('#nav').innerHTML = ABAS.map(([id, nome, icone]) => {
+    const n = id === 'pedidos' ? novos : id === 'mais' ? naoLidas() : 0;
+    return ed.aba === id ? `<button class="nav-on" data-aba="${id}">${orb(icone)}${nome}</button>` : `<button class="nav-off" data-aba="${id}" aria-label="${nome}">${ic(icone, 24)}${n ? `<em>${n}</em>` : ''}</button>`;
+  }).join('');
+}
+function desenhar() {
+  if (!D) return;
+  $('#app').classList.remove('sem-menu');
+  const t = $('#tela'), y = t.scrollTop;
+  t.innerHTML = TELAS[ed.aba]();
+  t.scrollTop = y;
+  menu();
+}
+function ir(aba, sub = '') {
+  if (aba !== 'precos') { ed.lote = false; ed.mud = {}; }
+  ed.aba = aba; ed.sub = sub; desenhar(); $('#tela').scrollTop = 0;
+}
+
+// ---------------- entrar, criar conta, aguardar ----------------
+let espera = localStorage.getItem('fruvi_equipe_espera') || ''; // acesso de quem pediu e ainda não foi liberado
+let credenciais = null, vigia = 0;                              // só na memória, para entrar sozinho quando liberar
+
+const guardarEspera = valor => {
+  espera = valor || '';
+  if (espera) localStorage.setItem('fruvi_equipe_espera', espera);
+  else { localStorage.removeItem('fruvi_equipe_espera'); clearInterval(vigia); }
+};
+
+// opcoes: aba ('entrar' ou 'criar') mostra o seletor; cheia = formulário comprido, foto menor
+function moldura(titulo, texto, miolo, { aba = '', cheia = false } = {}) {
+  $('#app').classList.add('sem-menu');
+  const abas = !aba ? '' : `<div class="abas">${[['entrar', 'Entrar', 'voltar'], ['criar', 'Criar conta', 'criar']].map(([k, nome, id]) =>
+    `<button type="button" class="${k === aba ? 'on' : ''}" ${k === aba ? '' : `id="${id}"`}>${nome}</button>`).join('')}</div>`;
+  $('#tela').innerHTML = `<div class="porta${cheia ? ' cheia' : ''}">
+    <div class="capa"><div class="marcas"><img src="/equipe/icones/fruvi.webp" alt="Fruvi"><span class="selo">EQUIPE</span>
+      <p class="frase">Pedidos, preços e avisos da loja, direto no seu celular.</p></div></div>
+    <form class="entrar" id="formulario" novalidate><h1 class="titulo">${titulo}</h1><p class="sub">${texto}</p>${abas}${miolo}</form></div>`;
+  $('#tela').scrollTop = 0;
+  $('#tela').querySelectorAll('.olho').forEach(botao => botao.onclick = () => {
+    const campo = botao.previousElementSibling, ver = campo.type === 'password';
+    campo.type = ver ? 'text' : 'password';
+    botao.innerHTML = ic(ver ? 'eye' : 'eyeOff', 20);
+    botao.setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha');
+  });
+}
+const campoTexto = (id, rotulo, tipo, preencher, valor = '', dica = '') => `<label class="rot" for="${id}">${rotulo}</label>
+  <div class="pilula">${ic({ email: 'mail', password: 'lock' }[tipo] || 'user', 19)}<input id="${id}" type="${tipo}" autocomplete="${preencher}" value="${esc(valor)}" placeholder="${dica}">
+  ${tipo === 'password' ? `<button type="button" class="olho" aria-label="Mostrar a senha">${ic('eyeOff', 20)}</button>` : ''}</div>`;
+const recado = erro => `<div class="recado${erro.startsWith('Acesso liberado') ? ' bom' : ''}" id="erro" role="alert">${esc(erro)}</div>`;
+const link = (id, texto) => `<button type="button" id="${id}" class="solto">${texto}</button>`;
+
+// trava o botão, mostra o erro embaixo do formulário
+function aoEnviar(tarefa) {
+  $('#formulario').onsubmit = async e => {
+    e.preventDefault();
+    const botao = e.target.querySelector('.cta');
+    if (botao.disabled) return;
+    botao.disabled = true; $('#erro').textContent = '';
+    try { await tarefa(); }
+    catch (erro) { if ($('#erro')) $('#erro').textContent = erro.message; }
+    finally { botao.disabled = false; }
+  };
+}
+
+// ---- Google: o botão oficial fica por baixo e recebe o toque; por cima, a cara do app
+const LOGO_G = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.600l6.700-6.700C35.600 2.600 30.200 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.800 6C12.300 13.500 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.700c-.6 2.900-2.300 5.400-4.800 7l7.700 6c4.500-4.200 6.900-10.300 6.900-17.500z"/><path fill="#FBBC05" d="M10.500 28.800c-.5-1.400-.8-3-.8-4.800s.3-3.300.8-4.800l-7.9-6C1 16.400 0 20.100 0 24s1 7.600 2.600 10.800l7.900-6z"/><path fill="#34A853" d="M24 48c6.2 0 11.500-2 15.600-5.600l-7.7-6c-2.1 1.400-4.8 2.3-7.9 2.3-6.3 0-11.7-4-13.6-9.8l-7.9 6C6.5 42.600 14.600 48 24 48z"/></svg>';
+const botaoGoogle = () => `<div class="google" hidden><div class="google-oficial"></div><div class="google-cara" aria-hidden="true">${LOGO_G}Continuar com Google</div></div><div class="ou" hidden>ou com seu e-mail</div>`;
+let idGoogle = null, scriptGoogle = null;
+async function ligarGoogle() {
+  const caixa = $('.google');
+  if (!caixa) return;
+  try {
+    idGoogle ??= (await api('/api/auth/providers')).googleClientId || '';
+    if (!idGoogle) return;
+    scriptGoogle ??= new Promise((ok, falhou) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.onload = () => {
+        google.accounts.id.initialize({ client_id: idGoogle, callback: async resposta => {
+          try { await entrarGoogle(resposta.credential); }
+          catch (erro) { if ($('#erro')) $('#erro').textContent = erro.message; }
+        } });
+        ok();
+      };
+      s.onerror = () => { scriptGoogle = null; falhou(new Error('sem o Google')); };
+      document.head.appendChild(s);
+    });
+    await scriptGoogle;
+  } catch { return; } // sem o Google, fica só o e-mail e senha
+  if (!caixa.isConnected) return;
+  caixa.hidden = caixa.nextElementSibling.hidden = false;
+  google.accounts.id.renderButton(caixa.firstElementChild, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'pt-BR', width: Math.min(400, caixa.offsetWidth || 320) });
+}
+
+async function entrarGoogle(idToken) {
+  const r = await api('/api/team/google', 'POST', { idToken });
+  if (r.status === 'approved') return abrirApp(r.token);
+  if (r.status === 'rejected') throw new Error('Seu pedido de acesso foi recusado.');
+  credenciais = { google: idToken };
+  guardarEspera(r.token);
+  telaAguardar(r.ownerWarned);
+}
+
+async function abrirApp(novo) {
+  token = novo; localStorage.setItem('fruvi_equipe_jwt', token);
+  guardarEspera(''); credenciais = null;
+  fechar(); await carregar(); ir('hoje'); conferirAvisos();
+}
+
+async function entrar(email, senha) {
+  const r = await api('/api/auth/login', 'POST', { email, password: senha });
+  if (r.user?.role !== 'admin') {
+    const { status } = await api('/api/team/access', 'GET', null, r.token);
+    if (status === 'pending') { credenciais = { email, senha }; guardarEspera(r.token); return telaAguardar(); }
+    throw new Error(status === 'rejected' ? 'Seu pedido de acesso foi recusado.' : 'Essa conta ainda não é da equipe. Toque em Criar conta para pedir acesso.');
+  }
+  await abrirApp(r.token);
+}
+
+function telaEntrar(erro = '', email = '') {
+  moldura('Acesse sua conta', 'Só para quem cuida da loja',
+    botaoGoogle() + campoTexto('email', 'E-mail', 'email', 'username', email, 'Digite seu e-mail') +
+    campoTexto('senha', 'Senha', 'password', 'current-password', '', 'Digite sua senha') + recado(erro) +
+    `<button class="cta">Entrar</button>` + link('esqueci', 'Esqueci a senha'), { aba: 'entrar' });
+  aoEnviar(async () => {
+    const e = $('#email').value.trim(), s = $('#senha').value;
+    if (!e || !s) throw new Error('Informe e-mail e senha.');
+    await entrar(e, s);
+  });
+  $('#criar').onclick = () => telaCriar($('#email').value.trim());
+  $('#esqueci').onclick = () => telaEsqueci($('#email').value.trim());
+  ligarGoogle();
+}
+
+function telaEsqueci(email = '') {
+  moldura('Esqueci a senha', 'Mandamos um link no seu e-mail para criar uma senha nova',
+    campoTexto('email', 'E-mail', 'email', 'username', email, 'Digite seu e-mail') + recado('') +
+    `<button class="cta">Mandar o link</button>` + link('voltar', 'Voltar para entrar'));
+  aoEnviar(async () => {
+    const e = $('#email').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(e)) throw new Error('Informe um e-mail válido.');
+    await api('/api/auth/forgot-password', 'POST', { email: e });
+    moldura('Olhe seu e-mail', 'Depois de criar a senha nova, volte aqui.',
+      `<div class="recado bom">Se esse e-mail tiver conta, o link chegou agora.<br>Olhe também o spam.</div><button class="cta">Voltar para entrar</button>${recado('')}`);
+    aoEnviar(async () => telaEntrar('', e));
+  });
+  $('#voltar').onclick = () => telaEntrar('', $('#email').value.trim());
+}
+
+function telaCriar(email = '') {
+  moldura('Crie sua conta', 'O acesso abre depois que o responsável aprovar',
+    botaoGoogle() + campoTexto('nome', 'Seu nome', 'text', 'name', '', 'Nome e sobrenome') +
+    campoTexto('email', 'E-mail', 'email', 'username', email, 'Digite seu e-mail') +
+    campoTexto('senha', 'Senha', 'password', 'new-password', '', 'Mínimo 8, com letras e números') + recado('') +
+    `<button class="cta">Pedir acesso</button>`, { aba: 'criar', cheia: true });
+  aoEnviar(async () => {
+    const nome = $('#nome').value.trim(), e = $('#email').value.trim(), s = $('#senha').value;
+    if (nome.length < 2) throw new Error('Escreva seu nome.');
+    const r = await api('/api/team/request', 'POST', { name: nome, email: e, password: s });
+    if (r.status === 'approved') return entrar(e, s);
+    if (r.status === 'rejected') throw new Error('Seu pedido de acesso foi recusado.');
+    credenciais = { email: e, senha: s };
+    guardarEspera(r.token);
+    telaAguardar(r.ownerWarned);
+  });
+  $('#voltar').onclick = () => telaEntrar('', $('#email').value.trim());
+  ligarGoogle();
+}
+
+const podeAvisar = () => 'serviceWorker' in navigator && 'PushManager' in window;
+
+function telaAguardar(avisado = true) {
+  const passo = (classe, marca, texto) => `<li class="${classe}"><i>${marca}</i>${texto}</li>`;
+  const ligado = podeAvisar() && Notification.permission === 'granted' && localStorage.getItem('fruvi_equipe_avisos') === '1';
+  moldura('Aguarde a liberação', avisado
+    ? 'Assim que o responsável aprovar, o app abre sozinho.'
+    : 'Seu pedido foi guardado, mas o e-mail para o responsável não saiu. Avise e peça de novo daqui a pouco.',
+    `<ol class="passo-a-passo">${passo('feito', ic('check', 17), 'Pedido enviado')}${passo('agora', ic('clock', 17), 'Esperando aprovação')}${passo('', ic('bag', 16), 'App liberado')}</ol>
+    ${recado('')}<button class="cta">Já fui liberado?</button><button type="button" class="vidro" id="querAviso">${ic('bell', 20)} <span>${ligado ? 'Aviso ligado ✓' : 'Me avisar quando liberar'}</span></button>` + link('desistir', 'Sair'), { cheia: true });
+  aoEnviar(async () => { if (!await conferirLiberacao()) throw new Error('Ainda não. Falta o responsável aprovar.'); });
+  $('#querAviso').onclick = ligarAvisoDeLiberacao;
+  $('#desistir').onclick = () => { guardarEspera(''); credenciais = null; telaEntrar(); };
+  clearInterval(vigia);
+  vigia = setInterval(() => { if (!document.hidden) conferirLiberacao().catch(() => {}); }, 8000);
+  // a janela que já pede para aceitar o aviso
+  if (podeAvisar() && Notification.permission === 'default') pedirAviso();
+}
+
+// mostra como o aviso chega antes de pedir a permissão do celular
+function pedirAviso() {
+  abrir(`<div style="text-align:center"><b style="display:block;font-size:22px;font-weight:500;margin-bottom:6px">Quer ser avisado?</b>
+    <div class="mut" style="margin-bottom:16px">O celular apita assim, mesmo com o app fechado:</div></div>
+    <div class="exemplo"><img src="/equipe/icones/equipe-192.png" alt=""><div><b>Acesso liberado ✅</b><span>Toque para entrar no app da equipe.</span></div><small>agora</small></div>
+    <button class="cta" id="sim">Sim, me avise</button><button class="vidro" id="depois" style="margin-top:10px">Agora não</button>`);
+  $('#sim').onclick = () => { fechar(); ligarAvisoDeLiberacao(); };
+  $('#depois').onclick = fechar;
+}
+
+// a mensagem de boas-vindas de quem acabou de ser aprovado
+function boasVindas() {
+  abrir(`<div style="text-align:center">${orb('check', 'g')}<b style="display:block;font-size:24px;font-weight:500;margin:16px 0 8px">Acesso liberado</b>
+    <div class="mut" style="margin-bottom:20px;line-height:1.5">Você já faz parte da equipe.<br>Quando entrar pedido novo, avisamos você.</div></div>
+    <button class="cta" id="comecar">Começar</button>`);
+  $('#comecar').onclick = fechar;
+}
+
+async function ligarAvisoDeLiberacao() {
+  if (!podeAvisar()) return avisar('No iPhone: Compartilhar → Adicionar à Tela de Início, e abra por lá.');
+  try {
+    if (await Notification.requestPermission() !== 'granted') return avisar('O celular bloqueou os avisos. Libere nos Ajustes.');
+    await api('/api/push/devices', 'POST', { ...mesmaInscricao(await inscrever()), team: false }, espera);
+    localStorage.setItem('fruvi_equipe_avisos', '1'); // quando liberar, já vira aviso de pedido
+    const rotulo = $('#querAviso span');
+    if (rotulo) rotulo.textContent = 'Aviso ligado ✓';
+    avisar('Combinado: aviso você quando liberar ✓');
+  } catch (e) { avisar(e.message || 'Não consegui ligar o aviso.'); }
+}
+
+async function conferirLiberacao() {
+  if (!espera) return false;
+  let status;
+  try { ({ status } = await api('/api/team/access', 'GET', null, espera)); }
+  catch (e) { if (e.status !== 401) throw e; guardarEspera(''); telaEntrar('Entre de novo para conferir.'); return true; }
+  if (status === 'pending') return false;
+  const dados = credenciais, acessoAntigo = espera;
+  guardarEspera('');
+  if (status !== 'approved') { fechar(); telaEntrar('Seu pedido de acesso foi recusado.'); return true; }
+  // tira a inscrição de cliente: daqui para a frente o aviso é o da equipe
+  try { const sub = await inscricao(); if (sub) await api('/api/push/devices/remove', 'POST', { endpoint: sub.endpoint, team: false }, acessoAntigo); } catch {}
+  try {
+    if (!dados) throw new Error('sem dados guardados');
+    await (dados.google ? entrarGoogle(dados.google) : entrar(dados.email, dados.senha));
+    boasVindas();
+  } catch { fechar(); telaEntrar('Acesso liberado ✅ Entre para abrir.'); } // ex.: o login do Google venceu na espera
+  return true;
+}
+
+// ---------------- produto ----------------
+function trocarFoto(aoEscolher) {
+  const campo = $('#camera');
+  campo.value = '';
+  campo.onchange = () => {
+    const arquivo = campo.files[0]; if (!arquivo) return;
+    const url = URL.createObjectURL(arquivo), foto = new Image();
+    foto.onload = () => {
+      const escala = Math.min(1, 900 / Math.max(foto.width, foto.height));
+      const tela = document.createElement('canvas');
+      tela.width = Math.round(foto.width * escala); tela.height = Math.round(foto.height * escala);
+      tela.getContext('2d').drawImage(foto, 0, 0, tela.width, tela.height);
+      URL.revokeObjectURL(url);
+      aoEscolher(tela.toDataURL('image/jpeg', 0.85));
+    };
+    foto.onerror = () => avisar('Não consegui abrir essa foto.');
+    foto.src = url;
+  };
+  campo.click();
+}
+
+async function enviarFoto(dataUrl, id, nome) {
+  const chave = `prod-${id}-${Date.now().toString(36)}`;
+  const r = await api('/api/media/upload-base64', 'POST', { dataUrl, fileName: chave + '.jpg', key: chave, group: 'frutas', label: nome });
+  return r.url;
+}
+
+const dadosDoProduto = p => ({ id: p.id, name: p.name, category: p.category, unit: p.unit, saleMode: p.saleMode, cost: p.cost, markupPct: p.markupPct, price: p.price,
+  stock: p.stock, imgKey: p.imgKey, customImageUrl: p.customImageUrl, note: p.note, badge: p.badge, description: p.description, active: p.active, isSeasonalPeak: p.isSeasonalPeak });
+
+// custo + porcentagem = preço; mexer no preço recalcula a porcentagem
+const centavos = v => Math.round(v * 100) / 100;
+const margem = (preco, custo) => custo > 0 ? Math.round((preco / custo - 1) * 100) : null;
+const PORCENTOS = [30, 50, 70, 100];
+
+const blocoPreco = (r, unidade) => `<div class="mut rotulo">1. Quanto você pagou (custo${unidade ? ' por ' + unidade : ''})</div>
+  <div class="passos"><button class="step" data-c="-0.5">${ic('minus', 26)}</button><input id="fc" inputmode="decimal" placeholder="0,00" value="${r.cost > 0 ? dec(r.cost) : ''}"><button class="step" data-c="0.5">${ic('plus', 26)}</button></div>
+  <div class="mut rotulo">2. Quanto quer ganhar por cima</div>
+  <div class="porcentos">${PORCENTOS.map(n => `<button data-pct="${n}">${n}%</button>`).join('')}<label><input id="fm" inputmode="decimal" placeholder="outra">%</label></div>
+  <div class="mut rotulo">3. Preço de venda</div>
+  <div class="passos"><button class="step" data-p="-0.5">${ic('minus', 26)}</button><input id="fp" inputmode="decimal" placeholder="0,00" value="${r.price > 0 ? dec(r.price) : ''}"><button class="step" data-p="0.5">${ic('plus', 26)}</button></div>
+  <div class="mut" id="lucro" style="text-align:center;margin-top:10px"></div>`;
+
+function ligarPreco(r) {
+  const f = $('#folha');
+  const pintar = origem => {
+    if (origem !== 'c') $('#fc').value = r.cost > 0 ? dec(r.cost) : '';
+    if (origem !== 'p') $('#fp').value = r.price > 0 ? dec(r.price) : '';
+    if (origem !== 'm') $('#fm').value = r.pct ?? '';
+    f.querySelectorAll('[data-pct]').forEach(b => b.classList.toggle('on', Number(b.dataset.pct) === r.pct));
+    const v = r.price - r.cost;
+    $('#lucro').innerHTML = !(r.cost > 0) ? 'Coloque o custo para ver o lucro'
+      : `Lucro de <b style="font-size:17px;color:${v > 0 ? '#6ee79a' : '#ff8a8f'}">${brl(v)}</b>${v <= 0 ? ' — abaixo do custo!' : ''}`;
+  };
+  const peloPct = () => { if (r.cost > 0 && r.pct !== null) r.price = centavos(r.cost * (1 + r.pct / 100)); };
+  const custo = (v, origem) => { r.cost = v; if (r.pct !== null) peloPct(); else r.pct = margem(r.price, v); pintar(origem); };
+  const preco = (v, origem) => { r.price = v; r.pct = v > 0 ? margem(v, r.cost) : r.pct; pintar(origem); };
+  const porcento = (v, origem) => { r.pct = v; peloPct(); pintar(origem); if (!(r.cost > 0)) avisar('Primeiro coloque o custo.'); };
+  $('#fc').oninput = e => custo(num(e.target.value), 'c');
+  $('#fp').oninput = e => preco(num(e.target.value), 'p');
+  $('#fm').oninput = e => porcento(e.target.value.trim() === '' ? null : num(e.target.value), 'm');
+  f.querySelectorAll('[data-c]').forEach(b => b.onclick = () => custo(Math.max(0, centavos(r.cost + Number(b.dataset.c)))));
+  f.querySelectorAll('[data-p]').forEach(b => b.onclick = () => preco(Math.max(0, centavos(r.price + Number(b.dataset.p)))));
+  f.querySelectorAll('[data-pct]').forEach(b => b.onclick = () => porcento(Number(b.dataset.pct)));
+  pintar();
+}
+
+// grava só o que mudou: custo e preço, quantidade e à venda
+async function gravar(p, m) {
+  let novo = p;
+  if (m.price !== undefined || m.cost !== undefined) {
+    const preco = m.price ?? p.price, custo = m.cost ?? p.cost;
+    novo = await api(`/api/products/${encodeURIComponent(p.id)}/pricing`, 'PATCH', { price: preco, cost: custo, markupPct: Math.max(0, margem(preco, custo) ?? p.markupPct) });
+  }
+  if (m.stock !== undefined) novo = await api(`/api/products/${encodeURIComponent(p.id)}/stock`, 'PATCH', { quantity: m.stock });
+  if (m.active !== undefined && m.active !== p.active) novo = await api(`/api/products/${encodeURIComponent(p.id)}/toggle`, 'PATCH');
+  Object.assign(p, novo);
+}
+
+function folhaProduto(p) {
+  const inicial = { cost: p.cost, price: p.price, stock: quanto(p), active: p.active };
+  const r = { ...inicial, pct: margem(p.price, p.cost) };
+  const passoQ = emKg(p) ? 0.5 : 1;
+  const passos = (c, d, v, extra = '') => `<div class="passos"><button class="step" data-${c}="${-d}">${ic('minus', 24)}</button><input id="f${c}" inputmode="decimal" value="${v}" ${extra}><button class="step" data-${c}="${d}">${ic('plus', 24)}</button></div>`;
+  abrir(`<div class="linha" style="justify-content:flex-start">${img(p, 'id="fimg" style="width:96px;height:96px"')}<span class="nome"><b style="font-size:21px">${esc(p.name)}</b><button class="tag" id="trocar" style="padding:9px 14px">Trocar foto</button></span></div>
+    ${blocoPreco(r, un(p))}
+    <div class="mut rotulo">Quantidade em estoque (${un(p)})</div>${passos('q', passoQ, r.stock === null ? '' : qtd(r.stock), 'placeholder="sem contagem"')}
+    <div class="mut" style="text-align:center;margin-top:9px">${p.trackStock ? 'Baixa sozinha a cada venda. No zero, sai da loja.' : 'Coloque quanto tem para ela baixar sozinha.'}</div>
+    ${p.trackStock ? '<button class="mut" id="parar" style="display:block;margin:8px auto 0;text-decoration:underline">Parar de contar este produto</button>' : ''}
+    <div class="linha" style="margin:20px 0 22px"><div><b style="font-size:16.5px;font-weight:500">À venda no app</b><div class="mut">Desligue para esconder da loja</div></div><button class="chave ${r.active ? 'on' : ''}" id="fa" aria-label="À venda no app"></button></div>
+    <div class="salvar"><button class="cta" id="fs">Salvar</button></div>`);
+  ligarPreco(r);
+  $('#fq').oninput = e => { r.stock = e.target.value.trim() === '' ? inicial.stock : num(e.target.value); };
+  $('#folha').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { r.stock = Math.max(0, Math.round(((r.stock || 0) + Number(b.dataset.q)) * 1000) / 1000); $('#fq').value = qtd(r.stock); });
+  $('#fa').onclick = e => { r.active = !r.active; e.currentTarget.classList.toggle('on', r.active); };
+  if (p.trackStock) $('#parar').onclick = e => fazer(e.currentTarget, async () => {
+    Object.assign(p, await api(`/api/products/${encodeURIComponent(p.id)}/stock`, 'PATCH', { quantity: null }));
+    fechar(); desenhar(); avisar(`${p.name}: parei de contar ✓`);
+  });
+  $('#trocar').onclick = () => trocarFoto(async dataUrl => {
+    try {
+      avisar('Enviando a foto…');
+      const url = await enviarFoto(dataUrl, p.id, p.name);
+      Object.assign(p, await api('/api/products', 'POST', { ...dadosDoProduto(p), customImageUrl: url }));
+      if ($('#fimg')) $('#fimg').src = url;
+      desenhar(); avisar('Foto trocada no app ✓');
+    } catch (e) { avisar(e.message); }
+  });
+  $('#fs').onclick = e => fazer(e.currentTarget, async () => {
+    if (!(r.price > 0)) return avisar('Coloque um preço maior que zero.');
+    const m = {};
+    if (r.price !== inicial.price) m.price = r.price;
+    if (r.cost !== inicial.cost) m.cost = r.cost;
+    if (r.stock !== inicial.stock) m.stock = r.stock;
+    if (r.active !== inicial.active) m.active = r.active;
+    await gravar(p, m);
+    fechar(); desenhar(); avisar(Object.keys(m).length ? `${p.name} atualizado no app ✓` : 'Nada mudou.');
+  });
+}
+
+function folhaNovoProduto() {
+  let dataUrl = '';
+  const cats = [...new Set(D.products.map(p => p.category))];
+  abrir(`<b style="font-size:22px;font-weight:500">Produto novo</b>
+    <button class="vidro" id="nfoto" style="margin-top:16px">${ic('camera', 20)} <span id="nfototxt">Tirar ou escolher foto</span></button>
+    <img id="nprev" class="foto" style="display:none;width:100%;height:180px;margin-top:10px" alt="">
+    <label class="campo">Nome<input id="nnome" maxlength="120" autocomplete="off"></label>
+    <label class="campo">Categoria<select id="ncat">${cats.map(c => `<option value="${esc(c)}">${esc(catNome(c))}</option>`).join('')}</select></label>
+    <label class="campo">Vendido por<select id="nmodo"><option value="kg">Quilo (kg)</option><option value="un">Unidade</option></select></label>
+    ${blocoPreco({ cost: 0, price: 0 }, '')}
+    <label class="campo">Quanto tem agora (pode deixar vazio)<input id="nqtd" inputmode="decimal"></label>
+    <button class="cta" id="ncriar" style="margin-top:18px">Colocar na loja</button>`);
+  const r = { cost: 0, price: 0, pct: D.config.globalMarkupPct || 70 };
+  ligarPreco(r);
+  $('#nfoto').onclick = () => trocarFoto(url => { dataUrl = url; $('#nprev').src = url; $('#nprev').style.display = 'block'; $('#nfototxt').textContent = 'Trocar a foto'; });
+  $('#ncriar').onclick = e => fazer(e.currentTarget, async () => {
+    const nome = $('#nnome').value.trim(), preco = r.price, modo = $('#nmodo').value, custo = r.cost;
+    if (!nome) return avisar('Escreva o nome.');
+    if (!(preco > 0)) return avisar('Coloque um preço maior que zero.');
+    if (!dataUrl) return avisar('Falta a foto.');
+    const id = nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (D.products.some(p => p.id === id)) return avisar('Já existe um produto com esse nome.');
+    const url = await enviarFoto(dataUrl, id, nome);
+    const criado = await api('/api/products', 'POST', { id, name: nome, category: $('#ncat').value, unit: modo, saleMode: modo, cost: custo,
+      markupPct: Math.max(0, margem(preco, custo) ?? 0), price: preco, stock: 24, imgKey: id, customImageUrl: url, active: true });
+    if ($('#nqtd').value.trim() !== '') Object.assign(criado, await api(`/api/products/${encodeURIComponent(criado.id)}/stock`, 'PATCH', { quantity: num($('#nqtd').value) }));
+    D.products.push(criado); D.products.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    fechar(); desenhar(); avisar(`${nome} já está na loja ✓`);
+  });
+}
+
+function folhaCupom() {
+  abrir(`<b style="font-size:22px;font-weight:500">Criar cupom</b>
+    <label class="campo">Código (o que o cliente digita)<input id="ccod" maxlength="24" autocapitalize="characters" autocomplete="off" placeholder="FRUTA10"></label>
+    <label class="campo">Desconto<select id="ctipo"><option value="pct">Em porcentagem (%)</option><option value="fixed">Em reais (R$)</option><option value="shipping">Frete grátis</option></select></label>
+    <div class="campos"><label id="cvalorbox">Quanto<input id="cvalor" inputmode="decimal" placeholder="10"></label><label>Pedido mínimo R$<input id="cmin" inputmode="decimal" placeholder="0"></label></div>
+    <button class="cta" id="ccriar" style="margin-top:18px">Criar cupom</button>`);
+  $('#ctipo').onchange = e => { $('#cvalorbox').style.visibility = e.target.value === 'shipping' ? 'hidden' : 'visible'; };
+  $('#ccriar').onclick = e => fazer(e.currentTarget, async () => {
+    const code = $('#ccod').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), type = $('#ctipo').value, value = num($('#cvalor').value);
+    if (code.length < 3) return avisar('O código precisa de pelo menos 3 letras.');
+    if (D.coupons.some(c => c.code === code)) return avisar('Esse código já existe.');
+    if (type !== 'shipping' && !(value > 0)) return avisar('Coloque quanto é o desconto.');
+    if (type === 'pct' && (value < 1 || value > 90)) return avisar('A porcentagem vai de 1 a 90.');
+    const description = type === 'shipping' ? 'Frete grátis' : type === 'pct' ? `${qtd(value)}% de desconto` : `${brl(value)} de desconto`;
+    const novo = await api('/api/coupons', 'POST', { code, type, value, minOrder: num($('#cmin').value), description, conditions: '', expires: '', active: true });
+    D.coupons.unshift(novo); fechar(); desenhar(); avisar(`Cupom ${code} no ar ✓`);
+  });
+}
+
+// ---------------- pedido ----------------
+async function carregarClientes() {
+  clientes = await api('/api/team/customers');
+  return clientes;
+}
+function linkZap(telefone, texto) {
+  let n = String(telefone || '').replace(/\D/g, '');
+  if (n.length === 10 || n.length === 11) n = '55' + n;
+  return n.length >= 12 ? `https://wa.me/${n}?text=${encodeURIComponent(texto)}` : '';
+}
+const oi = nome => `Oi, ${String(nome).split(' ')[0]}! Aqui é da Fruvi.`;
+
+function folhaPedido(p) {
+  const separando = p.stage === -1 || p.stage === 0;
+  const marcados = new Set(p.lineItems.filter(i => i.picked).map(i => i.id));
+  const novo = p.stage === -2, aguarda = p.paymentStatus === 'pending';
+  const passo = { '-3': 0, '-2': 1, '-1': 2, 0: 2, 1: 3, 2: 4, 3: 5 }[p.stage];
+  const acao = aguarda ? '' : novo ? 'Aceitar pedido' : separando ? 'Separado, pronto para sair' : p.stage === 1 ? 'Saiu para entrega' : p.stage === 2 ? 'Marcar como entregue' : '';
+  const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.address.split('·')[0] + ', Jundiaí SP');
+  abrir(`<div class="linha"><b style="font-size:22px;font-weight:500">${esc(p.customerName)}</b><span class="tag ${ETAPA[p.stage][1]}">${ETAPA[p.stage][0]}</span></div>
+    <div class="trilha">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= passo ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="mut" style="margin:8px 0 12px">#${esc(p.id)} · pedido às ${hora(p.createdAtUtc)}<br>Entrega: ${esc(quando(p))}<br>${esc(p.address)}${p.note ? `<br><span style="color:#ffd069">“${esc(p.note)}”</span>` : ''}${p.rejectReason ? `<br>Motivo da recusa: ${esc(p.rejectReason)}` : ''}</div>
+    ${p.lineItems.map(i => `<button class="item ${separando && marcados.has(i.id) ? 'ok' : ''}" ${separando ? `data-item="${i.id}"` : ''}>${separando ? `<i class="marca">${ic('check', 17, 3)}</i>` : ''}<span class="oque" style="flex:1">${esc(i.productName)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span><b class="qtd">${i.quantity > 1 ? i.quantity + '× ' : ''}${esc(i.label)}</b></button>`).join('')}
+    <div class="item" style="font-size:20px"><b>Total</b><b>${brl(p.total)}</b></div><div class="mut" style="margin-bottom:18px">${pagamento(p)}</div>
+    <div style="display:grid;gap:10px">
+      ${acao ? `<button class="cta" id="avanca">${acao}</button>` : ''}
+      <div class="grade" style="margin:0;gap:10px"><a class="vidro" href="${esc(mapa)}" target="_blank" rel="noopener">${ic('pin', 19)} Mapa</a><a class="vidro" id="zap" target="_blank" rel="noopener">${ic('chat', 19)} WhatsApp</a></div>
+      ${p.stage === -2 || p.stage === -1 ? '<button class="vidro" id="recusa">Recusar pedido</button>' : ''}</div>`);
+
+  const zap = $('#zap');
+  (clientes ? Promise.resolve(clientes) : carregarClientes()).then(lista => {
+    const link = linkZap(lista.find(c => c.userId === p.userId)?.phone, oi(p.customerName) + ` Sobre o seu pedido ${p.id}:`);
+    if (link) zap.href = link; else zap.onclick = () => avisar('Esse cliente não deixou telefone.');
+  }).catch(() => { zap.onclick = () => avisar('Não consegui buscar o telefone.'); });
+
+  $('#folha').querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
+    const id = Number(b.dataset.item);
+    marcados.has(id) ? marcados.delete(id) : marcados.add(id);
+    b.classList.toggle('ok', marcados.has(id));
+    // guarda o progresso: se sair da tela (ou outro celular abrir), continua de onde parou
+    api(`/api/orders/${encodeURIComponent(p.id)}/separation`, 'POST', { pickedItemIds: [...marcados], complete: false })
+      .then(r => { p.stage = r.stage; p.lineItems.forEach(i => i.picked = marcados.has(i.id)); })
+      .catch(e => avisar(e.message));
+  });
+
+  const concluir = async texto => { fechar(); await carregar(); desenhar(); avisar(texto + ' ✓'); };
+  const caminho = acaoApi => `/api/orders/${encodeURIComponent(p.id)}/${acaoApi}`;
+  if (acao) $('#avanca').onclick = e => fazer(e.currentTarget, async botao => {
+    if (novo) { await api(caminho('accept'), 'POST'); return concluir('Pedido aceito'); }
+    if (separando) {
+      const falta = p.lineItems.filter(i => !marcados.has(i.id)).length;
+      if (falta) return avisar(`Falta marcar ${plural(falta, 'item', 'itens')}.`);
+      await api(caminho('separation'), 'POST', { pickedItemIds: [...marcados], complete: true });
+      return concluir('Separação concluída');
+    }
+    if (p.stage === 2) { await api(caminho('deliver'), 'POST'); return concluir('Entregue. Cliente avisado'); }
+    try { await api(caminho('dispatch'), 'POST', { confirmEarly: botao.dataset.antes === '1' }); }
+    catch (erro) {
+      if (erro.code !== 'early_not_allowed') throw erro;
+      botao.dataset.antes = '1'; botao.textContent = 'Sair antes do dia combinado';
+      return avisar(`O cliente pediu entrega em ${dataCurta(p.deliveryDate)}. Toque de novo se for sair assim mesmo.`);
+    }
+    return concluir('Cliente avisado');
+  });
+
+  const recusa = $('#recusa');
+  if (recusa) recusa.onclick = () => {
+    const motivos = ['Acabou um item do pedido', 'Fora da área de entrega', 'Não consigo entregar nesse horário'];
+    recusa.outerHTML = `<div id="motivos" style="display:grid;gap:8px"><div class="mut" style="text-align:center;margin-top:6px">Por que recusar? O cliente vai ver.</div>${motivos.map(m => `<button class="vidro" data-motivo="${esc(m)}">${esc(m)}</button>`).join('')}</div>`;
+    $('#motivos').querySelectorAll('[data-motivo]').forEach(b => b.onclick = () => fazer(b, async () => {
+      await api(caminho('reject'), 'POST', { reason: b.dataset.motivo });
+      await concluir('Pedido recusado');
+    }));
+    $('#folha>div').scrollTop = 9999;
+  };
+}
+
+// trava o botão enquanto o servidor responde e mostra o erro em português
+async function fazer(botao, tarefa) {
+  if (botao.disabled) return;
+  botao.disabled = true;
+  try { await tarefa(botao); }
+  catch (e) { avisar(e.message); if (e.status === 409) { fechar(); await carregar().catch(() => {}); desenhar(); } }
+  finally { botao.disabled = false; }
+}
+
+// ---------------- avisos no celular ----------------
+let avisosLigados = false;
+const textoAvisos = () => !('serviceWorker' in navigator && 'PushManager' in window) ? 'Adicione à tela inicial para ativar' : avisosLigados ? 'Pedido novo apita aqui' : 'Receber quando entrar pedido';
+const inscricao = async () => (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription();
+const mesmaInscricao = sub => { const d = sub.toJSON(); return { endpoint: d.endpoint, p256dh: d.keys.p256dh, auth: d.keys.auth, team: true }; };
+
+async function inscrever() {
+  const { key } = await api('/api/push/key');
+  await navigator.serviceWorker.register('/sw.js');
+  const reg = await navigator.serviceWorker.ready;
+  const raw = atob(key.replace(/-/g, '+').replace(/_/g, '/'));
+  return await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
+}
+
+async function conferirAvisos() {
+  try {
+    const sub = 'PushManager' in window && Notification.permission === 'granted' && localStorage.getItem('fruvi_equipe_avisos') === '1' ? await inscricao() : null;
+    avisosLigados = !!sub;
+    if (sub) await api('/api/push/devices', 'POST', mesmaInscricao(sub));
+    if (ed.aba === 'mais' && !ed.sub) desenhar();
+  } catch {}
+}
+
+async function alternarAvisos() {
+  if (!('serviceWorker' in navigator && 'PushManager' in window)) return avisar('No iPhone: Compartilhar → Adicionar à Tela de Início, e abra por lá.');
+  try {
+    if (avisosLigados) {
+      const sub = await inscricao();
+      if (sub) await api('/api/push/devices/remove', 'POST', { endpoint: sub.endpoint, team: true });
+      localStorage.removeItem('fruvi_equipe_avisos'); avisosLigados = false;
+      desenhar(); return avisar('Avisos desligados neste celular.');
+    }
+    if (await Notification.requestPermission() !== 'granted') return avisar('O celular bloqueou os avisos. Libere nos Ajustes.');
+    const sub = await inscrever();
+    await api('/api/push/devices', 'POST', mesmaInscricao(sub));
+    localStorage.setItem('fruvi_equipe_avisos', '1'); avisosLigados = true;
+    desenhar(); avisar('Pronto: pedido novo vai apitar aqui ✓');
+  } catch (e) { avisar(e.message || 'Não consegui ligar os avisos.'); }
+}
+
+// ---------------- toques ----------------
+const ATRIBUTOS = ['aba', 'sub', 'ir', 'pedido', 'prod', 'filtro', 'cat', 'lote', 'salvar', 'acabando', 'rapida', 'novo', 'campanha', 'cupom', 'novo-cupom', 'horario', 'ent', 'conversa', 'responder', 'cliente', 'avisos', 'completo', 'sair', 'atualizar'];
+
+async function responder() {
+  const campo = $('#resposta'), texto = campo.value.trim(); if (!texto) return;
+  campo.value = '';
+  try {
+    const msg = await api(`/api/conversations/${encodeURIComponent(ed.conversa)}/messages`, 'POST', { from: 'agent', text: texto });
+    const c = D.conversations.find(x => x.id === ed.conversa);
+    c.messages.push(msg); c.unread = 0; desenhar(); $('#tela').scrollTop = 99999;
+  } catch (e) { campo.value = texto; avisar(e.message); }
+}
+
+async function salvarLote(botao) {
+  const ids = Object.keys(ed.mud);
+  if (ids.some(id => ed.mud[id].price === 0)) return avisar('Tem preço zerado. Confira antes de salvar.');
+  await fazer(botao, async () => {
+    for (const id of ids) {
+      await gravar(D.products.find(p => p.id === id), ed.mud[id]);
+      delete ed.mud[id]; // se cair a internet no meio, o que falta continua marcado
+    }
+    ed.lote = false; desenhar(); avisar(`${plural(ids.length, 'produto atualizado', 'produtos atualizados')} ✓`);
+  });
+}
+
+$('#nav').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) ir(b.dataset.aba); });
+$('#folha').addEventListener('click', e => { if (e.target.id === 'folha') fechar(); });
+
+$('#tela').addEventListener('click', e => {
+  const el = e.target.closest(ATRIBUTOS.map(a => `[data-${a}]`).join(','));
+  if (!el || !D) return;
+  const d = el.dataset;
+  if (d.aba) ir(d.aba);
+  else if (d.sub) {
+    ir('mais', d.sub);
+    if (d.sub === 'clientes') carregarClientes().then(desenhar).catch(x => avisar(x.message));
+  }
+  else if (d.ir) { ed.filtro = d.ir; ir('pedidos'); }
+  else if (d.pedido) folhaPedido(D.orders.find(p => p.id === d.pedido));
+  else if (d.prod) folhaProduto(D.products.find(p => p.id === d.prod));
+  else if (d.filtro) { ed.filtro = d.filtro; desenhar(); }
+  else if (d.cat) { ed.cat = d.cat; desenhar(); }
+  else if ('lote' in d) { ed.lote = !ed.lote; ed.mud = {}; desenhar(); }
+  else if ('rapida' in d) { ed.cat = 'todas'; ed.busca = ''; ed.mud = {}; ir('precos'); ed.lote = true; desenhar(); }
+  else if ('salvar' in d) salvarLote(el);
+  else if ('acabando' in d) { ed.cat = 'acabando'; ed.busca = ''; ir('precos'); }
+  else if ('novo' in d) folhaNovoProduto();
+  else if ('novoCupom' in d) folhaCupom();
+  else if (d.campanha) fazer(el, async () => {
+    const c = D.campaigns.find(x => x.id === d.campanha);
+    await api(`/api/campaigns/${encodeURIComponent(c.id)}/toggle`, 'PATCH'); c.active = !c.active;
+    desenhar(); avisar(`${c.title || c.id}: ${c.active ? 'ligada' : 'desligada'} ✓`);
+  });
+  else if (d.cupom) fazer(el, async () => {
+    const c = D.coupons.find(x => x.code === d.cupom);
+    await api(`/api/coupons/${encodeURIComponent(c.code)}/toggle`, 'PATCH'); c.active = !c.active;
+    desenhar(); avisar(`${c.code} ${c.active ? 'ligado' : 'desligado'} ✓`);
+  });
+  else if (d.horario) fazer(el, async () => {
+    const s = D.deliverySlots.find(x => x.id === d.horario);
+    await api(`/api/delivery/slots/${encodeURIComponent(s.id)}/toggle`, 'PATCH'); s.active = !s.active;
+    desenhar(); avisar(`${s.label} ${s.active ? 'aberto' : 'fechado'} ✓`);
+  });
+  else if (d.ent) fazer(el, async () => {
+    const [campo, v] = d.ent.split(':');
+    const cfg = await api('/api/config', 'PUT', { [campo]: Math.max(0, D.config[campo] + Number(v)) });
+    D.config = cfg; desenhar();
+  });
+  else if (d.conversa) { ed.conversa = d.conversa; const c = D.conversations.find(x => x.id === d.conversa); c.unread = 0; ir('mais', 'conversa'); $('#tela').scrollTop = 99999; }
+  else if ('responder' in d) responder();
+  else if (d.cliente) {
+    const c = clientes.find(x => x.userId === d.cliente), link = linkZap(c.phone, oi(c.name));
+    if (link) window.open(link, '_blank', 'noopener'); else avisar('Esse cliente não deixou telefone.');
+  }
+  else if ('avisos' in d) alternarAvisos();
+  else if ('completo' in d) location.href = '/painel';
+  else if ('sair' in d) { if (el.dataset.certeza) sair(); else { el.dataset.certeza = '1'; avisar('Toque de novo para sair.'); } }
+  else if ('atualizar' in d) fazer(el, async () => { await carregar(); desenhar(); avisar('Atualizado ✓'); });
+});
+
+$('#tela').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'resposta') responder(); });
+
+$('#tela').addEventListener('input', e => {
+  const d = e.target.dataset;
+  if (e.target.id === 'busca') { ed.busca = e.target.value; $('#lista').innerHTML = linhas(); return; }
+  const id = d.lc || d.lm || d.lp || d.lq; if (!id) return;
+  const p = D.products.find(x => x.id === id), m = ed.mud[id] || (ed.mud[id] = {});
+  const cartao = e.target.closest('.card'), campo = k => cartao.querySelector(`[data-${k}]`);
+  const vazio = e.target.value.trim() === '', v = num(e.target.value);
+  const guardar = (nome, valor, atual) => { if (valor === atual) delete m[nome]; else m[nome] = valor; };
+  if (d.lq) { if (vazio) delete m.stock; else guardar('stock', v, quanto(p)); }
+  else {
+    let custo = m.cost ?? p.cost, preco = m.price ?? p.price;
+    if (d.lc) {
+      custo = v;
+      const pct = campo('lm').value.trim();
+      if (v > 0 && pct !== '') preco = centavos(v * (1 + num(pct) / 100));
+      else if (v > 0) campo('lm').value = margem(preco, v);
+    }
+    if (d.lm && !vazio) { if (custo > 0) preco = centavos(custo * (1 + v / 100)); else avisar('Primeiro coloque o custo.'); }
+    if (d.lp) { preco = v; campo('lm').value = margem(v, custo) ?? ''; }
+    else campo('lp').value = dec(preco);
+    guardar('cost', custo, p.cost);
+    guardar('price', preco, p.price);
+  }
+  if (!Object.keys(m).length) delete ed.mud[id];
+  campo('lc').parentElement.classList.toggle('mudou', 'cost' in m);
+  campo('lp').parentElement.classList.toggle('mudou', 'price' in m);
+  campo('lq').parentElement.classList.toggle('mudou', 'stock' in m);
+  const n = Object.keys(ed.mud).length, b = document.querySelector('[data-salvar]');
+  b.disabled = !n; b.textContent = textoSalvar(n);
+});
+
+// ---------------- começar e manter em dia ----------------
+// não redesenha por cima de quem está digitando ou com uma janela aberta
+const ocupado = () => $('#folha').classList.contains('on') || ed.lote || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '');
+async function atualizar() {
+  if (!token || !D || document.hidden || ocupado()) return;
+  try { await carregar(); online = true; } catch (e) { if (e.rede) online = false; else return; }
+  if (D && !ocupado()) desenhar();
+}
+setInterval(atualizar, 20000);
+addEventListener('visibilitychange', atualizar);
+
+(async () => {
+  if (!token) {
+    if (!espera) return telaEntrar();
+    telaAguardar(); conferirLiberacao().catch(() => {}); return;
+  }
+  $('#tela').innerHTML = '<div class="vazio">Carregando…</div>';
+  try { await carregar(); ir('hoje'); conferirAvisos(); }
+  catch (e) {
+    if (!token) return;
+    $('#tela').innerHTML = `<div class="vazio">${esc(e.message)}<br><br><button class="cta" onclick="location.reload()">Tentar de novo</button></div>`;
+  }
+})();
+</script>
+</body>
+</html>

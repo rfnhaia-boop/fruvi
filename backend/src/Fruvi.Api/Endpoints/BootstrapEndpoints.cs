@@ -182,7 +182,7 @@ public static class BootstrapEndpoints
         p.Price,
         p.Badge,
         p.Note,
-        p.Active,
+        Active = p.Active && !Fruvi.Api.Catalog.StockControl.SoldOut(p), // acabou: some da loja
         p.Stock,
         p.Description,
         p.IsSeasonalPeak,

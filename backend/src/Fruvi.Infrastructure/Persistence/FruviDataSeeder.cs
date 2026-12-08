@@ -63,6 +63,15 @@ public static class FruviDataSeeder
         if (isPg)
         {
             await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "EmailLogs" ("Id" text NOT NULL PRIMARY KEY, "Kind" text NOT NULL, "RefId" text NOT NULL, "Attempts" integer NOT NULL, "CreatedAtUtc" timestamp with time zone NOT NULL, "SentAtUtc" timestamp with time zone NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "PushDevices" ("Id" text NOT NULL PRIMARY KEY, "UserId" text NOT NULL, "Endpoint" text NOT NULL, "P256dh" text NOT NULL, "Auth" text NOT NULL, "Team" boolean NOT NULL, "Promos" boolean NOT NULL, "CreatedAtUtc" timestamp with time zone NOT NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "PushLogs" ("Id" text NOT NULL PRIMARY KEY, "Kind" text NOT NULL, "UserId" text NOT NULL, "CreatedAtUtc" timestamp with time zone NOT NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "PushKeys" ("Id" integer NOT NULL PRIMARY KEY, "PrivateKey" text NOT NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "TeamRequests" ("Id" text NOT NULL PRIMARY KEY, "TokenHash" text NOT NULL, "Status" text NOT NULL, "CreatedAtUtc" timestamp with time zone NOT NULL, "ExpiresAtUtc" timestamp with time zone NOT NULL, "SentAtUtc" timestamp with time zone NULL, "DecidedAtUtc" timestamp with time zone NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE INDEX IF NOT EXISTS "IX_PushDevices_UserId" ON "PushDevices" ("UserId");""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE INDEX IF NOT EXISTS "IX_PushLogs_UserId" ON "PushLogs" ("UserId");""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN IF NOT EXISTS "TrackStock" boolean NOT NULL DEFAULT false;""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN IF NOT EXISTS "StockMilli" integer NOT NULL DEFAULT 0;""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "OrderLineItems" ADD COLUMN IF NOT EXISTS "StockMilli" integer NOT NULL DEFAULT 0;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN IF NOT EXISTS "Avatar" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN IF NOT EXISTS "PlaceType" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN IF NOT EXISTS "DropOff" text NOT NULL DEFAULT '';""", ct);
@@ -137,6 +146,15 @@ public static class FruviDataSeeder
         else
         {
             await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "EmailLogs" ("Id" TEXT NOT NULL PRIMARY KEY, "Kind" TEXT NOT NULL, "RefId" TEXT NOT NULL, "Attempts" INTEGER NOT NULL, "CreatedAtUtc" TEXT NOT NULL, "SentAtUtc" TEXT NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "PushDevices" ("Id" TEXT NOT NULL PRIMARY KEY, "UserId" TEXT NOT NULL, "Endpoint" TEXT NOT NULL, "P256dh" TEXT NOT NULL, "Auth" TEXT NOT NULL, "Team" INTEGER NOT NULL, "Promos" INTEGER NOT NULL, "CreatedAtUtc" TEXT NOT NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "PushLogs" ("Id" TEXT NOT NULL PRIMARY KEY, "Kind" TEXT NOT NULL, "UserId" TEXT NOT NULL, "CreatedAtUtc" TEXT NOT NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "PushKeys" ("Id" INTEGER NOT NULL PRIMARY KEY, "PrivateKey" TEXT NOT NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "TeamRequests" ("Id" TEXT NOT NULL PRIMARY KEY, "TokenHash" TEXT NOT NULL, "Status" TEXT NOT NULL, "CreatedAtUtc" TEXT NOT NULL, "ExpiresAtUtc" TEXT NOT NULL, "SentAtUtc" TEXT NULL, "DecidedAtUtc" TEXT NULL);""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE INDEX IF NOT EXISTS "IX_PushDevices_UserId" ON "PushDevices" ("UserId");""", ct);
+            await db.Database.ExecuteSqlRawAsync("""CREATE INDEX IF NOT EXISTS "IX_PushLogs_UserId" ON "PushLogs" ("UserId");""", ct);
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN "TrackStock" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN "StockMilli" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "OrderLineItems" ADD COLUMN "StockMilli" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN "Avatar" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN "PlaceType" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN "DropOff" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }

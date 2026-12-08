@@ -56,11 +56,11 @@ public static class EmailTemplates
             + Steps(1, paid)
             + Highlight("Chega em", day.Length > 0 ? day : window, day.Length > 0 ? $"{window} · {o.DeliveryPlace}" : o.DeliveryPlace)
             + Box(list + Total(paid ? "Total pago" : "Total", Money(o.Total)))
-            + Button(baseUrl, "Acompanhar meu pedido");
+            + Button(OrderLink(baseUrl, o), "Acompanhar meu pedido");
         var subject = (first.Length > 0 ? $"{first}, seu pedido está garantido" : "Seu pedido está garantido") + " 🍓";
         var text = $"{With(first, "Tudo certo", "!")}\nPedido {o.Id} confirmado.\nEntrega: {day} {window} · {o.DeliveryPlace}\n"
             + string.Join("\n", items.Select(i => $"- {i.Name} ({i.Detail}) {i.Price}"))
-            + $"\nTotal: {Money(o.Total)}\nAcompanhe: {baseUrl}";
+            + $"\nTotal: {Money(o.Total)}\nAcompanhe: {OrderLink(baseUrl, o)}";
         return new(subject, Page(baseUrl, avatarUrl, "confirmado", $"Entrega {day} {window}".Trim(), body), text);
     }
 
@@ -71,8 +71,8 @@ public static class EmailTemplates
         var body = Title("Já saiu daqui!", $"Seu pedido está a caminho: {o.DeliveryPlace}.")
             + Steps(3, o.PaymentStatus == "paid")
             + Highlight(o.EarlyDispatch ? "Saiu antes do combinado" : "Hoje", o.EarlyDispatch || window.Length == 0 ? "A caminho" : window, "Avise a portaria, se precisar")
-            + Button(baseUrl, "Ver meu pedido");
-        var text = $"{With(first, "Está chegando", "!")}\nO pedido {o.Id} saiu para entrega.\nAcompanhe: {baseUrl}";
+            + Button(OrderLink(baseUrl, o), "Ver meu pedido");
+        var text = $"{With(first, "Está chegando", "!")}\nO pedido {o.Id} saiu para entrega.\nAcompanhe: {OrderLink(baseUrl, o)}";
         return new(With(first, "Está chegando") + " 🛵", Page(baseUrl, avatarUrl, "rota", $"Pedido {o.Id} saiu agora", body), text);
     }
 
@@ -85,29 +85,40 @@ public static class EmailTemplates
         if (ids.Any(i => i.Contains("banana"))) tips.Add("A banana fica melhor fora da geladeira.");
         if (tips.Count == 0) tips.Add("Lave frutas e folhas só na hora de usar: duram mais.");
         var faces = new StringBuilder("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin-top:16px\"><tr>");
-        foreach (var (face, label) in new[] { ("😍", "Perfeitas"), ("🙂", "Boas"), ("😕", "Teve problema") })
-            faces.Append($"<td width=\"33%\" style=\"padding:0 4px\"><a href=\"{E(baseUrl)}\" style=\"display:block;background:{Card};border:1px solid {Line};border-radius:16px;padding:12px 4px;text-align:center;text-decoration:none\"><span style=\"font-size:30px\">{face}</span><br><span style=\"font-size:11px;color:#C9C5CA\">{label}</span></a></td>");
+        foreach (var (face, label, stars) in new[] { ("😍", "Perfeitas", 5), ("🙂", "Boas", 4), ("😕", "Teve problema", 2) })
+            faces.Append($"<td width=\"33%\" style=\"padding:0 4px\"><a href=\"{E($"{OrderLink(baseUrl, o)}&nota={stars}")}\" style=\"display:block;background:{Card};border:1px solid {Line};border-radius:16px;padding:12px 4px;text-align:center;text-decoration:none\"><span style=\"font-size:30px\">{face}</span><br><span style=\"font-size:11px;color:#C9C5CA\">{label}</span></a></td>");
         faces.Append("</tr></table>");
         var body = Title(With(first, "Bom apetite", "!"), "Como as frutas chegaram?")
             + faces
             + Box($"<div style=\"font-weight:700\">Dica para durar mais</div><div style=\"color:{Soft};font-size:13px;margin-top:4px\">{E(string.Join(" ", tips))}</div>")
             + $"<p style=\"color:{Soft};font-size:12px;margin:0 0 8px\">Veio algo ruim? Avise em até 24 horas que a gente resolve.</p>";
-        var text = $"{With(first, "Bom apetite", "!")}\nO pedido {o.Id} foi entregue. Conte como chegou: {baseUrl}\nVeio algo ruim? Avise em até 24 horas.";
+        var text = $"{With(first, "Bom apetite", "!")}\nO pedido {o.Id} foi entregue. Conte como chegou: {OrderLink(baseUrl, o)}\nVeio algo ruim? Avise em até 24 horas.";
         return new("Chegou! Como vieram as frutas?", Page(baseUrl, avatarUrl, "entregue", "Conte pra gente em 1 toque", body), text);
     }
 
-    public static EmailMessage Welcome(string baseUrl, string? avatarUrl, string? name, IReadOnlyList<EmailItem> suggestions)
+    // Cestas da semana: o botão monta a cesta na sacola do app (#cesta=id, o mesmo id do front)
+    private static readonly (string Id, string Name, string Detail)[] Baskets =
+    [
+        ("feira-casa", "Cesta Frutas da Semana", "Banana, maçã, laranja, mamão, uva, manga e mexerica"),
+        ("familia-ceasa", "Cesta Feira Completa", "Frutas, legumes, verduras e tempero para a casa toda"),
+        ("reserva-exoticas", "Cesta Premium", "Morango, kiwi, uva, ameixa, manga, pera e tangerina")
+    ];
+
+    public static EmailMessage Welcome(string baseUrl, string? avatarUrl, string? name)
     {
         var first = FirstName(name);
-        var cards = new StringBuilder("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:16px 0 4px\"><tr>");
-        foreach (var s in suggestions.Take(3))
-            cards.Append($"<td width=\"33%\" valign=\"top\" style=\"padding:0 4px;text-align:center\"><div style=\"background:{Card};border-radius:14px;overflow:hidden;padding-bottom:8px\"><img src=\"{E(s.ImageUrl)}\" width=\"100%\" alt=\"\" style=\"display:block;width:100%\"><div style=\"font-weight:700;font-size:13px;margin-top:6px\">{E(s.Name)}</div><div style=\"color:{Faint};font-size:11px\">{E(s.Detail)}</div></div></td>");
-        cards.Append("</tr></table>");
-        var body = Title(With(first, "Boas-vindas", "!"), "Frutas e verduras frescas na sua porta, em Jundiaí. Separamos estas:")
-            + cards + Button(baseUrl, "Montar minha primeira cesta");
-        var text = $"{With(first, "Boas-vindas", "!")}\nSua conta na Fruvi está pronta: {baseUrl}";
+        var cards = new StringBuilder();
+        foreach (var (id, title, detail) in Baskets)
+        {
+            var link = E($"{baseUrl}/#cesta={id}");
+            cards.Append($"<div style=\"background:{Card};border:1px solid {Line};border-radius:18px;overflow:hidden;margin:14px 0;text-align:left\"><a href=\"{link}\"><img src=\"{E(baseUrl)}/email/cesta-{id}.jpg\" width=\"100%\" alt=\"{E(title)}\" style=\"display:block;width:100%\"></a><div style=\"padding:12px 14px 4px\"><div style=\"font-weight:700;font-size:15px\">{E(title)}</div><div style=\"color:{Soft};font-size:12px;margin-top:3px\">{E(detail)}</div>{Button($"{baseUrl}/#cesta={id}", "Montar esta cesta")}</div></div>");
+        }
+        var body = Title(With(first, "Boas-vindas", "!"), "Escolha uma cesta: ela já abre montada. Troque o que quiser.")
+            + cards;
+        var text = $"{With(first, "Boas-vindas", "!")}\nEscolha uma cesta, ela já abre montada:\n"
+            + string.Join("\n", Baskets.Select(x => $"- {x.Name}: {baseUrl}/#cesta={x.Id}"));
         var subject = first.Length > 0 ? $"{first}, sua feira agora vai até você" : "Sua feira agora vai até você";
-        return new(subject, Page(baseUrl, avatarUrl, "boasvindas", "Conheça o que está no ponto", body), text);
+        return new(subject, Page(baseUrl, avatarUrl, "boasvindas", "As cestas desta semana", body), text);
     }
 
     /// <summary>Recuperar senha: topo é uma arte pronta (email/senha.jpg) e o corpo guia em três passos.</summary>
@@ -152,6 +163,38 @@ public static class EmailTemplates
         return new(subject, html, text);
     }
 
+    /// <summary>Para o dono da loja: alguém pediu para entrar no app da equipe.</summary>
+    public static EmailMessage TeamAsk(string baseUrl, string name, string email, string link)
+    {
+        var body = Title("Alguém pediu acesso", "App da equipe Fruvi")
+            + Highlight("Quem é", name, email)
+            + Button(link, "Ver e decidir")
+            + $"<p style=\"color:{Faint};font-size:12px\">Só aprove se essa pessoa te avisou que pediu. Quem entra vê pedidos, clientes e vendas. O link vale por 3 dias.</p>";
+        var text = $"{name} ({email}) pediu acesso ao app da equipe Fruvi.\n\nPara aprovar ou recusar (vale por 3 dias):\n{link}\n\nSó aprove se essa pessoa te avisou que pediu.";
+        return new("Pedido de acesso ao app da equipe", Plain(baseUrl, $"{name} quer entrar na equipe", body), text);
+    }
+
+    public static EmailMessage TeamApproved(string baseUrl, string name, string link)
+    {
+        var body = Title("Acesso liberado ✅", "Você já pode entrar no app da equipe") + Button(link, "Abrir o app da equipe");
+        var text = $"Acesso liberado! Entre no app da equipe com seu e-mail e senha:\n{link}";
+        return new("Seu acesso ao app da equipe foi liberado", Plain(baseUrl, "É só entrar", body), text);
+    }
+
+    private static string Plain(string baseUrl, string preview, string body) => $"""
+        <!doctype html>
+        <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"></head>
+        <body style="margin:0;padding:0;background:#0C0B0D">
+        <div style="display:none;max-height:0;overflow:hidden">{E(preview)}</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0C0B0D"><tr><td align="center" style="padding:20px 10px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:420px;background:#141315;border-radius:22px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ffffff">
+          <tr><td align="center" bgcolor="{Red}" style="padding:16px;background:{Red}"><img src="{E(baseUrl)}/email/logo.png" width="86" height="29" alt="Fruvi" style="display:block;color:#ffffff;font-size:22px;font-weight:800"></td></tr>
+          <tr><td align="center" style="padding:24px 22px">{body}</td></tr>
+        </table>
+        </td></tr></table>
+        </body></html>
+        """;
+
     // ---------- peças ----------
 
     private static string Title(string title, string subtitle)
@@ -165,6 +208,8 @@ public static class EmailTemplates
             sb.Append($"<td width=\"25%\" style=\"padding:0 2px;text-align:center\"><div style=\"height:5px;border-radius:9px;background:{(i < done ? "#FF2A2D" : "#302E32")};line-height:5px;font-size:1px\">&nbsp;</div><div style=\"font-size:11px;margin-top:7px;color:{(i < done ? "#ffffff" : "#6F6B71")}\">{names[i]}</div></td>");
         return sb.Append("</tr></table>").ToString();
     }
+
+    private static string OrderLink(string baseUrl, Order o) => $"{baseUrl}/#pedido={o.Id}";
 
     private static string Box(string inner)
         => $"<div style=\"background:{Card};border:1px solid {Line};border-radius:16px;padding:12px 14px;margin:16px 0;text-align:left\">{inner}</div>";

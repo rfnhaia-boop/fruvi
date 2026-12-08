@@ -106,6 +106,7 @@ public static class PaymentService
         order.PaymentStatus = "expired";
         if (order.Stage == OrderStage.Novo)
         {
+            await Fruvi.Api.Catalog.StockControl.ReturnAsync(db, order, ct);
             order.Stage = OrderStage.Recusado;
             order.RejectedAtUtc = DateTime.UtcNow;
             order.RejectReason = reason;
