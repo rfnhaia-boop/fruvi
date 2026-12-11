@@ -2183,7 +2183,7 @@
       // App Remote Config (Controlled Live from Dashboard!)
       appConfig: {
         greeting: 'Boa noite, Rafael',
-        address: 'R. Lauro Nalini, 76',
+        address: 'Defina seu endereço de entrega',
         minOrder: 150.00,
         deliveryFee: 15.00,
         discountPct: 0,
@@ -2219,7 +2219,7 @@
         { id: 'alface-americana', cat: 'folhas', name: 'Alface Americana', imgKey: 'p_alface-americana', img: IMG['p_alface-americana'], unit: '1 un', sale: 'un', cost: 6.00, markupPct: 70, boxCost: 70.00, supplier: 'ALFACE AMERICANA · UN', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Folhas firmes e bem crocantes, que aguentam o molho. A base do sanduíche e da salada.' },
         { id: 'alho-poro', cat: 'temperos', name: 'Alho-poró', imgKey: 'p_alho-poro', img: IMG['p_alho-poro'], unit: 'Maço', sale: 'un', cost: 35.00, markupPct: 70, boxCost: null, supplier: 'ALHO PORÓ · MAÇO', price: 59.50, badge: '', note: '', active: true, stock: 0, description: 'Sabor de cebola, só que mais delicado. Deixa sopa, quiche e risoto mais saborosos.' },
         { id: 'agriao', cat: 'folhas', name: 'Agrião', imgKey: 'p_agriao', img: IMG['p_agriao'], unit: '1 un', sale: 'un', cost: 4.50, markupPct: 70, boxCost: null, supplier: 'AGRIÃO · UND', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Folhas pequenas com sabor levemente picante. Dá personalidade à salada e à sopa.' },
-        { id: 'ameixa-rubi-mel', cat: 'frutas', name: 'Ameixa Rubi Mel', imgKey: 'p_ameixa-rubi-mel', img: IMG['p_ameixa-rubi-mel'], unit: '1 un', sale: 'un', cost: 8.00, markupPct: 70, boxCost: null, supplier: 'AMEIXA RUBI MEL · UND', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Casca vinho e polpa doce como mel. Suculenta, com um leve azedinho no fim.' },
+        { id: 'ameixa-rubi-mel', cat: 'frutas', name: 'Ameixa Rubi Mel', imgKey: 'p_ameixa-rubi-mel', img: IMG['p_ameixa-rubi-mel'], unit: '1 un', sale: 'un', cost: 8.00, markupPct: 70, boxCost: null, supplier: 'AMEIXA RUBI MEL · UND', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Casca vermelho-rubi e polpa doce como mel. Suculenta, com um leve azedinho no fim.' },
         { id: 'amendoim-torrado', cat: 'outros', name: 'Amendoim Torrado', imgKey: 'p_amendoim-torrado', img: IMG['p_amendoim-torrado'], unit: '1 kg', sale: 'kg', cost: 12.00, markupPct: 70, boxCost: 110.00, supplier: 'AMENDOIM TORRADO · KG', price: 20.40, badge: '', note: '', active: true, stock: 0, description: 'Crocante e saboroso, já torrado. Petisco pronto e energia para o pré-treino.' },
         { id: 'amendoim-cru', cat: 'outros', name: 'Amendoim Cru', imgKey: 'p_amendoim-cru', img: IMG['p_amendoim-cru'], unit: '1 kg', sale: 'kg', cost: 10.00, markupPct: 70, boxCost: 95.00, supplier: 'AMENDOIM CRU · KG', price: 17.00, badge: '', note: '', active: true, stock: 0, description: 'Grão cru e selecionado, para torrar do seu jeito. Base da paçoca e do pé de moleque.' },
         { id: 'alho-descascado', cat: 'temperos', name: 'Alho Descascado', imgKey: 'p_alho-descascado', img: IMG['p_alho-descascado'], unit: 'Pacote 1 kg', sale: 'un', cost: 22.00, markupPct: 70, boxCost: null, supplier: 'ALHO DESCASCADO · 1 KG', price: 37.40, badge: '', note: '', active: true, stock: 0, description: 'Dentes inteiros, já descascados. Economiza tempo: é só picar e temperar.' },
@@ -3892,7 +3892,7 @@
         list.push({
           id: o.id,
           customer: `${state.userName || 'Rafael'} (App ao Vivo)`,
-          address: state.appConfig?.address || 'R. Lauro Nalini, 76',
+          address: state.appConfig?.address || 'Endereço não informado',
           place: o.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
           window: win.full,
           timeConfirmed: !!state.trackScheduleOk,
@@ -4460,11 +4460,16 @@
     // Mobile Client GPS & Address Picker Modal
     function openAddressModal() { state.addressModalOpen = true; renderAddressModal(); }
     function closeAddressModal() { state.addressModalOpen = false; renderAddressModal(); }
-    function selectClientAddress(addr) {
-      state.appConfig.address = addr;
-      state.addressModalOpen = false;
-      showToast(`Entregar em: ${addr}`);
-      renderStudio();
+    function ddPickSavedAddress(addrId) {
+      closeAddressModal();
+      ddSelectUserAddress(addrId);
+    }
+    function ddNewAddress() {
+      closeAddressModal();
+      if (!window.FruviApi?.token) { showToast('Entre na sua conta para cadastrar um endereço.'); return; }
+      if (!ddHasAddress()) { ddOpenSetup('endereco'); return; }
+      state.addrFormOpen = true;
+      ddGo('enderecos');
     }
     // Mesmo caminho do cadastro: acha a rua e a pessoa confere o numero (antes gravava so as coordenadas)
     function detectClientGps() {
@@ -4817,7 +4822,7 @@
         state.osDispatchQueue.unshift({
           ...state.order,
           customer: `${state.userName || 'Rafael'} (App)`,
-          address: state.appConfig?.address || 'R. Lauro Nalini, 76',
+          address: state.appConfig?.address || 'Endereço não informado',
           window: ddGetOrderWindow(state.order).full,
           place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
           timeConfirmed: !!state.trackScheduleOk
@@ -6193,7 +6198,7 @@
       return `<div class="flex items-center justify-between mb-3.5"><h2 class="text-[19px] font-medium tracking-[-0.01em]">${title}</h2>${linkLabel ? `<button onclick="${linkFn}" class="text-[13px] cursor-pointer" style="color:${DD.red2};">${linkLabel}</button>` : ''}</div>`;
     }
     // Fotos novas (fruta brilhante no fundo cimento): ocupam o quadro inteiro, sem fundo branco
-    const DD_STUDIO = ['banana', 'manga', 'morango', 'laranja', 'uva', 'uva_hero', 'maca', 'abacaxi', 'alface', 'tomate', 'catCitricas', 'catTropicais', 'catRaizes', 'catTemperos', 'catFrutas', 'catFolhas', 'catLegumes', 'cestaFrutas', 'cestaFeira', 'cestaPremium'];
+    const DD_STUDIO = ['banana', 'manga', 'morango', 'laranja', 'uva', 'uva_hero', 'maca', 'abacaxi', 'abacaxi_hero', 'alface', 'tomate', 'catCitricas', 'catTropicais', 'catRaizes', 'catTemperos', 'catFrutas', 'catFolhas', 'catLegumes', 'cestaFrutas', 'cestaFeira', 'cestaPremium'];
     let ddStudioSet = null;
     const ddIsStudio = src => {
       if (!ddStudioSet) ddStudioSet = new Set(Object.keys(IMG).filter(k => DD_STUDIO.includes(k) || k.startsWith('p_')).map(k => IMG[k]));
@@ -6761,6 +6766,9 @@
       // nada da conta anterior pode ficar na tela para a proxima pessoa
       Object.assign(state, { userName: 'Visitante', userEmail: '', userPhone: '', userCpf: '', userAvatar: '', userAvatarChoice: '', userRole: '', setup: null,  prodFavorites: {}, orderHistory: [], order: null, activeAddrId: 'addr-1',
         userAddresses: [{ id: 'addr-1', label: 'Casa', street: 'Defina seu endereço de entrega', detail: '', place: 'condominio' }] });
+      state.appConfig.address = DDC_NO_ADDRESS;
+      state.clientGpsCoords = null;
+      state.deliveryNote = '';
       state.loginError = '';
       showToast('Você saiu da conta');
       state.loginMode = 'entrar';
@@ -7764,6 +7772,7 @@
               ${DD_KCAL[prod.id] ? `<span class="shrink-0 h-[28px] px-3 rounded-full flex items-center gap-1 text-[12.5px] whitespace-nowrap" style="border:1px solid rgba(255,255,255,0.16);color:#CFCFCF;">${ddi('flame', 13, 2)}${DD_KCAL[prod.id]} kcal<span style="color:${DD.muted};">/100 g</span></span>` : ''}
             </div>
             <p class="text-[13.5px] leading-[1.55] mt-3" style="color:#BDBBBB;">${desc}</p>
+            <div class="flex items-center gap-1.5 mt-2.5 text-[11.5px]" style="color:${DD.muted};">${ddi('leaf', 13, 1.8)}<span>Seleção especial, pode variar em tamanho.</span></div>
 
             ${ddSale(prod) === 'kg' ? (() => {
               const stdPortions = portions.filter(pt => pt.id !== 'caixa' && pt.id !== 'kg');
@@ -8490,7 +8499,7 @@
           state.osDispatchQueue.unshift({
             ...state.order,
             customer: state.order.customer || `${state.userName || 'Rafael'} (App)`,
-            address: state.order.address || state.appConfig?.address || 'R. Lauro Nalini, 76',
+            address: state.order.address || state.appConfig?.address || 'Endereço não informado',
             window: state.order.window || ddGetOrderWindow(state.order).full,
             place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
             timeConfirmed: !!state.trackScheduleOk
@@ -9572,11 +9581,11 @@
 
           <div class="px-5 pt-2 space-y-4">
             <!-- GPS Quick Shortcut -->
-            <button type="button" onclick="openAddressModal()" class="w-full rounded-[20px] p-3.5 flex items-center gap-3 text-left cursor-pointer active:scale-[0.98] transition" style="background:linear-gradient(155deg, rgba(255,8,10,0.12) 0%, rgba(255,255,255,0.03) 100%); border:1px solid rgba(255,77,84,0.34);">
+            <button type="button" onclick="detectClientGps()" class="w-full rounded-[20px] p-3.5 flex items-center gap-3 text-left cursor-pointer active:scale-[0.98] transition" style="background:linear-gradient(155deg, rgba(255,8,10,0.12) 0%, rgba(255,255,255,0.03) 100%); border:1px solid rgba(255,77,84,0.34);">
               <span class="w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(255,8,10,0.18); color:${DD.red2};">${ddi('pin', 18, 2.2)}</span>
               <span class="flex-1 min-w-0">
                 <span class="block text-[13.5px] font-semibold text-white">Usar localização atual (GPS)</span>
-                <span class="block text-[11.5px] mt-0.5" style="color:${DD.muted};">Escolher condomínio ou bairro atendido</span>
+                <span class="block text-[11.5px] mt-0.5" style="color:${DD.muted};">Achar minha rua e conferir o número</span>
               </span>
               <span style="color:${DD.red2};">${ddi('right', 17, 2)}</span>
             </button>
@@ -9729,7 +9738,8 @@
       if (!root) return;
       if (!state.addressModalOpen) { root.classList.add('hidden'); root.innerHTML = ''; return; }
       root.classList.remove('hidden');
-      const condos = state.geoConfig.condos.filter(c => c.active);
+      // Só os endereços que a pessoa salvou. As áreas de entrega do painel não aparecem para o cliente.
+      const saved = (state.userAddresses || []).filter(x => x.street && x.street !== DDC_NO_ADDRESS);
       ddSetHTML(root, `
         <div class="absolute inset-0 anim-fade" style="background:rgba(0,0,0,0.6);" onclick="closeAddressModal()"></div>
         <div class="absolute inset-x-0 bottom-0 rounded-t-[26px] px-5 pt-3 pb-7 anim-sheet" style="background:#1F1E1E;">
@@ -9737,15 +9747,16 @@
           <div class="flex items-center justify-between mt-4 mb-4"><h3 class="text-[18px] font-medium">Endereço de entrega</h3>${ddCircleBtn('x', 'closeAddressModal()', { size: 36, label: 'Fechar' })}</div>
           <button onclick="detectClientGps()" class="w-full h-[48px] rounded-full flex items-center justify-center gap-2 text-[14px] cursor-pointer mb-3" style="border:1px solid ${DD.red};color:${DD.red2};">${ddi('pin', 16, 2)}${state.gpsLocating ? 'Localizando...' : 'Usar minha localização'}</button>
           <div class="space-y-2.5 max-h-[340px] overflow-y-auto phone-scroll">
-            ${condos.map(c => {
-              const on = c.name.startsWith(state.appConfig.address);
-              return `<button onclick="selectClientAddress('${c.name.split(' · ')[0].replace(/'/g, '')}')" class="w-full rounded-[16px] p-3.5 flex items-center gap-3 text-left cursor-pointer" style="background:${DD.field};border:1px solid ${on ? DD.red : 'transparent'};">
+            ${!saved.length ? `<div class="py-5 text-center text-[13px]" style="color:${DD.muted};">Você ainda não salvou nenhum endereço.</div>` : saved.map(x => {
+              const on = x.street === state.appConfig.address;
+              return `<button onclick="ddPickSavedAddress('${ddcEsc(x.id)}')" class="w-full rounded-[16px] p-3.5 flex items-center gap-3 text-left cursor-pointer" style="background:${DD.field};border:1px solid ${on ? DD.red : 'transparent'};">
                 <span class="w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0" style="background:${on ? DD.red : '#3A3838'};">${ddi('pin', 17, 2)}</span>
-                <span class="flex-1 min-w-0"><span class="block text-[14px] truncate">${c.name}</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">${c.zone}</span></span>
+                <span class="flex-1 min-w-0"><span class="block text-[14px] truncate">${ddcEsc(x.street)}</span><span class="block text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${[x.label, x.detail].filter(Boolean).map(ddcEsc).join(' · ')}</span></span>
                 ${on ? `<span style="color:${DD.red2};">${ddi('check', 18, 2.4)}</span>` : ''}
               </button>`;
             }).join('')}
           </div>
+          <button onclick="ddNewAddress()" class="w-full h-[48px] mt-3 rounded-full flex items-center justify-center gap-2 text-[14px] text-white cursor-pointer" style="background:${DD.field};border:1px solid #3A3838;">${ddi('plus', 16, 2)}Cadastrar novo endereço</button>
         </div>`, 'address');
     }
     function renderAppChatModal() {
