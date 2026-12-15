@@ -76,7 +76,7 @@ public static class CatalogEndpoints
             return Results.Ok(list.Select(p => new
             {
                 p.Id, p.Category, p.Name, p.ImgKey, p.CustomImageUrl, p.Unit, p.SaleMode, p.Price,
-                p.Badge, p.Note, p.Active, p.Stock, p.Description, p.IsSeasonalPeak
+                p.Badge, p.Note, p.Active, p.Stock, p.Description, p.IsSeasonalPeak, p.RefPrice, p.MaxOffPct
             }));
         });
 

@@ -261,11 +261,22 @@ async function api(path, method = 'GET', body, outro) {
 }
 
 async function carregar() {
-  const [estado, lista] = await Promise.all([api('/api/state/bootstrap'), api('/api/media').catch(() => [])]);
+  const [estado, lista, pedem] = await Promise.all([api('/api/state/bootstrap'), api('/api/media').catch(() => []), api('/api/team/requests').catch(() => null)]);
   if (estado.viewer !== 'admin') { sair(); throw new Error('Essa conta não é da equipe.'); }
   midias = Object.fromEntries((Array.isArray(lista) ? lista : []).map(m => [m.key, '/api/media/' + encodeURIComponent(m.key)]));
   D = estado;
+  acessos = pedem || { owner: false, requests: [] };
 }
+let acessos = { owner: false, requests: [] }; // quem está pedindo para entrar (só o dono recebe)
+
+// toque no aviso do celular: abre direto no assunto
+function abrirDestino(hash) {
+  const sub = { '#mensagens': 'msgs', '#acessos': 'acessos' }[hash];
+  if (sub && D) { fechar(); ir('mais', sub); }
+}
+navigator.serviceWorker?.addEventListener('message', e => {
+  if (e.data?.fruviHash !== undefined && D) carregar().then(() => { abrirDestino(e.data.fruviHash); desenhar(); }).catch(() => {});
+});
 
 function sair() {
   token = ''; D = null; clientes = null;
@@ -344,6 +355,7 @@ const TELAS = {
       <div class="heroi"><div class="linha"><span class="mut">Vendido hoje</span><span class="tag" style="background:rgba(0,0,0,.25);color:#fff">${online ? '● loja no ar' : 'sem conexão'}</span></div>
         <div class="valor">${brl(soma(hoje))}</div><div class="mut">${hoje.length ? `${plural(hoje.length, 'pedido', 'pedidos')} · média ${brl(soma(hoje) / hoje.length)}` : 'nenhum pedido ainda'}</div>
         <div class="barras">${porDia.map((l, i) => `<div><b style="height:${Math.max(3, soma(l) / maior * 52)}px"></b>${i === 6 ? 'hoje' : dias[i].toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).slice(0, 3)}</div>`).join('')}</div></div>
+      ${acessos.requests.length ? opcao('data-sub="acessos"', 'user', acessos.requests.length === 1 ? `${esc(acessos.requests[0].name)} quer acesso` : `${acessos.requests.length} pessoas querem acesso`, 'toque para decidir', ic('right'), '') : ''}
       <div class="grade">
         ${bloco('data-ir="novo"', 'bag', 'Pedidos', `${doGrupo('separar').length} para separar`, novos ? `<span class="tag r">${plural(novos, 'novo', 'novos')}</span>` : '')}
         ${bloco('data-rapida', 'tag', 'Mudar preços', 'preço e quantidade')}
@@ -386,6 +398,13 @@ const TELAS = {
       return voltar(c.customerName) + c.messages.map(m => `<div class="balao ${m.from === 'agent' ? 'eu' : ''}">${esc(m.text)}<small>${esc(m.timeLabel)}</small></div>`).join('') +
         `<div class="escreve"><input id="resposta" placeholder="Responder…" autocomplete="off"><button class="orb" data-responder aria-label="Enviar">${ic('send', 20)}</button></div>`;
     }
+    if (ed.sub === 'acessos') {
+      return voltar('Pedidos de acesso') + (acessos.requests.length ? acessos.requests.map(p => `<div class="card">
+        <b style="display:block;font-size:19px;font-weight:500">${esc(p.name)}</b><div class="mut" style="overflow-wrap:anywhere">${esc(p.email)}</div>
+        <div class="mut" style="margin:12px 0">Só aprove se essa pessoa te avisou. Quem entra vê pedidos, clientes e vendas.</div>
+        <button class="cta" data-aprovar="${esc(p.userId)}">Aprovar</button><button class="vidro" data-recusar="${esc(p.userId)}" style="margin-top:10px">Recusar</button></div>`).join('')
+        : '<div class="vazio">Ninguém esperando.<br>Quando alguém pedir para entrar, aparece aqui.</div>');
+    }
     if (ed.sub === 'clientes') {
       if (!clientes) return voltar('Clientes') + '<div class="vazio">Carregando…</div>';
       return voltar('Clientes') + (clientes.length ? clientes.map(c => opcao(`data-cliente="${esc(c.userId)}"`, 'user', esc(c.name), `${c.neighborhood ? esc(c.neighborhood) + ' · ' : ''}${plural(c.orders, 'pedido', 'pedidos')}`, `<b style="font-size:16px">${brl(c.total)}</b>`)).join('') : '<div class="vazio">Ninguém comprou ainda.</div>');
@@ -395,8 +414,10 @@ const TELAS = {
       ${opcao('data-sub="promos"', 'gift', 'Promoções e cupons', 'Ligar, desligar, criar')}
       ${opcao('data-sub="entrega"', 'truck', 'Entrega', 'Taxa, frete grátis e horários')}
       ${opcao('data-sub="clientes"', 'user', 'Clientes', 'Quem compra e quanto')}
+      ${acessos.owner ? opcao('data-sub="acessos"', 'shield', 'Pedidos de acesso', acessos.requests.length ? 'Tem gente esperando você' : 'Quem quer usar este app', acessos.requests.length ? `<span class="tag r">${acessos.requests.length}</span>` : ic('right')) : ''}
       ${opcao('data-novo', 'camera', 'Produto novo', 'Foto pela câmera do celular')}
       ${opcao('data-avisos', 'bell', 'Avisos no celular', textoAvisos(), `<div class="chave ${avisosLigados ? 'on' : ''}"></div>`)}
+      ${avisosLigados ? opcao('data-testar', 'send', 'Testar o aviso', 'Apita neste celular agora') : ''}
       ${opcao('data-completo', 'grid', 'Painel completo', 'A versão do computador')}
       ${opcao('data-sair', 'logout', 'Sair', 'Desconectar este celular')}`;
   },
@@ -439,7 +460,7 @@ function linhas() {
 function menu() {
   const novos = doGrupo('novo').filter(p => !esperandoPix(p)).length;
   $('#nav').innerHTML = ABAS.map(([id, nome, icone]) => {
-    const n = id === 'pedidos' ? novos : id === 'mais' ? naoLidas() : 0;
+    const n = id === 'pedidos' ? novos : id === 'mais' ? naoLidas() + acessos.requests.length : 0;
     return ed.aba === id ? `<button class="nav-on" data-aba="${id}">${orb(icone)}${nome}</button>` : `<button class="nav-off" data-aba="${id}" aria-label="${nome}">${ic(icone, 24)}${n ? `<em>${n}</em>` : ''}</button>`;
   }).join('');
 }
@@ -933,7 +954,7 @@ async function fazer(botao, tarefa) {
 
 // ---------------- avisos no celular ----------------
 let avisosLigados = false;
-const textoAvisos = () => !('serviceWorker' in navigator && 'PushManager' in window) ? 'Adicione à tela inicial para ativar' : avisosLigados ? 'Pedido novo apita aqui' : 'Receber quando entrar pedido';
+const textoAvisos = () => !('serviceWorker' in navigator && 'PushManager' in window) ? 'Adicione à tela inicial para ativar' : avisosLigados ? 'Pedido e mensagem apitam aqui' : 'Receber pedido e mensagem';
 const inscricao = async () => (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription();
 const mesmaInscricao = sub => { const d = sub.toJSON(); return { endpoint: d.endpoint, p256dh: d.keys.p256dh, auth: d.keys.auth, team: true }; };
 
@@ -967,12 +988,12 @@ async function alternarAvisos() {
     const sub = await inscrever();
     await api('/api/push/devices', 'POST', mesmaInscricao(sub));
     localStorage.setItem('fruvi_equipe_avisos', '1'); avisosLigados = true;
-    desenhar(); avisar('Pronto: pedido novo vai apitar aqui ✓');
+    desenhar(); avisar('Pronto: pedido novo e mensagem vão apitar aqui ✓');
   } catch (e) { avisar(e.message || 'Não consegui ligar os avisos.'); }
 }
 
 // ---------------- toques ----------------
-const ATRIBUTOS = ['aba', 'sub', 'ir', 'pedido', 'prod', 'filtro', 'cat', 'lote', 'salvar', 'acabando', 'rapida', 'novo', 'campanha', 'cupom', 'novo-cupom', 'horario', 'ent', 'conversa', 'responder', 'cliente', 'avisos', 'completo', 'sair', 'atualizar'];
+const ATRIBUTOS = ['aba', 'sub', 'ir', 'pedido', 'prod', 'filtro', 'cat', 'lote', 'salvar', 'acabando', 'rapida', 'novo', 'campanha', 'cupom', 'novo-cupom', 'horario', 'ent', 'conversa', 'responder', 'cliente', 'avisos', 'completo', 'sair', 'atualizar', 'testar', 'aprovar', 'recusar'];
 
 async function responder() {
   const campo = $('#resposta'), texto = campo.value.trim(); if (!texto) return;
@@ -1007,6 +1028,7 @@ $('#tela').addEventListener('click', e => {
   else if (d.sub) {
     ir('mais', d.sub);
     if (d.sub === 'clientes') carregarClientes().then(desenhar).catch(x => avisar(x.message));
+    if (d.sub === 'acessos') api('/api/team/requests').then(r => { acessos = r; desenhar(); }).catch(x => avisar(x.message));
   }
   else if (d.ir) { ed.filtro = d.ir; ir('pedidos'); }
   else if (d.pedido) folhaPedido(D.orders.find(p => p.id === d.pedido));
@@ -1046,6 +1068,16 @@ $('#tela').addEventListener('click', e => {
     if (link) window.open(link, '_blank', 'noopener'); else avisar('Esse cliente não deixou telefone.');
   }
   else if ('avisos' in d) alternarAvisos();
+  else if ('testar' in d) fazer(el, async () => {
+    const { sent } = await api('/api/team/push-test', 'POST');
+    avisar(sent ? 'Mandei. Deve apitar agora ✓' : 'Não saiu. Desligue e ligue os avisos de novo.');
+  });
+  else if (d.aprovar || d.recusar) fazer(el, async () => {
+    const id = d.aprovar || d.recusar;
+    await api(`/api/team/requests/${encodeURIComponent(id)}`, 'POST', { approve: !!d.aprovar });
+    acessos.requests = acessos.requests.filter(p => p.userId !== id);
+    desenhar(); avisar(d.aprovar ? 'Acesso liberado ✓' : 'Pedido recusado.');
+  });
   else if ('completo' in d) location.href = '/painel';
   else if ('sair' in d) { if (el.dataset.certeza) sair(); else { el.dataset.certeza = '1'; avisar('Toque de novo para sair.'); } }
   else if ('atualizar' in d) fazer(el, async () => { await carregar(); desenhar(); avisar('Atualizado ✓'); });
@@ -1101,7 +1133,7 @@ addEventListener('visibilitychange', atualizar);
     telaAguardar(); conferirLiberacao().catch(() => {}); return;
   }
   $('#tela').innerHTML = '<div class="vazio">Carregando…</div>';
-  try { await carregar(); ir('hoje'); conferirAvisos(); }
+  try { await carregar(); ir('hoje'); conferirAvisos(); abrirDestino(location.hash); }
   catch (e) {
     if (!token) return;
     $('#tela').innerHTML = `<div class="vazio">${esc(e.message)}<br><br><button class="cta" onclick="location.reload()">Tentar de novo</button></div>`;

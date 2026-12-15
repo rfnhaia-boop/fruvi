@@ -100,7 +100,7 @@ public static class AgentEndpoints
                 .ToListAsync(ct);
 
             var activeCoupons = await db.Coupons.AsNoTracking()
-                .Where(c => c.Active)
+                .Where(c => c.Active && c.UserId == null)
                 .Select(c => new { c.Code, c.Type, c.Value, c.MinOrder })
                 .ToListAsync(ct);
 

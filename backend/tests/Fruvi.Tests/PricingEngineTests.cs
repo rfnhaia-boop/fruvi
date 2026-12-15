@@ -77,6 +77,37 @@ public class PricingEngineTests
         Assert.Equal(0.50m, _engine.ResolveLinePrice(Kg(price: 1m), "1 kg", camps).UnitPrice);
     }
 
+    private static Product Costed(decimal price, decimal cost)
+    {
+        var p = Kg(price: price);
+        p.Cost = cost;
+        return p;
+    }
+
+    [Fact]
+    public void Discounts_never_go_below_cost_plus_minimum_margin()
+    {
+        var thin = Costed(11.50m, 10m); // 15% de margem: não há o que descontar
+        var camps = new List<Campaign> { new() { Id = "a", Active = true, DiscountPct = 15m, ProductIdsCsv = "banana-prata" } };
+        Assert.Equal(0, thin.MaxOffPct);
+        Assert.Equal(11.50m, _engine.ResolveLinePrice(thin, "1 kg", camps).UnitPrice);
+        Assert.Equal(230m, _engine.ResolveLinePrice(thin, "20 kg", NoCampaigns).UnitPrice);
+
+        var roomy = Costed(10m, 7m); // piso 8,05: cabe 15%
+        Assert.Equal(15, roomy.MaxOffPct);
+        Assert.Equal(90m, _engine.ResolveLinePrice(roomy, "10 kg", NoCampaigns).UnitPrice);
+        Assert.Equal(170m, _engine.ResolveLinePrice(roomy, "20 kg", NoCampaigns).UnitPrice);
+    }
+
+    [Fact]
+    public void Coupon_is_limited_to_the_room_above_the_floor()
+    {
+        var cfg = new AppConfigSetting { MinOrderForFreeShipping = 150m, StandardDeliveryFee = 15m };
+        var items = new[] { new CartItemInput("a", 10, 10m, null, 9.50m), new CartItemInput("b", 1, 11.50m, null, 11.50m) };
+        var r = _engine.EvaluateCart(new CartEvaluationRequest(items, "BEMVINDO15", cfg, [Welcome], 0));
+        Assert.Equal(5m, r.CouponDiscount);
+    }
+
     private static CartEvaluationRequest Cart(decimal unitPrice, int qty, string? coupon, int? prior, IReadOnlyCollection<Coupon> coupons, decimal minOrder = 150m)
         => new([new CartItemInput("banana-prata", qty, unitPrice)], coupon,
                new AppConfigSetting { MinOrderForFreeShipping = minOrder, StandardDeliveryFee = 15m }, coupons, prior);

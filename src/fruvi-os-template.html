@@ -2327,12 +2327,8 @@
         }
       ],
 
-      // Live Coupons (Editable from Dashboard!)
-      coupons: [
-        { code: 'FRUVI10', label: 'R$ 10 OFF', desc: 'Desconto direto no pedido', conditions: 'Pedidos acima de R$ 60 · Frutas, legumes e folhas', minOrder: 60, expires: 'Até domingo', type: 'fixed', value: 10, active: true },
-        { code: 'BEMVINDO15', label: '15% OFF', desc: 'Boas-vindas Fruvi', conditions: 'Primeira compra no app acima de R$ 50', minOrder: 50, expires: '1º pedido', type: 'pct', value: 0.15, active: true },
-        { code: 'FRETEZERO', label: 'Frete Grátis', desc: 'Entrega refrigerada grátis', conditions: 'Válido para entrega matinal das 08h às 13h', minOrder: 0, expires: 'Sem mínimo', type: 'shipping', value: 0, active: true }
-      ],
+      // Cupons vêm do servidor: cada cliente só vê os que ganhou
+      coupons: [],
       osFormCoupon: { origCode: null, code: '', type: 'fixed', value: '15', minOrder: '60', desc: '', conditions: '', expires: 'Até domingo', active: true },
 
       // Live Quiz Config (Editable from Dashboard -> Feeds App Quiz & Recommendation Engine!)
@@ -2759,17 +2755,20 @@
       const minOrder = Number(state.appConfig.minOrder) || 100;
       const baseFee = Number(state.appConfig.deliveryFee ?? 15);
       const rate = (Number(state.appConfig.discountPct ?? 0) || 0) / 100;
-      let count = 0, subtotal = 0, itemDiscount = 0;
+      // A sacola sempre mostra o preço que o servidor vai cobrar, venha o item de onde vier
+      osSyncAllCartPromoPrices();
+      let count = 0, subtotal = 0, itemDiscount = 0, room = 0;
       state.cart.forEach(item => {
         count += item.qty;
         const lineSub = item.unitPrice * item.qty;
         subtotal += lineSub;
         const prod = getProd(item.prodId);
+        room += prod ? Math.max(0, item.unitPrice - ddFloor(prod, ddNominalQty(prod, item.variant))) * item.qty : lineSub;
         if (prod) {
           let lineSave = 0;
           const promo = typeof ddGetProductPromo === 'function' ? ddGetProductPromo(prod) : { pct: 0, basePrice: prod.price, finalPrice: prod.price };
           if (promo.pct > 0 && promo.pct < 100) {
-            const fullUnit = item.unitPrice / (1 - promo.pct / 100);
+            const fullUnit = item.unitPrice * (promo.basePrice / promo.finalPrice);
             lineSave += Math.max(0, (fullUnit - item.unitPrice) * item.qty);
           } else if (prod.origPrice && prod.origPrice > prod.price) {
             lineSave += (prod.origPrice - prod.price) * item.qty;
@@ -2795,19 +2794,22 @@
       const unlocked = subtotal >= minOrder;
       const missing = Math.max(0, minOrder - subtotal);
       const pct = Math.min(100, Math.round((subtotal / minOrder) * 100));
-      const discount = unlocked ? Math.round(subtotal * rate * 100) / 100 : 0;
+      room = Math.round(room * 100) / 100;
+      const discount = unlocked ? Math.min(room, Math.round(subtotal * rate * 100) / 100) : 0;
       const coupon = state.appliedCoupon ? state.coupons.find(c => c.code === state.appliedCoupon && c.active) : null;
       let couponDiscount = 0;
-      if (coupon) {
+      // Abaixo do mínimo o cupom fica guardado mas não vale (o servidor cobra assim)
+      const couponMissing = coupon ? Math.max(0, Math.round(((Number(coupon.minOrder) || 0) - subtotal) * 100) / 100) : 0;
+      if (coupon && !couponMissing) {
         if (coupon.type === 'fixed') couponDiscount = Math.min(subtotal - discount, coupon.value);
         else if (coupon.type === 'pct') couponDiscount = (subtotal - discount) * coupon.value;
       }
-      couponDiscount = Math.round(couponDiscount * 100) / 100;
-      const freeShipping = unlocked || (coupon && coupon.type === 'shipping');
+      couponDiscount = Math.round(Math.max(0, Math.min(couponDiscount, room - discount)) * 100) / 100;
+      const freeShipping = unlocked || (coupon && !couponMissing && coupon.type === 'shipping');
       const shippingSaved = (subtotal > 0 && freeShipping) ? baseFee : 0;
       const totalSaved = Math.round((itemDiscount + discount + shippingSaved + couponDiscount) * 100) / 100;
       const total = Math.max(0, subtotal - discount - couponDiscount);
-      return { count, subtotal, itemDiscount, unlocked, missing, pct, discount, coupon, couponDiscount, freeShipping, baseFee, shippingSaved, totalSaved, total, minOrder, discountPct: Math.round(rate * 100) };
+      return { count, subtotal, itemDiscount, unlocked, missing, pct, discount, coupon, couponDiscount, couponMissing, freeShipping, baseFee, shippingSaved, totalSaved, total, minOrder, discountPct: Math.round(rate * 100) };
     }
 
     function applyPaletteCSS() {
@@ -3317,7 +3319,13 @@
         // porcoes ("500 g · maduro") tambem voltam ao preco atual, para o app mostrar o que sera cobrado
         const nome = String(c.variant || '').split(' · ')[0];
         const pt = getProductPortions(pr).find(x => x.label === nome);
-        if (pt) c.unitPrice = getPortionUnitPrice(pr, pt.id);
+        if (pt) { c.unitPrice = getPortionUnitPrice(pr, pt.id); return; }
+        // "mais de 2 kg": o peso está no rótulo, mesma conta do servidor
+        const kg = nome.match(/^(\d+) kg/);
+        if (kg && Number(kg[1]) >= DD_KG_MIN && pr.unit === '1 kg') {
+          const n = Number(kg[1]), tier = n >= 20 ? 20 : (n >= 10 ? 10 : 0);
+          c.unitPrice = Math.max(ddCents(ddEffectivePrice(pr) * n * (100 - tier) / 100), ddFloor(pr, n));
+        }
       });
     }
 
@@ -4489,6 +4497,19 @@
     function ddSale(p) { return p && (p.sale || (/kg/i.test(p.unit || '') ? 'kg' : 'un')) === 'kg' ? 'kg' : 'un'; }
     function ddPer(p) { return ddSale(p) === 'kg' ? '/kg' : '/un'; }
     function ddSaleText(p) { return ddSale(p) === 'kg' ? 'Vendido por kg' : (p.unit && p.unit !== '1 un' ? `Vendido por unidade · ${p.unit}` : 'Vendido por unidade'); }
+    // Trava de desconto: o servidor manda até quanto % cada item aguenta (custo + margem mínima)
+    function ddMaxOff(p) { return Math.min(100, Math.max(0, Number(p && p.maxOffPct != null ? p.maxOffPct : 100))); }
+    // meio centavo sobe, igual ao servidor (o JavaScript sozinho às vezes desce)
+    const ddCents = v => Math.round(v * 100 + 1e-6) / 100;
+    function ddFloor(p, qty) { return ddCents(Number(p.price || 0) * qty * (1 - ddMaxOff(p) / 100)); }
+    function ddNominalQty(prod, label) {
+      const v = String(label || '').split('·')[0].trim();
+      const kg = v.match(/^(\d+) kg/);
+      if (kg && Number(kg[1]) >= DD_KG_MIN) return Number(kg[1]);
+      if (v.startsWith('500g') || (prod.unit === '2 kg' && v === '1 kg')) return 0.55;
+      if ((prod.unit === '1 kg' && v === '2 kg') || v === '4 kg' || v === '2 un' || v.startsWith('2×')) return 2;
+      return 1;
+    }
     // Motor de Descontos Promocionais do App (vinculado às Campanhas do Desk!)
     function ddGetProductPromo(p) {
       if (!p) return { pct: 0, basePrice: 0, finalPrice: 0, savedUnit: 0, campaign: null };
@@ -4504,9 +4525,14 @@
         }
       });
       if (bestPct > 0) {
-        const finalPrice = Math.max(0.5, Math.round(base * (1 - bestPct / 100) * 100) / 100);
-        return { pct: Math.round(bestPct), basePrice: base, finalPrice, savedUnit: Math.round((base - finalPrice) * 100) / 100, campaign: bestCamp };
+        const finalPrice = Math.max(0.5, ddFloor(p, 1), ddCents(base * (1 - bestPct / 100)));
+        const campPct = base > 0 ? Math.round((1 - finalPrice / base) * 100) : 0;
+        if (campPct > 0) return { pct: campPct, basePrice: base, finalPrice, savedUnit: Math.round((base - finalPrice) * 100) / 100, campaign: bestCamp };
       }
+      // Sem campanha: preço de mercado riscado, quando é maior que o nosso
+      const ref = Number(p.refPrice || 0);
+      const off = ref > base && base > 0 ? Math.round((1 - base / ref) * 100) : 0;
+      if (off > 0) return { pct: off, basePrice: ref, finalPrice: base, savedUnit: Math.round((ref - base) * 100) / 100, campaign: null };
       return { pct: 0, basePrice: base, finalPrice: base, savedUnit: 0, campaign: null };
     }
     function ddEffectivePrice(p) { return ddGetProductPromo(p).finalPrice; }
@@ -4538,33 +4564,35 @@
     // Caixa fechada fica só no dashboard por enquanto (true = volta a aparecer no app)
     const DD_SHOW_BOX_IN_APP = false;
     function ddBoxPrice(p) { return p && p.boxCost > 0 ? calcSaleFromCost(p.boxCost, p.markupPct ?? state.osGlobalMarkupPct ?? 70) : 0; }
-    function ddKgTierInfo(kg, price) {
+    function ddKgTierInfo(kg, price, maxOff = 100) {
       const n = Math.max(DD_KG_MIN, Math.min(DD_KG_MAX, Number(kg) || DD_KG_MIN));
       const p = Number(price) || 0;
-      const pct = n >= 20 ? 20 : (n >= 10 ? 10 : 0);
+      const t10 = Math.min(10, maxOff), t20 = Math.min(20, maxOff);
+      const pct = n >= 20 ? t20 : (n >= 10 ? t10 : 0);
       const baseTotal = Math.round(p * n * 100) / 100;
       const finalTotal = Math.round(baseTotal * (1 - pct / 100) * 100) / 100;
       const saved = Math.round((baseTotal - finalTotal) * 100) / 100;
       const unitFinal = Math.round(p * (1 - pct / 100) * 100) / 100;
       const nextTarget = n < 10 ? 10 : (n < 20 ? 20 : null);
-      const nextPct = n < 10 ? 10 : 20;
+      const nextPct = n < 10 ? t10 : t20;
       const missingKg = nextTarget ? Math.max(0, nextTarget - n) : 0;
       const nextTotal = nextTarget ? Math.round(p * nextTarget * (1 - nextPct / 100) * 100) / 100 : finalTotal;
       const nextSave = nextTarget ? Math.round(p * nextTarget * (nextPct / 100) * 100) / 100 : saved;
       const barPct = Math.min(100, Math.max(8, Math.round((n / 20) * 100)));
-      return { kg: n, pct, baseTotal, finalTotal, saved, unitFinal, nextTarget, nextPct, missingKg, nextTotal, nextSave, barPct };
+      return { t10, t20, kg: n, pct, baseTotal, finalTotal, saved, unitFinal, nextTarget, nextPct, missingKg, nextTotal, nextSave, barPct };
     }
 
     function getProductPortions(prod) {
       let list;
+      const famSub = nome => ddMaxOff(prod) >= 5 ? `${nome} (-5%)` : nome;
       if (ddSale(prod) === 'un') list = [{ id: 'padrao', label: prod.unit, sub: 'Unidade', mult: 1.0 }];
-      else if (prod.unit === '1 kg') list = [{ id: 'meia', label: '500g', sub: 'Porção leve', mult: 0.55 }, { id: 'padrao', label: '1 kg', sub: 'Mais pedido', mult: 1.0 }, { id: 'familia', label: '2 kg', sub: 'Família (-5%)', mult: 1.9 }];
-      else if (prod.unit === '2 kg') list = [{ id: 'meia', label: '1 kg', sub: 'Individual', mult: 0.55 }, { id: 'padrao', label: '2 kg', sub: 'Mais pedido', mult: 1.0 }, { id: 'familia', label: '4 kg', sub: 'Família (-5%)', mult: 1.9 }];
-      else list = [{ id: 'padrao', label: prod.unit, sub: 'Ideal p/ casa', mult: 1.0 }, { id: 'familia', label: prod.unit === '1 un' ? '2 un' : `2× ${prod.unit}`, sub: 'Leve 2 (-5%)', mult: 1.9 }];
+      else if (prod.unit === '1 kg') list = [{ id: 'meia', label: '500g', sub: 'Porção leve', mult: 0.55 }, { id: 'padrao', label: '1 kg', sub: 'Mais pedido', mult: 1.0 }, { id: 'familia', label: '2 kg', sub: famSub('Família'), mult: 1.9 }];
+      else if (prod.unit === '2 kg') list = [{ id: 'meia', label: '1 kg', sub: 'Individual', mult: 0.55 }, { id: 'padrao', label: '2 kg', sub: 'Mais pedido', mult: 1.0 }, { id: 'familia', label: '4 kg', sub: famSub('Família'), mult: 1.9 }];
+      else list = [{ id: 'padrao', label: prod.unit, sub: 'Ideal p/ casa', mult: 1.0 }, { id: 'familia', label: prod.unit === '1 un' ? '2 un' : `2× ${prod.unit}`, sub: famSub('Leve 2'), mult: 1.9 }];
       // "Mais de 2 kg": desconto progressivo real (10 kg = 10% OFF, 20 kg = 20% OFF)
       if (prod.unit === '1 kg' && ddSale(prod) === 'kg') {
         const n = state.sheetKg || DD_KG_MIN;
-        const pct = n >= 20 ? 20 : (n >= 10 ? 10 : 0);
+        const pct = Math.min(n >= 20 ? 20 : (n >= 10 ? 10 : 0), ddMaxOff(prod));
         list.push({ id: 'kg', label: pct > 0 ? `${n} kg (-${pct}%)` : `${n} kg`, sub: 'Mais de 2 kg', mult: n * (1 - pct / 100), kg: n, pct });
       }
       if (DD_SHOW_BOX_IN_APP && prod.boxCost > 0) list.push({ id: 'caixa', label: 'Caixa fechada', sub: 'Caixa do fornecedor', fixed: ddBoxPrice(prod) });
@@ -4576,7 +4604,7 @@
       const chosen = portions.find(pt => pt.id === portionId) || portions[0];
       if (chosen.fixed) return chosen.fixed;
       const eff = ddEffectivePrice(prod);
-      return Math.round(eff * chosen.mult * 100) / 100;
+      return Math.max(ddCents(eff * chosen.mult), ddFloor(prod, ddNominalQty(prod, chosen.label)));
     }
 
     const DD_KG_MIN = 3, DD_KG_MAX = 30;
@@ -4804,7 +4832,8 @@
       if (!found) { showToast('Cupom inválido ou inativo'); return; }
       state.appliedCoupon = found.code;
       state.couponInput = found.code;
-      showToast(`Cupom ${found.code} aplicado!`);
+      const falta = getCartStats().couponMissing;
+      showToast(falta > 0 ? `Cupom ${found.code} guardado: faltam ${formatBRL(falta)}` : `Cupom ${found.code} aplicado!`);
       renderStudio();
     }
     function removeCoupon() { state.appliedCoupon = null; state.couponInput = ''; showToast('Cupom removido'); renderStudio(); }
@@ -5306,6 +5335,7 @@
       basket: '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
       bike: '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
       check: '<path d="M20 6 9 17l-5-5"/>',
+      share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
       x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
       star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
       chevrons: '<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
@@ -5408,7 +5438,7 @@
       }
     ];
     const ddMomentHalf = (m, p) => !!(m && (m.half || []).includes(p.id) && ddSale(p) === 'kg');
-    const ddMomentItemPrice = (m, p) => ddMomentHalf(m, p) ? getPortionUnitPrice(p, 'meia') : p.price;
+    const ddMomentItemPrice = (m, p) => ddMomentHalf(m, p) ? getPortionUnitPrice(p, 'meia') : ddEffectivePrice(p);
     const ddMomentTotal = (m, list) => list.reduce((t, p) => t + ddMomentItemPrice(m, p), 0);
     function ddMomentAddItem(m, p, qty = 1) {
       const n = Math.max(1, Number(qty) || 1);
@@ -6348,6 +6378,7 @@
 
     // ---------- navegação ----------
     function ddGo(tab) {
+      if (state.shareSheet || state.sharedBag) ddCloseShare();
       if (tab === 'rastreio' && typeof ddGetOtherActiveOrders === 'function') {
         const curDone = !state.order || (state.order.stage >= 3 && (state.order.rated || state.order.ratingDismissed));
         if (curDone) {
@@ -6404,7 +6435,6 @@
     function ddNotifs() {
       const list = [
         { group: 'Hoje', icon: 'tag', title: 'Ofertas da semana no ar', text: 'Abacaxi, mamão, melancia, chuchu, abobrinha e repolho com preço de feira. Vale até domingo.', time: '09:00', unread: true, go: "ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" },
-        { group: 'Hoje', icon: 'gift', title: 'Cupom de R$ 10 liberado', text: 'Use o código FRUVI10 no seu próximo pedido.', time: '08:15', unread: true, go: "ddGo('cupons')" },
         { group: 'Esta semana', icon: 'calendar', title: 'Sexta da feira', text: 'Toda sexta tem seleção nova com preço especial. Corre que acaba rápido.', time: 'Sex', go: "ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" },
         { group: 'Esta semana', icon: 'basket', title: 'Cestas da semana atualizadas', text: 'Frutas da estação toda semana na sua porta.', time: 'Qua', go: "ddGo('cestas')" },
         { group: 'Esta semana', icon: 'flame', title: 'Churrasco no fim de semana?', text: 'Vinagrete, salada e abacaxi na brasa já separados para você.', time: 'Ter', go: "ddOpenMoment('churrasco')" }
@@ -7136,9 +7166,11 @@
     // Botões dos e-mails: #pedido=ID(&nota=N) abre aquele pedido; #cesta=ID monta a cesta na sacola
     const DD_LINK_KEY = 'fruvi_destino';
     function ddCaptureEmailLink() {
-      const m = /[#&](pedido|cesta)=([A-Za-z0-9_-]{3,40})(?:&nota=([1-5]))?/.exec(location.hash || '');
+      const m = /[#&](pedido|cesta)=([A-Za-z0-9_-]{3,40})(?:&nota=([1-5]))?/.exec(location.hash || '')
+        || /[#&](sacola)=([A-Za-z0-9_-]{8,6000})/.exec(location.hash || '')
+        || /^#(entrar)$/.exec(location.hash || ''); // QR do flyer: abre direto na entrada
       if (!m || window.FRUVI_PAINEL) return;
-      try { localStorage.setItem(DD_LINK_KEY, JSON.stringify({ kind: m[1], id: m[2], stars: Number(m[3] || 0), at: Date.now() })); } catch { return; }
+      try { localStorage.setItem(DD_LINK_KEY, JSON.stringify({ kind: m[1], id: m[2] || '', stars: Number(m[3] || 0), at: Date.now() })); } catch { return; }
       history.replaceState(null, '', location.pathname + location.search);
       ddRunEmailLink();
     }
@@ -7150,14 +7182,19 @@
       if (!d || !api || !api.connected) return false;
       const forget = () => { try { localStorage.removeItem(DD_LINK_KEY); } catch {} };
       if (Date.now() - d.at > 30 * 60 * 1000) { forget(); return false; }
+      if (d.kind === 'entrar') { // quem já está logado só abre o app normal
+        forget();
+        if (!api.token) { document.getElementById('fruviSplash')?.classList.add('splash-out', 'hidden'); ddGo('login'); }
+        return !api.token;
+      }
       if (!api.token) {
-        if (state.tab !== 'login') { ddGo('login'); showToast(d.kind === 'cesta' ? 'Entre para montar sua cesta' : 'Entre para ver seu pedido'); }
+        if (state.tab !== 'login') { ddGo('login'); showToast(d.kind === 'sacola' ? 'Entre para ver a sacola que te mandaram' : d.kind === 'cesta' ? 'Entre para montar sua cesta' : 'Entre para ver seu pedido'); }
         return true;
       }
       if (state.setup || (!afterLogin && state.tab === 'login')) return false;
       forget();
       document.getElementById('fruviSplash')?.classList.add('splash-out', 'hidden');
-      if (d.kind === 'cesta') ddOpenBasketLink(d.id); else ddOpenOrderLink(d.id, d.stars);
+      if (d.kind === 'sacola') ddOpenShared(d.id); else if (d.kind === 'cesta') ddOpenBasketLink(d.id); else ddOpenOrderLink(d.id, d.stars);
       return true;
     }
     function ddOpenBasketLink(planId) {
@@ -7770,12 +7807,12 @@
               const pk = portions.find(pt => pt.id === 'kg');
               const isKgFocus = !!(pk && state.sheetPortion === 'kg');
               if (isKgFocus) {
-                const ti = ddKgTierInfo(pk.kg, effPrice);
+                const ti = ddKgTierInfo(pk.kg, effPrice, ddMaxOff(prod));
                 const presets = [3, 5, 8, 10, 15, 20, 25, 30];
                 return `
                   <div class="flex items-center justify-between mt-6 mb-2.5">
                     <h2 class="text-[17px] font-medium">Escolha o peso</h2>
-                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(255,8,10,0.14); border:1px solid rgba(255,77,84,0.34); color:${DD.red2};">Até 20% OFF</span>
+                    ${ti.t20 > 0 ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:rgba(255,8,10,0.14); border:1px solid rgba(255,77,84,0.34); color:${DD.red2};">Até ${ti.t20}% OFF</span>` : ''}
                   </div>
 
                   <!-- Outros pesos compactados em pílulas menores -->
@@ -7793,18 +7830,18 @@
                     <!-- Header + Status Badge -->
                     <div class="flex items-center justify-between gap-2">
                       <div>
-                        <div class="text-[10.5px] font-semibold uppercase tracking-[0.13em]" style="color:${ti.pct >= 20 ? '#4ADE80' : DD.red2};">Leve mais, pague menos</div>
+                        <div class="text-[10.5px] font-semibold uppercase tracking-[0.13em]" style="color:${ti.pct >= 20 ? '#4ADE80' : DD.red2};">${ti.t20 > 0 ? 'Leve mais, pague menos' : 'Monte o seu peso'}</div>
                         <div class="text-[12.5px] mt-0.5 tabular-nums text-zinc-300">
                           ${ti.pct > 0 ? `<span class="line-through text-zinc-500 mr-1">${formatBRL(effPrice)}/kg</span>` : ''}
                           <span class="font-semibold text-white">${formatBRL(ti.unitFinal)}/kg</span>
                         </div>
                       </div>
-                      <span class="shrink-0 h-[26px] px-2.5 rounded-full inline-flex items-center text-[11px] font-semibold" style="${ti.pct >= 20
+                      <span class="shrink-0 h-[26px] px-2.5 rounded-full items-center text-[11px] font-semibold ${ti.t20 > 0 ? 'inline-flex' : 'hidden'}" style="${ti.pct >= 20
                         ? 'background:rgba(74,222,128,0.18); border:1px solid rgba(74,222,128,0.42); color:#4ADE80;'
                         : ti.pct >= 10
                           ? 'background:rgba(74,222,128,0.14); border:1px solid rgba(74,222,128,0.34); color:#86EFAC;'
                           : 'background:rgba(255,8,10,0.16); border:1px solid rgba(255,77,84,0.36); color:#FF8A90;'}">
-                        ${ti.pct >= 20 ? '20% OFF máximo ★' : ti.pct >= 10 ? '10% OFF ativo ✓' : `Faltam ${ti.missingKg} kg → -10%`}
+                        ${ti.pct > 0 && ti.kg >= 20 ? `${ti.pct}% OFF máximo ★` : ti.pct > 0 ? `${ti.pct}% OFF ativo ✓` : `Faltam ${ti.missingKg} kg → -${ti.t10}%`}
                       </span>
                     </div>
 
@@ -7824,7 +7861,7 @@
                         <div class="text-[20px] font-bold tabular-nums text-white leading-tight mt-0.5">${formatBRL(ti.finalTotal)}</div>
                         ${ti.saved > 0
                           ? `<div class="text-[11px] font-semibold tabular-nums" style="color:#4ADE80;">Economize ${formatBRL(ti.saved)}</div>`
-                          : `<div class="text-[11px]" style="color:${DD.muted};">Sem desconto ainda</div>`}
+                          : `<div class="text-[11px]" style="color:${DD.muted};">${ti.t20 > 0 ? 'Sem desconto ainda' : ''}</div>`}
                       </div>
                     </div>
 
@@ -7832,8 +7869,8 @@
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5">
                       ${presets.map(val => {
                         const on = ti.kg === val;
-                        const tag = val === 10 ? ' · -10%' : (val === 20 ? ' · -20%' : '');
-                        const isMilestone = val === 10 || val === 20;
+                        const tag = ti.t20 > 0 && val === 10 ? ` · -${ti.t10}%` : (ti.t20 > 0 && val === 20 ? ` · -${ti.t20}%` : '');
+                        const isMilestone = ti.t20 > 0 && (val === 10 || val === 20);
                         return `<button type="button" onclick="setSheetKg(${val})" class="shrink-0 h-[32px] px-3 rounded-full text-[12px] font-medium tabular-nums cursor-pointer active:scale-95 transition" style="${on
                           ? 'background:linear-gradient(160deg, #FF4D54, #FF080A); border:1px solid rgba(255,180,184,0.48); color:#ffffff; box-shadow:0 4px 14px rgba(255,8,10,0.38);'
                           : isMilestone
@@ -7843,26 +7880,26 @@
                     </div>
 
                     <!-- Barra de Progresso de Desconto (10 kg = 10% OFF | 20 kg = 20% OFF) -->
-                    <div class="space-y-2 pt-1">
+                    <div class="space-y-2 pt-1 ${ti.t20 > 0 ? '' : 'hidden'}">
                       <div class="relative h-[8px] rounded-full overflow-hidden" style="background:rgba(255,255,255,0.09);">
                         <div class="h-full rounded-full transition-all duration-300" style="width:${ti.barPct}%; background:${ti.pct >= 20 ? 'linear-gradient(90deg, #4ADE80, #22C55E)' : 'linear-gradient(90deg, #FF555C, #FF080A)'}; box-shadow:${ti.pct >= 20 ? '0 0 12px rgba(74,222,128,0.55)' : '0 0 12px rgba(255,8,10,0.55)'};"></div>
                         <span class="absolute top-0 bottom-0 left-1/2 w-[2px] -translate-x-1/2" style="background:rgba(255,255,255,0.38);"></span>
                       </div>
                       <div class="flex items-center justify-between text-[10.5px] tabular-nums">
                         <span style="color:${DD.muted};">3 kg</span>
-                        <span class="font-semibold" style="color:${ti.kg >= 10 ? '#4ADE80' : '#EAE8E8'};">${ti.kg >= 10 ? '✓ ' : ''}10 kg · 10% OFF</span>
-                        <span class="font-semibold" style="color:${ti.kg >= 20 ? '#4ADE80' : '#EAE8E8'};">${ti.kg >= 20 ? '✓ ' : ''}20 kg · 20% OFF</span>
+                        <span class="font-semibold" style="color:${ti.kg >= 10 ? '#4ADE80' : '#EAE8E8'};">${ti.kg >= 10 ? '✓ ' : ''}10 kg · ${ti.t10}% OFF</span>
+                        <span class="font-semibold" style="color:${ti.kg >= 20 ? '#4ADE80' : '#EAE8E8'};">${ti.kg >= 20 ? '✓ ' : ''}20 kg · ${ti.t20}% OFF</span>
                       </div>
                     </div>
 
                     <!-- Mensagem Motivacional + Botão de 1 toque para próxima meta -->
-                    <div class="rounded-[15px] p-3 flex items-center justify-between gap-2.5" style="background:rgba(0,0,0,0.28); border:1px solid rgba(255,255,255,0.07);">
+                    <div class="rounded-[15px] p-3 items-center justify-between gap-2.5 ${ti.t20 > 0 ? 'flex' : 'hidden'}" style="background:rgba(0,0,0,0.28); border:1px solid rgba(255,255,255,0.07);">
                       <div class="text-[12px] leading-snug text-zinc-200 min-w-0">
-                        ${ti.nextTarget
+                        ${ti.nextTarget && ti.nextPct > ti.pct
                           ? `Faltam <span class="font-semibold text-white">${ti.missingKg} kg</span> para ganhar <span class="font-semibold" style="color:${ti.nextPct === 20 ? '#4ADE80' : DD.red2};">${ti.nextPct}% OFF</span> <span class="text-zinc-400">(fica ${formatBRL(ti.nextTotal)}, economize ${formatBRL(ti.nextSave)})</span>`
-                          : `<span class="font-semibold" style="color:#4ADE80;">Desconto máximo de 20% OFF liberado!</span> Você economiza <span class="font-semibold text-white">${formatBRL(ti.saved)}</span>.`}
+                          : `<span class="font-semibold" style="color:#4ADE80;">Desconto máximo de ${ti.pct}% OFF liberado!</span> Você economiza <span class="font-semibold text-white">${formatBRL(ti.saved)}</span>.`}
                       </div>
-                      ${ti.nextTarget ? `<button type="button" onclick="setSheetKg(${ti.nextTarget})" class="shrink-0 h-[30px] px-3 rounded-full text-[11.5px] font-semibold text-white cursor-pointer active:scale-95 transition" style="background:rgba(255,8,10,0.22); border:1px solid rgba(255,77,84,0.45);">Ir para ${ti.nextTarget} kg</button>` : ''}
+                      ${ti.nextTarget && ti.nextPct > ti.pct ? `<button type="button" onclick="setSheetKg(${ti.nextTarget})" class="shrink-0 h-[30px] px-3 rounded-full text-[11.5px] font-semibold text-white cursor-pointer active:scale-95 transition" style="background:rgba(255,8,10,0.22); border:1px solid rgba(255,77,84,0.45);">Ir para ${ti.nextTarget} kg</button>` : ''}
                     </div>
                   </div>`;
               }
@@ -7870,7 +7907,7 @@
               return `
                 <div class="flex items-center justify-between mt-6 mb-3">
                   <h2 class="text-[17px] font-medium">Escolha o peso</h2>
-                  ${pk ? `<span class="text-[11px] font-medium" style="color:${DD.red2};">+ de 2 kg: até 20% OFF</span>` : ''}
+                  ${pk && ddMaxOff(prod) > 0 ? `<span class="text-[11px] font-medium" style="color:${DD.red2};">+ de 2 kg: até ${Math.min(20, ddMaxOff(prod))}% OFF</span>` : ''}
                 </div>
                 <div class="grid ${pk ? 'grid-cols-4 gap-2' : 'grid-cols-3 gap-3'}">
                   ${stdPortions.map(pt => {
@@ -7882,13 +7919,13 @@
                     </button>`;
                   }).join('')}
                   ${pk ? `
-                    <button type="button" onclick="setSheetPortion('kg')" aria-label="Escolher mais de 2 kg com desconto" class="rounded-[16px] p-2 pb-2.5 flex flex-col items-center cursor-pointer active:scale-95 transition" style="background:linear-gradient(180deg, rgba(255,8,10,0.10) 0%, rgba(255,255,255,0.03) 100%); border:1.5px solid rgba(255,77,84,0.34);">
+                    <button type="button" onclick="setSheetPortion('kg')" aria-label="Escolher mais de 2 kg" class="rounded-[16px] p-2 pb-2.5 flex flex-col items-center cursor-pointer active:scale-95 transition" style="background:linear-gradient(180deg, rgba(255,8,10,0.10) 0%, rgba(255,255,255,0.03) 100%); border:1.5px solid rgba(255,77,84,0.34);">
                       <span class="w-full h-[60px] rounded-[11px] flex flex-col items-center justify-center gap-0.5" style="background:rgba(255,255,255,0.05);">
                         <span class="text-[17px] font-bold text-white tabular-nums leading-none">${pk.kg}+</span>
-                        <span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5" style="background:rgba(255,8,10,0.22); color:#FF8A90;">-20%</span>
+                        <span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full mt-0.5" style="background:rgba(255,8,10,0.22); color:#FF8A90;">${ddMaxOff(prod) > 0 ? `-${Math.min(20, ddMaxOff(prod))}%` : 'kg'}</span>
                       </span>
                       <span class="text-[12.5px] font-medium mt-2 whitespace-nowrap text-white">+ de 2 kg</span>
-                      <span class="text-[10.5px] mt-0.5 whitespace-nowrap" style="color:${DD.red2};">Desconto →</span>
+                      <span class="text-[10.5px] mt-0.5 whitespace-nowrap" style="color:${DD.red2};">${ddMaxOff(prod) > 0 ? 'Desconto →' : 'Escolher →'}</span>
                     </button>
                   ` : ''}
                 </div>`;
@@ -8196,7 +8233,7 @@
           ${row(big ? 'Valor do pedido' : 'Subtotal', formatBRL(stats.subtotal))}
           ${(stats.itemDiscount || 0) > 0 ? row('Desconto nas frutas', '− ' + formatBRL(stats.itemDiscount), '#4ADE80') : ''}
           ${stats.discount > 0 ? row(`Desconto Fruvi (${stats.discountPct}%)`, '− ' + formatBRL(stats.discount), '#4ADE80') : ''}
-          ${big ? `<div class="flex items-center justify-between text-[13.5px]"><span style="color:#CFCFCF;">Cupom</span><button onclick="ddOpenCoupons()" class="cursor-pointer tabular-nums" style="color:${stats.coupon ? '#4ADE80' : DD.red2};">${stats.coupon ? (stats.couponDiscount > 0 ? '− ' + formatBRL(stats.couponDiscount) : stats.coupon.code) : 'Adicionar'}</button></div>` : (stats.coupon && stats.couponDiscount > 0 ? row(`Cupom ${stats.coupon.code}`, '− ' + formatBRL(stats.couponDiscount), '#4ADE80') : '')}
+          ${big ? `<div class="flex items-center justify-between text-[13.5px]"><span style="color:#CFCFCF;">Cupom</span><button onclick="ddOpenCoupons()" class="cursor-pointer tabular-nums" style="color:${stats.coupon && !stats.couponMissing ? '#4ADE80' : DD.red2};">${stats.coupon ? (stats.couponMissing > 0 ? `${stats.coupon.code} · faltam ${formatBRL(stats.couponMissing)}` : stats.couponDiscount > 0 ? '− ' + formatBRL(stats.couponDiscount) : stats.coupon.code) : 'Adicionar'}</button></div>` : (stats.coupon && stats.couponDiscount > 0 ? row(`Cupom ${stats.coupon.code}`, '− ' + formatBRL(stats.couponDiscount), '#4ADE80') : '')}
           ${row('Entrega', entregaVal, fee === 0 ? '#4ADE80' : '#fff')}
         </div>
         ${savedTotal > 0 ? `
@@ -8210,6 +8247,102 @@
         <div class="my-3.5 border-t border-dashed" style="border-color:rgba(255,255,255,0.14);"></div>
         <div class="flex items-center justify-between"><span class="text-[16px] font-medium">Total</span><span class="text-[19px] font-semibold tabular-nums">${formatBRL(stats.total + fee)}</span></div>`;
     }
+    // ---------- COMPARTILHAR SACOLA ----------
+    // O link leva só produto, quantidade e porção. O preço é sempre o de quem abre.
+    function ddOpenShare() { state.shareSheet = { off: {} }; renderCompleteModal(); }
+    function ddCloseShare() { state.shareSheet = null; state.sharedBag = null; renderCompleteModal(); }
+    function ddToggleShare(i) { if (!state.shareSheet) return; state.shareSheet.off[i] = !state.shareSheet.off[i]; renderCompleteModal(); }
+    function ddSharePicked() { return state.cart.filter((c, i) => !(state.shareSheet && state.shareSheet.off[i])).slice(0, 40); }
+    function ddShareUrl(items) {
+      const bytes = new TextEncoder().encode(JSON.stringify(items.map(c => [c.prodId, c.qty, c.variant])));
+      const code = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return `${location.origin}/#sacola=${code}`;
+    }
+    async function ddSendShare(how) {
+      const items = ddSharePicked();
+      if (!items.length) { showToast('Marque pelo menos um item'); return; }
+      const url = ddShareUrl(items), text = 'Montei uma sacola na Fruvi pra você 🍓';
+      if (how === 'whats') window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, '_blank', 'noopener');
+      else if (navigator.share) { try { await navigator.share({ title: 'Sacola Fruvi', text, url }); } catch { return; } }
+      else { try { await navigator.clipboard.writeText(url); showToast('Link copiado'); } catch { window.prompt('Copie o link da sacola:', url); } }
+      ddCloseShare();
+    }
+    // O link vem de fora: só passa item que existe, com porção e quantidade válidas
+    function ddReadShared(code) {
+      let raw;
+      try {
+        const bin = atob(String(code).replace(/-/g, '+').replace(/_/g, '/'));
+        raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
+      } catch { return null; }
+      if (!Array.isArray(raw)) return null;
+      const items = [];
+      let gone = 0;
+      raw.slice(0, 40).forEach(row => {
+        const [prodId, qtyRaw, variant] = Array.isArray(row) ? row : [];
+        const p = getProd(String(prodId));
+        const qty = Math.min(50, Math.max(1, Math.floor(Number(qtyRaw)) || 1));
+        const [base, ripe = '', extra] = String(variant || '').split(' · ');
+        const okBase = p && (base === p.unit || getProductPortions(p).some(x => x.label === base && !x.fixed) || /^\d{1,2} kg( \(-\d{1,2}%\))?$/.test(base));
+        if (!p || p.active === false || p.stock === 0 || !okBase || extra !== undefined || !/^[\p{L} ]{0,30}$/u.test(ripe)) { gone++; return; }
+        items.push({ prodId: p.id, variant: String(variant), qty, unitPrice: p.price });
+      });
+      const keep = state.cart;
+      state.cart = items; osSyncAllCartPromoPrices(); state.cart = keep;
+      return { items, gone };
+    }
+    function ddOpenShared(code) {
+      const bag = ddReadShared(code);
+      ddGo('sacola');
+      if (!bag || !bag.items.length) { showToast(bag ? 'Os itens dessa sacola não estão mais à venda' : 'Esse link de sacola não abriu'); return; }
+      state.sharedBag = bag;
+      renderCompleteModal();
+    }
+    function ddTakeShared() {
+      const bag = state.sharedBag;
+      if (!bag) return;
+      ddSilentAdd = true;
+      bag.items.forEach(it => {
+        const ex = state.cart.find(c => c.prodId === it.prodId && c.variant === it.variant);
+        if (ex) ex.qty = Math.max(ex.qty, it.qty); // tocar o link duas vezes não dobra
+        else addCartEntry(it.prodId, it.variant, it.unitPrice, it.qty);
+      });
+      ddSilentAdd = false;
+      ddCloseShare();
+      ddGo('sacola');
+      showToast('Itens na sua sacola');
+    }
+    function ddBagSheetHtml() {
+      const got = state.sharedBag;
+      const list = got ? got.items : state.cart;
+      const row = (c, i) => {
+        const p = getProd(c.prodId);
+        if (!p) return '';
+        const on = got || !state.shareSheet.off[i];
+        const tag = got ? 'div' : 'button';
+        return `<${tag} ${got ? '' : `type="button" onclick="ddToggleShare(${i})" aria-pressed="${on}"`} class="w-full flex items-center gap-3 p-2.5 rounded-[16px] text-left ${got ? '' : 'cursor-pointer'}" style="background:${DD.field};opacity:${on ? 1 : 0.45};">
+          ${ddPhoto(p.img, p.name, 'w-[52px] h-[52px] rounded-[10px] shrink-0')}
+          <span class="flex-1 min-w-0"><span class="block text-[14px] truncate">${p.name}</span><span class="block text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${c.qty}x ${c.variant}</span></span>
+          ${got ? `<span class="text-[13.5px] font-medium tabular-nums shrink-0">${formatBRL(c.unitPrice * c.qty)}</span>`
+            : `<span class="w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0" style="background:${on ? DD.red : 'transparent'};border:1.5px solid ${on ? DD.red : '#5A5757'};">${on ? ddi('check', 14, 3) : ''}</span>`}
+        </${tag}>`;
+      };
+      const n = got ? got.items.length : ddSharePicked().length;
+      const total = got ? got.items.reduce((t, c) => t + c.unitPrice * c.qty, 0) : 0;
+      return `
+        <div class="absolute inset-0 anim-fade" style="background:rgba(0,0,0,0.6);" onclick="ddCloseShare()"></div>
+        <div class="absolute inset-x-0 bottom-0 rounded-t-[26px] px-5 pt-3 pb-7 anim-sheet" style="background:#1F1E1E;">
+          <div class="mx-auto w-10 h-1 rounded-full bg-white/20"></div>
+          <div class="flex items-center justify-between mt-4"><h3 class="text-[18px] font-medium">${got ? 'Te mandaram uma sacola' : 'Compartilhar sacola'}</h3>${ddCircleBtn('x', 'ddCloseShare()', { size: 36, label: 'Fechar' })}</div>
+          <p class="text-[12.5px] mt-1 mb-3.5" style="color:${DD.muted};">${got ? `Preços de hoje, para a sua conta.${got.gone ? (got.gone === 1 ? ' 1 item não está mais à venda.' : ` ${got.gone} itens não estão mais à venda.`) : ''}` : 'Toque para tirar o que não quer mandar.'}</p>
+          <div class="space-y-2 max-h-[300px] overflow-y-auto phone-scroll">${list.map(row).join('')}</div>
+          ${got
+            ? `<div class="flex items-center justify-between my-3.5"><span class="text-[14px]">${n} ${n === 1 ? 'item' : 'itens'}</span><span class="text-[17px] font-semibold tabular-nums">${formatBRL(total)}</span></div>
+               ${ddPrimaryBtn('Colocar na minha sacola', 'ddTakeShared()', 'bag')}`
+            : `<div class="mt-3.5">${ddPrimaryBtn(`Enviar ${n} ${n === 1 ? 'item' : 'itens'} no WhatsApp`, "ddSendShare('whats')", 'send')}</div>
+               <button type="button" onclick="ddSendShare('link')" class="w-full h-[46px] mt-2.5 rounded-full flex items-center justify-center gap-2 text-[14px] cursor-pointer" style="border:1px solid ${DD.line};">${ddi('share', 16, 2)}${navigator.share ? 'Outros apps' : 'Copiar link'}</button>`}
+        </div>`;
+    }
+
     function renderSacolaScreen() {
       const stats = getCartStats();
       if (!state.cart.length) {
@@ -8226,7 +8359,7 @@
       }
       return `
         <div class="h-full flex flex-col overflow-hidden anim-enter" style="background:${DD.bg};">
-          <div class="shrink-0">${ddTopBar('Minha sacola', "ddGo('home')")}</div>
+          <div class="shrink-0">${ddTopBar('Minha sacola', "ddGo('home')", ddCircleBtn('share', 'ddOpenShare()', { size: 42, label: 'Compartilhar sacola' }))}</div>
           <div class="px-5 mt-1 space-y-3 flex-1 min-h-0 overflow-y-auto phone-scroll pb-4">
             ${!stats.unlocked ? `<div class="rounded-[14px] px-3.5 pt-2.5 pb-3 text-[12.5px]" style="background:${DD.card};border:1px solid ${DD.line};color:#CFCFCF;"><div class="flex items-center gap-2"><span style="color:#9C9A9A;">${ddi('gift', 15, 2)}</span><span>Faltam <b class="text-white font-semibold tabular-nums">${formatBRL(stats.missing)}</b> para ${stats.discountPct > 0 ? `${stats.discountPct}% OFF e ` : ''}entrega grátis</span></div><div class="mt-2 h-[3px] rounded-full overflow-hidden" style="background:#2B2929;"><div class="h-full rounded-full" style="width:${Math.max(4, Math.min(100, Math.round(stats.subtotal / Math.max(1, stats.subtotal + stats.missing) * 100)))}%;background:${DD.red};"></div></div></div>` : `<div class="rounded-[14px] px-3.5 py-2.5 text-[12.5px] flex items-center gap-2" style="background:rgba(74,222,128,0.1);color:#86EFAC;">${ddi('check', 15, 2.4)}${stats.discountPct > 0 ? `${stats.discountPct}% OFF e entrega grátis liberados` : 'Entrega grátis liberada'}</div>`}
             ${state.cart.map((c, idx) => {
@@ -9557,7 +9690,7 @@
                 <span class="text-[11.5px] tabular-nums" style="color:${DD.muted};">${active.length} ativos</span>
               </div>
 
-              ${active.map(c => ddCouponTicketHtml(c, { mode: 'app', notchBg: '#121212' })).join('')}
+              ${active.length ? active.map(c => ddCouponTicketHtml(c, { mode: 'app', notchBg: '#121212' })).join('') : `<div class="rounded-[20px] p-4 text-[12.5px] leading-relaxed text-zinc-300" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">Você ainda não tem cupom. Entre na sua conta para ganhar frete grátis; os próximos chegam conforme você compra.</div>`}
             </div>
           </div>
         </div>`;
@@ -9710,6 +9843,11 @@
     function renderCompleteModal() {
       const root = document.getElementById('completeModalRoot');
       if (!root) return;
+      if (state.shareSheet || state.sharedBag) {
+        root.classList.remove('hidden');
+        ddSetHTML(root, ddBagSheetHtml(), state.sharedBag ? 'shared' : 'share');
+        return;
+      }
       if (!state.couponSheetOpen) { root.classList.add('hidden'); root.innerHTML = ''; return; }
       root.classList.remove('hidden');
       const active = state.coupons.filter(c => c.active);
@@ -13159,7 +13297,7 @@
           const firstConnect = !api.connected;
           api.connected = true;
 
-          if (data.coupons.length) {
+          if (Array.isArray(data.coupons)) {
             state.coupons = data.coupons.map(c => ({
               code: c.code,
               label: c.label,
@@ -13171,6 +13309,7 @@
               expires: c.expires || 'Tempo limitado',
               active: c.active !== false
             }));
+            if (state.appliedCoupon && !state.coupons.some(c => c.code === state.appliedCoupon)) state.appliedCoupon = null;
           }
 
           // servidor sem nenhuma promoção para esta pessoa: não mostrar desconto que ele não vai dar
@@ -13294,6 +13433,8 @@
                 if (bp.cost != null) local.cost = Number(bp.cost);
                 if (bp.markupPct != null) local.markupPct = Number(bp.markupPct);
                 local.price = Number(bp.price);
+                local.refPrice = Number(bp.refPrice || 0);
+                local.maxOffPct = bp.maxOffPct;
                 local.active = bp.active !== false;
                 local.stock = Number(bp.stock || 0);
                 if (bp.unit) local.unit = bp.unit;
@@ -13315,6 +13456,8 @@
                   cost: Number(bp.cost || 0),
                   markupPct: Number(bp.markupPct || 70),
                   price: Number(bp.price || 0),
+                  refPrice: Number(bp.refPrice || 0),
+                  maxOffPct: bp.maxOffPct,
                   badge: bp.badge || '',
                   note: bp.note || '',
                   active: bp.active !== false,

@@ -87,6 +87,19 @@ public class TeamAccessTests
     }
 
     [Fact]
+    public async Task So_o_dono_aprova_pelo_app()
+    {
+        var (db, nando, mail, push) = Setup();
+        await TeamAccess.AskAsync(db, mail, Config, nando, Now, default);
+
+        Assert.True(TeamAccess.IsOwner(Config, new UserProfile { Email = "Dono@loja.teste", Role = "admin" }));
+        Assert.False(TeamAccess.IsOwner(Config, new UserProfile { Email = "outro@loja.teste", Role = "admin" }));
+        Assert.False(TeamAccess.IsOwner(Config, new UserProfile { Email = "dono@loja.teste", Role = "customer" }));
+        Assert.Equal(TeamAccess.Approved, await TeamAccess.DecideByUserAsync(db, mail, push, Config, nando.Id, true, Now, default));
+        Assert.Equal("admin", db.UserProfiles.AsNoTracking().Single().Role);
+    }
+
+    [Fact]
     public async Task Recusado_nao_entra_e_link_vencido_ou_inventado_nao_vale()
     {
         var (db, nando, mail, push) = Setup();

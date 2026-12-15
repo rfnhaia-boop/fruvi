@@ -127,7 +127,7 @@ public static class OrderEndpoints
             {
                 return Results.UnprocessableEntity(new { error = "Escolha um endereço dentro da área de entrega.", code = "delivery_zone" });
             }
-            var coupons = await db.Coupons.AsNoTracking().ToListAsync(ct);
+            var coupons = await CouponRewards.AvailableAsync(db, userId, DateTime.UtcNow, ct);
             var priorOrders = await FirstPurchase.PriorAsync(db, userId, ct);
             campaigns = FirstPurchase.For(campaigns, priorOrders);
 
@@ -145,7 +145,7 @@ public static class OrderEndpoints
             }).ToList();
 
             var eval = pricing.EvaluateCart(new CartEvaluationRequest(
-                priced.Select(p => new CartItemInput(p.Prod.Id, p.Qty, p.Line.UnitPrice, p.Line.Label)).ToList(),
+                priced.Select(p => new CartItemInput(p.Prod.Id, p.Qty, p.Line.UnitPrice, p.Line.Label, p.Line.FloorPrice)).ToList(),
                 req.CouponCode,
                 cfg,
                 coupons,

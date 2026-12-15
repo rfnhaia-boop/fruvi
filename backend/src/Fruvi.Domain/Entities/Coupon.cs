@@ -13,6 +13,9 @@ public sealed class Coupon
     public bool Active { get; set; } = true;
     /// <summary>Quando true, o cupom só vale para clientes sem nenhum pedido anterior (ex.: BEMVINDO15).</summary>
     public bool FirstOrderOnly { get; set; }
+    /// <summary>Dono do cupom ganho. null = cupom aberto, criado pela equipe.</summary>
+    public string? UserId { get; set; }
+    public DateTime? ExpiresAtUtc { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 }

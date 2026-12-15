@@ -17,7 +17,8 @@ public static class TeamAccess
 {
     public const string Pending = "pending", Approved = "approved", Rejected = "rejected", None = "none";
     private const int MaxPerDay = 10; // ninguém lota a caixa de e-mail do dono
-    private static readonly TimeSpan LinkLife = TimeSpan.FromDays(3), ResendAfter = TimeSpan.FromMinutes(10);
+    internal static readonly TimeSpan LinkLife = TimeSpan.FromDays(3);
+    private static readonly TimeSpan ResendAfter = TimeSpan.FromMinutes(10);
 
     /// <summary>Para onde vai o pedido: Team:ApprovalEmail, ou o próprio endereço que envia os e-mails da loja.</summary>
     public static string? OwnerEmail(IConfiguration config)
@@ -90,7 +91,23 @@ public static class TeamAccess
     public static async Task<string?> DecideAsync(FruviDbContext db, IEmailSender mail, IPushSender push, IConfiguration config, string? token, bool approve, DateTime now, CancellationToken ct)
     {
         if (await FindAsync(db, token, now, ct) is not { } found) return null;
-        var (request, user) = found;
+        return await ApplyAsync(db, mail, push, config, found.Request, found.User, approve, now, ct);
+    }
+
+    /// <summary>Quem aprova é só o dono (o e-mail que recebe os pedidos), mesmo havendo outras pessoas na equipe.</summary>
+    public static bool IsOwner(IConfiguration config, UserProfile? user) =>
+        user is { Role: "admin" } && string.Equals(user.Email, OwnerEmail(config), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>O mesmo de aprovar pelo e-mail, mas tocado dentro do app.</summary>
+    public static async Task<string?> DecideByUserAsync(FruviDbContext db, IEmailSender mail, IPushSender push, IConfiguration config, string userId, bool approve, DateTime now, CancellationToken ct)
+    {
+        var request = await db.TeamRequests.FirstOrDefaultAsync(r => r.Id == userId, ct);
+        var user = await db.UserProfiles.FirstOrDefaultAsync(u => u.Id == userId, ct);
+        return request is null || user is null ? null : await ApplyAsync(db, mail, push, config, request, user, approve, now, ct);
+    }
+
+    private static async Task<string> ApplyAsync(FruviDbContext db, IEmailSender mail, IPushSender push, IConfiguration config, TeamRequest request, UserProfile user, bool approve, DateTime now, CancellationToken ct)
+    {
         if (request.Status != Pending) return request.Status;
 
         request.Status = approve ? Approved : Rejected;

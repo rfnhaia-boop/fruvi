@@ -20,3 +20,8 @@ PENDENCIAS.md
 *.db-*
 *.tgz
 appsettings.Development.json
+
+# preços de custo e margens do fornecedor: nunca no repositório público
+precos/
+# material de divulgação (flyer, QR)
+flyer/

@@ -24,6 +24,25 @@ public sealed class Product
     public int StockMilli { get; set; }
     public string Description { get; set; } = string.Empty;
     public bool IsSeasonalPeak { get; set; }
+    /// <summary>Preço de mercado que aparece riscado na loja. Só vale quando é maior que o preço.</summary>
+    public decimal? RefPrice { get; set; }
+
+    /// <summary>Margem que nenhum desconto pode comer: o item nunca sai por menos que custo + 15%.</summary>
+    public const decimal MinMarginPct = 15m;
+
+    /// <summary>
+    /// Maior desconto (%) que o preço aguenta. Vai para o app no lugar do custo, arredondado para baixo
+    /// de 5 em 5 (até 35) para não entregar a margem. 100 = sem custo cadastrado, sem trava.
+    /// </summary>
+    public int MaxOffPct
+    {
+        get
+        {
+            if (Cost <= 0m || Price <= 0m) return 100;
+            var room = (1m - Cost * (1m + MinMarginPct / 100m) / Price) * 100m;
+            return Math.Clamp((int)Math.Floor(room / 5m) * 5, 0, 35);
+        }
+    }
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 
     public decimal UnitProfit => Math.Round(Price - Cost, 2);

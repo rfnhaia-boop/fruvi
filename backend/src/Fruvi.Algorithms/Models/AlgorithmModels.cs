@@ -55,7 +55,9 @@ public sealed record CartItemInput(
     string ProductId,
     int Quantity,
     decimal UnitPrice,
-    string? Variant = null
+    string? Variant = null,
+    // Menor valor que esta unidade pode custar depois de cupom/desconto (0 = sem trava).
+    decimal FloorPrice = 0m
 );
 
 public sealed record CartEvaluationRequest(
@@ -77,7 +79,8 @@ public sealed record LinePriceResult(
     decimal PromoPct,
     decimal PortionMultiplier,
     string Label,
-    bool LabelRecognized
+    bool LabelRecognized,
+    decimal FloorPrice = 0m
 );
 
 public sealed record CartEvaluationResult(

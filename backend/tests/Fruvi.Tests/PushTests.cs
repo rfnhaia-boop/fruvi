@@ -93,6 +93,24 @@ public class PushTests
     }
 
     [Fact]
+    public async Task Mensagem_de_cliente_avisa_so_a_equipe_uma_vez()
+    {
+        var (worker, push, db) = Setup();
+        db.PushDevices.AddRange(Device("eq", "adm", true), Device("cli", "u1", at: Friday.AddDays(-3)));
+        db.Conversations.Add(new Conversation { Id = "c1", UserId = "u1", CustomerName = "Ana Souza" });
+        db.ChatMessages.Add(new ChatMessage { ConversationId = "c1", From = "client", Text = "Cadê meu pedido?", CreatedAtUtc = Friday.AddMinutes(-2) });
+        db.ChatMessages.Add(new ChatMessage { ConversationId = "c1", From = "agent", Text = "Já vai", CreatedAtUtc = Friday.AddMinutes(-1) });
+        await db.SaveChangesAsync();
+
+        await worker.SendPendingAsync(Friday, default);
+        await worker.SendPendingAsync(Friday.AddMinutes(1), default);
+
+        var aviso = Assert.Single(push.Sent, s => s.Message.Title.Contains("Mensagem"));
+        Assert.Equal("eq", aviso.Device);
+        Assert.Equal("Cadê meu pedido?", aviso.Message.Body);
+    }
+
+    [Fact]
     public async Task Quem_acabou_de_ligar_os_avisos_recebe_as_boas_vindas_uma_vez()
     {
         var (worker, push, db) = Setup();

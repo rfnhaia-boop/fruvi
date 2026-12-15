@@ -71,6 +71,9 @@ public static class FruviDataSeeder
             await db.Database.ExecuteSqlRawAsync("""CREATE INDEX IF NOT EXISTS "IX_PushLogs_UserId" ON "PushLogs" ("UserId");""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN IF NOT EXISTS "TrackStock" boolean NOT NULL DEFAULT false;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN IF NOT EXISTS "StockMilli" integer NOT NULL DEFAULT 0;""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN IF NOT EXISTS "RefPrice" numeric(10,2) NULL;""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Coupons" ADD COLUMN IF NOT EXISTS "UserId" text NULL;""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Coupons" ADD COLUMN IF NOT EXISTS "ExpiresAtUtc" timestamp with time zone NULL;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "OrderLineItems" ADD COLUMN IF NOT EXISTS "StockMilli" integer NOT NULL DEFAULT 0;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN IF NOT EXISTS "Avatar" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN IF NOT EXISTS "PlaceType" text NOT NULL DEFAULT '';""", ct);
@@ -154,6 +157,9 @@ public static class FruviDataSeeder
             await db.Database.ExecuteSqlRawAsync("""CREATE INDEX IF NOT EXISTS "IX_PushLogs_UserId" ON "PushLogs" ("UserId");""", ct);
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN "TrackStock" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN "StockMilli" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Products" ADD COLUMN "RefPrice" TEXT NULL;""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Coupons" ADD COLUMN "UserId" TEXT NULL;""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Coupons" ADD COLUMN "ExpiresAtUtc" TEXT NULL;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "OrderLineItems" ADD COLUMN "StockMilli" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN "Avatar" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN "PlaceType" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }

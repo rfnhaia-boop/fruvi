@@ -14,6 +14,7 @@ public sealed record TeamAskRequest(string? Name, string? Email, string? Passwor
 public sealed record TeamGoogleRequest(string? IdToken);
 public sealed record TeamLinkRequest(string? Token);
 public sealed record TeamDecideRequest(string? Token, bool Approve);
+public sealed record TeamChoiceRequest(bool Approve);
 
 public static class TeamEndpoints
 {
@@ -143,6 +144,45 @@ public static class TeamEndpoints
                 ? Results.Ok(new { status })
                 : Results.NotFound(new { error = "Este link venceu ou já foi trocado por um mais novo." }))
             .WithTags("Team").RequireRateLimiting("auth");
+
+        // Dentro do app: a lista de quem está esperando, e o toque de aprovar. Só o dono vê.
+        app.MapGet("/api/team/requests", async (HttpContext ctx, FruviDbContext db, IConfiguration config, CancellationToken ct) =>
+        {
+            var uid = ctx.GetFruviUserId();
+            var owner = TeamAccess.IsOwner(config, await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == uid, ct));
+            var requests = !owner ? [] : await (from r in db.TeamRequests.AsNoTracking()
+                                                join u in db.UserProfiles.AsNoTracking() on r.Id equals u.Id
+                                                where r.Status == TeamAccess.Pending
+                                                orderby r.CreatedAtUtc
+                                                select new { userId = u.Id, name = u.Name, email = u.Email, askedAtUtc = r.CreatedAtUtc }).ToArrayAsync(ct);
+            return Results.Ok(new { owner, requests });
+        }).WithTags("Team").RequireAuthorization("AdminOnly");
+
+        app.MapPost("/api/team/requests/{userId}", async (string userId, TeamChoiceRequest req, HttpContext ctx, FruviDbContext db, IEmailSender mail, IPushSender push, IConfiguration config, CancellationToken ct) =>
+        {
+            var uid = ctx.GetFruviUserId();
+            if (!TeamAccess.IsOwner(config, await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == uid, ct)))
+                return Results.Json(new { error = "Só o responsável pela loja aprova." }, statusCode: StatusCodes.Status403Forbidden);
+            return await TeamAccess.DecideByUserAsync(db, mail, push, config, userId, req.Approve, DateTime.UtcNow, ct) is { } status
+                ? Results.Ok(new { status })
+                : Results.NotFound(new { error = "Esse pedido não existe mais." });
+        }).WithTags("Team").RequireAuthorization("AdminOnly");
+
+        // Apita no celular de quem pediu o teste, para saber se o aviso está chegando.
+        app.MapPost("/api/team/push-test", async (HttpContext ctx, FruviDbContext db, IPushSender push, CancellationToken ct) =>
+        {
+            var uid = ctx.GetFruviUserId();
+            var devices = await db.PushDevices.Where(d => d.Team && d.UserId == uid).ToListAsync(ct);
+            var sent = 0;
+            foreach (var device in devices)
+            {
+                var result = await push.SendAsync(device, new PushMessage("Teste de aviso 🔔", "Chegou! Pedido novo e mensagem vão apitar assim.", "/equipe/", "team-test"), ct);
+                if (result == PushResult.Sent) sent++;
+                else if (result == PushResult.Gone) db.PushDevices.Remove(device);
+            }
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(new { sent });
+        }).WithTags("Team").RequireAuthorization("AdminOnly").RequireRateLimiting("auth");
 
         return app;
     }

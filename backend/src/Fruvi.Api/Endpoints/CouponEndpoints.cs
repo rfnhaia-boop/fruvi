@@ -37,9 +37,9 @@ public static class CouponEndpoints
 
         group.MapGet("/", async (HttpContext ctx, FruviDbContext db, CancellationToken ct) =>
         {
-            var q = db.Coupons.AsNoTracking();
-            if (!ctx.IsFruviAdmin()) q = q.Where(c => c.Active);
-            return Results.Ok(await q.OrderByDescending(c => c.UpdatedAtUtc).ToListAsync(ct));
+            var list = await CouponRewards.AvailableAsync(db, ctx.GetFruviUserId(), DateTime.UtcNow, ct);
+            if (!ctx.IsFruviAdmin()) list = list.Where(c => c.Active).ToList();
+            return Results.Ok(list.OrderByDescending(c => c.UpdatedAtUtc).ToList());
         });
 
         admin.MapPost("/", async (
@@ -147,7 +147,7 @@ public static class CouponEndpoints
         var byId = products.ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
         var campaigns = await db.Campaigns.AsNoTracking().Where(c => c.Active).ToListAsync(ct);
         var cfg = await db.AppConfigSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct) ?? new AppConfigSetting();
-        var coupons = await db.Coupons.AsNoTracking().ToListAsync(ct);
+        var coupons = await CouponRewards.AvailableAsync(db, ctx.GetFruviUserId(), DateTime.UtcNow, ct);
 
         int? prior = null;
         var uid = ctx.GetFruviUserId();
@@ -159,7 +159,7 @@ public static class CouponEndpoints
             .Select(i =>
             {
                 var line = pricing.ResolveLinePrice(byId[i.ProductId.Trim()], i.Variant, campaigns);
-                return new CartItemInput(i.ProductId.Trim(), Math.Clamp(i.Quantity, 1, 99), line.UnitPrice, line.Label);
+                return new CartItemInput(i.ProductId.Trim(), Math.Clamp(i.Quantity, 1, 99), line.UnitPrice, line.Label, line.FloorPrice);
             })
             .ToList();
 

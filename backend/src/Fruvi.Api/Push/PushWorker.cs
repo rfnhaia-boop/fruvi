@@ -12,7 +12,8 @@ namespace Fruvi.Api.Push;
 /// </summary>
 public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IConfiguration config, ILogger<PushWorker> log) : BackgroundService
 {
-    public const string Welcome = "welcome", Confirmed = "confirmed", OnTheWay = "route", Delivered = "delivered", Team = "team", Promo = "promo";
+    public const string Welcome = "welcome", Confirmed = "confirmed", OnTheWay = "route", Delivered = "delivered", Team = "team", Promo = "promo", Message = "msg", Access = "ask", Gift = "coupon";
+    private DateTime nextGrant;
 
     /// <summary>Mensagens descontraídas. Sem promessa de preço, estoque ou prazo.</summary>
     public static readonly (DayOfWeek? Day, string Title, string Body)[] Promos =
@@ -36,6 +37,7 @@ public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IC
                 await Task.Delay(every, stop);
                 await SendPendingAsync(DateTime.UtcNow, stop);
                 await SendPromosAsync(DateTime.UtcNow, stop);
+                await SendCouponsAsync(DateTime.UtcNow, stop);
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) { log.LogError(ex, "Falha ao preparar as notificações."); }
@@ -82,6 +84,83 @@ public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IC
             if (kind is OnTheWay or Delivered && user is { NotifyDelivery: false }) continue;
 
             sent += await DeliverAsync(db, devices, Build(kind, order, user?.Name), ct);
+        }
+        return sent + await SendMessagesAsync(db, now, ct) + await SendAccessAsync(db, now, ct);
+    }
+
+    /// <summary>Mensagem de cliente apita para a equipe. A mesma conversa troca o aviso em vez de empilhar.</summary>
+    private async Task<int> SendMessagesAsync(FruviDbContext db, DateTime now, CancellationToken ct)
+    {
+        var recent = now.AddHours(-1);
+        var messages = await db.ChatMessages.AsNoTracking().Where(m => m.From == "client" && m.CreatedAtUtc > recent).OrderBy(m => m.Id).ToListAsync(ct);
+        if (messages.Count == 0) return 0;
+        var ids = messages.Select(m => $"{Message}:{m.Id}").ToList();
+        var known = (await db.PushLogs.AsNoTracking().Where(l => ids.Contains(l.Id)).Select(l => l.Id).ToListAsync(ct)).ToHashSet();
+        var sent = 0;
+        foreach (var conversation in messages.Where(m => !known.Contains($"{Message}:{m.Id}")).GroupBy(m => m.ConversationId))
+        {
+            var info = await db.Conversations.AsNoTracking().Where(c => c.Id == conversation.Key).Select(c => new { c.CustomerName, c.UserId }).FirstOrDefaultAsync(ct);
+            foreach (var m in conversation)
+                db.PushLogs.Add(new PushLog { Id = $"{Message}:{m.Id}", Kind = Message, UserId = info?.UserId ?? "", CreatedAtUtc = now });
+            await db.SaveChangesAsync(ct);
+            var devices = await db.PushDevices.Where(d => d.Team && db.UserProfiles.Any(u => u.Id == d.UserId && u.Role == "admin")).ToListAsync(ct);
+            var text = conversation.Last().Text;
+            sent += await DeliverAsync(db, devices, new($"Mensagem de {info?.CustomerName ?? "cliente"} 💬",
+                text.Length > 140 ? text[..140] + "…" : text, "/equipe/#mensagens", "msg-" + conversation.Key), ct);
+        }
+        return sent;
+    }
+
+    /// <summary>Alguém pediu acesso: apita só para quem aprova.</summary>
+    private async Task<int> SendAccessAsync(FruviDbContext db, DateTime now, CancellationToken ct)
+    {
+        if (Fruvi.Api.Team.TeamAccess.OwnerEmail(config)?.ToLowerInvariant() is not { } owner) return 0;
+        // o prazo do link diz quando foi pedido; só avisa pedido da última hora
+        var asked = now + Fruvi.Api.Team.TeamAccess.LinkLife - TimeSpan.FromHours(1);
+        var requests = await db.TeamRequests.AsNoTracking().Where(r => r.Status == "pending" && r.ExpiresAtUtc > asked).ToListAsync(ct);
+        var sent = 0;
+        foreach (var request in requests)
+        {
+            var id = $"{Access}:{request.Id}:{request.ExpiresAtUtc:yyyyMMdd}";
+            if (await db.PushLogs.AnyAsync(l => l.Id == id, ct)) continue;
+            db.PushLogs.Add(new PushLog { Id = id, Kind = Access, UserId = request.Id, CreatedAtUtc = now });
+            await db.SaveChangesAsync(ct);
+            var devices = await db.PushDevices.Where(d => d.Team && db.UserProfiles.Any(u => u.Id == d.UserId && u.Role == "admin" && u.Email.ToLower() == owner)).ToListAsync(ct);
+            var name = await db.UserProfiles.AsNoTracking().Where(u => u.Id == request.Id).Select(u => u.Name).FirstOrDefaultAsync(ct);
+            sent += await DeliverAsync(db, devices, new("Pedido de acesso 🔐", $"{name} quer entrar na equipe. Toque para decidir.", "/equipe/#acessos", "ask-" + request.Id), ct);
+        }
+        return sent;
+    }
+
+    /// <summary>
+    /// Cupom ganho avisa no celular, só de dia (8h às 20h) e para quem aceitou novidades. Uma vez por hora
+    /// também entrega os cupons de quem anda sem abrir o app (é quando o de "saudade" nasce).
+    /// </summary>
+    public async Task<int> SendCouponsAsync(DateTime now, CancellationToken ct)
+    {
+        if (now.AddHours(-3).Hour is < 8 or >= 20) return 0;
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FruviDbContext>();
+        var users = await db.PushDevices.AsNoTracking().Where(d => !d.Team && d.Promos).Select(d => d.UserId).Distinct().ToListAsync(ct);
+        if (now >= nextGrant)
+        {
+            foreach (var userId in users) await Fruvi.Api.Payments.CouponRewards.GrantAsync(db, userId, now, ct);
+            nextGrant = now.AddHours(1);
+        }
+
+        var since = now.AddDays(-1);
+        var fresh = await db.Coupons.AsNoTracking()
+            .Where(c => c.Active && c.UserId != null && users.Contains(c.UserId) && c.CreatedAtUtc > since).ToListAsync(ct);
+        var sent = 0;
+        foreach (var coupon in fresh)
+        {
+            var id = $"{Gift}:{coupon.Code}";
+            if (await db.PushLogs.AnyAsync(l => l.Id == id, ct)) continue;
+            db.PushLogs.Add(new PushLog { Id = id, Kind = Gift, UserId = coupon.UserId!, CreatedAtUtc = now });
+            await db.SaveChangesAsync(ct);
+            var devices = await db.PushDevices.Where(d => !d.Team && d.Promos && d.UserId == coupon.UserId).ToListAsync(ct);
+            var what = coupon.Type == "shipping" ? "frete grátis" : coupon.Label;
+            sent += await DeliverAsync(db, devices, new($"Você ganhou {what} 🎁", $"{coupon.Description}. {coupon.Expires}.", "/", Gift), ct);
         }
         return sent;
     }

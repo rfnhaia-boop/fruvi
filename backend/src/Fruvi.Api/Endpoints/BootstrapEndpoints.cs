@@ -42,9 +42,9 @@ public static class BootstrapEndpoints
             var userId = ctx.IsFruviCustomerOrAdmin() ? ctx.GetFruviUserId() : string.Empty;
 
             var products = await db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct);
-            var couponsQuery = db.Coupons.AsNoTracking();
-            if (!isAdmin) couponsQuery = couponsQuery.Where(c => c.Active);
-            var coupons = await couponsQuery.OrderByDescending(c => c.UpdatedAtUtc).ToListAsync(ct);
+            await CouponRewards.GrantAsync(db, userId, DateTime.UtcNow, ct);
+            var coupons = (await CouponRewards.AvailableAsync(db, userId, DateTime.UtcNow, ct))
+                .Where(c => isAdmin || c.Active).OrderByDescending(c => c.UpdatedAtUtc).ToList();
             var campaigns = await db.Campaigns.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync(ct);
             var config = await db.AppConfigSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct) ?? new AppConfigSetting();
             var zonesQuery = db.DeliveryZones.AsNoTracking().AsQueryable();
@@ -186,6 +186,8 @@ public static class BootstrapEndpoints
         p.Stock,
         p.Description,
         p.IsSeasonalPeak,
+        p.RefPrice,
+        p.MaxOffPct,
         p.UpdatedAtUtc
     };
 

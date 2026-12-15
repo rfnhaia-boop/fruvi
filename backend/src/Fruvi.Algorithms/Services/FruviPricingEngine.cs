@@ -106,6 +106,8 @@ public sealed class FruviPricingEngine : IPricingEngine
         var effective = promoPct > 0m
             ? Math.Max(0.5m, Math.Round(basePrice * (1m - promoPct / 100m), 2, MidpointRounding.AwayFromZero))
             : basePrice;
+        var keep = 1m - product.MaxOffPct / 100m;
+        effective = Math.Max(effective, Money(basePrice * keep));
 
         var unit = (product.Unit ?? string.Empty).Trim();
         var rawLabel = (variantLabel ?? string.Empty).Trim();
@@ -119,14 +121,26 @@ public sealed class FruviPricingEngine : IPricingEngine
         if (portion.Equals("Caixa fechada", StringComparison.OrdinalIgnoreCase) && product.BoxCost is > 0m)
         {
             var boxPrice = CalculateRetailPrice(product.BoxCost.Value, product.MarkupPct);
-            return new LinePriceResult(boxPrice, basePrice, 0m, 1m, rawLabel, true);
+            return new LinePriceResult(boxPrice, basePrice, 0m, 1m, rawLabel, true, boxPrice);
         }
 
         var mult = ResolvePortionMultiplier(product, unit, portion, out var recognized);
         if (!recognized) { portion = unit; mult = 1m; }
         var label = suffix.Length > 0 ? $"{portion} {suffix}" : portion;
-        var unitPrice = Math.Round(effective * mult, 2, MidpointRounding.AwayFromZero);
-        return new LinePriceResult(unitPrice, basePrice, promoPct, mult, label, recognized);
+        var floor = Money(basePrice * NominalQty(portion, mult) * keep);
+        var unitPrice = Math.Max(Money(effective * mult), floor);
+        return new LinePriceResult(unitPrice, basePrice, promoPct, mult, label, recognized, floor);
+    }
+
+    private static decimal Money(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
+
+    // Quantidade "cheia" da porção, sem o desconto embutido no multiplicador (20 kg valem 20, "2 kg" vale 2).
+    private static decimal NominalQty(string portion, decimal mult)
+    {
+        var m = KgLabelRegex.Match(portion);
+        if (m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var kg) && kg >= KgMin)
+            return kg;
+        return mult == 1.9m ? 2m : mult;
     }
 
     private static decimal ResolvePortionMultiplier(Product product, string unit, string portion, out bool recognized)
@@ -185,7 +199,9 @@ public sealed class FruviPricingEngine : IPricingEngine
         var progressPct = Math.Clamp((int)Math.Round((subtotal / minOrder) * 100m), 0, 100);
 
         var autoRate = Math.Max(0m, request.AppConfig.AutoDiscountPct) / 100m;
-        var autoDiscount = metaUnlocked ? Math.Round(subtotal * autoRate, 2) : 0m;
+        // Todos os descontos juntos nunca passam do que a sacola tem acima do piso (custo + margem mínima).
+        var room = Math.Round(request.Items.Sum(i => Math.Max(0, i.Quantity) * Math.Max(0m, i.UnitPrice - i.FloorPrice)), 2);
+        var autoDiscount = metaUnlocked ? Math.Min(room, Math.Round(subtotal * autoRate, 2)) : 0m;
 
         string? appliedCode = null;
         bool couponValid = false;
@@ -233,6 +249,15 @@ public sealed class FruviPricingEngine : IPricingEngine
                 {
                     couponFreeShipping = true;
                     couponMsg = $"Cupom {cp.Code} aplicado (Frete Grátis).";
+                }
+
+                var limit = room - autoDiscount;
+                if (couponDiscount > limit)
+                {
+                    couponDiscount = limit;
+                    couponMsg = limit > 0
+                        ? $"Cupom {cp.Code} aplicado (-R$ {limit:0.00}, o máximo para estes itens)."
+                        : "Os itens da sacola já estão no menor preço: este cupom não muda o valor.";
                 }
             }
         }
