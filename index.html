@@ -8534,7 +8534,7 @@
       if (st === 1) {
         if (!state.orderSlot) { showToast('Escolha o horário da entrega'); return; }
         const p = ddRcvContactProblem(); if (p) { r.tried = true; renderAppContent(); showToast(p); return; }
-        r.ack = false; state.coStep = 3;
+        r.ack = true; state.coStep = 3; // a tela 1 já mostra quem recebe e quando; seguir confirma
       }
       renderAppContent();
     }
@@ -8686,29 +8686,24 @@
             : `<div class="rounded-[18px] px-4 py-4 mt-4 text-[12.5px] text-center" style="${card}color:${DD.muted};">Escolha um horário acima</div>`}`;
         footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
       } else {
-        const bad = r.tried && !r.ack;
-        const kv = (k, t, sub) => `<div class="flex gap-3 py-2.5"><span class="w-[70px] shrink-0 text-[10.5px] uppercase tracking-[0.1em] pt-0.5" style="color:${DD.muted};">${k}</span><span class="min-w-0"><span class="block text-[14px] font-medium">${t}</span>${sub ? `<span class="block text-[12px]" style="color:${DD.muted};">${sub}</span>` : ''}</span></div>`;
+        const addrOn = ddHasAddress();
+        const addrClick = addrOn || !window.FruviApi?.token ? 'openAddressModal()' : "ddOpenSetup('endereco')";
+        const row = (k, v, opt = {}) => `<${opt.click ? `button type="button" onclick="${opt.click}"` : 'div'} class="w-full flex items-center gap-3 h-[50px] px-4 text-left ${opt.click ? 'cursor-pointer' : ''}" ${opt.last ? '' : `style="border-bottom:1px solid ${DD.line};"`}>
+            <span class="shrink-0 text-[13px]" style="color:${DD.muted};">${k}</span>
+            <span class="flex-1 min-w-0 text-right text-[13.5px] truncate" style="color:${opt.color || '#fff'};">${v}</span>
+            ${opt.click ? `<span class="shrink-0 -mr-1" style="color:#6B6969;">${ddi('right', 15, 2)}</span>` : ''}
+          </${opt.click ? 'button' : 'div'}>`;
+        const slotTxt = String(state.orderSlot || '').replace('–', ' às ');
         body = `
           ${H1('Tudo certo?')}
-          ${SUB('Confira e deslize para confirmar que vai ter alguém no endereço.')}
-          <div class="rounded-[22px] overflow-hidden mt-5" style="${card}">
-            <div class="px-5 pt-4 pb-3" style="border-bottom:1px solid ${DD.line};"><span class="block text-[10.5px] font-semibold uppercase tracking-[0.14em]" style="color:${DD.red2};">Entrega em mãos</span><span class="block text-[19px] font-medium mt-1 text-white">${dayTxt.charAt(0).toUpperCase() + dayTxt.slice(1)}</span></div>
-            <div class="px-5 pt-2 pb-1">
-              ${kv('Janela', String(state.orderSlot || '').replace('–', ' – '), 'Chegamos dentro dessa janela')}
-              ${kv('Recebe', viz ? ddcEsc(r.name.trim()) : 'Você', viz ? ddcEsc(r.phone.trim()) + (r.where.trim() ? ' · ' + ddcEsc(r.where.trim()) : '') : 'Em mãos, no endereço')}
-              <button onclick="${ddHasAddress() || !window.FruviApi?.token ? 'openAddressModal()' : "ddOpenSetup('endereco')"}" class="w-full text-left cursor-pointer flex gap-3 py-2.5"><span class="w-[70px] shrink-0 text-[10.5px] uppercase tracking-[0.1em] pt-0.5" style="color:${DD.muted};">Local</span><span class="flex-1 min-w-0"><span class="block text-[14px] font-medium truncate">${state.appConfig.address}</span><span class="block text-[12px]" style="color:${DD.muted};">${condo ? condo.zone : 'Jundiaí'} · ${state.geoConfig.etaRange}</span></span><span class="text-[12px]" style="color:${DD.red2};">Trocar</span></button>
-            </div>
-            ${viz ? `<div class="px-5 pb-4"><button type="button" onclick="ddRcvWhats()" class="w-full h-[42px] rounded-full text-[13px] font-semibold cursor-pointer" style="background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.4);color:#7CE9A5;">Avisar ${ddcEsc(r.name.trim())} no WhatsApp</button></div>` : '<div class="pb-2"></div>'}
+          ${SUB('Revise a entrega e escolha como pagar.')}
+          <div class="rounded-[18px] overflow-hidden mt-5" style="${card}">
+            ${row('Entrega', `${dayTxt} · ${slotTxt}`)}
+            ${row('Recebe', viz ? `${ddcEsc(r.name.trim())} · ${ddcEsc(r.phone.trim())}` : 'Você, em mãos')}
+            ${viz && r.where.trim() ? row('Onde', ddcEsc(r.where.trim())) : ''}
+            ${row('Endereço', addrOn ? ddcEsc(state.appConfig.address || '') : 'Definir endereço', { click: addrClick, color: addrOn ? '#fff' : DD.red2, last: true })}
           </div>
-
-          <div id="ddSlideBox" class="relative mt-5 h-[62px] rounded-full overflow-hidden select-none" style="touch-action:none;background:${r.ack ? '#123d22' : DD.field};border:1px solid ${bad ? '#FF4D54' : (r.ack ? '#4ADE80' : DD.line)};">
-            <span data-fill class="absolute inset-y-0 left-0 rounded-full" style="width:${r.ack ? '100%' : '0'};background:linear-gradient(90deg,#0f6b34,#4ADE80);"></span>
-            <span class="absolute inset-0 flex items-center justify-center text-[14px] font-bold pl-10" style="color:${r.ack ? '#06210f' : '#CFCFCF'};">${r.ack ? (viz ? `Combinado! ${ddcEsc(r.name.trim())} vai estar lá` : 'Combinado! Você vai estar lá') : (viz ? 'Deslize: essa pessoa vai estar lá' : 'Deslize: eu vou estar lá')}</span>
-            ${r.ack
-              ? `<button type="button" onclick="ddRcvAck()" aria-label="Desfazer confirmação" class="absolute top-[4px] w-[54px] h-[54px] rounded-full bg-white flex items-center justify-center cursor-pointer" style="right:4px;color:#0f6b34;">${ddi('check', 24, 3)}</button>`
-              : `<button type="button" role="slider" aria-label="Deslize para confirmar" onpointerdown="ddSlideStart(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ddRcvAck()}" class="absolute top-[4px] left-[4px] w-[54px] h-[54px] rounded-full flex items-center justify-center cursor-grab" style="background:${DD.red};box-shadow:0 6px 16px rgba(255,8,10,0.45);color:#fff;">${ddi('arrow', 22, 2.6)}</button>`}
-          </div>
-          ${bad ? `<div class="text-[12px] mt-2 text-center" style="color:#FF8A90;">${ddRcvProblem()}</div>` : ''}
+          ${viz ? `<button type="button" onclick="ddRcvWhats()" class="w-full mt-3 text-[13px] font-medium cursor-pointer" style="color:#4ADE80;">Avisar ${ddcEsc(r.name.trim())} no WhatsApp</button>` : ''}
 
           ${H2('Pagamento')}
           <div class="rounded-[18px] p-2.5" style="${card}">
@@ -8722,7 +8717,7 @@
             }).join('')}
           </div>
           <div class="rounded-[18px] p-4 mt-5" style="${card}">${ddSummaryRows(stats, true)}</div>`;
-        footer = ddPrimaryBtn(`Pagar ${formatBRL(total)}`, 'placeOrder()', 'lock', r.ack ? '' : 'opacity-50');
+        footer = ddPrimaryBtn(`Pagar ${formatBRL(total)}`, 'placeOrder()', 'lock');
       }
       return `
         <div class="h-full flex flex-col overflow-hidden anim-enter" style="background:${DD.bg};">
