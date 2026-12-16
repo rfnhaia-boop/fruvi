@@ -359,14 +359,17 @@
     .dd-start-chev:nth-child(3) { animation-delay: 0.44s; }
 
     /* ===== FLOATING BOTTOM NAV DOCK (MOBILE APP · Zero GPU tile tearing) ===== */
+    .dd-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; pointer-events: none; }
+    .dd-dock > * { pointer-events: auto; }
+    .dd-dock.is-static { position: relative; }
     .dd-nav-dock {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      height: 62px;
-      padding: 5px;
+      height: 56px;
+      padding: 4px;
       border-radius: 9999px;
       background: linear-gradient(180deg, #272527 0%, #1B1A1C 55%, #131214 100%);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -378,8 +381,8 @@
     }
     .dd-nav-active {
       position: relative;
-      height: 50px;
-      padding: 0 15px 0 4px;
+      height: 46px;
+      padding: 0 14px 0 3px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -396,8 +399,8 @@
     .dd-nav-orb {
       position: relative;
       overflow: hidden;
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -612,8 +615,8 @@
     }
     .dd-nav-idle {
       position: relative;
-      width: 46px;
-      height: 46px;
+      width: 42px;
+      height: 42px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -1930,12 +1933,13 @@
               <main id="appContent" onscroll="syncStickyHomeBar()" class="flex-1 overflow-y-auto phone-scroll"></main>
 
               <!-- Barra de frete grátis (aparece com itens na sacola) -->
-              <div id="freeShipBar" class="shrink-0 relative z-20" style="display:none;"></div>
-
-              <!-- Floating Liquid Glass 5-Tab Native Bottom Dock -->
-              <nav id="bottomNav" class="shrink-0 px-4 pt-1.5 pb-3.5 flex items-center z-20" style="background:linear-gradient(to top, #121212 68%, rgba(18,18,18,0));">
-                <div id="navButtons" class="dd-nav-dock"></div>
-              </nav>
+              <!-- Barra de baixo flutuante: o conteudo rola por tras (frete gratis + 5 abas) -->
+              <div id="ddDock" class="dd-dock">
+                <div id="freeShipBar" class="shrink-0 relative" style="display:none;"></div>
+                <nav id="bottomNav" class="shrink-0 px-4 pt-1.5 pb-[20px] flex items-center">
+                  <div id="navButtons" class="dd-nav-dock"></div>
+                </nav>
+              </div>
 
               <!-- In-App Toast -->
               <div id="toast" class="pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 absolute top-[54px] left-4 right-4 z-50 flex justify-center">
@@ -10231,7 +10235,9 @@
       const show = DD_NAV_TABS.includes(state.tab) || ['lista', 'cestas', 'pedidos', 'momentos'].includes(state.tab);
       nav.style.display = show ? '' : 'none';
       const inSacolaWithItems = state.tab === 'sacola' && state.cart.length > 0;
-      nav.style.background = inSacolaWithItems ? '#1A1919' : 'linear-gradient(to top, #121212 68%, rgba(18,18,18,0))';
+      const dock = document.getElementById('ddDock');
+      if (dock) dock.classList.toggle('is-static', inSacolaWithItems);
+      nav.style.background = inSacolaWithItems ? '#1A1919' : 'transparent';
       nav.style.marginTop = inSacolaWithItems ? '-1px' : '0px';
       const appEl = document.getElementById('appContent');
       if (appEl) appEl.style.overflowY = inSacolaWithItems ? 'hidden' : 'auto';
@@ -10243,7 +10249,7 @@
         if (showBar) {
           const ok = st.missing <= 0;
           ddSetHTML(fsb, `
-            <div class="px-4 pt-1 pb-1" style="background:linear-gradient(to top, #121212 40%, rgba(18,18,18,0));">
+            <div class="px-4 pt-1 pb-0.5">
               <button type="button" onclick="ddGo('sacola')" class="dd-freeship-pill ${ok ? 'is-ok' : ''} w-full px-3.5 pt-2.5 pb-2 text-left cursor-pointer active:scale-[0.985] transition-transform block">
                 <div class="flex items-center gap-2.5">
                   <span class="w-[26px] h-[26px] rounded-full flex items-center justify-center shrink-0" style="${ok
@@ -10289,6 +10295,8 @@
           <span class="relative">${ddi(item.icon, 21, 1.85)}${badge}</span>
         </button>`;
       }).join(''), 'nav');
+      // Barra flutuante: espaco no fim da rolagem para o ultimo item nunca ficar escondido atras dela
+      if (appEl) appEl.style.paddingBottom = (show && !inSacolaWithItems && dock) ? (dock.offsetHeight + 6) + 'px' : '';
     }
 
     // ---------- compatibilidade com o dashboard ----------
