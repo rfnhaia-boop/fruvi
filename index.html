@@ -7327,10 +7327,10 @@
 
     // ---------- INÍCIO ----------
     // Card no mesmo tamanho dos quadrados de "O que vai na sua feira?" (1/4 da largura, gap 10px)
-    function ddSellerCard(pr) {
-      const inCart = ddCartQty(pr.id);
+    function ddSellerCard(pr) { return ddSellerCardHtml(pr, `openProductSheet('${pr.id}')`); }
+    function ddSellerCardHtml(pr, onclick) {
       return `
-        <div onclick="openProductSheet('${pr.id}')" class="shrink-0 cursor-pointer active:scale-[0.97] transition-transform" style="width:calc((100% - 30px) / 4);">
+        <div onclick="${onclick}" class="shrink-0 cursor-pointer active:scale-[0.97] transition-transform" style="width:calc((100% - 30px) / 4);">
           <div class="relative w-full aspect-square">
             <div class="absolute inset-0 rounded-[16px] overflow-hidden ${ddTileBg(pr.img)}" style="box-shadow:0 0 0 1px ${DD.line};"><img src="${pr.img}" alt="${pr.name}" class="w-full h-full ${ddFit(pr.img, 'p-1')}" /></div>
             ${ddPromoBadgeHtml(pr)}
@@ -7368,39 +7368,18 @@
       const recs = (state.algorithmRecommendations || []).slice(0, 8);
       if (!recs.length) return '';
       FruviCollect.imp('home', recs.filter(r => { const q = getProd(r.productId); return q && q.active; }).map(r => r.productId), DD_HOME_META);
+      // Mesmo card e mesmo titulo de "Mais vendidos" (padrao da home); o clique continua registrado para o algoritmo
       const cards = recs.map((r, ri) => {
         const pr = getProd(r.productId);
         if (!pr || !pr.active) return '';
-        const promoBadge = ddPromoBadgeHtml(pr);
-        const badge = promoBadge || (r.recommendedBadge
-          ? `<span class="absolute top-2 left-2 h-[19px] px-2 rounded-full inline-flex items-center text-[10px] font-semibold text-white" style="background:rgba(16,16,18,0.88); border:1px solid rgba(255,77,84,0.38);"><span class="w-[5px] h-[5px] rounded-full mr-1" style="background:${DD.red};"></span>${r.recommendedBadge}</span>`
-          : '');
-        return `
-          <div onclick="FruviCollect.click('home',${ri},'${pr.id}',DD_HOME_META);openProductSheet('${pr.id}')" class="shrink-0 rounded-[18px] p-2 cursor-pointer active:scale-[0.97] transition-transform" style="width:calc((100% - 30px) / 2 + 10px);background:linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.09);">
-            <div class="relative">
-              ${ddPhoto(pr.img, pr.name, 'w-full aspect-square rounded-[13px]')}
-              ${badge}
-              ${ddStepper(pr, 'sm')}
-            </div>
-            <div class="px-0.5 mt-2">
-              <div class="text-[12.5px] font-medium text-white truncate">${pr.name}</div>
-              <div class="text-[10.5px] truncate mt-0.5" style="color:${DD.muted};">${(r.reasons && r.reasons[0]) || ddSaleText(pr)}</div>
-              <div class="text-[12.5px] font-semibold mt-1 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
-            </div>
-          </div>`;
+        return ddSellerCardHtml(pr, `FruviCollect.click('home',${ri},'${pr.id}',DD_HOME_META);openProductSheet('${pr.id}')`);
       }).filter(Boolean).join('');
       if (!cards) return '';
       return `
-        <section class="mt-6">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2 min-w-0">
-              <h2 class="text-[18px] font-medium tracking-[-0.01em] text-white truncate">Escolhido para você</h2>
-              <span class="h-[19px] px-2 rounded-full inline-flex items-center text-[10px] font-semibold shrink-0" style="background:rgba(255,8,10,0.14); border:1px solid rgba(255,77,84,0.34); color:${DD.red2};">Algoritmo</span>
-            </div>
-            <button onclick="ddOpenList('all',null,'Escolhido para você')" class="text-[12.5px] font-medium cursor-pointer shrink-0" style="color:${DD.red2};">Ver tudo</button>
-          </div>
-          <div class="-mx-5 px-5 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">${cards}</div>
-        </section>`;
+          <section class="mt-6">
+            ${ddSectionTitle('Escolhidos para você', 'Ver tudo', "ddOpenList('all',null,'Escolhidos para você')")}
+            <div class="-mx-5 px-5 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">${cards}</div>
+          </section>`;
     }
 
     function renderHomeScreen() {
