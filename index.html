@@ -8697,7 +8697,7 @@
           ${H1('Confira antes de pagar')}
           <div class="rounded-[18px] overflow-hidden mt-5" style="${card}">
             ${row('Entrega', `${dayTxt} · ${slotTxt}`)}
-            ${row('Recebe', viz ? `${ddcEsc(r.name.trim())} · ${ddcEsc(r.phone.trim())}` : 'Você, em mãos')}
+            ${row('Recebe', viz ? `${ddcEsc(r.name.trim())} · ${ddcEsc(r.phone.trim())}` : 'Você')}
             ${viz && r.where.trim() ? row('Onde', ddcEsc(r.where.trim())) : ''}
             ${row('Endereço', addrOn ? ddcEsc(state.appConfig.address || '') : 'Definir endereço', { click: addrClick, color: addrOn ? '#fff' : DD.red2, last: true })}
           </div>
