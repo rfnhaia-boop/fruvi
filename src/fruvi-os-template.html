@@ -8586,8 +8586,7 @@
           </${opt.click ? 'button' : 'div'}>`;
         const slotTxt = String(state.orderSlot || '').replace('–', ' às ');
         body = `
-          ${H1('Tudo certo?')}
-          ${SUB('Revise a entrega e escolha como pagar.')}
+          ${H1('Confira antes de pagar')}
           <div class="rounded-[18px] overflow-hidden mt-5" style="${card}">
             ${row('Entrega', `${dayTxt} · ${slotTxt}`)}
             ${row('Recebe', viz ? `${ddcEsc(r.name.trim())} · ${ddcEsc(r.phone.trim())}` : 'Você, em mãos')}
