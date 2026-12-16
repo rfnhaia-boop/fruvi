@@ -12516,6 +12516,8 @@
               </div>
             </div>
 
+            ${state.viewer === 'admin' ? fvPushCard() : ''}
+
             <!-- Bloco 1: Radar Geodésico & Área de Entrega (Padrão Rafael: Mapa Tático Obsidiana + Rubi) -->
             ${(() => {
               const km = Number(state.geoConfig.radiusKm || 12);
@@ -14487,12 +14489,22 @@
         <div style="width:100%;max-width:430px;background:#1C1B1E;color:#fff;text-align:center;border-radius:28px 28px 0 0;padding:24px 22px calc(22px + ${document.documentElement.classList.contains('fv-instalado') ? '44px' : 'env(safe-area-inset-bottom)'})">${body}</div></div>`);
     }
     // Painel: botao para o celular da equipe receber pedido novo
+    // Painel: avisos de pedido novo no aparelho da equipe (fica em Configuracoes, sem botao flutuante por cima do app)
+    function fvPushCard() {
+      const on = fvPushOn();
+      return `<div id="fvPushCard" class="os-glass rounded-[28px] p-6 flex flex-wrap items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-[15px] font-semibold text-white">Avisos de pedido neste aparelho</div>
+            <div class="text-[12.5px] text-zinc-400 mt-1">${on ? 'Ligado: este aparelho apita quando chega pedido novo, mesmo com o painel fechado.' : 'Ligue para este aparelho apitar quando chegar pedido novo, mesmo com o painel fechado.'}</div>
+          </div>
+          <button type="button" onclick="${on ? "fvPushDisable().then(fvPushPill)" : 'fvPushEnable()'}" class="${on ? 'lg-btn-glass' : 'lg-btn-primary'} shrink-0">${on ? 'Desligar avisos' : 'Ativar avisos de pedido'}</button>
+        </div>`;
+    }
     function fvPushPill() {
       if (!window.FRUVI_PAINEL) return;
-      const old = document.getElementById('fvPushPill');
-      if (state.viewer !== 'admin' || fvPushOn()) { old?.remove(); return; }
-      if (old) return;
-      document.body.insertAdjacentHTML('beforeend', '<button id="fvPushPill" type="button" onclick="fvPushEnable()" style="position:fixed;right:18px;bottom:18px;z-index:9998;height:46px;padding:0 20px;border:0;border-radius:999px;background:#FF080A;color:#fff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 10px 28px -8px #FF080A">🔔 Ativar avisos de pedido</button>');
+      document.getElementById('fvPushPill')?.remove();
+      const card = document.getElementById('fvPushCard');
+      if (card) card.outerHTML = fvPushCard();
     }
     function fvPushSync() {
       fvPushPill();
