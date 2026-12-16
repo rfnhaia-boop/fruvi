@@ -8641,7 +8641,7 @@
               return `<button onclick="ddSetOrderDay('${d.id}')" class="rounded-[16px] py-2.5 flex flex-col items-center cursor-pointer active:scale-95 transition" style="${tile(on)}">
                 <span class="text-[11.5px]" style="color:${on ? DD.red2 : DD.muted};">${nm}</span>
                 <span class="text-[20px] font-medium leading-none mt-1 tabular-nums text-white">${wk}</span>
-                <span class="text-[10px] mt-1 whitespace-nowrap ${d.id === fastId ? 'font-medium' : ''}" style="color:${d.id === fastId || on ? DD.red2 : DD.muted};">${d.id === fastId ? 'mais rápido' : mo}</span>
+                <span class="text-[10px] mt-1" style="color:${on ? DD.red2 : DD.muted};">${mo}</span>
               </button>`;
             }).join('')}
           </div>
