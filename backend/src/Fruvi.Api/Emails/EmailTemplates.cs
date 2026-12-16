@@ -70,7 +70,7 @@ public static class EmailTemplates
         var window = Window(o.DeliveryWindow);
         var body = Title("Já saiu daqui!", $"Seu pedido está a caminho: {o.DeliveryPlace}.")
             + Steps(3, o.PaymentStatus == "paid")
-            + Highlight(o.EarlyDispatch ? "Saiu antes do combinado" : "Hoje", o.EarlyDispatch || window.Length == 0 ? "A caminho" : window, "Avise a portaria, se precisar")
+            + Highlight(o.EarlyDispatch ? "Saiu antes do combinado" : "Hoje", o.EarlyDispatch || window.Length == 0 ? "A caminho" : window, "Esteja no endereço para receber em mãos")
             + Button(OrderLink(baseUrl, o), "Ver meu pedido");
         var text = $"{With(first, "Está chegando", "!")}\nO pedido {o.Id} saiu para entrega.\nAcompanhe: {OrderLink(baseUrl, o)}";
         return new(With(first, "Está chegando") + " 🛵", Page(baseUrl, avatarUrl, "rota", $"Pedido {o.Id} saiu agora", body), text);

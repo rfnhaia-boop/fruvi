@@ -8,7 +8,7 @@ public sealed class Order
     public string UserId { get; set; } = string.Empty;
     public string CustomerName { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
-    public string DeliveryPlace { get; set; } = "Condomínio · Portaria";
+    public string DeliveryPlace { get; set; } = "Condomínio · Em mãos";
     public string DeliveryWindow { get; set; } = "Amanhã · 08h às 13h";
     /// <summary>Dia da entrega (yyyy-MM-dd, fuso de São Paulo) e janela escolhida; usados no limite de pedidos por janela.</summary>
     public string DeliveryDate { get; set; } = string.Empty;

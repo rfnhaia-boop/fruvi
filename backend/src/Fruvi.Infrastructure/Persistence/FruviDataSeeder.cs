@@ -78,6 +78,7 @@ public static class FruviDataSeeder
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN IF NOT EXISTS "Avatar" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN IF NOT EXISTS "PlaceType" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN IF NOT EXISTS "DropOff" text NOT NULL DEFAULT '';""", ct);
+            await db.Database.ExecuteSqlRawAsync("""UPDATE "UserAddresses" SET "DropOff" = 'maos' WHERE "DropOff" = 'portaria';""", ct); // entrega é sempre em mãos
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN IF NOT EXISTS "Role" text NOT NULL DEFAULT 'customer';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN IF NOT EXISTS "PasswordHash" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN IF NOT EXISTS "AuthProvider" text NOT NULL DEFAULT 'local';""", ct);
@@ -164,6 +165,7 @@ public static class FruviDataSeeder
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN "Avatar" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN "PlaceType" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserAddresses" ADD COLUMN "DropOff" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
+            await db.Database.ExecuteSqlRawAsync("""UPDATE "UserAddresses" SET "DropOff" = 'maos' WHERE "DropOff" = 'portaria';""", ct); // entrega é sempre em mãos
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN "Role" TEXT NOT NULL DEFAULT 'customer';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN "PasswordHash" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "UserProfiles" ADD COLUMN "AuthProvider" TEXT NOT NULL DEFAULT 'local';""", ct); } catch { /* already exists */ }

@@ -138,8 +138,8 @@ public static class ProfileAndFavoritesEndpoints
             if (req.PlaceType is "condominio" or "casa")
             {
                 addr.PlaceType = req.PlaceType;
-                // casa não tem portaria: entrega sempre em mãos
-                addr.DropOff = req.PlaceType == "condominio" && req.DropOff != "maos" ? "portaria" : "maos";
+                // fruta fresca: a entrega é sempre em mãos, em casa ou em condomínio (mesmo que um app antigo mande "portaria")
+                addr.DropOff = "maos";
             }
 
             await db.SaveChangesAsync(ct);

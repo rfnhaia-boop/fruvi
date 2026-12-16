@@ -3901,7 +3901,7 @@
           id: o.id,
           customer: `${state.userName || 'Rafael'} (App ao Vivo)`,
           address: state.appConfig?.address || 'R. Lauro Nalini, 76',
-          place: o.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
+          place: o.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'),
           window: win.full,
           timeConfirmed: !!state.trackScheduleOk,
           stage: o.stage,
@@ -4848,7 +4848,7 @@
           customer: `${state.userName || 'Rafael'} (App)`,
           address: state.appConfig?.address || 'R. Lauro Nalini, 76',
           window: ddGetOrderWindow(state.order).full,
-          place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
+          place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'),
           timeConfirmed: !!state.trackScheduleOk
         });
       }
@@ -4857,7 +4857,7 @@
           id: state.order.id,
           date: ddGetOrderWindow(state.order).full,
           title: `Pedido #${state.order.id} · Feira Fruvi`,
-          place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
+          place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'),
           status: 'Entregue',
           total: state.order.total,
           discount: state.order.discount || 0,
@@ -4909,7 +4909,7 @@
             id: state.order.id,
             date: ddGetOrderWindow(state.order).full,
             title: `Pedido #${state.order.id} · Feira Fruvi`,
-            place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
+            place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'),
             status: 'Entregue',
             total: state.order.total,
             discount: state.order.discount || 0,
@@ -4948,7 +4948,7 @@
           id: state.order.id,
           date: ddGetOrderWindow(state.order).full,
           title: `Pedido #${state.order.id} · Feira Fruvi`,
-          place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
+          place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'),
           status: 'Entregue',
           total: state.order.total,
           discount: state.order.discount || 0,
@@ -5335,6 +5335,9 @@
       basket: '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
       bike: '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
       check: '<path d="M20 6 9 17l-5-5"/>',
+      arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+      hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
       share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
       x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
       star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
@@ -6389,6 +6392,7 @@
           }
         }
       }
+      if (tab !== 'checkout' && tab !== 'completar') { state.coStep = 1; if (state.receiver) state.receiver.ack = false; }
       state.tab = tab;
       ddMarkEntered(tab);
       state._nav = (state._nav || 0) + 1;
@@ -6806,8 +6810,8 @@
     const ddSavedDrop = () => { const a = ddDefaultAddress(); return a && a.dropOff && a.street === state.appConfig.address ? a : null; };
     const ddDeliveryPlaceText = () => {
       const a = ddSavedDrop();
-      if (a) return a.dropOff === 'portaria' ? 'Condomínio · Portaria' : (a.place === 'condominio' ? 'Condomínio · Na porta' : 'Casa · Na porta');
-      return (state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta';
+      if (a) return a.place === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos';
+      return (state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos';
     };
     function ddNeedsSetup() {
       const api = window.FruviApi;
@@ -6826,7 +6830,7 @@
         tab: 'p', group: char.id.startsWith('f-') ? 'f' : 'p',
         id: char.id, bg: saved?.bg || char.bg, photo: saved?.photo || '', touched: false,
         name: state.userName === 'Visitante' ? '' : state.userName, phone: state.userPhone || '', cpf: state.userCpf || '',
-        tipo: real?.place === 'casa' ? 'casa' : 'condominio', onde: real?.dropOff === 'maos' && real?.place === 'condominio' ? 'maos' : 'portaria',
+        tipo: real?.place === 'casa' ? 'casa' : 'condominio', onde: 'maos',
         street: split ? split[1] : (real?.street || ''), number: split ? split[2] : '',
         bairro: real?.neighborhood || '', unit: '', ref: '', check: false, cep: '', cepAsked: '',
         addrId: addr?.id && addr.id !== 'addr-1' ? addr.id : null
@@ -6905,9 +6909,9 @@
         ddcSet({ step: 3, error: '' });
         return;
       }
-      const cond = d.tipo === 'condominio', portaria = cond && d.onde === 'portaria';
+      const cond = d.tipo === 'condominio', portaria = false; // entrega sempre em mãos
       if (!d.street.trim() || !d.number.trim() || !d.bairro.trim()) { ddcSet({ error: 'Preencha rua, número e bairro.' }); return; }
-      if (!portaria && !d.check) { ddcSet({ error: 'Confirme que vai ter alguém em casa.' }); return; }
+      if (!portaria && !d.check) { ddcSet({ error: 'Confirme que vai ter alguém no endereço para receber.' }); return; }
       const street = `${d.street.trim()}, ${d.number.trim()}`;
       const complement = [cond ? d.unit.trim() : '', d.ref.trim()].filter(Boolean).join(' · ');
       const body = { id: d.addrId, label: cond ? 'Condomínio' : 'Casa', street, complement, neighborhood: d.bairro.trim(), isDefault: true, placeType: d.tipo, dropOff: portaria ? 'portaria' : 'maos' };
@@ -7023,7 +7027,7 @@
           </div>`;
       }
 
-      const cond = d.tipo === 'condominio', portaria = cond && d.onde === 'portaria';
+      const cond = d.tipo === 'condominio', portaria = false; // entrega sempre em mãos
       const seg = (key, opts) => `<div class="ddc-seg">${opts.map(o => `<button type="button" class="${d[key] === o[0] ? 'on' : ''}" onclick="ddcSet({${key}:'${o[0]}',check:false,error:''})">${o[1]}</button>`).join('')}</div>`;
       return `
         <div class="ddc" style="background:#121212;">
@@ -7032,7 +7036,6 @@
           <div class="ddc-body">
             <label class="ddc-label">Você mora em</label>
             ${seg('tipo', [['condominio', 'Condomínio'], ['casa', 'Casa']])}
-            ${cond ? `<div><label class="ddc-label">Onde deixamos</label>${seg('onde', [['portaria', 'Na portaria'], ['maos', 'Na minha porta']])}</div>` : '<div></div>'}
             <div><label class="ddc-label">CEP</label><input class="ddc-field" value="${ddcEsc(d.cep)}" placeholder="Digite e a rua aparece" inputmode="numeric" autocomplete="postal-code" maxlength="9" oninput="ddcCep(this)" /></div>
             <div>
               <button type="button" onclick="ddcLocate()" ${d.locating ? 'disabled' : ''} class="w-full h-[46px] mt-3 rounded-full flex items-center justify-center gap-2 text-[14px] font-medium cursor-pointer" style="border:1px solid ${DD.red};color:#fff;background:rgba(255,8,10,0.10);">${ddi('pin', 17, 2)}${d.locating ? 'Procurando você...' : 'Usar minha localização'}</button>
@@ -7047,8 +7050,8 @@
             <div>${input('ref', 'Complemento <em>· opcional</em>', 'Ponto de referência', 'maxlength="60"')}</div>
             <div class="ddc-note ${portaria ? 'ok' : ''}">${portaria
               ? '<strong>Deixamos na portaria</strong>Você não precisa estar em casa. Pegue quando quiser.'
-              : '<strong>Entregamos em mãos</strong>Esteja em casa no horário que você agendar.'}</div>
-            ${portaria ? '' : `<label class="ddc-check"><input type="checkbox" ${d.check ? 'checked' : ''} onchange="ddcSet({check:this.checked,error:''})" />Confirmo que vai ter alguém em casa</label>`}
+              : '<strong>Entregamos em mãos</strong>Alguém precisa estar no endereço no horário que você agendar. Pode ser um vizinho: você escolhe na hora do pedido.'}</div>
+            ${portaria ? '' : `<label class="ddc-check"><input type="checkbox" ${d.check ? 'checked' : ''} onchange="ddcSet({check:this.checked,error:''})" />Confirmo que vai ter alguém no endereço para receber</label>`}
           </div>
           ${button(d.from === 'login' ? 'Salvar e começar' : 'Salvar endereço')}
           ${back}
@@ -8403,6 +8406,77 @@
     function ddCloseCoupons() { state.couponSheetOpen = false; renderCompleteModal(); }
     function ddPickCoupon(code) { state.couponSheetOpen = false; applyCouponCode(code); }
     function ddToggleEarly() { state.allowEarlyDelivery = !state.allowEarlyDelivery; renderAppContent(); }
+    // Entrega em mãos: quem recebe (a própria pessoa ou um vizinho) e a confirmação de que vai estar lá
+    function ddRcv() { return state.receiver || (state.receiver = { who: 'eu', name: '', phone: '', where: '', ack: false, tried: false }); }
+    function ddSetReceiver(who) { const r = ddRcv(); r.who = who; r.ack = false; renderAppContent(); }
+    // pagamento em 3 passos: 1 quando, 2 quem recebe, 3 confirmar e pagar
+    function ddCoStep() { return state.coStep || 1; }
+    function ddCoBack() { const r = ddRcv(); r.ack = false; state.coStep = Math.max(1, ddCoStep() - 1); renderAppContent(); }
+    function ddCoNext() {
+      const st = ddCoStep(), r = ddRcv();
+      if (st === 1) { if (!state.orderSlot) { showToast('Escolha o horário da entrega'); return; } state.coStep = 2; }
+      else if (st === 2) { const p = ddRcvContactProblem(); if (p) { r.tried = true; renderAppContent(); showToast(p); return; } r.ack = false; state.coStep = 3; }
+      renderAppContent();
+    }
+    // vizinhos salvos só neste aparelho (nome, WhatsApp e onde), para não digitar de novo
+    function ddNeighbors() {
+      try { const a = JSON.parse(localStorage.getItem('fruvi_vizinhos') || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.name === 'string' && typeof x.phone === 'string').slice(0, 5) : []; } catch (e) { return []; }
+    }
+    function ddSaveNeighbor() {
+      const r = ddRcv(); if (r.who !== 'vizinho') return;
+      const n = { name: r.name.trim(), phone: r.phone.trim(), where: r.where.trim() };
+      const list = [n, ...ddNeighbors().filter(x => x.phone.replace(/\D/g, '') !== n.phone.replace(/\D/g, ''))].slice(0, 5);
+      try { localStorage.setItem('fruvi_vizinhos', JSON.stringify(list)); } catch (e) { /* sem espaço: segue sem salvar */ }
+    }
+    function ddPickNeighbor(i) {
+      const r = ddRcv(), n = i >= 0 ? ddNeighbors()[i] : null;
+      r.name = n ? n.name : ''; r.phone = n ? n.phone : ''; r.where = n ? (n.where || '') : ''; r.sel = i; r.ack = false; r.tried = false;
+      renderAppContent();
+    }
+    function ddRcvWhats() {
+      const r = ddRcv(), day = DELIVERY_DAYS.find(d => d.id === state.orderDayId) || DELIVERY_DAYS[0];
+      const num = r.phone.replace(/\D/g, '');
+      const msg = `Oi, ${r.name.trim()}! Vou receber frutas da Fruvi em ${day.date.toLowerCase()}, entre ${String(state.orderSlot || '').replace('–', ' e ')}. Você consegue estar em ${state.appConfig.address}${r.where.trim() ? ' (' + r.where.trim() + ')' : ''} nesse horário para receber em mãos? Obrigado!`;
+      window.open(`https://wa.me/${num.length <= 11 ? '55' + num : num}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+    // deslizar para confirmar que vai ter alguém no endereço
+    function ddSlideStart(e) {
+      if (ddRcv().ack) return;
+      const k = e.currentTarget, tr = k.parentElement, fill = tr.querySelector('[data-fill]');
+      const max = tr.clientWidth - 62, x0 = e.clientX; let dx = 0;
+      k.style.transition = 'none'; e.preventDefault();
+      const mv = ev => { dx = Math.max(0, Math.min(max, ev.clientX - x0)); k.style.transform = `translateX(${dx}px)`; fill.style.width = (dx + 30) + 'px'; };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (dx > max * 0.85) { ddRcv().ack = true; renderAppContent(); }
+        else { k.style.transition = '.3s'; k.style.transform = ''; fill.style.width = '0'; }
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    function ddRcvField(k, v) { ddRcv()[k] = k === 'phone' ? String(v).replace(/[^\d()+\- ]/g, '').slice(0, 20) : String(v).slice(0, 60); }
+    function ddRcvAck() { const r = ddRcv(); r.ack = !r.ack; renderAppContent(); }
+    // devolve o aviso do que falta, ou '' se pode pagar
+    function ddRcvContactProblem() {
+      const r = ddRcv();
+      if (r.who === 'vizinho') {
+        if (r.name.trim().length < 2) return 'Diga o nome de quem vai receber';
+        if (r.phone.replace(/\D/g, '').length < 10) return 'Coloque o WhatsApp de quem vai receber';
+      }
+      return '';
+    }
+    function ddRcvProblem() {
+      const r = ddRcv();
+      const c = ddRcvContactProblem(); if (c) return c;
+      if (!r.ack) return r.who === 'vizinho' ? 'Confirme que essa pessoa vai estar lá para receber' : 'Confirme que você vai estar lá para receber';
+      return '';
+    }
+    // vai junto no pedido: a equipe e o entregador veem na hora de separar e de entregar
+    function ddRcvNote() {
+      const r = ddRcv();
+      const base = 'ENTREGA EM MÃOS';
+      if (r.who !== 'vizinho') return base;
+      return `${base} · Quem recebe: ${r.name.trim()} (vizinho/outra pessoa) · ${r.phone.trim()}${r.where.trim() ? ' · ' + r.where.trim() : ''}`;
+    }
     // Janelas do dia escolhido: vêm do servidor (com vagas); sem servidor, as duas padrão.
     function ddCheckoutSlots() {
       const days = state.deliveryAvail && state.deliveryAvail.days;
@@ -8416,7 +8490,7 @@
       const condo = state.geoConfig.condos.find(c => state.appConfig.address && c.name.startsWith(state.appConfig.address));
       const day = DELIVERY_DAYS.find(d => d.id === state.orderDayId) || DELIVERY_DAYS[0];
       const fullDay = day.label.replace(/^Amanhã \((.*)\)$/, '$1');
-      const place = ddDeliveryPlaceText().includes('Portaria') ? 'na portaria' : 'na porta';
+      const place = 'em mãos';
       const slots = ddCheckoutSlots();
       const fastId = DELIVERY_DAYS[0].id;
       const card = `background:linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));border:1px solid ${DD.line};`;
@@ -8426,70 +8500,121 @@
         <span class="flex-1 min-w-0"><span class="block text-[14.5px] font-medium">${title}</span><span class="block text-[12px] mt-0.5" style="color:${subColor};">${sub}</span></span>
         ${radio(on)}
       </button>`;
+      const step = ddCoStep(), r = ddRcv(), viz = r.who === 'vizinho';
+      const total = stats.total + ddDeliveryFee(stats);
+      const selSlot = slots.find(x => x.label === state.orderSlot);
+      const dayTxt = `${fullDay.replace('-feira', '')}, ${day.date.toLowerCase()}`;
+      const H1 = t => `<h1 class="mt-1 mb-1 text-[28px] leading-[1.1] font-extrabold" style="font-family:Georgia,'Times New Roman',serif;font-style:italic;">${t}</h1>`;
+      const SUB = t => `<p class="text-[13px] mb-4 leading-snug" style="color:${DD.muted};">${t}</p>`;
+      const bars = `<div class="flex gap-1.5 px-5 pt-1">${[1, 2, 3].map(i => `<i class="flex-1 h-[4px] rounded-full" style="background:${i <= step ? DD.red : 'rgba(255,255,255,0.1)'};transition:.4s;"></i>`).join('')}</div>`;
+      const needBox = (txt) => `<div class="rounded-[18px] p-3.5 mt-4 flex gap-3 items-center" style="background:rgba(251,191,36,0.09);border:1px solid rgba(251,191,36,0.32);"><span style="color:#FBBF24;" class="shrink-0">${ddi('hand', 26, 2)}</span><span class="text-[13px] leading-snug" style="color:#F3DFA0;">${txt}</span></div>`;
+      let body = '', footer = '';
+      if (step === 1) {
+        body = `
+          ${H1('Quando a gente bate aí?')}
+          ${SUB('Entregamos em mãos, então escolha um horário em que alguém esteja no endereço.')}
+          <div class="flex gap-2.5 overflow-x-auto phone-scroll pt-3 pb-1 -mx-5 px-5">
+            ${DELIVERY_DAYS.map(d => {
+              const on = d.id === state.orderDayId;
+              const wk = d.iso.slice(8, 10), mo = d.date.split(' ')[1];
+              return `<button onclick="ddSetOrderDay('${d.id}')" class="relative shrink-0 w-[68px] h-[92px] rounded-[16px] flex flex-col items-center justify-center cursor-pointer transition" style="${on ? `background:${DD.red};color:#fff;box-shadow:0 10px 24px rgba(255,8,10,0.3);transform:translateY(-3px);` : `${card}color:#D6D6D6;`}">
+                ${d.id === fastId ? `<span class="absolute -top-2 left-1/2 -translate-x-1/2 text-[9.5px] font-semibold px-2 py-[2px] rounded-full whitespace-nowrap" style="background:${on ? '#fff' : DD.red};color:${on ? DD.red : '#fff'};">Mais rápido</span>` : ''}
+                <span class="text-[12px] opacity-85">${d.id === fastId && d.short === 'Amanhã' ? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][new Date(d.iso + 'T12:00').getDay()] : d.short}</span>
+                <span class="text-[24px] font-medium leading-none my-0.5 tabular-nums">${wk}</span>
+                <span class="text-[11px] opacity-80 lowercase">${mo}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="flex items-center gap-1.5 text-[11.5px] mt-2.5 mb-4" style="color:${DD.muted};">${ddi('clock', 13, 2)}Sem entrega no mesmo dia, sábado ou domingo.</div>
+          <div class="rounded-[22px] p-4" style="${card}">
+            <div class="text-[12px] mb-3" style="color:${DD.muted};">Escolha a janela de entrega</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${slots.map(sl => {
+                const off = sl.open === false, on = state.orderSlot === sl.label;
+                const low = sl.available != null && sl.available <= 3;
+                const sub = off ? (sl.reason === 'lotado' ? 'Lotado' : 'Indisponível') : (sl.available != null ? `${sl.available} ${sl.available === 1 ? 'vaga' : 'vagas'}${low ? ' · últimas' : ''}` : 'Disponível');
+                return `<button ${off ? 'disabled' : `onclick="ddSetOrderSlot('${sl.label}')"`} class="rounded-[16px] py-3.5 px-2 text-center ${off ? 'cursor-not-allowed' : 'cursor-pointer'} transition" style="${on ? `background:linear-gradient(180deg,${DD.red2},${DD.red});box-shadow:0 10px 26px rgba(255,8,10,0.38);transform:translateY(-3px);color:#fff;` : `background:${DD.field};border:1px solid ${DD.line};color:#E6E4E4;`}${off ? 'opacity:.35;' : ''}">
+                  <span class="block text-[14px] font-semibold">${sl.name || DELIVERY_SLOT_LABEL[sl.label] || ''}</span>
+                  <span class="block text-[12px] mt-0.5 tabular-nums" style="opacity:.8;">${sl.label}</span>
+                  <span class="block text-[11px] mt-1" style="color:${on ? '#FFE0E0' : (off ? '#FF8A90' : (low ? '#FBBF24' : '#4ADE80'))};">${sub}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+          ${selSlot ? needBox(`<b style="color:#FDE68A;">Esteja no endereço ${day.date.toLowerCase()}, das ${String(state.orderSlot).replace('–', ' às ')}.</b> Entregamos direto nas suas mãos.`) : needBox('<b style="color:#FDE68A;">Alguém precisa estar lá.</b> Fruta fresca não fica na porta.')}
+          <button onclick="ddToggleEarly()" class="w-full flex items-center gap-3 p-3 rounded-[16px] text-left cursor-pointer mt-4" style="${card}">
+            <span class="w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(251,191,36,0.14);color:#FBBF24;">${ddi('bolt', 19, 2)}</span>
+            <span class="flex-1 min-w-0"><span class="block text-[14.5px] font-medium">Pode chegar antes</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">Se o pedido ficar pronto antes, avisamos e levamos mais cedo.</span></span>
+            <span class="w-[46px] h-[28px] rounded-full relative shrink-0 transition" style="background:${state.allowEarlyDelivery ? DD.red : '#3A3838'};"><span class="absolute top-[3px] w-[22px] h-[22px] rounded-full bg-white transition-all" style="left:${state.allowEarlyDelivery ? '21px' : '3px'};"></span></span>
+          </button>`;
+        footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
+      } else if (step === 2) {
+        const card2 = (id, ic, t, sub) => { const on = r.who === id; return `<button type="button" onclick="ddSetReceiver('${id}')" class="relative rounded-[24px] py-4 px-2 text-center cursor-pointer transition" style="${on ? 'background:rgba(255,8,10,0.10);border:1.5px solid rgba(255,77,84,0.7);transform:translateY(-3px);' : `${card}border:1.5px solid ${DD.line};`}">
+            <span class="absolute top-2.5 right-2.5 w-[22px] h-[22px] rounded-full flex items-center justify-center transition" style="background:${DD.red};transform:scale(${on ? 1 : 0});">${ddi('check', 12, 3.5)}</span>
+            <span class="mx-auto mb-2.5 w-[64px] h-[64px] rounded-full flex items-center justify-center transition" style="background:${on ? DD.red : DD.field};">${ddi(ic, 30, 2)}</span>
+            <span class="block text-[14.5px] font-semibold">${t}</span><span class="block text-[11.5px] mt-0.5" style="color:${DD.muted};">${sub}</span></button>`; };
+        const inp = (k, ph, mode) => `<input value="${ddcEsc(r[k] || '')}" oninput="ddRcvField('${k}', this.value)" placeholder="${ph}" ${mode ? `inputmode="${mode}"` : ''} autocomplete="off" class="w-full h-[50px] rounded-[16px] px-4 text-[14.5px] outline-none" style="background:${DD.field};border:1px solid ${r.tried && ((k === 'name' && r.name.trim().length < 2) || (k === 'phone' && r.phone.replace(/\D/g, '').length < 10)) ? '#FF4D54' : DD.line};color:#fff;" />`;
+        const saved = ddNeighbors();
+        body = `
+          ${H1('Quem recebe das nossas mãos?')}
+          ${SUB('Pode ser você ou alguém de confiança. A pessoa precisa estar lá na janela escolhida.')}
+          <div class="grid grid-cols-2 gap-3 mt-2">${card2('eu', 'user', 'Eu mesmo', 'Vou estar em casa')}${card2('vizinho', 'users', 'Vizinho', 'Ou outra pessoa')}</div>
+          ${viz ? `
+            ${saved.length ? `<div class="flex gap-3.5 overflow-x-auto phone-scroll pt-5 pb-1">
+              ${saved.map((n, i) => `<button type="button" onclick="ddPickNeighbor(${i})" class="shrink-0 w-[76px] text-center cursor-pointer"><span class="mx-auto mb-1.5 w-[54px] h-[54px] rounded-full flex items-center justify-center text-[20px] font-extrabold transition" style="background:${r.sel === i ? '#5a1a1c' : '#3a3636'};border:2px solid ${r.sel === i ? DD.red2 : 'transparent'};">${ddcEsc((n.name[0] || '?').toUpperCase())}</span><span class="block text-[11.5px] truncate" style="color:${r.sel === i ? '#fff' : DD.muted};">${ddcEsc(n.name)}</span></button>`).join('')}
+              <button type="button" onclick="ddPickNeighbor(-1)" class="shrink-0 w-[66px] text-center cursor-pointer"><span class="mx-auto mb-1.5 w-[54px] h-[54px] rounded-full flex items-center justify-center text-[22px]" style="border:2px dashed #777;color:#aaa;">+</span><span class="block text-[11.5px]" style="color:${DD.muted};">Outra</span></button>
+            </div>` : ''}
+            <div class="mt-4 space-y-2.5">
+              ${inp('name', 'Nome de quem recebe', '')}
+              ${inp('phone', 'WhatsApp de quem recebe', 'tel')}
+              ${inp('where', 'Casa ou apto dessa pessoa (se for diferente)', '')}
+              <div class="text-[12px] leading-snug" style="color:${DD.muted};">Combine com ela antes. O entregador recebe o nome e o telefone para chamar na hora. Guardamos só neste aparelho.</div>
+            </div>` : needBox('<b style="color:#FDE68A;">Você recebe em mãos</b> no endereço, dentro da janela que escolheu.')}`;
+        footer = ddPrimaryBtn('Continuar', 'ddCoNext()');
+      } else {
+        const bad = r.tried && !r.ack;
+        const kv = (k, t, sub) => `<div class="flex gap-3 py-2.5"><span class="w-[70px] shrink-0 text-[10.5px] uppercase tracking-[0.1em] pt-0.5" style="color:${DD.muted};">${k}</span><span class="min-w-0"><span class="block text-[14px] font-medium">${t}</span>${sub ? `<span class="block text-[12px]" style="color:${DD.muted};">${sub}</span>` : ''}</span></div>`;
+        body = `
+          ${H1('Combinado?')}
+          ${SUB('Confira e deslize para confirmar que vai ter alguém no endereço.')}
+          <div class="rounded-[26px] overflow-hidden" style="${card}">
+            <div class="px-5 py-4" style="background:linear-gradient(135deg,#3a0d0f,#1d0b0c);"><span class="block text-[10.5px] uppercase tracking-[0.16em]" style="color:#ffb3b5;">Entrega em mãos</span><span class="block text-[23px] mt-1" style="font-family:Georgia,serif;font-style:italic;font-weight:800;">${dayTxt}</span></div>
+            <div class="px-5 pt-2 pb-1">
+              ${kv('Janela', String(state.orderSlot || '').replace('–', ' – '), 'Chegamos dentro dessa janela')}
+              ${kv('Recebe', viz ? ddcEsc(r.name.trim()) : 'Você', viz ? ddcEsc(r.phone.trim()) + (r.where.trim() ? ' · ' + ddcEsc(r.where.trim()) : '') : 'Em mãos, no endereço')}
+              <button onclick="${ddHasAddress() || !window.FruviApi?.token ? 'openAddressModal()' : "ddOpenSetup('endereco')"}" class="w-full text-left cursor-pointer flex gap-3 py-2.5"><span class="w-[70px] shrink-0 text-[10.5px] uppercase tracking-[0.1em] pt-0.5" style="color:${DD.muted};">Local</span><span class="flex-1 min-w-0"><span class="block text-[14px] font-medium truncate">${state.appConfig.address}</span><span class="block text-[12px]" style="color:${DD.muted};">${condo ? condo.zone : 'Jundiaí'} · ${state.geoConfig.etaRange}</span></span><span class="text-[12px]" style="color:${DD.red2};">Trocar</span></button>
+            </div>
+            ${viz ? `<div class="px-5 pb-4"><button type="button" onclick="ddRcvWhats()" class="w-full h-[42px] rounded-full text-[13px] font-semibold cursor-pointer" style="background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.4);color:#7CE9A5;">Avisar ${ddcEsc(r.name.trim())} no WhatsApp</button></div>` : '<div class="pb-2"></div>'}
+          </div>
+
+          <div id="ddSlideBox" class="relative mt-5 h-[62px] rounded-full overflow-hidden select-none" style="touch-action:none;background:${r.ack ? '#123d22' : DD.field};border:1px solid ${bad ? '#FF4D54' : (r.ack ? '#4ADE80' : DD.line)};">
+            <span data-fill class="absolute inset-y-0 left-0 rounded-full" style="width:${r.ack ? '100%' : '0'};background:linear-gradient(90deg,#0f6b34,#4ADE80);"></span>
+            <span class="absolute inset-0 flex items-center justify-center text-[14px] font-bold pl-10" style="color:${r.ack ? '#06210f' : '#CFCFCF'};">${r.ack ? (viz ? `Combinado! ${ddcEsc(r.name.trim())} vai estar lá` : 'Combinado! Você vai estar lá') : (viz ? 'Deslize: essa pessoa vai estar lá' : 'Deslize: eu vou estar lá')}</span>
+            ${r.ack
+              ? `<button type="button" onclick="ddRcvAck()" aria-label="Desfazer confirmação" class="absolute top-[4px] w-[54px] h-[54px] rounded-full bg-white flex items-center justify-center cursor-pointer" style="right:4px;color:#0f6b34;">${ddi('check', 24, 3)}</button>`
+              : `<button type="button" role="slider" aria-label="Deslize para confirmar" onpointerdown="ddSlideStart(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ddRcvAck()}" class="absolute top-[4px] left-[4px] w-[54px] h-[54px] rounded-full flex items-center justify-center cursor-grab" style="background:${DD.red};box-shadow:0 6px 16px rgba(255,8,10,0.45);color:#fff;">${ddi('arrow', 22, 2.6)}</button>`}
+          </div>
+          ${bad ? `<div class="text-[12px] mt-2 text-center" style="color:#FF8A90;">${ddRcvProblem()}</div>` : ''}
+
+          <div class="text-[16px] font-medium mt-6 mb-2.5">Pagamento</div>
+          <div class="rounded-[18px] p-2.5" style="${card}">
+            ${ddAllPayments().map(pm => {
+              const on = state.payMethod === pm.id;
+              return `<button onclick="ddSetPay('${pm.id}')" class="w-full flex items-center gap-3 p-2 rounded-[12px] text-left cursor-pointer">
+                <span class="w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0" style="background:${DD.field};color:${pm.color};">${ddi(pm.icon, 18, 2)}</span>
+                <span class="flex-1 min-w-0"><span class="block text-[14.5px]">${pm.label}</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">${pm.sub}</span></span>
+                ${radio(on)}
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="rounded-[18px] p-4 mt-5" style="${card}">${ddSummaryRows(stats, true)}</div>`;
+        footer = ddPrimaryBtn(`Pagar ${formatBRL(total)}`, 'placeOrder()', 'lock', r.ack ? '' : 'opacity-50');
+      }
       return `
         <div class="h-full flex flex-col overflow-hidden anim-enter" style="background:${DD.bg};">
-          <div class="shrink-0">${ddTopBar('Entrega e pagamento', "ddGo('sacola')")}</div>
-          <div class="px-5 mt-1 flex-1 min-h-0 overflow-y-auto phone-scroll pb-5">
-            <div class="rounded-[20px] p-4 flex items-center gap-3.5 mb-5" style="background:linear-gradient(160deg,#2a1214 0%,#1a1315 55%,#141315 100%);border:1px solid rgba(255,8,10,0.35);">
-              <span class="w-[50px] h-[50px] rounded-[16px] flex items-center justify-center shrink-0" style="background:${DD.red};box-shadow:0 10px 26px rgba(255,8,10,0.35);">${ddi('truck', 24, 2)}</span>
-              <span class="min-w-0"><span class="block text-[11px] uppercase tracking-[0.14em]" style="color:${DD.red2};">Sua entrega</span><span class="block text-[19px] font-medium leading-tight">${fullDay.replace('-feira', '')}, ${day.date.toLowerCase()}</span><span class="block text-[12.5px] mt-0.5" style="color:${DD.muted};">Entre ${String(state.orderSlot || '').replace('–', ' e ')} · ${place}</span></span>
-            </div>
-
-            <div class="text-[16px] font-medium">Quando você quer receber?</div>
-            <div class="text-[12px] mt-0.5 mb-3" style="color:${DD.muted};">Entregamos de segunda a sexta, sempre a partir do dia seguinte.</div>
-            <div class="flex gap-2.5 overflow-x-auto phone-scroll pt-3 pb-1 -mx-5 px-5">
-              ${DELIVERY_DAYS.map(d => {
-                const on = d.id === state.orderDayId;
-                const wk = d.iso.slice(8, 10), mo = d.date.split(' ')[1];
-                return `<button onclick="ddSetOrderDay('${d.id}')" class="relative shrink-0 w-[68px] h-[92px] rounded-[16px] flex flex-col items-center justify-center cursor-pointer transition" style="${on ? `background:${DD.red};color:#fff;box-shadow:0 10px 24px rgba(255,8,10,0.3);` : `${card}color:#D6D6D6;`}">
-                  ${d.id === fastId ? `<span class="absolute -top-2 left-1/2 -translate-x-1/2 text-[9.5px] font-semibold px-2 py-[2px] rounded-full whitespace-nowrap" style="background:${on ? '#fff' : DD.red};color:${on ? DD.red : '#fff'};">Mais rápido</span>` : ''}
-                  <span class="text-[12px] opacity-85">${d.id === fastId && d.short === 'Amanhã' ? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][new Date(d.iso + 'T12:00').getDay()] : d.short}</span>
-                  <span class="text-[24px] font-medium leading-none my-0.5 tabular-nums">${wk}</span>
-                  <span class="text-[11px] opacity-80 lowercase">${mo}</span>
-                </button>`;
-              }).join('')}
-            </div>
-            <div class="flex items-center gap-1.5 text-[11.5px] mt-2.5 mb-5" style="color:${DD.muted};">${ddi('clock', 13, 2)}Sem entrega no mesmo dia, sábado ou domingo.</div>
-
-            <div class="text-[16px] font-medium">Horário</div>
-            <div class="text-[12px] mt-0.5 mb-3" style="color:${DD.muted};">${!ddSavedDrop() ? 'Escolha quando tem alguém em casa.' : ddSavedDrop().dropOff === 'portaria' ? 'Deixamos na portaria: você não precisa estar em casa.' : '<span style="color:#FBBF24;">Entregamos em mãos: esteja em casa nesse horário.</span>'}</div>
-            ${slots.map(sl => {
-              const off = sl.open === false;
-              const sub = off ? (sl.reason === 'lotado' ? '● Lotado' : '● Indisponível') : (sl.available != null ? `● ${sl.available} ${sl.available === 1 ? 'vaga' : 'vagas'}` : '● Disponível');
-              const subColor = off ? '#FF8A90' : (sl.available != null && sl.available <= 3 ? '#FBBF24' : '#4ADE80');
-              return opt(state.orderSlot === sl.label, off, 'clock', '#CFCFCF', `${sl.name || DELIVERY_SLOT_LABEL[sl.label] || ''} · ${sl.label}`, sub, subColor, `ddSetOrderSlot('${sl.label}')`);
-            }).join('')}
-
-            <button onclick="ddToggleEarly()" class="w-full flex items-center gap-3 p-3 rounded-[16px] text-left cursor-pointer mb-5" style="${card}">
-              <span class="w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(251,191,36,0.14);color:#FBBF24;">${ddi('bolt', 19, 2)}</span>
-              <span class="flex-1 min-w-0"><span class="block text-[14.5px] font-medium">Pode chegar antes</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">Se o pedido ficar pronto antes, avisamos e levamos mais cedo.</span></span>
-              <span class="w-[46px] h-[28px] rounded-full relative shrink-0 transition" style="background:${state.allowEarlyDelivery ? DD.red : '#3A3838'};"><span class="absolute top-[3px] w-[22px] h-[22px] rounded-full bg-white transition-all" style="left:${state.allowEarlyDelivery ? '21px' : '3px'};"></span></span>
-            </button>
-
-            <div class="text-[16px] font-medium mb-2.5">Endereço</div>
-            <button onclick="${ddHasAddress() || !window.FruviApi?.token ? 'openAddressModal()' : "ddOpenSetup('endereco')"}" class="w-full flex items-center gap-3 p-3 rounded-[16px] text-left cursor-pointer mb-5" style="${card}">
-              <span class="w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0" style="background:${DD.field};">${ddi('pin', 19, 2)}</span>
-              <span class="flex-1 min-w-0"><span class="block text-[14.5px] font-medium truncate">${state.appConfig.address}</span><span class="block text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${condo ? condo.zone : 'Jundiaí'} · ${state.geoConfig.etaRange}</span></span>
-              <span class="text-[12px]" style="color:${DD.red2};">Trocar</span>
-            </button>
-
-            <div class="text-[16px] font-medium mb-2.5">Pagamento</div>
-            <div class="rounded-[18px] p-2.5" style="${card}">
-              ${ddAllPayments().map(pm => {
-                const on = state.payMethod === pm.id;
-                return `<button onclick="ddSetPay('${pm.id}')" class="w-full flex items-center gap-3 p-2 rounded-[12px] text-left cursor-pointer">
-                  <span class="w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0" style="background:${DD.field};color:${pm.color};">${ddi(pm.icon, 18, 2)}</span>
-                  <span class="flex-1 min-w-0"><span class="block text-[14.5px]">${pm.label}</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">${pm.sub}</span></span>
-                  ${radio(on)}
-                </button>`;
-              }).join('')}
-            </div>
-
-            <div class="rounded-[18px] p-4 mt-5" style="${card}">${ddSummaryRows(stats, true)}</div>
-          </div>
-          <div class="shrink-0 relative z-20 rounded-t-[26px] px-5 pt-3.5 pb-3" style="background:#1A1919;border-top:1px solid ${DD.line};box-shadow:0 -14px 30px rgba(0,0,0,0.45);">
-            ${ddPrimaryBtn(`Pagar ${formatBRL(stats.total + ddDeliveryFee(stats))}`, 'placeOrder()', 'lock')}
-          </div>
+          <div class="shrink-0">${ddTopBar('Entrega e pagamento', step > 1 ? 'ddCoBack()' : "ddGo('sacola')")}${bars}</div>
+          <div class="px-5 mt-2 flex-1 min-h-0 overflow-y-auto phone-scroll pb-5">${body}</div>
+          <div class="shrink-0 relative z-20 rounded-t-[26px] px-5 pt-3.5 pb-3" style="background:#1A1919;border-top:1px solid ${DD.line};box-shadow:0 -14px 30px rgba(0,0,0,0.45);">${footer}</div>
           ${state.paySuccess ? renderPaySuccess() : ''}
         </div>`;
     }
@@ -8575,11 +8700,11 @@
     function ddSetDeliveryPlace(place) {
       state.trackPlace = place;
       if (state.order) {
-        state.order.place = place === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta';
+        state.order.place = place === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos';
       }
       renderAppContent();
       if (typeof renderDashboard === 'function') renderDashboard();
-      showToast(place === 'condominio' ? 'Entrega na portaria do condomínio' : 'Entrega na porta da sua casa');
+      showToast('Entrega em mãos');
     }
     function ddToggleScheduleOk() {
       state.trackScheduleOk = !state.trackScheduleOk;
@@ -8625,7 +8750,7 @@
             customer: state.order.customer || `${state.userName || 'Rafael'} (App)`,
             address: state.order.address || state.appConfig?.address || 'R. Lauro Nalini, 76',
             window: state.order.window || ddGetOrderWindow(state.order).full,
-            place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
+            place: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'),
             timeConfirmed: !!state.trackScheduleOk
           });
         }
@@ -8761,7 +8886,7 @@
       const moving = stage < 3;
       const destLabel = place === 'condominio' ? 'Condomínio' : 'Sua casa';
       const badgeTxt = stage >= 3
-        ? (place === 'condominio' ? 'Entregue na portaria' : 'Entregue na sua porta')
+        ? ('Entregue em mãos')
         : stage === 2
           ? `A caminho · ${win.slotLabel}`
           : stage === 1
@@ -9005,7 +9130,7 @@
                 ${ddi('check', 25, 2.6)}
               </div>
 
-              <div class="text-[11px] font-semibold uppercase tracking-[0.16em] mt-3" style="color:#4ADE80;">${place === 'condominio' ? 'Entregue na portaria' : 'Entregue na sua porta'}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-[0.16em] mt-3" style="color:#4ADE80;">${'Entregue em mãos'}</div>
               <h1 class="text-[23px] font-semibold text-white tracking-[-0.025em] mt-1 leading-tight">Seu pedido chegou!</h1>
               <div class="text-[12.5px] mt-1" style="color:#A1A1AA;">#${o.id} · ${orderItems.length || o.itemsCount} itens · <span class="text-white font-medium tabular-nums">${formatBRL(o.total)}</span></div>
 
@@ -9231,7 +9356,7 @@
                   <div class="min-w-0">
                     <div class="text-[11px] font-semibold uppercase tracking-[0.1em]" style="color:#4ADE80;">Entrega confirmada</div>
                     <div class="text-[14px] font-semibold text-white truncate mt-0.5">${win.dayLabel} · ${win.slotLabel}</div>
-                    <div class="text-[11.5px] text-zinc-400 truncate">${place === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na sua porta'}</div>
+                    <div class="text-[11.5px] text-zinc-400 truncate">${place === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'}</div>
                   </div>
                 </div>
                 <button type="button" onclick="ddToggleScheduleOk()" class="shrink-0 h-[28px] px-2.5 rounded-full text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10);">Alterar</button>
@@ -9246,27 +9371,10 @@
                     </div>
                   </div>
 
-                  <!-- Onde receber: Casa OU Condomínio -->
+                  <!-- Entrega em mãos -->
                   <div class="mt-3.5 pt-3.5" style="border-top:1px solid rgba(255,255,255,0.08);">
-                    <div class="text-[13px] font-semibold text-white leading-tight">Onde deixamos seu pedido?</div>
-                    <div class="text-[11.5px] mt-0.5 mb-2.5" style="color:${DD.muted};">Toque para escolher</div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <button type="button" onclick="ddSetDeliveryPlace('porta')" class="h-[36px] px-2.5 rounded-[12px] text-[12px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition" style="${place !== 'condominio'
-                        ? `background:#2B2929;border:1px solid rgba(255,255,255,0.55);color:#ffffff;`
-                        : 'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:#B4B2B8;'}">
-                        ${ddi('home', 13, 2.2)}Casa
-                      </button>
-                      <button type="button" onclick="ddSetDeliveryPlace('condominio')" class="h-[36px] px-2.5 rounded-[12px] text-[12px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition" style="${place === 'condominio'
-                        ? `background:#2B2929;border:1px solid rgba(255,255,255,0.55);color:#ffffff;`
-                        : 'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:#B4B2B8;'}">
-                        ${ddi('pin', 13, 2.2)}Condomínio
-                      </button>
-                    </div>
-                    <div class="text-[11.5px] mt-2 leading-snug" style="color:#A8A6A6;">
-                      ${place === 'condominio'
-                        ? 'Entregamos na portaria do condomínio e avisamos assim que chegar.'
-                        : 'Entregamos diretamente na porta da sua casa no horário combinado.'}
-                    </div>
+                    <div class="text-[13px] font-semibold leading-tight" style="color:#FDE68A;">Entrega em mãos</div>
+                    <div class="text-[11.5px] mt-1 leading-snug" style="color:#A8A6A6;">Esteja no endereço neste horário, ou deixe um vizinho avisado, para receber das nossas mãos.</div>
                   </div>
 
                   <!-- Confirmação do horário pelo cliente -->
@@ -9403,7 +9511,7 @@
         id: 'addr-' + Date.now(),
         label: (d.label || 'Novo endereço').trim(),
         street,
-        detail: (d.detail || 'Portaria').trim(),
+        detail: (d.detail || 'Em mãos').trim(),
         place: d.place || 'condominio'
       };
       state.userAddresses = [item, ...(state.userAddresses || [])];
@@ -9451,7 +9559,7 @@
       const hasAddress = ddHasAddress();
       const drop = ddSavedDrop();
       const addressText = hasAddress
-        ? ddcEsc(state.appConfig.address) + (drop ? (drop.dropOff === 'portaria' ? ' · Portaria' : ' · Na porta') : '')
+        ? ddcEsc(state.appConfig.address) + (drop ? ' · Em mãos' : '')
         : 'Toque para cadastrar';
       const missing = !ddNeedsSetup() ? null
         : !hasAddress ? { icon: 'pin', title: 'Falta seu endereço', text: 'Sem ele não dá para entregar', fn: "ddOpenSetup('endereco')" }
@@ -9631,21 +9739,7 @@
                 </div>
               </div>
 
-              <div class="pt-1">
-                <div class="text-[11px] uppercase tracking-[0.12em] mb-2.5" style="color:${DD.muted};">Onde prefere receber</div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <button type="button" onclick="ddSetDeliveryPlace('condominio')" class="h-[40px] rounded-[14px] text-[12.5px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition" style="${place === 'condominio'
-                    ? 'background:rgba(255,8,10,0.16); border:1px solid rgba(255,77,84,0.46); color:#ffffff;'
-                    : 'background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); color:#A1A1AA;'}">
-                    ${ddi('pin', 14, 2.2)}Condomínio
-                  </button>
-                  <button type="button" onclick="ddSetDeliveryPlace('porta')" class="h-[40px] rounded-[14px] text-[12.5px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition" style="${place === 'porta'
-                    ? 'background:rgba(255,8,10,0.16); border:1px solid rgba(255,77,84,0.46); color:#ffffff;'
-                    : 'background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); color:#A1A1AA;'}">
-                    ${ddi('home', 14, 2.2)}Na sua porta
-                  </button>
-                </div>
-              </div>
+              <div class="text-[12px] leading-snug" style="color:${DD.muted};">As entregas são sempre em mãos: alguém precisa estar no endereço no horário escolhido.</div>
             </div>
 
             <button type="button" onclick="ddSaveProfileDados()" class="dd-prod-cta w-full" style="height:48px;">
@@ -9720,7 +9814,7 @@
                 <div class="text-[14px] font-semibold text-white">Cadastrar novo endereço</div>
                 <input type="text" value="${String(d.label || '').replace(/"/g, '&quot;')}" oninput="state.addrDraft.label=this.value" placeholder="Apelido (ex: Casa, Trabalho)" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
                 <input type="text" value="${String(d.street || '').replace(/"/g, '&quot;')}" oninput="state.addrDraft.street=this.value" placeholder="Rua e número" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
-                <input type="text" value="${String(d.detail || '').replace(/"/g, '&quot;')}" oninput="state.addrDraft.detail=this.value" placeholder="Complemento / Portaria (ex: Bloco A · Portaria)" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
+                <input type="text" value="${String(d.detail || '').replace(/"/g, '&quot;')}" oninput="state.addrDraft.detail=this.value" placeholder="Complemento (ex: Bloco A, apto 42)" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" onclick="state.addrDraft.place='condominio'; renderAppContent();" class="h-[36px] rounded-[12px] text-[12px] font-medium cursor-pointer" style="${d.place === 'condominio' ? 'background:rgba(255,8,10,0.18); border:1px solid rgba(255,77,84,0.46); color:#fff;' : 'background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); color:#A1A1AA;'}">Condomínio</button>
                   <button type="button" onclick="state.addrDraft.place='porta'; renderAppContent();" class="h-[36px] rounded-[12px] text-[12px] font-medium cursor-pointer" style="${d.place === 'porta' ? 'background:rgba(255,8,10,0.18); border:1px solid rgba(255,77,84,0.46); color:#fff;' : 'background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); color:#A1A1AA;'}">Na sua porta</button>
@@ -10731,7 +10825,7 @@
                   <div>
                     <div class="text-[10.5px] uppercase tracking-[0.1em] text-zinc-500">Endereço de entrega</div>
                     <div class="text-[13px] font-semibold text-white mt-0.5">${ord.address}</div>
-                    <div class="text-[12px] text-zinc-400 mt-0.5">${ord.place || 'Casa · Na porta'}</div>
+                    <div class="text-[12px] text-zinc-400 mt-0.5">${ord.place || 'Casa · Em mãos'}</div>
                   </div>
                   <div>
                     <div class="text-[10.5px] uppercase tracking-[0.1em] text-zinc-500">Horário agendado</div>
@@ -10878,7 +10972,7 @@
                   </div>
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-zinc-400">Local</span>
-                    <span class="text-zinc-200 truncate">${ord.place || 'Casa · Na porta'}</span>
+                    <span class="text-zinc-200 truncate">${ord.place || 'Casa · Em mãos'}</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-zinc-400">Horário</span>
@@ -11788,7 +11882,7 @@
                         </div>
 
                         <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
-                          <span class="truncate">${ord.place || 'Condomínio · Portaria'}</span>
+                          <span class="truncate">${ord.place || 'Condomínio · Em mãos'}</span>
                           <span class="tabular-nums font-semibold text-zinc-200 shrink-0">${formatBRL(ord.total)}</span>
                         </div>
 
@@ -11824,7 +11918,7 @@
                       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-zinc-400 mt-1">
                         <span>${selOrd.address}</span>
                         <span class="opacity-40">•</span>
-                        <span class="text-zinc-200 font-medium">${selOrd.place || 'Casa · Na porta'}</span>
+                        <span class="text-zinc-200 font-medium">${selOrd.place || 'Casa · Em mãos'}</span>
                         <span class="opacity-40">•</span>
                         <span>${selOrd.window || ddGetOrderWindow(selOrd).full}</span>
                       </div>
@@ -11984,7 +12078,7 @@
                           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-zinc-400">
                             <span>${ord.address}</span>
                             <span class="opacity-40">•</span>
-                            <span class="text-zinc-200">${ord.place || 'Casa · Na porta'}</span>
+                            <span class="text-zinc-200">${ord.place || 'Casa · Em mãos'}</span>
                             <span class="opacity-40">•</span>
                             <span>${ord.window || ddGetOrderWindow(ord).full}</span>
                           </div>
@@ -12090,7 +12184,7 @@
 
                 <div class="p-4 border-t border-white/[0.08] space-y-2.5 bg-black/30">
                   <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-                    ${['Enviando reposição gratuita amanhã das 08h às 13h!', 'Entregador avisado para deixar na portaria.', 'Crédito de R$ 15 liberado na sua sacola ✓'].map(q => `
+                    ${['Enviando reposição gratuita amanhã das 08h às 13h!', 'Entregador avisado para ligar antes de chegar.', 'Crédito de R$ 15 liberado na sua sacola ✓'].map(q => `
                       <button onclick="osSendChatReply('${q}')" class="lg-chip shrink-0 h-[28px] px-3 rounded-full text-[11.5px] font-medium text-zinc-200 cursor-pointer">${q}</button>
                     `).join('')}
                   </div>
@@ -13371,7 +13465,7 @@
               id: a.id,
               label: a.label,
               street: a.street,
-              detail: a.complement || a.neighborhood || 'Portaria',
+              detail: a.complement || a.neighborhood || 'Em mãos',
               place: a.placeType || ((a.complement || '').toLowerCase().includes('porta') ? 'casa' : 'condominio'),
               dropOff: a.dropOff || '',
               neighborhood: a.placeType ? (a.neighborhood || '') : ''
@@ -13476,7 +13570,7 @@
               id: o.id,
               customer: o.customerName || 'Cliente',
               address: o.address || '',
-              place: o.deliveryPlace || 'Casa · Na porta',
+              place: o.deliveryPlace || 'Casa · Em mãos',
               when: o.deliveryWindow || ddGetOrderWindow(null).full,
               window: o.deliveryWindow || ddGetOrderWindow(null).full,
               timeConfirmed: !!o.timeConfirmed,
@@ -14046,6 +14140,9 @@
         if (!api.connected || !state.cart.length) { state.payResult = 'paid'; return placeOrderLocal.apply(this, args); }
         if (!api.token) { showToast('Entre na sua conta para finalizar o pedido'); return; }
         if (ddNeedsSetup()) { showToast('Falta pouco para a gente entregar'); ddOpenSetup('checkout'); return; }
+        const rcvProblem = ddRcvProblem();
+        if (rcvProblem) { ddRcv().tried = true; state.coStep = ddRcvContactProblem() ? 2 : 3; renderAppContent(); showToast(rcvProblem); return; }
+        ddSaveNeighbor();
         if (placingOrder) return;
         placingOrder = true;
         const stats = getCartStats();
@@ -14066,7 +14163,7 @@
           zoneId: condo ? condo.id : null,
           lat: !condo && gps.length === 2 && gps.every(Number.isFinite) ? gps[0] : null,
           lng: !condo && gps.length === 2 && gps.every(Number.isFinite) ? gps[1] : null,
-          note: state.deliveryNote || '',
+          note: [state.deliveryNote, ddRcvNote()].filter(Boolean).join(' · '),
           couponCode: snap.coupon || null,
           paymentMethod: ddPayMethodFor(state.payMethod),
           items: snap.items.map(i => ({ productId: i.prodId, quantity: i.qty, unitPrice: i.unitPrice, label: i.variant || '1 un', note: '' }))
@@ -14136,7 +14233,7 @@
         api.req(`/api/orders/${encodeURIComponent(state.order.id)}/logistics`, {
           method: 'PATCH',
           body: JSON.stringify({
-            deliveryPlace: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Portaria' : 'Casa · Na porta'),
+            deliveryPlace: state.order.place || ((state.trackPlace || 'porta') === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'),
             deliveryWindow: state.order.window || win.full,
             timeConfirmed: !!state.trackScheduleOk
           })
