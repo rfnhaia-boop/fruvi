@@ -8610,7 +8610,7 @@
       const place = 'em mãos';
       const slots = ddCheckoutSlots();
       const fastId = DELIVERY_DAYS[0].id;
-      const card = `background:linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));border:1px solid ${DD.line};`;
+      const card = `background:${DD.card};border:1px solid ${DD.line};`;
       const radio = on => `<span class="w-[20px] h-[20px] rounded-full flex items-center justify-center shrink-0" style="border:1.5px solid ${on ? DD.red : '#5E5C5C'};">${on ? `<span class="w-[10px] h-[10px] rounded-full" style="background:${DD.red};"></span>` : ''}</span>`;
       const opt = (on, off, ic, icColor, title, sub, subColor, onclick) => `<button ${off ? 'disabled' : `onclick="${onclick}"`} class="w-full flex items-center gap-3 p-3 rounded-[16px] text-left ${off ? 'cursor-not-allowed' : 'cursor-pointer'} transition mb-2.5" style="${card}${on ? `border-color:${DD.red};box-shadow:0 0 0 1px ${DD.red} inset;` : ''}${off ? 'opacity:.5;' : ''}">
         <span class="w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0" style="background:${DD.field};color:${icColor};">${ddi(ic, 19, 2)}</span>
@@ -8621,61 +8621,61 @@
       const total = stats.total + ddDeliveryFee(stats);
       const selSlot = slots.find(x => x.label === state.orderSlot);
       const dayTxt = `${fullDay.replace('-feira', '')}, ${day.date.toLowerCase()}`;
-      const H1 = t => `<h1 class="mt-1 mb-1 text-[28px] leading-[1.1] font-extrabold" style="font-family:Georgia,'Times New Roman',serif;font-style:italic;">${t}</h1>`;
-      const SUB = t => `<p class="text-[13px] mb-4 leading-snug" style="color:${DD.muted};">${t}</p>`;
+      const H1 = t => `<h1 class="mt-3 text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-white">${t}</h1>`;
+      const H2 = (t, right = '') => `<div class="flex items-center justify-between mt-6 mb-3"><h2 class="text-[17px] font-medium">${t}</h2>${right}</div>`;
+      const tile = on => `background:${on ? 'rgba(255,8,10,0.12)' : DD.card};border:1.5px solid ${on ? DD.red : DD.line};`;
+      const SUB = t => `<p class="text-[13px] mt-1.5 leading-snug" style="color:${DD.muted};">${t}</p>`;
       const bars = `<div class="flex gap-1.5 px-5 pt-1">${[1, 2, 3].map(i => `<i class="flex-1 h-[4px] rounded-full" style="background:${i <= step ? DD.red : 'rgba(255,255,255,0.1)'};transition:.4s;"></i>`).join('')}</div>`;
-      const needBox = (txt) => `<div class="rounded-[18px] p-3.5 mt-4 flex gap-3 items-center" style="background:rgba(251,191,36,0.09);border:1px solid rgba(251,191,36,0.32);"><span style="color:#FBBF24;" class="shrink-0">${ddi('hand', 26, 2)}</span><span class="text-[13px] leading-snug" style="color:#F3DFA0;">${txt}</span></div>`;
+      const needBox = (txt, ic = 'hand') => `<div class="rounded-[18px] p-3.5 mt-4 flex gap-3 items-center" style="background:${DD.card};border:1px solid ${DD.line};"><span class="w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(255,8,10,0.14);color:${DD.red2};">${ddi(ic, 17, 2)}</span><span class="text-[12.5px] leading-snug" style="color:${DD.muted};">${String(txt).replace(/<b style="color:#FDE68A;">/g, '<b class="font-medium text-white">')}</span></div>`;
       let body = '', footer = '';
       if (step === 1) {
         body = `
-          ${H1('Quando a gente bate aí?')}
-          ${SUB('Entregamos em mãos, então escolha um horário em que alguém esteja no endereço.')}
-          <div class="flex gap-2.5 overflow-x-auto phone-scroll pt-3 pb-1 -mx-5 px-5">
+          ${H1('Quando você quer receber?')}
+          ${SUB('Entregamos em mãos. Escolha um dia e um horário em que alguém esteja no endereço.')}
+          ${H2('Dias disponíveis')}
+          <div class="grid grid-cols-5 gap-2">
             ${DELIVERY_DAYS.map(d => {
               const on = d.id === state.orderDayId;
-              const wk = d.iso.slice(8, 10), mo = d.date.split(' ')[1];
-              return `<button onclick="ddSetOrderDay('${d.id}')" class="relative shrink-0 w-[68px] h-[92px] rounded-[16px] flex flex-col items-center justify-center cursor-pointer transition" style="${on ? `background:${DD.red};color:#fff;box-shadow:0 10px 24px rgba(255,8,10,0.3);transform:translateY(-3px);` : `${card}color:#D6D6D6;`}">
-                ${d.id === fastId ? `<span class="absolute -top-2 left-1/2 -translate-x-1/2 text-[9.5px] font-semibold px-2 py-[2px] rounded-full whitespace-nowrap" style="background:${on ? '#fff' : DD.red};color:${on ? DD.red : '#fff'};">Mais rápido</span>` : ''}
-                <span class="text-[12px] opacity-85">${d.id === fastId && d.short === 'Amanhã' ? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][new Date(d.iso + 'T12:00').getDay()] : d.short}</span>
-                <span class="text-[24px] font-medium leading-none my-0.5 tabular-nums">${wk}</span>
-                <span class="text-[11px] opacity-80 lowercase">${mo}</span>
+              const wk = d.iso.slice(8, 10), mo = d.date.split(' ')[1].toLowerCase();
+              const nm = d.id === fastId && d.short === 'Amanhã' ? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][new Date(d.iso + 'T12:00').getDay()] : d.short;
+              return `<button onclick="ddSetOrderDay('${d.id}')" class="rounded-[16px] py-2.5 flex flex-col items-center cursor-pointer active:scale-95 transition" style="${tile(on)}">
+                <span class="text-[11.5px]" style="color:${on ? DD.red2 : DD.muted};">${nm}</span>
+                <span class="text-[20px] font-medium leading-none mt-1 tabular-nums text-white">${wk}</span>
+                <span class="text-[10px] mt-1 whitespace-nowrap ${d.id === fastId ? 'font-medium' : ''}" style="color:${d.id === fastId || on ? DD.red2 : DD.muted};">${d.id === fastId ? 'mais rápido' : mo}</span>
               </button>`;
             }).join('')}
           </div>
-          <div class="flex items-center gap-1.5 text-[11.5px] mt-2.5 mb-4" style="color:${DD.muted};">${ddi('clock', 13, 2)}Sem entrega no mesmo dia, sábado ou domingo.</div>
-          <div class="rounded-[22px] p-4" style="${card}">
-            <div class="text-[12px] mb-3" style="color:${DD.muted};">Escolha a janela de entrega</div>
-            <div class="grid grid-cols-2 gap-2.5">
-              ${slots.map(sl => {
-                const off = sl.open === false, on = state.orderSlot === sl.label;
-                const low = sl.available != null && sl.available <= 3;
-                const sub = off ? (sl.reason === 'lotado' ? 'Lotado' : 'Indisponível') : (sl.available != null ? `${sl.available} ${sl.available === 1 ? 'vaga' : 'vagas'}${low ? ' · últimas' : ''}` : 'Disponível');
-                return `<button ${off ? 'disabled' : `onclick="ddSetOrderSlot('${sl.label}')"`} class="rounded-[16px] py-3.5 px-2 text-center ${off ? 'cursor-not-allowed' : 'cursor-pointer'} transition" style="${on ? `background:linear-gradient(180deg,${DD.red2},${DD.red});box-shadow:0 10px 26px rgba(255,8,10,0.38);transform:translateY(-3px);color:#fff;` : `background:${DD.field};border:1px solid ${DD.line};color:#E6E4E4;`}${off ? 'opacity:.35;' : ''}">
-                  <span class="block text-[14px] font-semibold">${sl.name || DELIVERY_SLOT_LABEL[sl.label] || ''}</span>
-                  <span class="block text-[12px] mt-0.5 tabular-nums" style="opacity:.8;">${sl.label}</span>
-                  <span class="block text-[11px] mt-1" style="color:${on ? '#FFE0E0' : (off ? '#FF8A90' : (low ? '#FBBF24' : '#4ADE80'))};">${sub}</span>
-                </button>`;
-              }).join('')}
-            </div>
+          <div class="flex items-center gap-1.5 text-[11.5px] mt-2.5" style="color:${DD.muted};">${ddi('clock', 13, 2)}Sem entrega no mesmo dia, sábado ou domingo.</div>
+          ${H2('Janela de entrega')}
+          <div class="grid ${slots.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+            ${slots.map(sl => {
+              const off = sl.open === false, on = state.orderSlot === sl.label;
+              const low = sl.available != null && sl.available <= 3;
+              const sub = off ? (sl.reason === 'lotado' ? 'Lotado' : 'Indisponível') : (sl.available != null ? `${sl.available} ${sl.available === 1 ? 'vaga' : 'vagas'}${low ? ' · últimas' : ''}` : 'Disponível');
+              return `<button ${off ? 'disabled' : `onclick="ddSetOrderSlot('${sl.label}')"`} class="rounded-[16px] py-3 px-2 text-center ${off ? 'cursor-not-allowed' : 'cursor-pointer active:scale-95'} transition" style="${tile(on)}${off ? 'opacity:.45;' : ''}">
+                <span class="block text-[14px] font-medium text-white">${sl.name || DELIVERY_SLOT_LABEL[sl.label] || ''}</span>
+                <span class="block text-[12px] mt-0.5 tabular-nums" style="color:${on ? DD.red2 : DD.muted};">${sl.label}</span>
+                <span class="block text-[10.5px] mt-1" style="color:${off ? DD.muted : (low ? DD.red2 : '#4ADE80')};">${sub}</span>
+              </button>`;
+            }).join('')}
           </div>
           ${selSlot ? needBox(`<b style="color:#FDE68A;">Esteja no endereço ${day.date.toLowerCase()}, das ${String(state.orderSlot).replace('–', ' às ')}.</b> Entregamos direto nas suas mãos.`) : needBox('<b style="color:#FDE68A;">Alguém precisa estar lá.</b> Fruta fresca não fica na porta.')}
-          <button onclick="ddToggleEarly()" class="w-full flex items-center gap-3 p-3 rounded-[16px] text-left cursor-pointer mt-4" style="${card}">
-            <span class="w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(251,191,36,0.14);color:#FBBF24;">${ddi('bolt', 19, 2)}</span>
+          <button onclick="ddToggleEarly()" class="w-full flex items-center gap-3 p-3.5 rounded-[18px] text-left cursor-pointer mt-3" style="${card}">
+            <span class="w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(255,8,10,0.14);color:${DD.red2};">${ddi('bolt', 17, 2)}</span>
             <span class="flex-1 min-w-0"><span class="block text-[14.5px] font-medium">Pode chegar antes</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">Se o pedido ficar pronto antes, avisamos e levamos mais cedo.</span></span>
             <span class="w-[46px] h-[28px] rounded-full relative shrink-0 transition" style="background:${state.allowEarlyDelivery ? DD.red : '#3A3838'};"><span class="absolute top-[3px] w-[22px] h-[22px] rounded-full bg-white transition-all" style="left:${state.allowEarlyDelivery ? '21px' : '3px'};"></span></span>
           </button>`;
         footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
       } else if (step === 2) {
-        const card2 = (id, ic, t, sub) => { const on = r.who === id; return `<button type="button" onclick="ddSetReceiver('${id}')" class="relative rounded-[24px] py-4 px-2 text-center cursor-pointer transition" style="${on ? 'background:rgba(255,8,10,0.10);border:1.5px solid rgba(255,77,84,0.7);transform:translateY(-3px);' : `${card}border:1.5px solid ${DD.line};`}">
-            <span class="absolute top-2.5 right-2.5 w-[22px] h-[22px] rounded-full flex items-center justify-center transition" style="background:${DD.red};transform:scale(${on ? 1 : 0});">${ddi('check', 12, 3.5)}</span>
-            <span class="mx-auto mb-2.5 w-[64px] h-[64px] rounded-full flex items-center justify-center transition" style="background:${on ? DD.red : DD.field};">${ddi(ic, 30, 2)}</span>
-            <span class="block text-[14.5px] font-semibold">${t}</span><span class="block text-[11.5px] mt-0.5" style="color:${DD.muted};">${sub}</span></button>`; };
+        const card2 = (id, ic, t, sub) => { const on = r.who === id; return `<button type="button" onclick="ddSetReceiver('${id}')" class="rounded-[18px] py-4 px-2 text-center cursor-pointer active:scale-95 transition" style="${tile(on)}">
+            <span class="mx-auto mb-2.5 w-[48px] h-[48px] rounded-full flex items-center justify-center transition" style="background:${on ? 'rgba(255,8,10,0.16)' : DD.field};color:${on ? DD.red2 : '#CFCFCF'};">${ddi(ic, 22, 2)}</span>
+            <span class="block text-[14px] font-medium">${t}</span><span class="block text-[11.5px] mt-0.5" style="color:${on ? DD.red2 : DD.muted};">${sub}</span></button>`; };
         const inp = (k, ph, mode) => `<input value="${ddcEsc(r[k] || '')}" oninput="ddRcvField('${k}', this.value)" placeholder="${ph}" ${mode ? `inputmode="${mode}"` : ''} autocomplete="off" class="w-full h-[50px] rounded-[16px] px-4 text-[14.5px] outline-none" style="background:${DD.field};border:1px solid ${r.tried && ((k === 'name' && r.name.trim().length < 2) || (k === 'phone' && r.phone.replace(/\D/g, '').length < 10)) ? '#FF4D54' : DD.line};color:#fff;" />`;
         const saved = ddNeighbors();
         body = `
-          ${H1('Quem recebe das nossas mãos?')}
+          ${H1('Quem vai receber?')}
           ${SUB('Pode ser você ou alguém de confiança. A pessoa precisa estar lá na janela escolhida.')}
-          <div class="grid grid-cols-2 gap-3 mt-2">${card2('eu', 'user', 'Eu mesmo', 'Vou estar em casa')}${card2('vizinho', 'users', 'Vizinho', 'Ou outra pessoa')}</div>
+          <div class="grid grid-cols-2 gap-2 mt-5">${card2('eu', 'user', 'Eu mesmo', 'Vou estar em casa')}${card2('vizinho', 'users', 'Vizinho', 'Ou outra pessoa')}</div>
           ${viz ? `
             ${saved.length ? `<div class="flex gap-3.5 overflow-x-auto phone-scroll pt-5 pb-1">
               ${saved.map((n, i) => `<button type="button" onclick="ddPickNeighbor(${i})" class="shrink-0 w-[76px] text-center cursor-pointer"><span class="mx-auto mb-1.5 w-[54px] h-[54px] rounded-full flex items-center justify-center text-[20px] font-extrabold transition" style="background:${r.sel === i ? '#5a1a1c' : '#3a3636'};border:2px solid ${r.sel === i ? DD.red2 : 'transparent'};">${ddcEsc((n.name[0] || '?').toUpperCase())}</span><span class="block text-[11.5px] truncate" style="color:${r.sel === i ? '#fff' : DD.muted};">${ddcEsc(n.name)}</span></button>`).join('')}
@@ -8692,10 +8692,10 @@
         const bad = r.tried && !r.ack;
         const kv = (k, t, sub) => `<div class="flex gap-3 py-2.5"><span class="w-[70px] shrink-0 text-[10.5px] uppercase tracking-[0.1em] pt-0.5" style="color:${DD.muted};">${k}</span><span class="min-w-0"><span class="block text-[14px] font-medium">${t}</span>${sub ? `<span class="block text-[12px]" style="color:${DD.muted};">${sub}</span>` : ''}</span></div>`;
         body = `
-          ${H1('Combinado?')}
+          ${H1('Tudo certo?')}
           ${SUB('Confira e deslize para confirmar que vai ter alguém no endereço.')}
-          <div class="rounded-[26px] overflow-hidden" style="${card}">
-            <div class="px-5 py-4" style="background:linear-gradient(135deg,#3a0d0f,#1d0b0c);"><span class="block text-[10.5px] uppercase tracking-[0.16em]" style="color:#ffb3b5;">Entrega em mãos</span><span class="block text-[23px] mt-1" style="font-family:Georgia,serif;font-style:italic;font-weight:800;">${dayTxt}</span></div>
+          <div class="rounded-[22px] overflow-hidden mt-5" style="${card}">
+            <div class="px-5 pt-4 pb-3" style="border-bottom:1px solid ${DD.line};"><span class="block text-[10.5px] font-semibold uppercase tracking-[0.14em]" style="color:${DD.red2};">Entrega em mãos</span><span class="block text-[19px] font-medium mt-1 text-white">${dayTxt.charAt(0).toUpperCase() + dayTxt.slice(1)}</span></div>
             <div class="px-5 pt-2 pb-1">
               ${kv('Janela', String(state.orderSlot || '').replace('–', ' – '), 'Chegamos dentro dessa janela')}
               ${kv('Recebe', viz ? ddcEsc(r.name.trim()) : 'Você', viz ? ddcEsc(r.phone.trim()) + (r.where.trim() ? ' · ' + ddcEsc(r.where.trim()) : '') : 'Em mãos, no endereço')}
@@ -8713,7 +8713,7 @@
           </div>
           ${bad ? `<div class="text-[12px] mt-2 text-center" style="color:#FF8A90;">${ddRcvProblem()}</div>` : ''}
 
-          <div class="text-[16px] font-medium mt-6 mb-2.5">Pagamento</div>
+          ${H2('Pagamento')}
           <div class="rounded-[18px] p-2.5" style="${card}">
             ${ddAllPayments().map(pm => {
               const on = state.payMethod === pm.id;
