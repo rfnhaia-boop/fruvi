@@ -8521,7 +8521,6 @@
       const tile = on => `background:${on ? 'rgba(255,8,10,0.12)' : DD.card};border:1.5px solid ${on ? DD.red : DD.line};`;
       const SUB = t => `<p class="text-[13px] mt-1.5 leading-snug" style="color:${DD.muted};">${t}</p>`;
       const bars = `<div class="flex gap-1.5 px-5 pt-1">${[1, 3].map(i => `<i class="flex-1 h-[4px] rounded-full" style="background:${i <= step ? DD.red : 'rgba(255,255,255,0.1)'};transition:.4s;"></i>`).join('')}</div>`;
-      const needBox = (txt, ic = 'hand') => `<div class="rounded-[18px] p-3.5 mt-4 flex gap-3 items-center" style="background:${DD.card};border:1px solid ${DD.line};"><span class="w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(255,8,10,0.14);color:${DD.red2};">${ddi(ic, 17, 2)}</span><span class="text-[12.5px] leading-snug" style="color:${DD.muted};">${String(txt).replace(/<b style="color:#FDE68A;">/g, '<b class="font-medium text-white">').replace(/<b>/g, '<b class="font-medium text-white">')}</span></div>`;
       const inp = (k, ph, mode) => `<input value="${ddcEsc(r[k] || '')}" oninput="ddRcvField('${k}', this.value)" placeholder="${ph}" ${mode ? `inputmode="${mode}"` : ''} autocomplete="off" class="w-full h-[46px] rounded-[14px] px-4 text-[14px] outline-none" style="background:${DD.card};border:1px solid ${r.tried && ((k === 'name' && r.name.trim().length < 2) || (k === 'phone' && r.phone.replace(/\D/g, '').length < 10)) ? '#FF4D54' : DD.line};color:#fff;" />`;
       const saved = ddNeighbors();
       let body = '', footer = '';
@@ -8570,9 +8569,13 @@
               ${inp('phone', 'WhatsApp de quem recebe', 'tel')}
               ${inp('where', 'Casa ou apto dessa pessoa (se for diferente)', '')}
             </div>` : ''}
-          ${needBox(selSlot
-            ? `<b><span id="ddRcvWho">${viz ? (ddcEsc(r.name.trim()) || 'Quem recebe') : 'Você'}</span> precisa estar no endereço</b> ${dayTxt.toLowerCase()}, das ${String(state.orderSlot).replace('–', ' às ')}.${viz ? ' O entregador recebe o nome e o WhatsApp para chamar na hora.' : ''}`
-            : `<b>Alguém precisa estar no endereço.</b> Entregamos direto nas mãos, a fruta não fica na porta.`)}`;
+          ${selSlot
+            ? `<div class="rounded-[18px] px-4 py-3.5 mt-4" style="${card}">
+                <span class="block text-[10.5px] font-semibold uppercase tracking-[0.14em]" style="color:${DD.red2};">${dayTxt}</span>
+                <span class="block text-[19px] font-medium mt-1 text-white tabular-nums">${String(state.orderSlot).replace('–', ' às ')}</span>
+                <span class="block text-[12.5px] mt-1" style="color:${DD.muted};"><span id="ddRcvWho">${viz ? (ddcEsc(r.name.trim()) || 'Quem recebe') : 'Você'}</span> recebe em mãos no endereço</span>
+              </div>`
+            : `<div class="rounded-[18px] px-4 py-4 mt-4 text-[12.5px] text-center" style="${card}color:${DD.muted};">Escolha um horário acima</div>`}`;
         footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
       } else {
         const bad = r.tried && !r.ack;
