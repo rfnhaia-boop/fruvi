@@ -1993,7 +1993,9 @@
   </div>
 
   <script>
-    const IMG = __EMBEDDED_IMAGES_JSON__;
+    // Fotos com original em alta viram arquivo (fotos/...): lista 800px; a versao .hd (1440px) vai na pagina do produto
+    const IMG = Object.assign(__EMBEDDED_IMAGES_JSON__, __FOTOS_JSON__);
+    const ddHd = src => (typeof src === 'string' && /^fotos\/.+\.webp$/.test(src)) ? src.replace(/\.webp$/, '.hd.webp') : src;
     { const sl = document.getElementById('splashLogo'); if (sl) sl.src = IMG.wordmarkFruvi; const bm = document.getElementById('osBrandMark'); if (bm) bm.src = IMG.wordmarkFruvi; }
 
     // ===========================
@@ -7784,7 +7786,11 @@
       return `
         <div class="relative min-h-full flex flex-col anim-enter">
           <div class="relative ${ddIsStudio(prod.img) ? 'h-[340px]' : 'h-[300px]'} shrink-0 ${ddTileBg(prod.img)}">
-            <img src="${IMG[prod.imgKey + '_hero'] || prod.img}" alt="${prod.name}" class="w-full h-full ${ddFit(IMG[prod.imgKey + '_hero'] || prod.img, 'p-6')}" />
+            ${(() => { const hs = IMG[prod.imgKey + '_hero'] || prod.img, hd = ddHd(hs), fit = ddFit(hs, 'p-6');
+              // a versao da lista (ja carregada) fica por baixo enquanto a foto em alta chega: o topo nunca fica vazio
+              return hd !== hs
+                ? `<img src="${hs}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full ${fit}" /><img src="${hd}" alt="${prod.name}" class="relative w-full h-full ${fit}" />`
+                : `<img src="${hs}" alt="${prod.name}" class="w-full h-full ${fit}" />`; })()}
             <div class="absolute top-3 inset-x-5 flex items-center justify-between">
               ${ddCircleBtn('back', 'closeProductSheet()', { size: 42, bg: 'rgba(18,18,18,0.82)', label: 'Voltar' })}
               ${ddCircleBtn('heart', `toggleProdFavorite('${prod.id}')`, { size: 42, bg: 'rgba(18,18,18,0.82)', color: fav ? DD.red : '#fff', fill: fav ? DD.red : 'none', label: 'Favoritar' })}
