@@ -8572,12 +8572,7 @@
             </div>` : ''}
           ${needBox(selSlot
             ? `<b><span id="ddRcvWho">${viz ? (ddcEsc(r.name.trim()) || 'Quem recebe') : 'Você'}</span> precisa estar no endereço</b> ${dayTxt.toLowerCase()}, das ${String(state.orderSlot).replace('–', ' às ')}.${viz ? ' O entregador recebe o nome e o WhatsApp para chamar na hora.' : ''}`
-            : `<b>Alguém precisa estar no endereço.</b> Entregamos direto nas mãos, a fruta não fica na porta.`)}
-          <button onclick="ddToggleEarly()" class="w-full flex items-center gap-3 p-3.5 rounded-[18px] text-left cursor-pointer mt-3" style="${card}">
-            <span class="w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(255,8,10,0.14);color:${DD.red2};">${ddi('bolt', 17, 2)}</span>
-            <span class="flex-1 min-w-0"><span class="block text-[14.5px] font-medium">Pode chegar antes</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">Se o pedido ficar pronto antes, avisamos e levamos mais cedo.</span></span>
-            <span class="w-[46px] h-[28px] rounded-full relative shrink-0 transition" style="background:${state.allowEarlyDelivery ? DD.red : '#3A3838'};"><span class="absolute top-[3px] w-[22px] h-[22px] rounded-full bg-white transition-all" style="left:${state.allowEarlyDelivery ? '21px' : '3px'};"></span></span>
-          </button>`;
+            : `<b>Alguém precisa estar no endereço.</b> Entregamos direto nas mãos, a fruta não fica na porta.`)}`;
         footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
       } else {
         const bad = r.tried && !r.ack;
