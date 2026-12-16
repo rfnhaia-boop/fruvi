@@ -8541,7 +8541,7 @@
               </button>`;
             }).join('')}
           </div>
-          ${H2('Janela de entrega')}
+          ${H2('Horários disponíveis')}
           <div class="grid ${slots.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
             ${slots.map(sl => {
               const off = sl.open === false, on = state.orderSlot === sl.label;
@@ -12037,7 +12037,7 @@
           const filterCards = [
             { id: 'all', label: 'Todas as encomendas', value: allOrders.length, sub: formatBRL(totalRevenue) },
             { id: 'prep', label: 'Em separação', value: prepCount, sub: 'Bancada CEASA' },
-            { id: 'route', label: 'Em rota', value: routeCount, sub: 'Janela 08h às 13h' },
+            { id: 'route', label: 'Em rota', value: routeCount, sub: 'Horário 08h às 13h' },
             { id: 'done', label: 'Entregues', value: doneCount, sub: 'Concluídas hoje' }
           ];
 
@@ -12997,7 +12997,7 @@
       { id: 'entregues', label: 'Entregues', test: o => o.stage === 3 },
       { id: 'recusados', label: 'Recusados', test: o => o.stage === -3 }
     ];
-    const FX_REASONS = ['Fora da área de entrega', 'Item indisponível', 'Janela lotada', 'Endereço incompleto'];
+    const FX_REASONS = ['Fora da área de entrega', 'Item indisponível', 'Horário lotado', 'Endereço incompleto'];
     const fxEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     function fxTodayIso() {
       try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
