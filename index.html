@@ -433,12 +433,17 @@
       to   { opacity: 1; transform: translateX(0); }
     }
     /* ===== FLOATING PRODUCT ACTION DOCK & ORBS (Zero GPU tile tearing) ===== */
+    /* Barra de acao de baixo (produto, cesta, selecao, cuidado): mesmo tamanho e margens da barra da home */
+    .dd-bottom-bar { position: sticky; bottom: 0; left: 0; right: 0; z-index: 20; padding: 6px 16px 20px; pointer-events: none; }
+    .dd-bottom-bar > * { pointer-events: auto; }
+    .dd-prod-cta:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
     .dd-prod-dock {
       position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 7px 7px 9px;
+      height: 56px;
+      padding: 4px 4px 4px 6px;
       border-radius: 9999px;
       background: linear-gradient(180deg, #272527 0%, #1B1A1C 54%, #131214 100%);
       border: 1px solid rgba(255, 255, 255, 0.13);
@@ -5661,11 +5666,14 @@
             ` : ''}
           </div>
 
-          <div class="sticky bottom-0 inset-x-0 px-5 pt-2.5 pb-3" style="background:linear-gradient(to top, ${DD.bg} 82%, rgba(18,18,18,0));">
-            <button onclick="ddAddMomentChosen()" ${chosen.length ? '' : 'disabled'} class="w-full h-[48px] rounded-full flex items-center justify-between px-5 text-[14.5px] font-medium text-white ${chosen.length ? 'cursor-pointer active:scale-[0.98]' : 'cursor-not-allowed'} transition-transform" style="background:${chosen.length ? DD.red : DD.field};${chosen.length ? 'box-shadow:0 10px 24px rgba(255,8,10,0.34);' : 'color:#8E8C8C;'}">
-              <span>${chosen.length ? `Adicionar ${totalUnits} ${totalUnits === 1 ? 'item' : 'itens'}` : 'Nenhum item marcado'}</span>
-              <span class="tabular-nums">${chosen.length ? formatBRL(total) : ''}</span>
-            </button>
+          <div class="dd-bottom-bar">
+            <div class="dd-prod-dock">
+              <div class="min-w-0 flex-1 pl-2">
+                <div class="text-[10.5px] leading-none truncate" style="color:${DD.muted};">${chosen.length ? `${totalUnits} ${totalUnits === 1 ? 'item marcado' : 'itens marcados'}` : 'Nenhum item marcado'}</div>
+                <div class="text-[17.5px] font-semibold tabular-nums text-white leading-tight mt-1 truncate">${formatBRL(chosen.length ? total : 0)}</div>
+              </div>
+              <button onclick="ddAddMomentChosen()" ${chosen.length ? '' : 'disabled'} class="dd-prod-cta shrink-0">${ddi('bag', 16, 2.2)}<span>Adicionar</span></button>
+            </div>
           </div>
         </div>`;
     }
@@ -6059,13 +6067,14 @@
           </div>
 
           <!-- Sticky Bottom Bar (idêntica à tela de Cesta / Seleção do app) -->
-          <div class="sticky bottom-0 inset-x-0 px-5 pt-2.5 pb-3 flex items-center gap-3.5 z-20" style="background:linear-gradient(to top, ${DD.bg} 82%, rgba(18,18,18,0));">
-            <div>
-              <div class="text-[11.5px]" style="color:${DD.muted};">Entrega agendada</div>
-              <div class="text-[16px] font-medium text-white">Ter · Qui · Sáb</div>
-              <div class="text-[11.5px]" style="color:#4ADE80;">Frete grátis acima de R$ 99</div>
+          <div class="dd-bottom-bar">
+            <div class="dd-prod-dock">
+              <div class="min-w-0 flex-1 pl-2">
+                <div class="text-[10.5px] leading-none truncate" style="color:${DD.muted};">Entrega agendada · Ter · Qui · Sáb</div>
+                <div class="text-[13.5px] font-semibold leading-tight mt-1.5 truncate" style="color:#4ADE80;">Frete grátis acima de R$ 99</div>
+              </div>
+              <button onclick="ddGo('home')" class="dd-prod-cta shrink-0"><span>Ir para a feira</span></button>
             </div>
-            <button onclick="ddGo('home')" class="ml-auto h-[44px] px-5 rounded-full text-[14px] font-medium text-white cursor-pointer active:scale-95 transition-transform" style="background:${DD.red};box-shadow:0 10px 24px rgba(255,8,10,0.34);">Ir para a feira</button>
           </div>
         </div>`;
     }
@@ -8001,8 +8010,8 @@
           </div>
 
           <!-- Elevated Floating Liquid Glass Action Dock -->
-          <div class="sticky bottom-0 inset-x-0 px-3.5 pt-3 pb-[22px] z-20 pointer-events-none" style="background:linear-gradient(to top, rgba(14,13,14,0.96) 28%, rgba(14,13,14,0.68) 68%, rgba(14,13,14,0) 100%);">
-            <div class="dd-prod-dock pointer-events-auto">
+          <div class="dd-bottom-bar">
+            <div class="dd-prod-dock">
               ${state.sheetPortion === 'kg' && portions.some(pt => pt.id === 'kg')
                 ? `<span class="h-[42px] px-3.5 rounded-full inline-flex items-center text-[13.5px] font-semibold tabular-nums text-white" style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);">${state.sheetKg || DD_KG_MIN} kg</span>`
                 : `<div class="dd-prod-stepper">
@@ -8155,9 +8164,11 @@
             <h2 class="text-[17px] font-medium mt-6 mb-3">Dia da entrega</h2>
             ${ddDayPicker(state.cestaDayId, 'ddSetCestaDay')}
           </div>
-          <div class="sticky bottom-0 inset-x-0 px-5 pt-2.5 pb-3 flex items-center gap-3.5" style="background:linear-gradient(to top, ${DD.bg} 82%, rgba(18,18,18,0));">
-            ${(() => { const fr = cestaFrete(plan, state.cestaFreq); return `<div><div class="text-[11.5px]" style="color:${DD.muted};">${freqs.find(f => f.id === state.cestaFreq)?.label || 'Semanal'} · por entrega</div><div class="text-[19px] font-medium tabular-nums">${formatBRL(ddCestaPrice(plan, state.cestaFreq))}</div><div class="text-[11.5px] tabular-nums" style="color:${fr.fee ? DD.muted : '#4ADE80'};">${fr.fee ? `+ frete ${formatBRL(fr.fee)}` : 'Frete grátis'}</div></div>`; })()}
-            <button onclick="ddConfirmCesta()" class="ml-auto h-[44px] px-5 rounded-full text-[14.5px] font-medium text-white cursor-pointer active:scale-95 transition-transform" style="background:${DD.red};box-shadow:0 10px 24px rgba(255,8,10,0.3);">${state.cestaFreq === 'unica' ? 'Pedir cesta' : 'Assinar cesta'}</button>
+          <div class="dd-bottom-bar">
+            <div class="dd-prod-dock">
+              ${(() => { const fr = cestaFrete(plan, state.cestaFreq); return `<div class="min-w-0 flex-1 pl-2"><div class="text-[10.5px] leading-none truncate" style="color:${DD.muted};">${freqs.find(f => f.id === state.cestaFreq)?.label || 'Semanal'} · por entrega</div><div class="leading-tight mt-1 truncate"><span class="text-[17.5px] font-semibold tabular-nums text-white">${formatBRL(ddCestaPrice(plan, state.cestaFreq))}</span> <span class="text-[11px] tabular-nums" style="color:${fr.fee ? DD.muted : '#4ADE80'};">${fr.fee ? `+ frete ${formatBRL(fr.fee)}` : 'Frete grátis'}</span></div></div>`; })()}
+              <button onclick="ddConfirmCesta()" class="dd-prod-cta shrink-0"><span>${state.cestaFreq === 'unica' ? 'Pedir cesta' : 'Assinar cesta'}</span></button>
+            </div>
           </div>
         </div>`;
     }
