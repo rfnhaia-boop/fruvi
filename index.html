@@ -2190,14 +2190,14 @@
       const diasCurto = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
       const diasLongo = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
       const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      // Entrega só de segunda a sexta e nunca no mesmo dia: próximos 3 dias úteis a partir de amanhã.
+      // Entrega de segunda a sábado e nunca no mesmo dia: próximos 5 dias de entrega a partir de amanhã.
       const ids = ['amanha', 'depois', 'dia3', 'dia4', 'dia5'];
       const base = new Date();
       const tomorrow = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1);
       const out = [];
       const d = new Date(tomorrow);
       while (out.length < 5) {
-        if (d.getDay() >= 1 && d.getDay() <= 5) {
+        if (d.getDay() >= 1 && d.getDay() <= 6) {
           const dd = String(d.getDate()).padStart(2, '0');
           const isTomorrow = d.getTime() === tomorrow.getTime();
           out.push({
@@ -8650,7 +8650,7 @@
               </button>`;
             }).join('')}
           </div>
-          <div class="flex items-center gap-1.5 text-[11.5px] mt-2.5" style="color:${DD.muted};">${ddi('clock', 13, 2)}Sem entrega no mesmo dia, sábado ou domingo.</div>
+          <div class="flex items-center gap-1.5 text-[11.5px] mt-2.5" style="color:${DD.muted};">${ddi('clock', 13, 2)}Sem entrega no mesmo dia nem aos domingos.</div>
           ${H2('Janela de entrega')}
           <div class="grid ${slots.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
             ${slots.map(sl => {
@@ -12327,7 +12327,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h1 class="text-[22px] font-semibold tracking-[-0.02em] leading-tight text-white">Entregas & Encomendas</h1>
-                <p class="text-[12.5px] text-zinc-400 mt-1">Entrega de segunda a sexta · Manhã e Almoço · ${(state.fxOrders || []).length} pedidos</p>
+                <p class="text-[12.5px] text-zinc-400 mt-1">Entrega de segunda a sábado · Manhã e Almoço · ${(state.fxOrders || []).length} pedidos</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5">
