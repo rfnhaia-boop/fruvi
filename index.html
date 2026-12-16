@@ -8680,8 +8680,8 @@
           ${selSlot
             ? `<div class="rounded-[18px] px-4 py-3.5 mt-4" style="${card}">
                 <span class="block text-[10.5px] font-semibold uppercase tracking-[0.14em]" style="color:${DD.red2};">${dayTxt}</span>
-                <span class="block text-[19px] font-medium mt-1 text-white tabular-nums">${String(state.orderSlot).replace('–', ' às ')}</span>
-                <span class="block text-[12.5px] mt-1" style="color:${DD.muted};"><span id="ddRcvWho">${viz ? (ddcEsc(r.name.trim()) || 'Quem recebe') : 'Você'}</span> recebe em mãos no endereço</span>
+                <span class="block text-[15px] font-medium mt-1.5 text-white tabular-nums">${String(state.orderSlot).replace('–', ' às ')}</span>
+                <span class="block text-[12.5px] mt-0.5" style="color:${DD.muted};"><span id="ddRcvWho">${viz ? (ddcEsc(r.name.trim()) || 'Quem recebe') : 'Você'}</span> recebe em mãos no endereço</span>
               </div>`
             : `<div class="rounded-[18px] px-4 py-4 mt-4 text-[12.5px] text-center" style="${card}color:${DD.muted};">Escolha um horário acima</div>`}`;
         footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
