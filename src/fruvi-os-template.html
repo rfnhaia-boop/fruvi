@@ -8418,13 +8418,16 @@
     // Entrega em mãos: quem recebe (a própria pessoa ou um vizinho) e a confirmação de que vai estar lá
     function ddRcv() { return state.receiver || (state.receiver = { who: 'eu', name: '', phone: '', where: '', ack: false, tried: false }); }
     function ddSetReceiver(who) { const r = ddRcv(); r.who = who; r.ack = false; renderAppContent(); }
-    // pagamento em 3 passos: 1 quando, 2 quem recebe, 3 confirmar e pagar
+    // pagamento em 2 telas: 1 entrega (quando + quem recebe), 3 confirmar e pagar (o passo 2 foi para a tela 1)
     function ddCoStep() { return state.coStep || 1; }
-    function ddCoBack() { const r = ddRcv(); r.ack = false; state.coStep = Math.max(1, ddCoStep() - 1); renderAppContent(); }
+    function ddCoBack() { const r = ddRcv(); r.ack = false; state.coStep = 1; renderAppContent(); }
     function ddCoNext() {
       const st = ddCoStep(), r = ddRcv();
-      if (st === 1) { if (!state.orderSlot) { showToast('Escolha o horário da entrega'); return; } state.coStep = 2; }
-      else if (st === 2) { const p = ddRcvContactProblem(); if (p) { r.tried = true; renderAppContent(); showToast(p); return; } r.ack = false; state.coStep = 3; }
+      if (st === 1) {
+        if (!state.orderSlot) { showToast('Escolha o horário da entrega'); return; }
+        const p = ddRcvContactProblem(); if (p) { r.tried = true; renderAppContent(); showToast(p); return; }
+        r.ack = false; state.coStep = 3;
+      }
       renderAppContent();
     }
     // vizinhos salvos só neste aparelho (nome, WhatsApp e onde), para não digitar de novo
@@ -8462,7 +8465,7 @@
       };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     }
-    function ddRcvField(k, v) { ddRcv()[k] = k === 'phone' ? String(v).replace(/[^\d()+\- ]/g, '').slice(0, 20) : String(v).slice(0, 60); }
+    function ddRcvField(k, v) { ddRcv()[k] = k === 'phone' ? String(v).replace(/[^\d()+\- ]/g, '').slice(0, 20) : String(v).slice(0, 60); if (k === 'name') { const el = document.getElementById('ddRcvWho'); if (el) el.textContent = ddRcv().name.trim() || 'Quem recebe'; } }
     function ddRcvAck() { const r = ddRcv(); r.ack = !r.ack; renderAppContent(); }
     // devolve o aviso do que falta, ou '' se pode pagar
     function ddRcvContactProblem() {
@@ -8517,8 +8520,10 @@
       const H2 = (t, right = '') => `<div class="flex items-center justify-between mt-6 mb-3"><h2 class="text-[17px] font-medium">${t}</h2>${right}</div>`;
       const tile = on => `background:${on ? 'rgba(255,8,10,0.12)' : DD.card};border:1.5px solid ${on ? DD.red : DD.line};`;
       const SUB = t => `<p class="text-[13px] mt-1.5 leading-snug" style="color:${DD.muted};">${t}</p>`;
-      const bars = `<div class="flex gap-1.5 px-5 pt-1">${[1, 2, 3].map(i => `<i class="flex-1 h-[4px] rounded-full" style="background:${i <= step ? DD.red : 'rgba(255,255,255,0.1)'};transition:.4s;"></i>`).join('')}</div>`;
-      const needBox = (txt, ic = 'hand') => `<div class="rounded-[18px] p-3.5 mt-4 flex gap-3 items-center" style="background:${DD.card};border:1px solid ${DD.line};"><span class="w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(255,8,10,0.14);color:${DD.red2};">${ddi(ic, 17, 2)}</span><span class="text-[12.5px] leading-snug" style="color:${DD.muted};">${String(txt).replace(/<b style="color:#FDE68A;">/g, '<b class="font-medium text-white">')}</span></div>`;
+      const bars = `<div class="flex gap-1.5 px-5 pt-1">${[1, 3].map(i => `<i class="flex-1 h-[4px] rounded-full" style="background:${i <= step ? DD.red : 'rgba(255,255,255,0.1)'};transition:.4s;"></i>`).join('')}</div>`;
+      const needBox = (txt, ic = 'hand') => `<div class="rounded-[18px] p-3.5 mt-4 flex gap-3 items-center" style="background:${DD.card};border:1px solid ${DD.line};"><span class="w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(255,8,10,0.14);color:${DD.red2};">${ddi(ic, 17, 2)}</span><span class="text-[12.5px] leading-snug" style="color:${DD.muted};">${String(txt).replace(/<b style="color:#FDE68A;">/g, '<b class="font-medium text-white">').replace(/<b>/g, '<b class="font-medium text-white">')}</span></div>`;
+      const inp = (k, ph, mode) => `<input value="${ddcEsc(r[k] || '')}" oninput="ddRcvField('${k}', this.value)" placeholder="${ph}" ${mode ? `inputmode="${mode}"` : ''} autocomplete="off" class="w-full h-[46px] rounded-[14px] px-4 text-[14px] outline-none" style="background:${DD.card};border:1px solid ${r.tried && ((k === 'name' && r.name.trim().length < 2) || (k === 'phone' && r.phone.replace(/\D/g, '').length < 10)) ? '#FF4D54' : DD.line};color:#fff;" />`;
+      const saved = ddNeighbors();
       let body = '', footer = '';
       if (step === 1) {
         body = `
@@ -8551,35 +8556,29 @@
               </button>`;
             }).join('')}
           </div>
-          ${selSlot ? needBox(`<b style="color:#FDE68A;">Esteja no endereço ${day.date.toLowerCase()}, das ${String(state.orderSlot).replace('–', ' às ')}.</b> Entregamos direto nas suas mãos.`) : needBox('<b style="color:#FDE68A;">Alguém precisa estar lá.</b> Fruta fresca não fica na porta.')}
+          ${H2('Quem recebe')}
+          <div class="flex p-1 rounded-full" style="background:${DD.card};border:1px solid ${DD.line};">
+            ${[['eu', 'Eu'], ['vizinho', 'Outra pessoa']].map(([id, lb]) => `<button type="button" onclick="ddSetReceiver('${id}')" class="flex-1 h-[38px] rounded-full text-[13.5px] font-medium cursor-pointer transition" style="${r.who === id ? `background:rgba(255,8,10,0.14);border:1px solid ${DD.red};color:#fff;` : `border:1px solid transparent;color:${DD.muted};`}">${lb}</button>`).join('')}
+          </div>
+          ${viz ? `
+            ${saved.length ? `<div class="flex gap-2 overflow-x-auto no-scrollbar mt-3 -mx-5 px-5">
+              ${saved.map((n, i) => `<button type="button" onclick="ddPickNeighbor(${i})" class="shrink-0 h-[34px] px-3.5 rounded-full text-[12.5px] cursor-pointer transition" style="${r.sel === i ? `background:rgba(255,8,10,0.14);border:1px solid ${DD.red};color:#fff;` : `background:${DD.card};border:1px solid ${DD.line};color:#CFCFCF;`}">${ddcEsc(n.name)}</button>`).join('')}
+              <button type="button" onclick="ddPickNeighbor(-1)" class="shrink-0 h-[34px] px-3.5 rounded-full text-[12.5px] cursor-pointer" style="border:1px dashed #5E5C5C;color:${DD.muted};">+ Nova pessoa</button>
+            </div>` : ''}
+            <div class="mt-3 space-y-2">
+              ${inp('name', 'Nome de quem recebe', '')}
+              ${inp('phone', 'WhatsApp de quem recebe', 'tel')}
+              ${inp('where', 'Casa ou apto dessa pessoa (se for diferente)', '')}
+            </div>` : ''}
+          ${needBox(selSlot
+            ? `<b><span id="ddRcvWho">${viz ? (ddcEsc(r.name.trim()) || 'Quem recebe') : 'Você'}</span> precisa estar no endereço</b> ${dayTxt.toLowerCase()}, das ${String(state.orderSlot).replace('–', ' às ')}.${viz ? ' O entregador recebe o nome e o WhatsApp para chamar na hora.' : ''}`
+            : `<b>Alguém precisa estar no endereço.</b> Entregamos direto nas mãos, a fruta não fica na porta.`)}
           <button onclick="ddToggleEarly()" class="w-full flex items-center gap-3 p-3.5 rounded-[18px] text-left cursor-pointer mt-3" style="${card}">
             <span class="w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(255,8,10,0.14);color:${DD.red2};">${ddi('bolt', 17, 2)}</span>
             <span class="flex-1 min-w-0"><span class="block text-[14.5px] font-medium">Pode chegar antes</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">Se o pedido ficar pronto antes, avisamos e levamos mais cedo.</span></span>
             <span class="w-[46px] h-[28px] rounded-full relative shrink-0 transition" style="background:${state.allowEarlyDelivery ? DD.red : '#3A3838'};"><span class="absolute top-[3px] w-[22px] h-[22px] rounded-full bg-white transition-all" style="left:${state.allowEarlyDelivery ? '21px' : '3px'};"></span></span>
           </button>`;
         footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
-      } else if (step === 2) {
-        const card2 = (id, ic, t, sub) => { const on = r.who === id; return `<button type="button" onclick="ddSetReceiver('${id}')" class="rounded-[18px] py-4 px-2 text-center cursor-pointer active:scale-95 transition" style="${tile(on)}">
-            <span class="mx-auto mb-2.5 w-[48px] h-[48px] rounded-full flex items-center justify-center transition" style="background:${on ? 'rgba(255,8,10,0.16)' : DD.field};color:${on ? DD.red2 : '#CFCFCF'};">${ddi(ic, 22, 2)}</span>
-            <span class="block text-[14px] font-medium">${t}</span><span class="block text-[11.5px] mt-0.5" style="color:${on ? DD.red2 : DD.muted};">${sub}</span></button>`; };
-        const inp = (k, ph, mode) => `<input value="${ddcEsc(r[k] || '')}" oninput="ddRcvField('${k}', this.value)" placeholder="${ph}" ${mode ? `inputmode="${mode}"` : ''} autocomplete="off" class="w-full h-[50px] rounded-[16px] px-4 text-[14.5px] outline-none" style="background:${DD.field};border:1px solid ${r.tried && ((k === 'name' && r.name.trim().length < 2) || (k === 'phone' && r.phone.replace(/\D/g, '').length < 10)) ? '#FF4D54' : DD.line};color:#fff;" />`;
-        const saved = ddNeighbors();
-        body = `
-          ${H1('Quem vai receber?')}
-          ${SUB('Pode ser você ou alguém de confiança. A pessoa precisa estar lá na janela escolhida.')}
-          <div class="grid grid-cols-2 gap-2 mt-5">${card2('eu', 'user', 'Eu mesmo', 'Vou estar em casa')}${card2('vizinho', 'users', 'Vizinho', 'Ou outra pessoa')}</div>
-          ${viz ? `
-            ${saved.length ? `<div class="flex gap-3.5 overflow-x-auto phone-scroll pt-5 pb-1">
-              ${saved.map((n, i) => `<button type="button" onclick="ddPickNeighbor(${i})" class="shrink-0 w-[76px] text-center cursor-pointer"><span class="mx-auto mb-1.5 w-[54px] h-[54px] rounded-full flex items-center justify-center text-[20px] font-extrabold transition" style="background:${r.sel === i ? '#5a1a1c' : '#3a3636'};border:2px solid ${r.sel === i ? DD.red2 : 'transparent'};">${ddcEsc((n.name[0] || '?').toUpperCase())}</span><span class="block text-[11.5px] truncate" style="color:${r.sel === i ? '#fff' : DD.muted};">${ddcEsc(n.name)}</span></button>`).join('')}
-              <button type="button" onclick="ddPickNeighbor(-1)" class="shrink-0 w-[66px] text-center cursor-pointer"><span class="mx-auto mb-1.5 w-[54px] h-[54px] rounded-full flex items-center justify-center text-[22px]" style="border:2px dashed #777;color:#aaa;">+</span><span class="block text-[11.5px]" style="color:${DD.muted};">Outra</span></button>
-            </div>` : ''}
-            <div class="mt-4 space-y-2.5">
-              ${inp('name', 'Nome de quem recebe', '')}
-              ${inp('phone', 'WhatsApp de quem recebe', 'tel')}
-              ${inp('where', 'Casa ou apto dessa pessoa (se for diferente)', '')}
-              <div class="text-[12px] leading-snug" style="color:${DD.muted};">Combine com ela antes. O entregador recebe o nome e o telefone para chamar na hora. Guardamos só neste aparelho.</div>
-            </div>` : needBox('<b style="color:#FDE68A;">Você recebe em mãos</b> no endereço, dentro da janela que escolheu.')}`;
-        footer = ddPrimaryBtn('Continuar', 'ddCoNext()');
       } else {
         const bad = r.tried && !r.ack;
         const kv = (k, t, sub) => `<div class="flex gap-3 py-2.5"><span class="w-[70px] shrink-0 text-[10.5px] uppercase tracking-[0.1em] pt-0.5" style="color:${DD.muted};">${k}</span><span class="min-w-0"><span class="block text-[14px] font-medium">${t}</span>${sub ? `<span class="block text-[12px]" style="color:${DD.muted};">${sub}</span>` : ''}</span></div>`;
@@ -14158,7 +14157,7 @@
         if (!api.token) { showToast('Entre na sua conta para finalizar o pedido'); return; }
         if (ddNeedsSetup()) { showToast('Falta pouco para a gente entregar'); ddOpenSetup('checkout'); return; }
         const rcvProblem = ddRcvProblem();
-        if (rcvProblem) { ddRcv().tried = true; state.coStep = ddRcvContactProblem() ? 2 : 3; renderAppContent(); showToast(rcvProblem); return; }
+        if (rcvProblem) { ddRcv().tried = true; state.coStep = ddRcvContactProblem() ? 1 : 3; renderAppContent(); showToast(rcvProblem); return; }
         ddSaveNeighbor();
         if (placingOrder) return;
         placingOrder = true;
