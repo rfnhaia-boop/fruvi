@@ -1826,7 +1826,7 @@
       html.fv-app #scaleHost { transform:none !important; width:100% !important; height:100% !important; }
       html.fv-app .device-shell { width:100%; height:100%; padding:0; border-radius:0; box-shadow:none; background:none; }
       html.fv-app .device-screen { width:100%; height:100%; border-radius:0; }
-      html.fv-app #statusBar { height:max(10px, env(safe-area-inset-top)); }
+      html.fv-app #statusBar { height:env(safe-area-inset-top, 0px); }
       html.fv-app #statusBar > * { display:none; }
       html.fv-app #homeStickyBar { top:max(10px, env(safe-area-inset-top)) !important; }
       /* aberto pelo icone nao ha barra do navegador embaixo: sobe tudo um pouco para sair da risca do iPhone */
