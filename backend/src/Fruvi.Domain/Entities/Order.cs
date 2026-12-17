@@ -17,6 +17,12 @@ public sealed class Order
     public OrderStage Stage { get; set; } = OrderStage.Novo;
     /// <summary>O cliente topa receber antes do dia combinado (interruptor do checkout).</summary>
     public bool AllowEarlyDelivery { get; set; }
+    /// <summary>O cliente topa que a entrega fique com um vizinho se ele não estiver.</summary>
+    public bool NeighborOk { get; set; }
+    /// <summary>Quem recebeu de fato: "" (ainda não entregue / o cliente) ou "vizinho".</summary>
+    public string ReceivedBy { get; set; } = string.Empty;
+    /// <summary>Qual casa ou apto do vizinho (o entregador anota na hora).</summary>
+    public string ReceivedWhere { get; set; } = string.Empty;
     public DateTime? AcceptedAtUtc { get; set; }
     public DateTime? RejectedAtUtc { get; set; }
     public string RejectReason { get; set; } = string.Empty;

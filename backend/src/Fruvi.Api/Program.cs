@@ -290,6 +290,22 @@ if (enableSwagger)
     });
 }
 
+// Endereço que não existe: página 404 da Fruvi. Só entra quando a resposta 404 veio vazia; a API segue com 404 vazio.
+app.UseStatusCodePages(async ctx =>
+{
+    var http = ctx.HttpContext;
+    if (http.Response.StatusCode != StatusCodes.Status404NotFound) return;
+    var path = http.Request.Path;
+    var isApi = path.StartsWithSegments("/api") || path.StartsWithSegments("/hubs") || path.StartsWithSegments("/swagger");
+    var accepts = http.Request.Headers.Accept.ToString();
+    var wantsHtml = HttpMethods.IsGet(http.Request.Method) && (accepts.Length == 0 || accepts.Contains("text/html") || accepts.Contains("*/*"));
+    var file = Path.Combine(http.RequestServices.GetRequiredService<IWebHostEnvironment>().WebRootPath, "404.html");
+    if (isApi || !wantsHtml || !File.Exists(file)) return;
+    http.Response.ContentType = "text/html; charset=utf-8";
+    http.Response.Headers.CacheControl = "no-cache";
+    await http.Response.SendFileAsync(file);
+});
+
 // Serve Fruvi OS & Mobile App frontend from wwwroot/ with smart caching
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions

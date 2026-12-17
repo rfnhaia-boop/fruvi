@@ -11,7 +11,7 @@ namespace Fruvi.Api.Endpoints;
 
 public static class DeliveryEndpoints
 {
-    /// <summary>Quantos dias úteis à frente o cliente pode escolher (o 1º é o padrão).</summary>
+    /// <summary>Quantos dias de entrega (segunda a sábado) à frente o cliente pode escolher (o 1º é o padrão).</summary>
     public const int BusinessDaysAhead = 5;
 
     public sealed record ZoneRequest(string? Id, string? Name, decimal? DistanceKm, string? Tier, bool? Active, int? SortOrder);
@@ -138,7 +138,7 @@ public static class DeliveryEndpoints
         admin.MapPost("/slots", async (SlotRequest req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
             var id = (req.Id ?? string.Empty).Trim().ToLowerInvariant();
-            if (!IdRegex.IsMatch(id)) return Results.BadRequest(new { error = "Id da janela inválido (use letras minúsculas, números e hífen)." });
+            if (!IdRegex.IsMatch(id)) return Results.BadRequest(new { error = "Id do horário inválido (use letras minúsculas, números e hífen)." });
             var label = OrderEndpoints.Truncate(req.Label, 30);
             if (string.IsNullOrWhiteSpace(label)) return Results.BadRequest(new { error = "Informe o horário, ex.: 07h–09h." });
             if (req.StartHour is < 0 or > 23) return Results.BadRequest(new { error = "Hora de início deve ficar entre 0 e 23." });
@@ -177,7 +177,7 @@ public static class DeliveryEndpoints
             var slot = await db.DeliverySlots.FirstOrDefaultAsync(s => s.Id == id, ct);
             if (slot is null) return Results.NotFound();
             if (await db.Orders.AnyAsync(o => o.DeliverySlotId == id, ct))
-                return Results.Conflict(new { error = "Essa janela já tem pedidos. Desative em vez de apagar." });
+                return Results.Conflict(new { error = "Esse horário já tem pedidos. Desative em vez de apagar." });
             db.DeliverySlots.Remove(slot);
             await db.SaveChangesAsync(ct);
             await hub.Clients.All.SendAsync("StateChanged", new { area = "delivery" }, ct);
@@ -193,9 +193,9 @@ public static class DeliveryRules
 {
     public sealed record SlotCheck(bool Ok, string? Error, DeliverySlot? Slot, string? Date);
 
-    public static bool IsBusinessDay(DateTime d) => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday);
+    public static bool IsBusinessDay(DateTime d) => d.DayOfWeek is not DayOfWeek.Sunday;
 
-    /// <summary>Próximos <paramref name="count"/> dias úteis depois de <paramref name="today"/> (nunca inclui hoje).</summary>
+    /// <summary>Próximos <paramref name="count"/> dias de entrega depois de <paramref name="today"/> (nunca inclui hoje).</summary>
     public static List<DateTime> BusinessDays(DateTime today, int count)
     {
         var list = new List<DateTime>();
@@ -230,10 +230,10 @@ public static class DeliveryRules
             return new(false, "Dia de entrega inválido.", null, null);
 
         var now = OrderEndpoints.BrazilNow();
-        if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
-            return new(false, "Entregamos de segunda a sexta. Escolha um dia útil.", null, null);
+        if (!IsBusinessDay(day))
+            return new(false, "Entregamos de segunda a sábado. Escolha outro dia.", null, null);
         if (day.Date <= now.Date)
-            return new(false, "Não entregamos no mesmo dia. Escolha a partir do próximo dia útil.", null, null);
+            return new(false, "Não entregamos no mesmo dia. Escolha a partir do próximo dia de entrega.", null, null);
         if (!BusinessDays(now.Date, DeliveryEndpoints.BusinessDaysAhead).Contains(day.Date))
             return new(false, "Esse dia ainda não está disponível para agendar.", null, null);
 
@@ -243,12 +243,12 @@ public static class DeliveryRules
         if (slot is null) return new(false, "Esse horário de entrega não existe mais. Escolha outro.", null, null);
 
         if (IsClosed(slot, day, now))
-            return new(false, $"A janela {slot.Label} já encerrou para esse dia. Escolha outra.", slot, null);
+            return new(false, $"O horário {slot.Label} já encerrou para esse dia. Escolha outro.", slot, null);
 
         var date = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var used = await db.Orders.CountAsync(o => o.DeliveryDate == date && o.DeliverySlotId == slot.Id, ct);
         if (used >= slot.Capacity)
-            return new(false, $"A janela {slot.Label} está lotada nesse dia. Escolha outra.", slot, null);
+            return new(false, $"O horário {slot.Label} está lotado nesse dia. Escolha outro.", slot, null);
 
         return new(true, null, slot, date);
     }

@@ -20,9 +20,11 @@ public class PricingEngineTests
     [InlineData("1 kg", 10.00)]
     [InlineData("500g", 5.50)]
     [InlineData("2 kg", 19.00)]
-    [InlineData("5 kg", 50.00)]
+    [InlineData("4 kg", 40.00)]
+    [InlineData("5 kg (-5%)", 47.50)]
     [InlineData("10 kg (-10%)", 90.00)]
-    [InlineData("20 kg (-20%)", 160.00)]
+    [InlineData("15 kg (-15%)", 127.50)]
+    [InlineData("20 kg (-15%)", 170.00)]
     [InlineData("1 kg · Pronta hoje", 10.00)]
     public void Kg_product_portions_match_app_rules(string label, double expected)
     {
@@ -34,9 +36,21 @@ public class PricingEngineTests
     [Fact]
     public void Kg_tier_discount_is_recomputed_on_server_even_if_label_lies()
     {
-        // app manda "20 kg (-50%)": o servidor ignora o percentual do texto e aplica 20%
+        // app manda "20 kg (-50%)": o servidor ignora o percentual do texto e aplica 15% (o máximo)
         var line = _engine.ResolveLinePrice(Kg(), "20 kg (-50%)", NoCampaigns);
-        Assert.Equal(160.00m, line.UnitPrice);
+        Assert.Equal(170.00m, line.UnitPrice);
+    }
+
+    [Theory]
+    // promoção + peso param em 15% sobre o preço cheio (R$ 10/kg)
+    [InlineData(5, "10 kg (-10%)", 85.50)]   // 5% e 10% somam 14,5%: cabe no teto (10 x 9,50 x 0,90)
+    [InlineData(10, "10 kg (-10%)", 85.00)]  // 10% + 10% passaria de 15%: para em 85,00
+    [InlineData(20, "10 kg (-10%)", 80.00)]  // promoção maior que 15% continua valendo: nunca mais caro por kg
+    public void Kg_tier_and_promo_stop_at_15_percent(int promoPct, string label, double expected)
+    {
+        var camps = new List<Campaign> { new() { Id = "a", Active = true, DiscountPct = promoPct, ProductIdsCsv = "banana-prata" } };
+        var line = _engine.ResolveLinePrice(Kg(), label, camps);
+        Assert.Equal((decimal)expected, line.UnitPrice);
     }
 
     [Fact]
@@ -156,9 +170,10 @@ public class PricingEngineTests
     }
 
     [Theory]
-    [InlineData(5, 0, 10)]
-    [InlineData(10, 10, 20)]
-    [InlineData(25, 20, null)]
+    [InlineData(4, 0, 5)]
+    [InlineData(5, 5, 10)]
+    [InlineData(10, 10, 15)]
+    [InlineData(25, 15, null)]
     public void Bulk_kg_tiers(int kg, int pct, int? nextTier)
     {
         var r = _engine.EvaluateBulkKgTier(kg, 10m);

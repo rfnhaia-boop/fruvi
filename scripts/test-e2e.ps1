@@ -185,14 +185,14 @@ $far = Api GET '/api/delivery/coverage?lat=-22.9068&lng=-43.1729' $null $null
 Assert-Test '21. Cobertura por GPS (raio do hub)' ($near.covered -eq $true -and $far.covered -eq $false) "perto=$($near.distanceKm) km, Rio=$($far.distanceKm) km, raio=$($near.radiusKm)"
 
 
-# --- Calendario: so dias uteis, nunca no mesmo dia ---
+# --- Calendario: segunda a sabado, nunca domingo nem no mesmo dia ---
 $availCal = Api GET '/api/delivery/availability' $null $null
 $todayIso = (Get-Date).ToString('yyyy-MM-dd')
-$daysOk = @($availCal.days | Where-Object { $d = [datetime]::ParseExact($_.date, 'yyyy-MM-dd', $null); $d.DayOfWeek -in 'Saturday', 'Sunday' -or $_.date -le $todayIso }).Count -eq 0
+$daysOk = @($availCal.days | Where-Object { $d = [datetime]::ParseExact($_.date, 'yyyy-MM-dd', $null); $d.DayOfWeek -eq 'Sunday' -or $_.date -le $todayIso }).Count -eq 0
 $sameDay = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = $todayIso; deliverySlot = 'manha'; zoneId = 'c2' }
-$nextSat = (Get-Date); while ($nextSat.DayOfWeek -ne 'Saturday') { $nextSat = $nextSat.AddDays(1) }
-$weekend = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = $nextSat.ToString('yyyy-MM-dd'); deliverySlot = 'manha'; zoneId = 'c2' }
-Assert-Test '22. So dias uteis e nunca no mesmo dia' ($daysOk -and $sameDay -eq 422 -and $weekend -eq 422) "diasValidos=$daysOk, mesmoDia=$sameDay, sabado=$weekend"
+$nextSun = (Get-Date).AddDays(1); while ($nextSun.DayOfWeek -ne 'Sunday') { $nextSun = $nextSun.AddDays(1) }
+$weekend = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = $nextSun.ToString('yyyy-MM-dd'); deliverySlot = 'manha'; zoneId = 'c2' }
+Assert-Test '22. Segunda a sabado, nunca domingo nem no mesmo dia' ($daysOk -and $sameDay -eq 422 -and $weekend -eq 422) "diasValidos=$daysOk, mesmoDia=$sameDay, domingo=$weekend"
 
 # --- Saida antecipada: so com permissao do cliente (ou confirmacao do admin) ---
 $null = Api POST "/api/orders/$($o2.id)/accept" $admToken $null
@@ -253,8 +253,10 @@ $strangerPay = ApiCode POST "/api/orders/$($po.id)/pay" $strangerReg.token @{ me
 $pay = Api POST "/api/orders/$($po.id)/pay" $cToken @{ method = 'pix' }
 $pay2 = Api POST "/api/orders/$($po.id)/pay" $cToken @{ method = 'pix' }
 $switch = ApiCode POST "/api/orders/$($po.id)/pay" $cToken @{ method = 'card' }
-Assert-Test '35. Pedido com Pix nasce pendente: nao aceita nem avanca; cobranca so do dono e sem duplicar' ($pstat.simulated -eq $true -and $badMethod -eq 400 -and $po.paymentStatus -eq 'pending' -and $acceptEarly -eq 409 -and $stageEarly -eq 409 -and $strangerPay -eq 404 -and $pay.pix.copyPaste -and $pay2.pix.copyPaste -eq $pay.pix.copyPaste -and $switch -eq 409) "aceitar=$acceptEarly, avancar=$stageEarly, estranho=$strangerPay, trocarMetodo=$switch"
+Assert-Test '35. Pedido com Pix nasce pendente: nao aceita nem avanca; cobranca so do dono e sem duplicar' ($badMethod -eq 400 -and $po.paymentStatus -eq 'pending' -and $acceptEarly -eq 409 -and $stageEarly -eq 409 -and $strangerPay -eq 404 -and $pay.pix.copyPaste -and $pay2.pix.copyPaste -eq $pay.pix.copyPaste -and $switch -eq 409) "aceitar=$acceptEarly, avancar=$stageEarly, estranho=$strangerPay, trocarMetodo=$switch"
 
+# 36 e 37 usam o botao de simular do gateway de mentira: so existem quando o servidor nao esta com o Mercado Pago de teste
+if ($pstat.simulated) {
 $sim1 = Api POST '/api/payments/dev/simulate' $admToken @{ orderId = $po.id; status = 'approved'; amount = 0.01 }
 $still = Api GET "/api/orders/$($po.id)/payment" $cToken $null
 $sim2 = Api POST '/api/payments/dev/simulate' $admToken @{ orderId = $po.id; status = 'approved'; amount = $po.total }
@@ -275,6 +277,9 @@ $whOk = Api POST "/api/payments/webhook/mercadopago?type=payment&data.id=$cardId
 $null = Api POST '/api/payments/dev/simulate' $admToken @{ orderId = $co.id; status = 'approved' }
 $cardPaid = Api GET "/api/orders/$($co.id)/payment" $cToken $null
 Assert-Test '37. Cartao: link do checkout, recusa mantem pendente; webhook sem id=401, id desconhecido ignorado; aprovado paga' ($cp.checkoutUrl -like 'https://*' -and $wh0 -eq 401 -and $whUnknown.ignored -eq $true -and $afterReject.status -eq 'pending' -and $cardPaid.status -eq 'paid') "semId=$wh0, desconhecido=$($whUnknown.ignored), aposRecusa=$($afterReject.status), final=$($cardPaid.status)"
+} else {
+  Write-Output '[SKIP] 36/37. Simulacao de pagamento - o servidor esta com o Mercado Pago de teste (sem gateway de mentira)'
+}
 
 $mo = Api POST '/api/orders' $cToken ($payBase + @{ paymentMethod = 'pix' })
 $noReason = ApiCode POST "/api/orders/$($mo.id)/payment/mark-paid" $admToken @{ reason = '' }

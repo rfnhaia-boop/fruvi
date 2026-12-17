@@ -960,31 +960,31 @@
     }
     .dd-trk-step.is-done .dd-trk-orb {
       transform: scale(1);
-      color: #DE5D59;
-      background: linear-gradient(155deg, rgba(222, 73, 68, 0.20) 0%, rgba(28, 22, 23, 0.88) 100%);
-      border-color: rgba(222, 93, 89, 0.42);
-      box-shadow: 0 5px 14px rgba(222, 35, 28, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: var(--c, #DE5D59);
+      background: linear-gradient(155deg, color-mix(in srgb, var(--c, #DE5D59) 22%, transparent) 0%, rgba(28, 22, 23, 0.88) 100%);
+      border-color: color-mix(in srgb, var(--c, #DE5D59) 50%, transparent);
+      box-shadow: 0 5px 14px color-mix(in srgb, var(--c, #DE5D59) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .dd-trk-step.is-active .dd-trk-orb {
       transform: translateY(-2px) scale(1.08);
-      color: #FFFFFF;
-      background: linear-gradient(155deg, #DE5D59 0%, #DE231C 58%, #A41510 100%);
-      border-color: rgba(255, 184, 188, 0.54);
-      box-shadow: 0 8px 20px rgba(222, 35, 28, 0.50), 0 0 0 4px rgba(222, 35, 28, 0.16), inset 0 1.5px 1px rgba(255, 255, 255, 0.48);
+      color: #101010;
+      background: linear-gradient(155deg, color-mix(in srgb, var(--c, #DE231C) 70%, #fff) 0%, var(--c, #DE231C) 100%);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--c, #DE231C) 45%, transparent), 0 0 0 4px color-mix(in srgb, var(--c, #DE231C) 18%, transparent), inset 0 1.5px 1px rgba(255, 255, 255, 0.48);
     }
     .dd-trk-step.is-final-done .dd-trk-orb {
       transform: scale(1.06);
-      color: #072210;
-      background: linear-gradient(155deg, #B1D54F 0%, #A1CC29 65%, #85B501 100%);
-      border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: 0 8px 20px rgba(161, 204, 41, 0.40), inset 0 1.5px 1px rgba(255, 255, 255, 0.50);
+      color: #FFFFFF;
+      background: linear-gradient(155deg, #DE5D59 0%, #DE231C 58%, #AB1611 100%);
+      border-color: rgba(255, 184, 188, 0.54);
+      box-shadow: 0 8px 20px rgba(222, 35, 28, 0.46), inset 0 1.5px 1px rgba(255, 255, 255, 0.48);
     }
     .dd-trk-step.is-active .dd-trk-orb::after {
       content: '';
       position: absolute;
       inset: -4px;
       border-radius: 9999px;
-      border: 1.5px solid rgba(222, 73, 68, 0.7);
+      border: 1.5px solid color-mix(in srgb, var(--c, #DE4944) 75%, transparent);
       animation: ddBeaconRing 1.7s ease-out infinite;
       pointer-events: none;
     }
@@ -1815,6 +1815,26 @@
     .dds-round { width:42px; height:42px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.22); }
     .dds-ic { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#DE7976; background:rgba(222,35,28,.18); border:1px solid rgba(222,105,100,.36); box-shadow:inset 0 1px 0 rgba(255,255,255,.22); }
     .dds-bubble { background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
+    /* Login: contraste preto no branco. Google branco no escuro, preto no claro; aba ativa preta no claro */
+    .dd-login .dd-google { background:#FFFFFF !important; color:#151414 !important; font-weight:600; box-shadow:0 6px 16px rgba(0,0,0,.28); }
+    .dd-light .dd-login .dd-google { background:#151414 !important; color:#FFFFFF !important; box-shadow:0 8px 18px rgba(21,20,20,.18); }
+    .dd-light .dd-login .dd-google svg { background:#FFFFFF; border-radius:50%; padding:3px; width:24px; height:24px; }
+    .dd-light .dd-login .dd-seg-on { background:#151414 !important; color:#FFFFFF !important; }
+    .dd-light .dd-login img[alt="Fruvi"] { filter:brightness(0.15) !important; }
+    /* Atendimento no tema claro: fundo off-white, vidro branco, texto escuro (antes ficava texto escuro no fundo escuro) */
+    .dd-light .dds { background:radial-gradient(260px 220px at 8% 6%, rgba(222,35,28,.10), transparent 70%), radial-gradient(280px 260px at 105% 46%, rgba(222,59,54,.07), transparent 70%), radial-gradient(300px 220px at 20% 104%, rgba(222,35,28,.08), transparent 70%), #FAF9F6; color:#151414; }
+    .dd-light .dds .text-white { color:#151414 !important; }
+    .dd-light .dds-glass { background:linear-gradient(160deg, #FFFFFF, rgba(255,255,255,.82)); border-color:#E9E6E0; box-shadow:inset 0 1px 0 #fff, 0 10px 24px rgba(21,20,20,.08); }
+    .dd-light .dds-glass.dds-order { background:linear-gradient(155deg, rgba(222,35,28,.10), #FFFFFF 65%); border-color:rgba(222,35,28,.28); }
+    .dd-light .dds-round { color:#151414; background:#FFFFFF; border-color:#E9E6E0; box-shadow:0 2px 6px rgba(21,20,20,.06); }
+    .dd-light .dds-ic { color:#DE231C; background:rgba(222,35,28,.08); border-color:rgba(222,35,28,.22); box-shadow:none; }
+    .dd-light .dds-bubble { background:#FFFFFF; border-color:#E9E6E0; box-shadow:0 2px 6px rgba(21,20,20,.05); color:#151414; }
+    .dd-light .dds [style*="color:#C9C7C7"], .dd-light .dds [style*="color:#D8D8D8"] { color:#75706B !important; }
+    .dd-light .dds .dds-red, .dd-light .dds .dds-red * { color:#fff !important; }
+    .dd-light .dds .dds-order [style*="background:#fff"] { background:#151414 !important; color:#fff !important; }
+    .dd-light .dds img[alt="Fruvi"] { filter:brightness(0.2) !important; }
+    .dd-light .dds input { color:#151414; }
+    .dd-light .dds input::placeholder { color:#9C9893; }
 
     /* ===== Loja do cliente: so o celular ===== */
     html.fv-app :is(header, #osMobileTabs, #osSidebar, #osWorkspace, #osDrawerRoot, #osToast) { display:none !important; }
@@ -1875,6 +1895,39 @@
     .device-screen .dd-add.dd-hit.absolute, .device-screen .dd-add[class*="w-[26px]"]:not(.dd-sel-step-plus) { width:17px !important; height:17px !important; }
     .device-screen .dd-add.dd-hit.absolute svg, .device-screen .dd-add[class*="w-[26px]"]:not(.dd-sel-step-plus) svg { width:10px; height:10px; stroke-width:3.2; }
     .device-screen .dd-add.dd-hit.absolute::before { inset:-15px; }
+    /* "+" sobre as fotos: fundo transparente, anel e "+" verdes; maior pra tocar */
+    .device-screen .dd-add.dd-hit.absolute { width:24px !important; height:24px !important; background:rgba(141,187,18,0.32) !important; border:1.75px solid #A1CC29 !important; box-shadow:0 2px 8px rgba(0,0,0,0.28) !important; }
+    .device-screen .dd-add.dd-hit.absolute svg, .dd-light .device-screen .dd-add.dd-hit.absolute svg, .dd-light .dd-add.dd-hit.absolute svg { width:12px; height:12px; stroke:#FFFFFF !important; stroke-width:2.8; filter:drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }
+    .device-screen .dd-add.dd-hit.absolute::before { inset:-11px; }
+    /* contador sobre as fotos: pílula compacta no canto, mesmo vidro do "+" */
+    .dd-step-sm { height:24px; width:70px; border-radius:999px; background:rgba(20,19,19,0.55); border:1.75px solid #A1CC29; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.28); }
+    .dd-step-sm .dd-step-trash { opacity:0.7; }
+    /* bolinha da barra do peso (dá pra puxar) */
+    .dd-kg-rail { background:rgba(255,255,255,0.08); box-shadow:inset 0 1px 2px rgba(0,0,0,.35); }
+    .dd-kg-fill { background:linear-gradient(90deg,#6E9A0C,#A1CC29); box-shadow:0 0 10px rgba(161,204,41,.45); transition:width .18s ease-out; }
+    .dd-kg-mark { width:6px; height:6px; border-radius:50%; transform:translate(-50%,-50%); background:rgba(255,255,255,0.28); z-index:1; }
+    .dd-kg-mark.is-on { background:rgba(255,255,255,0.9); }
+    .dd-kg-thumb { position:absolute; top:50%; width:24px; height:24px; border-radius:50%; transform:translate(-50%,-50%); background:radial-gradient(circle,#A1CC29 0 4px,#FFFFFF 4.5px); box-shadow:0 0 0 3px rgba(161,204,41,.35),0 3px 10px rgba(0,0,0,.4); pointer-events:none; z-index:2; transition:left .18s ease-out, transform .15s; }
+    .dd-kg-tip { position:absolute; bottom:calc(100% + 8px); left:50%; transform:translate(-50%,4px) scale(.8); padding:2px 7px; border-radius:999px; background:#A1CC29; color:#121212; font-size:10.5px; font-weight:700; white-space:nowrap; opacity:0; transition:opacity .15s, transform .15s; }
+    .dd-kg-tip::after { content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:4px solid transparent; border-top-color:#A1CC29; }
+    .dd-kg-track:active .dd-kg-thumb { transform:translate(-50%,-50%) scale(1.18); }
+    .dd-kg-track:active .dd-kg-tip { opacity:1; transform:translate(-50%,0) scale(1); }
+    .dd-kg-lbl { color:#8A8786; }
+    .dd-kg-lbl .dd-kg-kg { font-weight:600; }
+    .dd-kg-lbl .dd-kg-pct { padding:0 5px; border-radius:999px; font-size:9.5px; font-weight:700; line-height:14px; background:rgba(255,255,255,0.07); }
+    .dd-kg-lbl .dd-kg-tot { font-size:11px; font-weight:600; color:inherit; }
+    .dd-kg-lbl.is-on { color:#A1CC29; }
+    .dd-kg-lbl.is-on .dd-kg-pct { background:#A1CC29; color:#121212; }
+    .dd-light .dd-kg-rail { background:rgba(21,20,20,0.08); box-shadow:inset 0 1px 2px rgba(0,0,0,.12); }
+    .dd-light .dd-kg-mark { background:rgba(21,20,20,0.22); }
+    .dd-light .dd-kg-thumb { box-shadow:0 0 0 3px rgba(161,204,41,.3),0 3px 10px rgba(0,0,0,.18); }
+    .dd-light .dd-kg-lbl { color:#8A8580; }
+    .dd-light .dd-kg-lbl .dd-kg-pct { background:rgba(21,20,20,0.06); }
+    .dd-light .dd-kg-lbl.is-on { color:#5E8A06; }
+    .dd-light .dd-kg-lbl.is-on .dd-kg-pct { background:#A1CC29; color:#121212; }
+    .dd-step-sm > button:last-child svg { stroke:#FFFFFF !important; }
+    /* as fotos são escuras nos dois temas: o anel fica branco também no claro */
+    .dd-light .dd-step-sm, .dd-light .dd-step-sm .text-white, .dd-light .dd-step-sm span { color:#fff !important; }
     .dd-freeship-pill, .dd-freeship-pill.is-ok { background: #1E1D1D; border-radius: 16px; border-color: rgba(255,255,255,0.09); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
     .dd-prod-carousel-card { background: #1E1D1D; box-shadow: none; }
     .dd-mini .line-through { font-size: 8.5px !important; }
@@ -3446,8 +3499,7 @@
         // "mais de 2 kg": o peso está no rótulo, mesma conta do servidor
         const kg = nome.match(/^(\d+) kg/);
         if (kg && Number(kg[1]) >= DD_KG_MIN && pr.unit === '1 kg') {
-          const n = Number(kg[1]), tier = n >= 20 ? 20 : (n >= 10 ? 10 : 0);
-          c.unitPrice = Math.max(ddCents(ddEffectivePrice(pr) * n * (100 - tier) / 100), ddFloor(pr, n));
+          c.unitPrice = ddKgTotal(pr, Number(kg[1]));
         }
       });
     }
@@ -4047,10 +4099,9 @@
 
     function osStagePillStyle(stage, issue) {
       if (issue) return 'background:rgba(245,179,11,0.16); color:#FCCA4D; border:1px solid rgba(245,179,11,0.34);';
-      if (stage === 0) return 'background:rgba(222,73,68,0.14); color:#DE8582; border:1px solid rgba(222,73,68,0.30);';
-      if (stage === 1) return 'background:rgba(222,35,28,0.20); color:#FFB3B7; border:1px solid rgba(222,73,68,0.40);';
-      if (stage === 2) return 'background:linear-gradient(180deg, rgba(222,65,60,0.88), rgba(187,30,25,0.86)); color:#FFFFFF; border:1px solid rgba(222,135,132,0.45); box-shadow:0 4px 12px rgba(222,35,28,0.32);';
-      return 'background:rgba(161,204,41,0.14); color:#A1CC29; border:1px solid rgba(161,204,41,0.30);';
+      if (stage === 0 || stage === 1) return 'background:rgba(251,190,36,0.14); color:#FBBE24; border:1px solid rgba(251,190,36,0.32);';
+      if (stage === 2) return 'background:rgba(161,204,41,0.16); color:#B6DC4A; border:1px solid rgba(161,204,41,0.36);';
+      return 'background:rgba(222,35,28,0.18); color:#FF9A96; border:1px solid rgba(222,73,68,0.40);';
     }
 
     function osNextStageLabel(stage, allPicked) {
@@ -4096,6 +4147,13 @@
       if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
+    // vizinho: "pode deixar com o vizinho" antes, "entregue ao vizinho · casa" depois
+    function osNeighborTag(ord) {
+      if (!ord) return '';
+      if (ord.receivedBy === 'vizinho') return `<span class="font-semibold" style="color:#A1CC29;">Entregue ao vizinho${ord.receivedWhere ? ' · ' + ddcEsc(ord.receivedWhere) : ''}</span>`;
+      if (ord.neighborOk && (ord.serverStage ?? 0) < 3) return `<span class="font-semibold" style="color:#A1CC29;">Pode deixar com o vizinho</span>`;
+      return '';
+    }
     function osRenderRatingSummary(ord, compact) {
       if (!ord || ord.stage < 3) return '';
       const stars = Number(ord.rating || 0);
@@ -4630,6 +4688,17 @@
     // meio centavo sobe, igual ao servidor (o JavaScript sozinho às vezes desce)
     const ddCents = v => Math.round(v * 100 + 1e-6) / 100;
     function ddFloor(p, qty) { return ddCents(Number(p.price || 0) * qty * (1 - ddMaxOff(p) / 100)); }
+    // Desconto por peso (mesma conta do servidor): 5 kg = 5%, 10 kg = 10%, 15 kg = 15%.
+    // Promoção + peso param em 15% sobre o preço cheio; promoção maior que isso continua valendo.
+    const DD_KG_TIERS = [5, 10, 15], DD_KG_CAP = 15;
+    const ddKgPct = n => n >= 15 ? 15 : (n >= 10 ? 10 : (n >= 5 ? 5 : 0));
+    function ddKgTotal(p, n) {
+      const promo = ddGetProductPromo(p);
+      const campPct = promo.campaign ? Math.min(90, Math.max(0, Number(promo.campaign.discountPct) || 0)) : 0;
+      const cap = Math.min(ddMaxOff(p), Math.max(DD_KG_CAP, campPct));
+      const viaTier = ddCents(promo.finalPrice * n * (1 - ddKgPct(n) / 100));
+      return Math.max(viaTier, ddCents(Number(p.price || 0) * n * (1 - cap / 100)));
+    }
     function ddNominalQty(prod, label) {
       const v = String(label || '').split('·')[0].trim();
       const kg = v.match(/^(\d+) kg/);
@@ -4692,22 +4761,27 @@
     // Caixa fechada fica só no dashboard por enquanto (true = volta a aparecer no app)
     const DD_SHOW_BOX_IN_APP = false;
     function ddBoxPrice(p) { return p && p.boxCost > 0 ? calcSaleFromCost(p.boxCost, p.markupPct ?? state.osGlobalMarkupPct ?? 70) : 0; }
-    function ddKgTierInfo(kg, price, maxOff = 100) {
+    // Metas do "Escolha o peso". O % de cada meta é o desconto que a pessoa ganha de verdade
+    // (já com o teto), em cima do preço que ela vê no produto.
+    function ddKgTierInfo(kg, prod) {
       const n = Math.max(DD_KG_MIN, Math.min(DD_KG_MAX, Number(kg) || DD_KG_MIN));
-      const p = Number(price) || 0;
-      const t10 = Math.min(10, maxOff), t20 = Math.min(20, maxOff);
-      const pct = n >= 20 ? t20 : (n >= 10 ? t10 : 0);
-      const baseTotal = Math.round(p * n * 100) / 100;
-      const finalTotal = Math.round(baseTotal * (1 - pct / 100) * 100) / 100;
-      const saved = Math.round((baseTotal - finalTotal) * 100) / 100;
-      const unitFinal = Math.round(p * (1 - pct / 100) * 100) / 100;
-      const nextTarget = n < 10 ? 10 : (n < 20 ? 20 : null);
-      const nextPct = n < 10 ? t10 : t20;
-      const missingKg = nextTarget ? Math.max(0, nextTarget - n) : 0;
-      const nextTotal = nextTarget ? Math.round(p * nextTarget * (1 - nextPct / 100) * 100) / 100 : finalTotal;
-      const nextSave = nextTarget ? Math.round(p * nextTarget * (nextPct / 100) * 100) / 100 : saved;
-      const barPct = Math.min(100, Math.max(8, Math.round((n / 20) * 100)));
-      return { t10, t20, kg: n, pct, baseTotal, finalTotal, saved, unitFinal, nextTarget, nextPct, missingKg, nextTotal, nextSave, barPct };
+      const p = ddGetProductPromo(prod).finalPrice;
+      const at = k => {
+        const base = ddCents(p * k), fin = ddKgTotal(prod, k);
+        return { base, fin, pct: base > 0 ? Math.max(0, Math.round((1 - fin / base) * 100)) : 0 };
+      };
+      const cur = at(n);
+      const tiers = DD_KG_TIERS.map(k => { const t = at(k); return { kg: k, pct: t.pct, total: t.fin }; });
+      const next = tiers.find(t => t.kg > n && t.pct > cur.pct) || null;
+      const nx = next ? at(next.kg) : null;
+      return {
+        kg: n, pct: cur.pct, tiers, baseTotal: cur.base, finalTotal: cur.fin,
+        saved: ddCents(cur.base - cur.fin), unitFinal: ddCents(cur.fin / n),
+        nextTarget: next ? next.kg : null, nextPct: next ? next.pct : cur.pct,
+        missingKg: next ? next.kg - n : 0, nextTotal: nx ? nx.fin : cur.fin,
+        nextSave: nx ? ddCents(nx.base - nx.fin) : ddCents(cur.base - cur.fin),
+        maxPct: Math.max(0, ...tiers.map(t => t.pct))
+      };
     }
 
     function getProductPortions(prod) {
@@ -4717,11 +4791,12 @@
       else if (prod.unit === '1 kg') list = [{ id: 'meia', label: '500g', sub: 'Porção leve', mult: 0.55 }, { id: 'padrao', label: '1 kg', sub: 'Mais pedido', mult: 1.0 }, { id: 'familia', label: '2 kg', sub: famSub('Família'), mult: 1.9 }];
       else if (prod.unit === '2 kg') list = [{ id: 'meia', label: '1 kg', sub: 'Individual', mult: 0.55 }, { id: 'padrao', label: '2 kg', sub: 'Mais pedido', mult: 1.0 }, { id: 'familia', label: '4 kg', sub: famSub('Família'), mult: 1.9 }];
       else list = [{ id: 'padrao', label: prod.unit, sub: 'Ideal p/ casa', mult: 1.0 }, { id: 'familia', label: prod.unit === '1 un' ? '2 un' : `2× ${prod.unit}`, sub: famSub('Leve 2'), mult: 1.9 }];
-      // "Mais de 2 kg": desconto progressivo real (10 kg = 10% OFF, 20 kg = 20% OFF)
+      // "Mais de 2 kg": desconto por peso (5 kg = 5%, 10 kg = 10%, 15 kg = 15%, com teto de 15%)
       if (prod.unit === '1 kg' && ddSale(prod) === 'kg') {
         const n = state.sheetKg || DD_KG_MIN;
-        const pct = Math.min(n >= 20 ? 20 : (n >= 10 ? 10 : 0), ddMaxOff(prod));
-        list.push({ id: 'kg', label: pct > 0 ? `${n} kg (-${pct}%)` : `${n} kg`, sub: 'Mais de 2 kg', mult: n * (1 - pct / 100), kg: n, pct });
+        const pct = ddKgPct(n);
+        const shown = ddKgTierInfo(n, prod).pct; // desconto que a pessoa ganha de verdade (já com o teto)
+        list.push({ id: 'kg', label: shown > 0 ? `${n} kg (-${shown}%)` : `${n} kg`, sub: 'Mais de 2 kg', mult: n * (1 - pct / 100), kg: n, pct });
       }
       if (DD_SHOW_BOX_IN_APP && prod.boxCost > 0) list.push({ id: 'caixa', label: 'Caixa fechada', sub: 'Caixa do fornecedor', fixed: ddBoxPrice(prod) });
       return list;
@@ -4731,17 +4806,18 @@
       const portions = getProductPortions(prod);
       const chosen = portions.find(pt => pt.id === portionId) || portions[0];
       if (chosen.fixed) return chosen.fixed;
+      if (chosen.id === 'kg') return ddKgTotal(prod, chosen.kg);
       const eff = ddEffectivePrice(prod);
       return Math.max(ddCents(eff * chosen.mult), ddFloor(prod, ddNominalQty(prod, chosen.label)));
     }
 
     const DD_KG_MIN = 3, DD_KG_MAX = 30;
-    // ---------- gamificação do peso: metas de 10 e 20 kg ----------
+    // ---------- gamificação do peso: metas de 5, 10 e 15 kg ----------
     function ddKgNow() {
       const prod = getProd(state.sheetProdId);
       if (!prod) return null;
       if (state.sheetPortion !== 'kg') return { pct: 0, saved: 0 };
-      return ddKgTierInfo(state.sheetKg, ddGetProductPromo(prod).finalPrice, ddMaxOff(prod));
+      return ddKgTierInfo(state.sheetKg, prod);
     }
     function ddKgFx(before) {
       const now = ddKgNow();
@@ -4757,7 +4833,7 @@
         };
         step(1);
       }
-      if (now.pct > before.pct) ddKgCelebrate(now.kg >= 20 ? 'ddKgM20' : 'ddKgM10');
+      if (now.pct > before.pct) { const hit = [...DD_KG_TIERS].reverse().find(k => now.kg >= k); if (hit) ddKgCelebrate('ddKgM' + hit); }
     }
     function ddKgCelebrate(id) {
       const root = document.getElementById('phoneScreen'), mark = document.getElementById(id);
@@ -4784,6 +4860,23 @@
       state.sheetQty = 1;
       renderAppContent();
       ddKgFx(before);
+    }
+    // Barra do peso arrastável: tocar ou puxar escolhe o peso (de 3 a 15 kg; acima disso, pelo +)
+    function ddKgDragStart(e) {
+      const track = e.currentTarget;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      e.preventDefault();
+      const pick = ev => {
+        const f = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+        const kg = DD_KG_MIN + Math.round(f * (15 - DD_KG_MIN));
+        if (kg !== state.sheetKg) setSheetKg(kg);
+      };
+      const end = () => { window.removeEventListener('pointermove', pick); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+      window.addEventListener('pointermove', pick);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+      pick(e);
     }
     function changeSheetKg(d) {
       setSheetKg((state.sheetKg || DD_KG_MIN) + d);
@@ -4918,10 +5011,42 @@
       renderOsDrawer();
       ddPatchHome();
     }
+    // Ao adicionar pelo card: a foto do produto voa até a Sacola e o ícone dá um pulinho.
+    function ddFlyToCart(btn) {
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const img = btn.closest('.relative')?.querySelector('img');
+        const target = document.querySelector('[data-nav-id="sacola"]');
+        if (!img || !target) return;
+        const a = img.getBoundingClientRect(), b = target.getBoundingClientRect();
+        if (!a.width || !b.width) return;
+        const ghost = document.createElement('img');
+        ghost.src = img.currentSrc || img.src;
+        ghost.alt = '';
+        Object.assign(ghost.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', objectFit: 'contain', borderRadius: '16px', zIndex: 9999, pointerEvents: 'none', willChange: 'transform, opacity' });
+        document.body.appendChild(ghost);
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+        const fly = ghost.animate([
+          { transform: 'translate(0,0) scale(1)', opacity: 1 },
+          { transform: `translate(${dx * 0.45}px, ${dy * 0.25 - 50}px) scale(0.55)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.12)`, opacity: 0.5 }
+        ], { duration: 650, easing: 'cubic-bezier(.45,0,.25,1)' });
+        fly.onfinish = fly.oncancel = () => {
+          ghost.remove();
+          document.querySelector('[data-nav-id="sacola"]')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+        };
+      } catch { /* animação é só enfeite */ }
+    }
     function ddStepper(pr, size) {
       const q = ddCartQty(pr.id);
       const sm = size === 'sm';
       const h = sm ? 27 : 30, ic = sm ? 13 : 15;
+      if (sm && !q) return `<button onclick="event.stopPropagation(); ddFlyToCart(this); ddStepQty('${pr.id}', 1)" aria-label="Adicionar ${pr.name} à sacola" class="dd-add dd-hit absolute right-1.5 bottom-1.5 shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform">${ddi('plus', ic, 2.6)}</button>`;
+      if (sm) return `<div onclick="event.stopPropagation()" class="dd-step-sm absolute right-1 bottom-1 flex items-center justify-between">
+        <button onclick="event.stopPropagation(); ddStepQty('${pr.id}', -1)" aria-label="Tirar 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90 ${q === 1 ? 'dd-step-trash' : ''}" style="width:23px;">${q === 1 ? ddi('trash', 11, 2.2) : ddi('minus', 12, 2.6)}</button>
+        <span class="font-semibold tabular-nums whitespace-nowrap text-[11px]">${q}</span>
+        <button onclick="event.stopPropagation(); ddFlyToCart(this); ddStepQty('${pr.id}', 1)" aria-label="Mais 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:23px;">${ddi('plus', 12, 2.6)}</button>
+      </div>`;
       if (!q) return `<button onclick="event.stopPropagation(); ddStepQty('${pr.id}', 1)" aria-label="Adicionar ${pr.name} à sacola" class="dd-add dd-hit ${sm ? 'absolute right-1.5 bottom-1.5' : ''} shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" style="width:${h}px;height:${h}px;">${ddi('plus', ic, 2.6)}</button>`;
       return `<div onclick="event.stopPropagation()" class="${sm ? 'absolute inset-x-1 bottom-1' : ''} shrink-0 rounded-full flex items-center justify-between" style="height:${h}px;background:#2B2929;border:1px solid #3A3838;color:#FFFFFF;">
         <button onclick="event.stopPropagation(); ddStepQty('${pr.id}', -1)" aria-label="Tirar 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:${h}px;color:${q === 1 ? '#9C9A9A' : '#FFFFFF'};">${q === 1 ? ddi('trash', ic - 1, 2.2) : ddi('minus', ic, 2.6)}</button>
@@ -5958,7 +6083,7 @@
         summary: 'Saímos em rotas organizadas por horário para manter os produtos protegidos e pontuais.',
         prodIds: ['laranja-pera', 'maca-gala', 'brocolis-ninja', 'limao'],
         rows: [
-          { icon: 'calendar', title: 'Horário combinado', sub: 'Entregas às terças, quintas e sábados em três horários fixos.' },
+          { icon: 'calendar', title: 'Horário combinado', sub: 'Entregas de segunda a sábado em três horários fixos.' },
           { icon: 'truck', title: 'Transporte estável', sub: 'Caixas firmes no trajeto para evitar batidas e amassados.' },
           { icon: 'clock', title: 'Acompanhamento no app', sub: 'Você vê cada etapa do pedido até a entrega na sua porta.' }
         ]
@@ -6242,8 +6367,8 @@
           <div class="dd-bottom-bar">
             <div class="dd-prod-dock">
               <div class="min-w-0 flex-1 pl-2">
-                <div class="text-[10.5px] leading-none truncate" style="color:${DD.muted};">Entrega agendada · Ter · Qui · Sáb</div>
-                <div class="text-[13.5px] font-semibold leading-tight mt-1.5 truncate" style="color:#A1CC29;">Frete grátis acima de R$ 99</div>
+                <div class="text-[10.5px] leading-none truncate" style="color:${DD.muted};">Entrega agendada · Seg a Sáb</div>
+                <div class="text-[13.5px] font-semibold leading-tight mt-1.5 truncate" style="color:#A1CC29;">Frete grátis acima de R$ ${state.appConfig.minOrder}</div>
               </div>
               <button onclick="ddGo('home')" class="dd-prod-cta shrink-0"><span>Ir para a feira</span></button>
             </div>
@@ -7435,8 +7560,8 @@
       const pwType = state.showPassword ? 'text' : 'password';
       const seg = `
         <div class="h-[46px] rounded-full p-1 grid grid-cols-2" style="background:${DD.field};">
-          <button onclick="ddSetLoginMode('entrar')" class="rounded-full text-[14px] cursor-pointer transition" style="${!signup ? `background:${DD.red};color:#fff;` : 'color:#D6D6D6;'}">Entrar</button>
-          <button onclick="ddSetLoginMode('cadastrar')" class="rounded-full text-[14px] cursor-pointer transition" style="${signup ? `background:${DD.red};color:#fff;` : 'color:#D6D6D6;'}">Cadastrar</button>
+          <button onclick="ddSetLoginMode('entrar')" class="rounded-full text-[14px] cursor-pointer transition ${!signup ? 'dd-seg-on' : ''}" style="${!signup ? `background:${DD.red};color:#fff;` : 'color:#D6D6D6;'}">Entrar</button>
+          <button onclick="ddSetLoginMode('cadastrar')" class="rounded-full text-[14px] cursor-pointer transition ${signup ? 'dd-seg-on' : ''}" style="${signup ? `background:${DD.red};color:#fff;` : 'color:#D6D6D6;'}">Cadastrar</button>
         </div>`;
       const ld = state.loginDraft || { name: '', email: '', password: '' };
       const escL = v => String(v || '').replace(/"/g, '&quot;');
@@ -7449,14 +7574,14 @@
             // o botao oficial do Google fica por baixo (recebe o toque); por cima, a cara do app
             ? `<div class="relative h-[46px] rounded-full overflow-hidden">
                  <div id="ddGoogleOfficialBtn" data-keep class="absolute inset-0 flex items-center justify-center" style="color-scheme:light;transform:scaleY(1.16);"></div>
-                 <div aria-hidden="true" class="absolute inset-0 pointer-events-none flex items-center justify-center gap-2 text-[14px]" style="background:${DD.field};">${DD_GOOGLE}Continuar com Google</div>
+                 <div aria-hidden="true" class="dd-google absolute inset-0 pointer-events-none flex items-center justify-center gap-2.5 text-[14px]" style="background:${DD.field};">${DD_GOOGLE}Continuar com Google</div>
                </div>`
-            : `<button onclick="ddLogin('Google')" class="w-full h-[46px] rounded-full flex items-center justify-center gap-2 text-[14px] cursor-pointer" style="background:${DD.field};">${DD_GOOGLE}Continuar com Google</button>`}
+            : `<button onclick="ddLogin('Google')" class="dd-google w-full h-[46px] rounded-full flex items-center justify-center gap-2.5 text-[14px] cursor-pointer" style="background:${DD.field};">${DD_GOOGLE}Continuar com Google</button>`}
         </div>
         <div class="flex items-center gap-3 my-5"><span class="flex-1 h-px" style="background:${DD.line};"></span><span class="text-[12.5px]" style="color:${DD.muted};">ou com seu e-mail</span><span class="flex-1 h-px" style="background:${DD.line};"></span></div>`;
       if (signup) {
         return `
-          <div class="px-6 pt-8 pb-8 anim-enter">
+          <div class="dd-login px-6 pt-8 pb-8 anim-enter">
             <div class="flex flex-col items-center text-center">
               ${ddWordmark(150)}
               <h1 class="dd-script text-[27px] text-white mt-6">Crie sua conta</h1>
@@ -7482,7 +7607,7 @@
           </div>`;
       }
       return `
-        <div class="px-6 pt-10 pb-8 anim-enter">
+        <div class="dd-login px-6 pt-10 pb-8 anim-enter">
           <div class="flex flex-col items-center text-center">
             ${ddWordmark(150)}
             <h1 class="dd-script text-[27px] text-white mt-6">Acesse sua conta</h1>
@@ -7989,7 +8114,7 @@
               const stdPortions = portions.filter(pt => pt.id !== 'caixa' && pt.id !== 'kg');
               const pk = portions.find(pt => pt.id === 'kg');
               const open = !!(pk && state.sheetPortion === 'kg');
-              const maxOff = pk ? Math.min(20, ddMaxOff(prod)) : 0;
+              const maxOff = pk ? ddKgTierInfo(15, prod).maxPct : 0;
               // uma grade só, do mesmo tipo dos cards da loja: peso em cima, valor embaixo
               const tile = (id, label, sub, sel, subColor, click) => `
                 <button type="button" onclick="${click || `setSheetPortion('${id}')`}" aria-pressed="${sel}" class="min-w-0 h-[58px] rounded-[14px] flex flex-col items-center justify-center cursor-pointer active:scale-95 transition-transform" style="background:${sel ? 'rgba(222,35,28,0.12)' : DD.card};border:1px solid ${sel ? DD.red : DD.line};">
@@ -8003,19 +8128,21 @@
                 <div class="grid gap-2" style="grid-template-columns:${pk ? '1fr 1fr 1fr 1.65fr' : 'repeat(3,1fr)'};">
                   ${stdPortions.map(pt => tile(pt.id, pt.label, formatBRL(getPortionUnitPrice(prod, pt.id)), state.sheetPortion === pt.id)).join('')}
                   ${!pk ? '' : maxOff > 0
-                    ? tile('kg', 'Leve 10 kg', `economize ${formatBRL(ddKgTierInfo(10, effPrice, ddMaxOff(prod)).saved)}`, open, '#A1CC29', open ? '' : 'setSheetKg(10)')
+                    ? tile('kg', 'Leve 5 kg', `economize ${formatBRL(ddKgTierInfo(5, prod).saved)}`, open, '#A1CC29', open ? '' : 'setSheetKg(5)')
                     : tile('kg', '+2 kg', 'escolher', open)}
                 </div>`;
               if (!open) return grid;
-              const ti = ddKgTierInfo(pk.kg, effPrice, ddMaxOff(prod));
+              const ti = ddKgTierInfo(pk.kg, prod);
+              const kgPos = k => Math.min(100, Math.max(0, Math.round((k - DD_KG_MIN) / (15 - DD_KG_MIN) * 100))); // barra vai de 3 a 15 kg
               // caixa compacta: peso e total, barra de metas, uma linha de recado
               const step = (d, label, icon, off) => `<button type="button" onclick="changeSheetKg(${d})" aria-label="${label}" class="dd-hit w-[28px] h-[28px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform ${d > 0 ? 'dd-orb-add' : ''}" style="${d > 0 ? 'width:28px;height:28px;' : `background:${DD.field};${off ? 'opacity:0.35;' : ''}`}">${ddi(icon, 12, 2.5)}</button>`;
               const up = !!(ti.nextTarget && ti.nextPct > ti.pct);
               const mark = (kg, pct, pos) => {
                 const got = ti.kg >= kg;
-                return `<button type="button" id="ddKgM${kg}" onclick="setSheetKg(${kg})" aria-label="Levar ${kg} kg com ${pct}% de desconto" class="dd-hit absolute top-1/2 w-[14px] h-[14px] rounded-full flex items-center justify-center cursor-pointer" style="left:${pos};transform:translate(-50%,-50%);background:${got ? '#A1CC29' : DD.card};color:#121212;border:1.5px solid ${got ? '#A1CC29' : '#5E5C5C'};">${got ? ddi('check', 8, 3.5) : ''}</button>`;
+                return `<button type="button" id="ddKgM${kg}" onclick="setSheetKg(${kg})" aria-label="Levar ${kg} kg com ${pct}% de desconto" class="dd-hit dd-kg-mark ${got ? 'is-on' : ''} absolute top-1/2 cursor-pointer" style="left:${pos};"></button>`;
               };
-              const label = (kg, pct, cls) => `<span class="absolute whitespace-nowrap ${cls}" style="color:${ti.kg >= kg ? '#A1CC29' : DD.muted};">${kg} kg · ${pct}%</span>`;
+              // cada meta: peso · % e, embaixo, o valor total daquele peso
+              const label = (kg, pct, cls, pos = '', total = 0) => `<span class="dd-kg-lbl ${ti.kg >= kg ? 'is-on' : ''} absolute whitespace-nowrap flex flex-col gap-[3px] ${cls}" style="${pos}"><span class="flex items-center gap-1"><span class="dd-kg-kg">${kg} kg</span><span class="dd-kg-pct">-${pct}%</span></span><span class="dd-kg-tot">${formatBRL(total)}</span></span>`;
               return grid + `
                 <div class="mt-2 rounded-[14px] px-3 py-2.5" style="background:${DD.card};border:1px solid ${DD.line};">
                   <div class="flex items-center justify-between gap-3">
@@ -8029,13 +8156,16 @@
                       <span class="text-[15px] font-semibold">${formatBRL(ti.finalTotal)}</span>
                     </div>
                   </div>
-                  ${ti.t20 > 0 ? `
-                  <div class="relative h-[3px] rounded-full mt-3.5 mr-[7px]" style="background:${DD.field};">
-                    <div class="h-full rounded-full" style="width:${Math.min(100, ti.kg * 5)}%;background:#A1CC29;transition:width .45s cubic-bezier(.2,.8,.3,1);"></div>
-                    ${mark(10, ti.t10, '50%')}${mark(20, ti.t20, '100%')}
+                  ${ti.maxPct > 0 ? `
+                  <div id="ddKgTrack" onpointerdown="ddKgDragStart(event)" role="slider" aria-label="Arraste para escolher o peso" aria-valuemin="${DD_KG_MIN}" aria-valuemax="15" aria-valuenow="${ti.kg}" class="dd-kg-track relative mt-2 py-2.5 mx-[11px] cursor-pointer" style="touch-action:none;">
+                    <div class="dd-kg-rail relative h-[8px] rounded-full">
+                      <div class="dd-kg-fill h-full rounded-full" style="width:${kgPos(ti.kg)}%;"></div>
+                      ${ti.tiers.map(t => mark(t.kg, t.pct, `${kgPos(t.kg)}%`)).join('')}
+                      <span class="dd-kg-thumb" style="left:${kgPos(ti.kg)}%;"><span class="dd-kg-tip">${ti.kg} kg</span></span>
+                    </div>
                   </div>
-                  <div class="relative h-[13px] mt-2 text-[10px] leading-[13px] tabular-nums">
-                    ${label(10, ti.t10, 'left-1/2 -translate-x-1/2')}${label(20, ti.t20, 'right-0')}
+                  <div class="relative h-[34px] mt-1.5 mx-[11px] text-[10px] leading-[13px] tabular-nums">
+                    ${ti.tiers.map((t, i) => label(t.kg, t.pct, i === ti.tiers.length - 1 ? 'right-0 items-end' : '-translate-x-1/2 items-center', i === ti.tiers.length - 1 ? '' : `left:${kgPos(t.kg)}%;`, t.total)).join('')}
                   </div>
                   <div class="flex items-center justify-between gap-2 mt-2 pt-2 text-[11.5px] whitespace-nowrap" style="border-top:1px solid ${DD.line};">
                     <span style="color:${DD.muted};">${ti.saved > 0
@@ -8530,7 +8660,7 @@
     function ddCloseCoupons() { state.couponSheetOpen = false; renderCompleteModal(); }
     function ddPickCoupon(code) { state.couponSheetOpen = false; applyCouponCode(code); }
     function ddToggleEarly() { state.allowEarlyDelivery = !state.allowEarlyDelivery; renderAppContent(); }
-    // Entrega em mãos: quem recebe (a própria pessoa ou um vizinho) e a confirmação de que vai estar lá
+    // Entrega em mãos: o cliente recebe; 'vizinho' = pode entregar a um vizinho se ele não estiver e a confirmação de que vai estar lá
     function ddRcv() { return state.receiver || (state.receiver = { who: 'eu', name: '', phone: '', where: '', ack: false, tried: false }); }
     function ddSetReceiver(who) { const r = ddRcv(); r.who = who; r.ack = false; renderAppContent(); }
     // pagamento em 2 telas: 1 entrega (quando + quem recebe), 3 confirmar e pagar (o passo 2 foi para a tela 1)
@@ -8544,27 +8674,6 @@
         r.ack = true; state.coStep = 3; // a tela 1 já mostra quem recebe e quando; seguir confirma
       }
       renderAppContent();
-    }
-    // vizinhos salvos só neste aparelho (nome, WhatsApp e onde), para não digitar de novo
-    function ddNeighbors() {
-      try { const a = JSON.parse(localStorage.getItem('fruvi_vizinhos') || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.name === 'string' && typeof x.phone === 'string').slice(0, 5) : []; } catch (e) { return []; }
-    }
-    function ddSaveNeighbor() {
-      const r = ddRcv(); if (r.who !== 'vizinho') return;
-      const n = { name: r.name.trim(), phone: r.phone.trim(), where: r.where.trim() };
-      const list = [n, ...ddNeighbors().filter(x => x.phone.replace(/\D/g, '') !== n.phone.replace(/\D/g, ''))].slice(0, 5);
-      try { localStorage.setItem('fruvi_vizinhos', JSON.stringify(list)); } catch (e) { /* sem espaço: segue sem salvar */ }
-    }
-    function ddPickNeighbor(i) {
-      const r = ddRcv(), n = i >= 0 ? ddNeighbors()[i] : null;
-      r.name = n ? n.name : ''; r.phone = n ? n.phone : ''; r.where = n ? (n.where || '') : ''; r.sel = i; r.ack = false; r.tried = false;
-      renderAppContent();
-    }
-    function ddRcvWhats() {
-      const r = ddRcv(), day = DELIVERY_DAYS.find(d => d.id === state.orderDayId) || DELIVERY_DAYS[0];
-      const num = r.phone.replace(/\D/g, '');
-      const msg = `Oi, ${r.name.trim()}! Vou receber frutas da Fruvi em ${day.date.toLowerCase()}, entre ${String(state.orderSlot || '').replace('–', ' e ')}. Você consegue estar em ${state.appConfig.address}${r.where.trim() ? ' (' + r.where.trim() + ')' : ''} nesse horário para receber em mãos? Obrigado!`;
-      window.open(`https://wa.me/${num.length <= 11 ? '55' + num : num}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
     // deslizar para confirmar que vai ter alguém no endereço
     function ddSlideStart(e) {
@@ -8580,17 +8689,9 @@
       };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     }
-    function ddRcvField(k, v) { ddRcv()[k] = k === 'phone' ? String(v).replace(/[^\d()+\- ]/g, '').slice(0, 20) : String(v).slice(0, 60); if (k === 'name') { const el = document.getElementById('ddRcvWho'); if (el) el.textContent = ddRcv().name.trim() || 'Quem recebe'; } }
     function ddRcvAck() { const r = ddRcv(); r.ack = !r.ack; renderAppContent(); }
     // devolve o aviso do que falta, ou '' se pode pagar
-    function ddRcvContactProblem() {
-      const r = ddRcv();
-      if (r.who === 'vizinho') {
-        if (r.name.trim().length < 2) return 'Diga o nome de quem vai receber';
-        if (r.phone.replace(/\D/g, '').length < 10) return 'Coloque o WhatsApp de quem vai receber';
-      }
-      return '';
-    }
+    function ddRcvContactProblem() { return ''; }
     function ddRcvProblem() {
       const r = ddRcv();
       const c = ddRcvContactProblem(); if (c) return c;
@@ -8598,12 +8699,7 @@
       return '';
     }
     // vai junto no pedido: a equipe e o entregador veem na hora de separar e de entregar
-    function ddRcvNote() {
-      const r = ddRcv();
-      const base = 'ENTREGA EM MÃOS';
-      if (r.who !== 'vizinho') return base;
-      return `${base} · Quem recebe: ${r.name.trim()} (vizinho/outra pessoa) · ${r.phone.trim()}${r.where.trim() ? ' · ' + r.where.trim() : ''}`;
-    }
+    function ddRcvNote() { return 'ENTREGA EM MÃOS'; } // o aviso do vizinho vai no campo neighborOk do pedido
     // Janelas do dia escolhido: vêm do servidor (com vagas); sem servidor, as duas padrão.
     function ddCheckoutSlots() {
       const days = state.deliveryAvail && state.deliveryAvail.days;
@@ -8636,8 +8732,6 @@
       const tile = on => `background:${on ? 'rgba(222,35,28,0.12)' : DD.card};border:1.5px solid ${on ? DD.red : DD.line};`;
       const SUB = t => `<p class="text-[13px] mt-1.5 leading-snug" style="color:${DD.muted};">${t}</p>`;
       const bars = `<div class="flex gap-1.5 px-5 pt-1">${[1, 3].map(i => `<i class="flex-1 h-[4px] rounded-full" style="background:${i <= step ? DD.red : 'rgba(255,255,255,0.1)'};transition:.4s;"></i>`).join('')}</div>`;
-      const inp = (k, ph, mode) => `<input value="${ddcEsc(r[k] || '')}" oninput="ddRcvField('${k}', this.value)" placeholder="${ph}" ${mode ? `inputmode="${mode}"` : ''} autocomplete="off" class="w-full h-[46px] rounded-[14px] px-4 text-[14px] outline-none" style="background:${DD.card};border:1px solid ${r.tried && ((k === 'name' && r.name.trim().length < 2) || (k === 'phone' && r.phone.replace(/\D/g, '').length < 10)) ? '#DE5752' : DD.line};color:#fff;" />`;
-      const saved = ddNeighbors();
       let body = '', footer = '';
       if (step === 1) {
         body = `
@@ -8670,24 +8764,16 @@
             }).join('')}
           </div>
           ${H2('Quem recebe')}
-          <div class="flex p-1 rounded-full" style="background:${DD.card};border:1px solid ${DD.line};">
-            ${[['eu', 'Eu'], ['vizinho', 'Outra pessoa']].map(([id, lb]) => `<button type="button" onclick="ddSetReceiver('${id}')" class="flex-1 h-[38px] rounded-full text-[13.5px] font-medium cursor-pointer transition" style="${r.who === id ? `background:#3A3838;border:1px solid transparent;color:#fff;` : `border:1px solid transparent;color:${DD.muted};`}">${lb}</button>`).join('')}
-          </div>
-          ${viz ? `
-            ${saved.length ? `<div class="flex gap-2 overflow-x-auto no-scrollbar mt-3 -mx-5 px-5">
-              ${saved.map((n, i) => `<button type="button" onclick="ddPickNeighbor(${i})" class="shrink-0 h-[34px] px-3.5 rounded-full text-[12.5px] cursor-pointer transition" style="${r.sel === i ? `background:rgba(222,35,28,0.14);border:1px solid ${DD.red};color:#fff;` : `background:${DD.card};border:1px solid ${DD.line};color:#CFCFCF;`}">${ddcEsc(n.name)}</button>`).join('')}
-              <button type="button" onclick="ddPickNeighbor(-1)" class="shrink-0 h-[34px] px-3.5 rounded-full text-[12.5px] cursor-pointer" style="border:1px dashed #5E5C5C;color:${DD.muted};">+ Nova pessoa</button>
-            </div>` : ''}
-            <div class="mt-3 space-y-2">
-              ${inp('name', 'Nome de quem recebe', '')}
-              ${inp('phone', 'WhatsApp de quem recebe', 'tel')}
-              ${inp('where', 'Casa ou apto dessa pessoa (se for diferente)', '')}
-            </div>` : ''}
+          ${SUB('Você recebe em mãos. Se não estiver, pode deixar com o vizinho.')}
+          <button type="button" role="switch" aria-checked="${viz}" onclick="ddSetReceiver('${viz ? 'eu' : 'vizinho'}')" class="w-full flex items-center gap-3 p-3.5 mt-3 rounded-[16px] text-left cursor-pointer transition" style="${card}${viz ? `border-color:${DD.red};box-shadow:0 0 0 1px ${DD.red} inset;` : ''}">
+            <span class="flex-1 min-w-0"><span class="block text-[14.5px] font-medium">Posso não estar</span><span class="block text-[12px] mt-0.5" style="color:${DD.muted};">Pode entregar para um vizinho</span></span>
+            <span class="relative shrink-0 w-[46px] h-[28px] rounded-full transition" style="background:${viz ? DD.red : '#3A3838'};"><span class="absolute top-[3px] w-[22px] h-[22px] rounded-full bg-white transition-all" style="left:${viz ? '21px' : '3px'};"></span></span>
+          </button>
           ${selSlot
             ? `<div class="rounded-[18px] px-4 py-3.5 mt-4" style="${card}">
                 <span class="block text-[10.5px] font-semibold uppercase tracking-[0.14em]" style="color:${DD.red2};">${dayTxt}</span>
                 <span class="block text-[15px] font-medium mt-1.5 text-white tabular-nums">${String(state.orderSlot).replace('–', ' às ')}</span>
-                <span class="block text-[12.5px] mt-0.5" style="color:${DD.muted};"><span id="ddRcvWho">${viz ? (ddcEsc(r.name.trim()) || 'Quem recebe') : 'Você'}</span> recebe em mãos no endereço</span>
+                <span class="block text-[12.5px] mt-0.5" style="color:${DD.muted};">${viz ? 'Você recebe em mãos. Se não estiver, pode deixar com o vizinho' : 'Você recebe em mãos no endereço'}</span>
               </div>`
             : `<div class="rounded-[18px] px-4 py-4 mt-4 text-[12.5px] text-center" style="${card}color:${DD.muted};">Escolha um horário acima</div>`}`;
         footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
@@ -8707,11 +8793,10 @@
           ${H1('Confira antes de pagar')}
           <div class="rounded-[18px] overflow-hidden mt-5" style="${card}">
             ${row('Entrega', `${dayTxt} · ${slotTxt}`)}
-            ${row('Recebe', viz ? `${ddcEsc(r.name.trim())} · ${ddcEsc(fmtTel(r.phone))}` : meTxt)}
-            ${viz && r.where.trim() ? row('Onde', ddcEsc(r.where.trim())) : ''}
+            ${row('Recebe', meTxt)}
+            ${viz ? row('Se não estiver', 'Pode deixar com o vizinho') : ''}
             ${row('Endereço', addrOn ? ddcEsc(state.appConfig.address || '') : 'Definir endereço', { click: addrClick, color: addrOn ? '#fff' : DD.red2, last: true })}
           </div>
-          ${viz ? `<button type="button" onclick="ddRcvWhats()" class="w-full mt-3 text-[13px] font-medium cursor-pointer" style="color:#A1CC29;">Avisar ${ddcEsc(r.name.trim())} no WhatsApp</button>` : ''}
 
           ${H2('Pagamento')}
           <div class="rounded-[18px] p-2.5" style="${card}">
@@ -9247,7 +9332,7 @@
                 ${ddi('check', 25, 2.6)}
               </div>
 
-              <div class="text-[11px] font-semibold uppercase tracking-[0.16em] mt-3" style="color:#A1CC29;">${'Entregue em mãos'}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-[0.16em] mt-3" style="color:#A1CC29;">${o.receivedBy === 'vizinho' ? `Entregue ao vizinho${o.receivedWhere ? ' · ' + ddcEsc(o.receivedWhere) : ''}` : 'Entregue em mãos'}</div>
               <h1 class="text-[23px] font-semibold text-white tracking-[-0.025em] mt-1 leading-tight">Seu pedido chegou!</h1>
               <div class="text-[12.5px] mt-1" style="color:#A1A1AA;">#${o.id} · ${orderItems.length || o.itemsCount} itens · <span class="text-white font-medium tabular-nums">${formatBRL(o.total)}</span></div>
 
@@ -9432,10 +9517,10 @@
       const okSched = !!state.trackScheduleOk;
       const win = ddGetOrderWindow(o);
       const steps = [
-        { icon: 'receipt', label: 'Recebido' },
-        { icon: 'basket', label: 'Separando' },
-        { icon: 'truck', label: 'A caminho' },
-        { icon: 'check', label: 'Entregue' }
+        { icon: 'receipt', label: 'Recebido', c: '#6CB8FF' },
+        { icon: 'basket', label: 'Separando', c: '#FBBE24' },
+        { icon: 'truck', label: 'A caminho', c: '#A1CC29' },
+        { icon: 'check', label: 'Entregue', c: '#DE231C' }
       ];
       const activeStep = [0, 1, 2, 3][Math.min(3, stage)];
       const elapsed = Math.floor((Date.now() - o.startedAt) / 1000);
@@ -9516,8 +9601,8 @@
                     else if (i < activeStep) cls = 'is-done';
                   }
                   const filled = doneKey && i <= activeStep;
-                  return `${i > 0 ? `<div class="dd-trk-rail"><span data-trk-rail="${i - 1}" class="dd-trk-rail-fill ${filled ? 'is-filled' : ''}"></span></div>` : ''}
-                    <div data-trk-step="${i}" class="dd-trk-step ${cls} flex flex-col items-center gap-1.5 shrink-0">
+                  return `${i > 0 ? `<div class="dd-trk-rail"><span data-trk-rail="${i - 1}" class="dd-trk-rail-fill ${filled ? 'is-filled' : ''}" style="background:linear-gradient(90deg, ${steps[i - 1].c}, ${s.c});box-shadow:0 0 8px ${s.c}66;"></span></div>` : ''}
+                    <div data-trk-step="${i}" class="dd-trk-step ${cls} flex flex-col items-center gap-1.5 shrink-0" style="--c:${s.c};">
                       <span class="dd-trk-orb">${ddi(s.icon, 17, 2)}</span>
                       <span class="text-[10.5px] font-medium" style="color:${i <= activeStep ? '#EAE8E8' : '#737176'};">${s.label}</span>
                     </div>`;
@@ -11463,7 +11548,7 @@
                                 <span class="text-xs font-bold text-white truncate">#${ord.id} · ${ord.customer}</span>
                                 <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold" style="${osStagePillStyle(3, null)}">Vendido ✓</span>
                               </div>
-                              <div class="text-[11.5px] text-zinc-400 truncate mt-0.5">${ord.window || ''} · ${ord.place || ''} · <span class="text-zinc-200 font-semibold tabular-nums">${formatBRL(ord.total)}</span></div>
+                              <div class="text-[11.5px] text-zinc-400 truncate mt-0.5">${ord.window || ''} · ${ord.place || ''} · <span class="text-zinc-200 font-semibold tabular-nums">${formatBRL(ord.total)}</span>${osNeighborTag(ord) ? ' · ' + osNeighborTag(ord) : ''}</div>
                             </div>
                             <button onclick="osOpenOrderDrawer('${ord.id}')" class="lg-btn-glass lg-btn-sm shrink-0">Visualizar</button>
                           </div>
@@ -12007,7 +12092,7 @@
                         </div>
 
                         <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
-                          <span class="truncate">${ord.place || 'Condomínio · Em mãos'}</span>
+                          <span class="truncate">${ord.place || 'Condomínio · Em mãos'}${osNeighborTag(ord) ? ' · ' + osNeighborTag(ord) : ''}</span>
                           <span class="tabular-nums font-semibold text-zinc-200 shrink-0">${formatBRL(ord.total)}</span>
                         </div>
 
@@ -12044,6 +12129,7 @@
                         <span>${selOrd.address}</span>
                         <span class="opacity-40">•</span>
                         <span class="text-zinc-200 font-medium">${selOrd.place || 'Casa · Em mãos'}</span>
+                        ${osNeighborTag(selOrd) ? `<span class="opacity-40">•</span>${osNeighborTag(selOrd)}` : ''}
                         <span class="opacity-40">•</span>
                         <span>${selOrd.window || ddGetOrderWindow(selOrd).full}</span>
                       </div>
@@ -13281,6 +13367,13 @@
       const r = await fxCall(`/api/orders/${encodeURIComponent(id)}/dispatch`, { confirmEarly: !!confirmEarly }, `Pedido #${id} saiu para entrega 🚚`);
       if (r) { state.fxEarlyAsk = null; state.fxTab = 'rota'; renderDashboard(); }
     }
+    function fxNeighborOpen(id) { state.fxNeighborFor = state.fxNeighborFor === id ? null : id; renderDashboard(); }
+    async function fxNeighborConfirm(id) {
+      const el = document.getElementById('fxNeighborWhere_' + id), where = (el && el.value || '').trim();
+      if (!where) { if (el) el.focus(); showToast && showToast('Anote qual casa ou apto do vizinho.'); return; }
+      const r = await fxCall(`/api/orders/${encodeURIComponent(id)}/deliver`, { receivedBy: 'vizinho', where }, `Pedido #${id} entregue ao vizinho ✓`);
+      if (r) { state.fxNeighborFor = null; state.fxTab = 'entregues'; renderDashboard(); }
+    }
     async function fxDeliver(id) { const r = await fxCall(`/api/orders/${encodeURIComponent(id)}/deliver`, null, `Pedido #${id} entregue ✓`); if (r) { state.fxTab = 'entregues'; renderDashboard(); } }
 
     function fxItemsLine(o) {
@@ -13290,7 +13383,8 @@
     }
     function fxCard(o, tab) {
       const rel = fxRel(o.deliveryDate);
-      const early = o.allowEarlyDelivery ? fxChip('⚡ Pode antecipar', '#FBBE24', 'rgba(251,190,36,0.14)') : fxChip('Só no dia', '#A1A1AA', 'rgba(255,255,255,0.07)');
+      const early = o.allowEarlyDelivery ? fxChip('⚡ Pode antecipar', '#FBBE24', 'rgba(251,190,36,0.14)') : fxChip('Só no dia', '#A1A1AA', 'rgba(255,255,255,0.07)')
+      const viz = o.receivedBy === 'vizinho' ? fxChip('Entregue ao vizinho · ' + (o.receivedWhere || ''), '#A1CC29', 'rgba(161,204,41,0.14)') : (o.neighborOk ? fxChip('Pode vizinho', '#A1CC29', 'rgba(161,204,41,0.14)') : '');
       const tm = fxTimingBadge(o);
       const picked = (o.lineItems || []).filter(i => i.picked).length, total = (o.lineItems || []).length;
       const localPicked = state.fxPicks && state.fxPicks[o.id] ? state.fxPicks[o.id].length : picked;
@@ -13298,7 +13392,13 @@
       if (tab === 'novos') actions = `<button onclick="fxRejectOpen('${o.id}')" class="lg-btn-glass lg-btn-sm">Recusar</button><button onclick="fxAccept('${o.id}')" class="h-[36px] px-5 rounded-full text-[13px] font-semibold text-white cursor-pointer" style="background:#DE231C;box-shadow:0 8px 20px rgba(222,35,28,0.28);">Aceitar pedido</button>`;
       else if (tab === 'agendados') actions = `<button onclick="fxRejectOpen('${o.id}')" class="lg-btn-glass lg-btn-sm">Recusar</button><button onclick="fxOpenSep('${o.id}')" class="h-[36px] px-5 rounded-full text-[13px] font-semibold text-white cursor-pointer" style="background:#DE231C;">${localPicked > 0 ? `Continuar separação (${localPicked}/${total})` : 'Separar'}</button>`;
       else if (tab === 'prontos') actions = `<button onclick="fxDispatch('${o.id}')" class="h-[36px] px-5 rounded-full text-[13px] font-semibold text-white cursor-pointer" style="background:#DE231C;">Sair para entrega 🚚</button>`;
-      else if (tab === 'rota') actions = `<button onclick="fxDeliver('${o.id}')" class="h-[36px] px-5 rounded-full text-[13px] font-semibold text-white cursor-pointer" style="background:#6E9600;">Marcar entregue ✓</button>`;
+      else if (tab === 'rota') actions = `<button onclick="fxDeliver('${o.id}')" class="h-[36px] px-5 rounded-full text-[13px] font-semibold text-white cursor-pointer" style="background:#6E9600;">${o.neighborOk ? 'Entregue ao cliente ✓' : 'Marcar entregue ✓'}</button>${o.neighborOk ? `<button onclick="fxNeighborOpen('${o.id}')" class="lg-btn-glass lg-btn-sm">Entregue ao vizinho</button>` : ''}`;
+      const neighborForm = state.fxNeighborFor === o.id ? `
+        <div class="mt-3 p-3 rounded-[16px] flex flex-wrap items-center gap-2" style="background:rgba(161,204,41,0.07);border:1px solid rgba(161,204,41,0.28);">
+          <div class="text-[12px] text-zinc-300 w-full">Qual casa ou apto recebeu?</div>
+          <input id="fxNeighborWhere_${o.id}" maxlength="80" placeholder="Ex.: casa ao lado, nº 12" class="flex-1 min-w-[200px] h-[36px] px-3 rounded-full bg-white/[0.06] text-[13px] text-white outline-none" onkeydown="if(event.key==='Enter')fxNeighborConfirm('${o.id}')">
+          <button onclick="fxNeighborConfirm('${o.id}')" class="h-[36px] px-5 rounded-full text-[13px] font-semibold text-white cursor-pointer" style="background:#6E9600;">Confirmar</button>
+        </div>` : '';
       const reject = state.fxRejectFor === o.id ? `
         <div class="mt-3 p-3 rounded-[16px]" style="background:rgba(222,35,28,0.07);border:1px solid rgba(222,73,68,0.28);">
           <div class="text-[12px] text-zinc-300 mb-2">Motivo da recusa (o cliente vai ver):</div>
@@ -13325,13 +13425,14 @@
             ${o.stage === 3 ? '' : fxChip(rel.t, rel.c, rel.bg)}
             ${fxChip(`${fxDayLabel(o.deliveryDate)} · ${fxSlotName(o.deliverySlotId)}`, '#E4E4E7', 'rgba(255,255,255,0.08)')}
             ${o.stage <= 2 && o.stage !== -3 ? early : ''}
+            ${viz}
             ${o.stage === 0 ? fxChip(`Separação ${picked}/${total}`, '#DE8582', 'rgba(222,73,68,0.14)') : ''}
           </div>
           <div class="text-[12.5px] text-zinc-300 mt-3 leading-relaxed">${fxItemsLine(o)}</div>
           ${o.note ? `<div class="text-[12px] text-zinc-400 mt-1.5">“${fxEsc(o.note)}”</div>` : ''}
           ${o.stage === -3 ? `<div class="text-[12.5px] mt-2" style="color:#DE8582;">Recusado: ${fxEsc(o.rejectReason)}</div>` : ''}
           ${actions ? `<div class="flex justify-end items-center gap-2 mt-3.5">${actions}</div>` : ''}
-          ${reject}${earlyAsk}
+          ${reject}${earlyAsk}${neighborForm}
         </div>`;
     }
     function fxRenderSeparation(id) {
@@ -13376,8 +13477,9 @@
       const counts = fxCounts();
       let list = fxList(tab).slice().sort((a, b) => (a.deliveryDate || '').localeCompare(b.deliveryDate || '') || (a.createdAtUtc || '').localeCompare(b.createdAtUtc || ''));
       let dayBar = '';
-      if (tab === 'agendados' || tab === 'prontos') {
-        const days = [...new Set(list.map(o => o.deliveryDate))];
+      const diasDaAba = [...new Set(list.map(o => o.deliveryDate))];
+      if (tab !== 'recusados' && (tab === 'agendados' || tab === 'prontos' || diasDaAba.length > 1)) {
+        const days = diasDaAba;
         const sel = state.fxDay && days.includes(state.fxDay) ? state.fxDay : 'all';
         dayBar = `<div class="flex gap-2 overflow-x-auto pb-1">
           <button onclick="fxSetDay('all')" class="shrink-0 h-[34px] px-4 rounded-full text-[12.5px] cursor-pointer ${sel === 'all' ? 'bg-white text-zinc-950 font-semibold' : 'bg-white/[0.06] text-zinc-300'}">Todos <span class="opacity-70">${list.length}</span></button>
@@ -13788,6 +13890,9 @@
               stage: Math.max(0, Number(o.stage || 0)),
               deliveryDate: o.deliveryDate || '',
               allowEarlyDelivery: !!o.allowEarlyDelivery,
+              neighborOk: !!o.neighborOk,
+              receivedBy: o.receivedBy || '',
+              receivedWhere: o.receivedWhere || '',
               deliveryTiming: o.deliveryTiming || '',
               total: Number(o.total || 0),
               discount: Number((o.discount || 0) + (o.couponDiscount || 0)),
@@ -14349,7 +14454,6 @@
         if (ddNeedsSetup()) { showToast('Falta pouco para a gente entregar'); ddOpenSetup('checkout'); return; }
         const rcvProblem = ddRcvProblem();
         if (rcvProblem) { ddRcv().tried = true; state.coStep = ddRcvContactProblem() ? 1 : 3; renderAppContent(); showToast(rcvProblem); return; }
-        ddSaveNeighbor();
         if (placingOrder) return;
         placingOrder = true;
         const stats = getCartStats();
@@ -14367,6 +14471,7 @@
           deliveryDate: day.iso,
           deliverySlot: state.orderSlot,
           allowEarlyDelivery: !!state.allowEarlyDelivery,
+          neighborOk: ddRcv().who === 'vizinho',
           zoneId: condo ? condo.id : null,
           lat: !condo && gps.length === 2 && gps.every(Number.isFinite) ? gps[0] : null,
           lng: !condo && gps.length === 2 && gps.every(Number.isFinite) ? gps[1] : null,

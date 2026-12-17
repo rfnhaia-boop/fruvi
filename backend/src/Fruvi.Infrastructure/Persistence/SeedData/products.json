@@ -541,7 +541,7 @@
     },
     {
         "id":  "brocolis-ninja",
-        "cat":  "legumes",
+        "cat":  "folhas",
         "name":  "Brócolis Ninja",
         "imgKey":  "p_brocolis-ninja",
         "unit":  "1 un",
@@ -775,7 +775,7 @@
     },
     {
         "id":  "couve-flor",
-        "cat":  "legumes",
+        "cat":  "folhas",
         "name":  "Couve-flor",
         "imgKey":  "p_couve-flor",
         "unit":  "1 un",

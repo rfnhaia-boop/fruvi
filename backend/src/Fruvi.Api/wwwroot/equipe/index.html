@@ -52,7 +52,7 @@ h2 button{font-size:14px;color:#ff4d54}
 .bloco b{font-size:17px;font-weight:500;display:block} .bloco div span{font-size:13px;color:#9b9899}
 .bloco .tag{position:absolute;top:18px;right:16px}
 .tag{font-size:12px;font-weight:700;border-radius:99px;padding:5px 11px;white-space:nowrap;background:rgba(255,255,255,.1);color:#d9d7d9;display:inline-block}
-.tag.v{background:rgba(74,222,128,.16);color:#6ee79a} .tag.r{background:rgba(255,8,10,.2);color:#ff8a8f} .tag.a{background:rgba(250,190,40,.17);color:#ffd069}
+.tag.v{background:rgba(74,222,128,.16);color:#6ee79a} .tag.r{background:rgba(255,8,10,.2);color:#ff8a8f} .tag.a{background:rgba(250,190,40,.17);color:#ffd069} .tag.b{background:rgba(108,184,255,.16);color:#8cc8ff} .tag.l{background:rgba(161,204,41,.17);color:#bfe05a}
 .heroi{margin-top:16px;border-radius:30px;padding:22px;position:relative;overflow:hidden;background:linear-gradient(150deg,#ff2329 0%,#d1040b 45%,#7c0205 100%);box-shadow:0 20px 38px -18px rgba(255,8,10,.75),inset 0 1.5px 1px rgba(255,255,255,.35)}
 .heroi .mut{color:#ffd3d5} .valor{font-size:46px;font-weight:700;letter-spacing:-1.5px;margin:2px 0}
 .barras{display:flex;align-items:flex-end;gap:8px;height:74px;margin-top:16px}
@@ -166,6 +166,8 @@ h2 button{font-size:14px;color:#ff4d54}
   .sem-menu .pega{visibility:hidden;height:2px;margin-bottom:8px}
   .sem-menu #aviso{left:auto;right:24px;bottom:24px;max-width:380px}
 }
+
+.rot{display:none}
 
 /* alvos de toque: um pouco maiores que o normal */
 .nav{left:14px;right:14px;height:72px}
@@ -302,7 +304,7 @@ const vale = p => p.stage !== -3 && (p.paymentStatus === 'paid' || p.paymentStat
 const esperandoPix = p => p.paymentStatus === 'pending' && p.stage === -2;
 const GRUPOS = { novo: [-2], separar: [-1, 0, 1], rota: [2], entregue: [3] };
 const doGrupo = g => D.orders.filter(p => GRUPOS[g].includes(p.stage));
-const ETAPA = { '-3': ['recusado', ''], '-2': ['novo', 'r'], '-1': ['aceito', 'a'], 0: ['separando', 'a'], 1: ['pronto', 'v'], 2: ['na rua', 'a'], 3: ['entregue', 'v'] };
+const ETAPA = { '-3': ['recusado', ''], '-2': ['novo', 'b'], '-1': ['aceito', 'b'], 0: ['separando', 'a'], 1: ['pronto', 'a'], 2: ['na rua', 'l'], 3: ['entregue', 'r'] };
 const pagamento = p => p.paymentStatus === 'paid' ? (p.paymentMethod === 'card' ? 'Pago no cartão' : 'Pago no Pix')
   : p.paymentStatus === 'pending' ? 'Esperando o cliente pagar' : p.paymentStatus === 'refunded' ? 'Dinheiro devolvido'
   : p.paymentStatus === 'expired' ? 'Pagamento venceu' : 'Paga na entrega';
@@ -322,7 +324,7 @@ const naoLidas = () => D.conversations.filter(c => c.unread > 0).length;
 const promoLigadas = () => D.coupons.filter(c => c.active).length + D.campaigns.filter(c => c.active).length;
 
 // ---------------- tela ----------------
-const ed = { aba: 'hoje', sub: '', filtro: 'novo', busca: '', cat: 'todas', lote: false, mud: {}, conversa: '', cliente: '' };
+const ed = { aba: 'hoje', sub: '', filtro: 'novo', busca: '', cat: 'todas', lote: false, dia: '', mud: {}, conversa: '', cliente: '' };
 const ABAS = [['hoje', 'Hoje', 'home'], ['pedidos', 'Pedidos', 'bag'], ['precos', 'Preços', 'tag'], ['vigia', 'Vigia', 'shield'], ['mais', 'Mais', 'grid']];
 
 function avisar(texto) {
@@ -336,7 +338,7 @@ const opcao = (attr, icone, titulo, texto, fim = ic('right'), cls = 'cinza') => 
 
 const cartaoPedido = p => `<button class="card" data-pedido="${esc(p.id)}">
   <div class="linha"><b style="font-size:18px;font-weight:500">${esc(p.customerName)}</b>${esperandoPix(p) ? '<span class="tag">esperando Pix</span>' : `<span class="tag ${ETAPA[p.stage][1]}">${ETAPA[p.stage][0]}</span>`}</div>
-  <div class="mut" style="margin-top:5px">${esc(quando(p))}</div>
+  <div class="mut" style="margin-top:5px">${esc(quando(p))}${p.stage === 3 && p.receivedBy === 'vizinho' ? ' · <span style="color:#a1cc29">entregue ao vizinho</span>' : (p.neighborOk && p.stage !== 3 && p.stage >= -1 ? ' · <span style="color:#a1cc29">pode vizinho</span>' : '')}</div>
   <div class="linha" style="margin-top:12px"><b style="font-size:22px">${brl(p.total)}</b><span class="mut">${plural(p.lineItems.length, 'item', 'itens')} ›</span></div></button>`;
 
 const fila = () => ['novo', 'separar', 'rota'].flatMap(g => doGrupo(g).sort((a, b) => a.createdAtUtc.localeCompare(b.createdAtUtc)));
@@ -366,10 +368,17 @@ const TELAS = {
       <h2>Na fila ${emFila.length ? '<button data-ir="novo">Ver todos</button>' : ''}</h2>${emFila.length ? emFila.slice(0, 3).map(cartaoPedido).join('') : '<div class="card mut">Nenhum pedido esperando.</div>'}`;
   },
   pedidos() {
-    const lista = ed.filtro === 'entregue' ? doGrupo('entregue').slice(0, 40) : doGrupo(ed.filtro);
+    const doTipo = doGrupo(ed.filtro);
+    const dias = [...new Set(doTipo.map(p => p.deliveryDate).filter(Boolean))].sort();
+    if (ed.filtro === 'entregue') dias.reverse();
+    if (ed.dia && !dias.includes(ed.dia)) ed.dia = '';
+    const hojeYmd = fusoDia.format(new Date()), amanhaYmd = fusoDia.format(new Date(Date.now() + 864e5));
+    const nomeDia = d => d === hojeYmd ? 'Hoje' : d === amanhaYmd ? 'Amanhã' : dataCurta(d);
+    const lista = (ed.dia ? doTipo.filter(p => p.deliveryDate === ed.dia) : doTipo).slice(0, 60);
     const nomes = { novo: 'Novos', separar: 'Separar', rota: 'Na rua', entregue: 'Entregues' };
     return `<h1>Pedidos</h1><div class="chips">${Object.keys(nomes).map(f =>
       `<button data-filtro="${f}" class="${ed.filtro === f ? 'on' : ''}">${nomes[f]}${f === 'entregue' ? '' : ' ' + doGrupo(f).length}</button>`).join('')}</div>
+      ${dias.length > 1 ? `<div class="chips" style="margin-top:8px"><button data-dia="" class="${ed.dia ? '' : 'on'}">Todos os dias</button>${dias.map(d => `<button data-dia="${d}" class="${ed.dia === d ? 'on' : ''}">${nomeDia(d)} ${doTipo.filter(p => p.deliveryDate === d).length}</button>`).join('')}</div>` : ''}
       ${lista.length ? lista.map(cartaoPedido).join('') : '<div class="vazio">Nada aqui agora.</div>'}`;
   },
   precos() {
@@ -461,7 +470,7 @@ function menu() {
   const novos = doGrupo('novo').filter(p => !esperandoPix(p)).length;
   $('#nav').innerHTML = ABAS.map(([id, nome, icone]) => {
     const n = id === 'pedidos' ? novos : id === 'mais' ? naoLidas() + acessos.requests.length : 0;
-    return ed.aba === id ? `<button class="nav-on" data-aba="${id}">${orb(icone)}${nome}</button>` : `<button class="nav-off" data-aba="${id}" aria-label="${nome}">${ic(icone, 24)}${n ? `<em>${n}</em>` : ''}</button>`;
+    return ed.aba === id ? `<button class="nav-on" data-aba="${id}">${orb(icone)}${nome}</button>` : `<button class="nav-off" data-aba="${id}" aria-label="${nome}">${ic(icone, 24)}<span class="rot">${nome}</span>${n ? `<em>${n}</em>` : ''}</button>`;
   }).join('');
 }
 function desenhar() {
@@ -883,15 +892,16 @@ function folhaPedido(p) {
   const marcados = new Set(p.lineItems.filter(i => i.picked).map(i => i.id));
   const novo = p.stage === -2, aguarda = p.paymentStatus === 'pending';
   const passo = { '-3': 0, '-2': 1, '-1': 2, 0: 2, 1: 3, 2: 4, 3: 5 }[p.stage];
-  const acao = aguarda ? '' : novo ? 'Aceitar pedido' : separando ? 'Separado, pronto para sair' : p.stage === 1 ? 'Saiu para entrega' : p.stage === 2 ? 'Marcar como entregue' : '';
+  const acao = aguarda ? '' : novo ? 'Aceitar pedido' : separando ? 'Separado, pronto para sair' : p.stage === 1 ? 'Saiu para entrega' : p.stage === 2 ? (p.neighborOk ? 'Entregue ao cliente' : 'Marcar como entregue') : '';
   const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.address.split('·')[0] + ', Jundiaí SP');
   abrir(`<div class="linha"><b style="font-size:22px;font-weight:500">${esc(p.customerName)}</b><span class="tag ${ETAPA[p.stage][1]}">${ETAPA[p.stage][0]}</span></div>
     <div class="trilha">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= passo ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="mut" style="margin:8px 0 12px">#${esc(p.id)} · pedido às ${hora(p.createdAtUtc)}<br>Entrega: ${esc(quando(p))}<br>${esc(p.address)}${p.note ? `<br><span style="color:#ffd069">“${esc(p.note)}”</span>` : ''}${p.rejectReason ? `<br>Motivo da recusa: ${esc(p.rejectReason)}` : ''}</div>
+    <div class="mut" style="margin:8px 0 12px">#${esc(p.id)} · pedido às ${hora(p.createdAtUtc)}<br>Entrega: ${esc(quando(p))}<br>${esc(p.address)}${p.neighborOk ? '<br><span style="color:#a1cc29">Pode deixar com o vizinho se o cliente não estiver</span>' : ''}${p.stage === 3 ? `<br><b style="color:#a1cc29">${p.receivedBy === 'vizinho' ? 'Entregue ao vizinho · ' + esc(p.receivedWhere || 'casa não anotada') : 'Entregue ao cliente'}</b>${p.deliveredAtUtc ? ' · ' + dataCurta(fusoDia.format(new Date(p.deliveredAtUtc))) + ' às ' + hora(p.deliveredAtUtc) : ''}` : ''}${p.note ? `<br><span style="color:#ffd069">“${esc(p.note)}”</span>` : ''}${p.rejectReason ? `<br>Motivo da recusa: ${esc(p.rejectReason)}` : ''}</div>
     ${p.lineItems.map(i => `<button class="item ${separando && marcados.has(i.id) ? 'ok' : ''}" ${separando ? `data-item="${i.id}"` : ''}>${separando ? `<i class="marca">${ic('check', 17, 3)}</i>` : ''}<span class="oque" style="flex:1">${esc(i.productName)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span><b class="qtd">${i.quantity > 1 ? i.quantity + '× ' : ''}${esc(i.label)}</b></button>`).join('')}
     <div class="item" style="font-size:20px"><b>Total</b><b>${brl(p.total)}</b></div><div class="mut" style="margin-bottom:18px">${pagamento(p)}</div>
     <div style="display:grid;gap:10px">
       ${acao ? `<button class="cta" id="avanca">${acao}</button>` : ''}
+      ${p.stage === 2 && p.neighborOk ? '<button class="vidro" id="vizinho">Entregue ao vizinho</button>' : ''}
       <div class="grade" style="margin:0;gap:10px"><a class="vidro" href="${esc(mapa)}" target="_blank" rel="noopener">${ic('pin', 19)} Mapa</a><a class="vidro" id="zap" target="_blank" rel="noopener">${ic('chat', 19)} WhatsApp</a></div>
       ${p.stage === -2 || p.stage === -1 ? '<button class="vidro" id="recusa">Recusar pedido</button>' : ''}</div>`);
 
@@ -930,6 +940,18 @@ function folhaPedido(p) {
     }
     return concluir('Cliente avisado');
   });
+
+  const viz = $('#vizinho');
+  if (viz) viz.onclick = () => {
+    viz.outerHTML = `<div id="vizForm" style="display:grid;gap:10px"><div class="mut" style="text-align:center;margin-top:4px">Qual casa ou apto recebeu?</div><label class="pilula" style="display:flex;align-items:center;height:56px;padding:0 18px;border-radius:9999px;background:#2b2929"><input id="vizOnde" maxlength="80" placeholder="Ex.: casa ao lado, nº 12" autocomplete="off"></label><button class="cta" id="vizOk">Confirmar entrega ao vizinho</button></div>`;
+    $('#vizOnde').focus();
+    $('#vizOk').onclick = e => fazer(e.currentTarget, async () => {
+      const onde = $('#vizOnde').value.trim();
+      if (!onde) return avisar('Anote qual casa ou apto do vizinho.');
+      await api(caminho('deliver'), 'POST', { receivedBy: 'vizinho', where: onde });
+      return concluir('Entregue ao vizinho. Cliente avisado');
+    });
+  };
 
   const recusa = $('#recusa');
   if (recusa) recusa.onclick = () => {
@@ -993,7 +1015,7 @@ async function alternarAvisos() {
 }
 
 // ---------------- toques ----------------
-const ATRIBUTOS = ['aba', 'sub', 'ir', 'pedido', 'prod', 'filtro', 'cat', 'lote', 'salvar', 'acabando', 'rapida', 'novo', 'campanha', 'cupom', 'novo-cupom', 'horario', 'ent', 'conversa', 'responder', 'cliente', 'avisos', 'completo', 'sair', 'atualizar', 'testar', 'aprovar', 'recusar'];
+const ATRIBUTOS = ['aba', 'sub', 'ir', 'pedido', 'prod', 'filtro', 'dia', 'cat', 'lote', 'salvar', 'acabando', 'rapida', 'novo', 'campanha', 'cupom', 'novo-cupom', 'horario', 'ent', 'conversa', 'responder', 'cliente', 'avisos', 'completo', 'sair', 'atualizar', 'testar', 'aprovar', 'recusar'];
 
 async function responder() {
   const campo = $('#resposta'), texto = campo.value.trim(); if (!texto) return;
@@ -1033,7 +1055,8 @@ $('#tela').addEventListener('click', e => {
   else if (d.ir) { ed.filtro = d.ir; ir('pedidos'); }
   else if (d.pedido) folhaPedido(D.orders.find(p => p.id === d.pedido));
   else if (d.prod) folhaProduto(D.products.find(p => p.id === d.prod));
-  else if (d.filtro) { ed.filtro = d.filtro; desenhar(); }
+  else if (d.filtro) { ed.filtro = d.filtro; ed.dia = ''; desenhar(); }
+  else if ('dia' in d) { ed.dia = d.dia; desenhar(); }
   else if (d.cat) { ed.cat = d.cat; desenhar(); }
   else if ('lote' in d) { ed.lote = !ed.lote; ed.mud = {}; desenhar(); }
   else if ('rapida' in d) { ed.cat = 'todas'; ed.busca = ''; ed.mud = {}; ir('precos'); ed.lote = true; desenhar(); }

@@ -35,13 +35,15 @@ public static class OrderEndpoints
         double? Lat = null,            // alternativa: posição GPS do cliente
         double? Lng = null,
         bool? AllowEarlyDelivery = null,  // o cliente topa receber antes do dia combinado
-        string? PaymentMethod = null      // "pix" | "card" (cobranca online) | vazio = sem cobranca online
+        string? PaymentMethod = null,     // "pix" | "card" (cobranca online) | vazio = sem cobranca online
+        bool? NeighborOk = null           // o cliente topa deixar com um vizinho se não estiver
     );
 
     public sealed record UpdateStageRequest(int? Stage);
     public sealed record RejectRequest(string? Reason);
     public sealed record SeparationRequest(IReadOnlyCollection<int>? PickedItemIds, bool? Complete);
     public sealed record DispatchRequest(bool? ConfirmEarly);
+    public sealed record DeliverRequest(string? ReceivedBy, string? Where);
     public sealed record UpdateLogisticsRequest(string? DeliveryPlace, string? DeliveryWindow, bool? TimeConfirmed);
     public sealed record CreateReviewRequest(int Stars, IReadOnlyCollection<string>? Tags, string? Comment);
     public sealed record SendChatRequest(string? From, string? Text);
@@ -171,6 +173,7 @@ public static class OrderEndpoints
                 DeliveryZoneId = zoneId,
                 Stage = OrderStage.Novo,
                 AllowEarlyDelivery = req.AllowEarlyDelivery ?? false,
+                NeighborOk = req.NeighborOk ?? false,
                 PaymentMethod = onlinePay ? payMethod : "none",
                 PaymentStatus = onlinePay ? "pending" : "none",
                 PaymentExpiresAtUtc = onlinePay ? DateTime.UtcNow.AddMinutes(PaymentRules.PendingMinutes) : null,
@@ -392,12 +395,28 @@ public static class OrderEndpoints
             return Results.Ok(ord);
         }).RequireAuthorization("AdminOnly");
 
-        group.MapPost("/{id}/deliver", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
+        group.MapPost("/{id}/deliver", async (string id, HttpContext http, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
+            // corpo opcional: sem corpo (ou sem JSON) = entregue ao próprio cliente
+            DeliverRequest? req = null;
+            if (http.Request.HasJsonContentType() && http.Request.ContentLength is not 0)
+            {
+                try { req = await http.Request.ReadFromJsonAsync<DeliverRequest>(ct); } catch (System.Text.Json.JsonException) { return Results.BadRequest(new { error = "Corpo inválido." }); }
+            }
             var ord = await db.Orders.Include(o => o.LineItems).FirstOrDefaultAsync(o => o.Id == id, ct);
             if (ord is null) return Results.NotFound();
             if (ord.Stage != OrderStage.EmRota)
                 return Results.Conflict(new { error = "O pedido precisa estar em rota para ser marcado como entregue.", code = "wrong_stage", stage = (int)ord.Stage });
+            if (string.Equals(req?.ReceivedBy, "vizinho", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!ord.NeighborOk)
+                    return Results.Conflict(new { error = "O cliente não autorizou deixar com o vizinho.", code = "neighbor_not_allowed" });
+                var where = Truncate(req?.Where, 80);
+                if (string.IsNullOrWhiteSpace(where))
+                    return Results.BadRequest(new { error = "Anote qual casa ou apto do vizinho recebeu.", code = "neighbor_where" });
+                ord.ReceivedBy = "vizinho";
+                ord.ReceivedWhere = where!;
+            }
             MarkDelivered(ord);
             await db.SaveChangesAsync(ct);
             await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);

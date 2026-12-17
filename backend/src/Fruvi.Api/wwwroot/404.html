@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121113">
+<title>Página não encontrada — Fruvi</title>
+<link rel="icon" href="/icones/apple-touch-icon.png">
+<style>
+  :root { color-scheme: dark; --bg:#121113; --fg:#fff; --mut:#A9A6A8; --line:#2C2A2D; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { margin: 0; background: #0B0A0B; color: var(--mut); font: 16px/1.5 "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; }
+  /* tela de app: coluna de celular, centralizada quando aberta no computador */
+  .app { width: 100%; max-width: 430px; min-height: 100dvh; display: flex; flex-direction: column; background: radial-gradient(420px 360px at 10% 0%, rgba(222,35,28,.18), transparent 70%), radial-gradient(420px 380px at 100% 100%, rgba(161,204,41,.10), transparent 70%), var(--bg); position: relative; }
+  @media (min-width: 520px) { body { align-items: center; padding: 24px 0; } .app { min-height: 0; height: min(880px, calc(100dvh - 48px)); border-radius: 36px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); } }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: max(18px, env(safe-area-inset-top)) 20px 0; }
+  .marca { color: #FF2A2D; font-weight: 800; font-size: 24px; letter-spacing: -.02em; text-decoration: none; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px 28px; }
+  .num { display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 800; font-size: clamp(88px, 30vw, 128px); line-height: 1; letter-spacing: -.04em; color: var(--fg); }
+  .mascote { width: .8em; height: .8em; flex: none; border-radius: 50%; overflow: hidden; border: 4px solid #DE231C; box-shadow: 0 0 0 6px rgba(222,35,28,.16), 0 14px 30px rgba(0,0,0,.35); animation: bal 3.2s ease-in-out infinite; background: #E9E6E0; }
+  .mascote img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12); }
+  @keyframes bal { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { .mascote { animation: none; } }
+  .tit { margin: 26px 0 10px; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6F6C6E; }
+  .chips { display: flex; gap: 14px; justify-content: center; }
+  .chip { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 56px; text-decoration: none; color: var(--mut); font-size: 12px; font-weight: 600; }
+  .chip span { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #E9E6E0; border: 1.5px solid var(--line); }
+  .chip img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12); }
+  .chip:active { transform: scale(.95); }
+  h1 { color: var(--fg); font-size: 24px; line-height: 1.2; margin: 18px 0 8px; letter-spacing: -.01em; }
+  p { margin: 0; max-width: 300px; }
+  .foot { padding: 12px 20px max(22px, env(safe-area-inset-bottom)); }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; border-radius: 999px; background: #DE231C; color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; box-shadow: 0 10px 24px rgba(222,35,28,.32); }
+  .btn:active { transform: scale(.98); }
+  .nota { margin-top: 14px; text-align: center; font-size: 12.5px; color: #6F6C6E; }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; --bg:#FAF8F5; --fg:#151414; --mut:#75706B; --line:#E9E6E0; }
+    body { background: #ECE9E3; }
+    .app { background: radial-gradient(420px 360px at 10% 0%, rgba(222,35,28,.10), transparent 70%), radial-gradient(420px 380px at 100% 100%, rgba(161,204,41,.16), transparent 70%), var(--bg); box-shadow: 0 30px 80px rgba(21,20,20,.14); }
+    .nota { color: #9C9893; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="bar"><a class="marca" href="/">Fruvi</a></div>
+<main>
+  <div class="num" aria-hidden="true">
+    4
+    <span class="mascote"><img src="/avatares/f-morango.webp" alt="" width="256" height="256"></span>
+    4
+  </div>
+  <h1>Essa fruta não está na feira</h1>
+  <p>A página que você procurou não existe ou mudou de lugar. Vamos voltar para as frutas frescas?</p>
+  <div class="tit">Que tal começar por aqui</div>
+  <div class="chips"><a class="chip" href="/"><span><img src="/avatares/f-laranja.webp" alt="" width="52" height="52" loading="lazy"></span>Laranja</a><a class="chip" href="/"><span><img src="/avatares/f-banana.webp" alt="" width="52" height="52" loading="lazy"></span>Banana</a><a class="chip" href="/"><span><img src="/avatares/f-uva.webp" alt="" width="52" height="52" loading="lazy"></span>Uva</a><a class="chip" href="/"><span><img src="/avatares/f-limao.webp" alt="" width="52" height="52" loading="lazy"></span>Limão</a><a class="chip" href="/"><span><img src="/avatares/f-manga.webp" alt="" width="52" height="52" loading="lazy"></span>Manga</a></div>
+</main>
+<div class="foot"><a class="btn" href="/">Voltar para a feira</a><div class="nota">Entrega de frutas e verduras em Jundiaí</div></div>
+</div>
+</body>
+</html>

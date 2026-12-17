@@ -108,6 +108,9 @@ public static class FruviDataSeeder
             await db.Database.ExecuteSqlRawAsync("""CREATE TABLE IF NOT EXISTS "DeliverySlots" ("Id" text NOT NULL PRIMARY KEY, "Label" text NOT NULL, "Name" text NOT NULL, "StartHour" integer NOT NULL, "Capacity" integer NOT NULL, "CutoffMinutes" integer NOT NULL, "Active" boolean NOT NULL, "SortOrder" integer NOT NULL);""", ct);
             await db.Database.ExecuteSqlRawAsync("""CREATE INDEX IF NOT EXISTS "IX_Orders_DeliveryDate_DeliverySlotId" ON "Orders" ("DeliveryDate", "DeliverySlotId");""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN IF NOT EXISTS "AllowEarlyDelivery" boolean NOT NULL DEFAULT false;""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN IF NOT EXISTS "NeighborOk" boolean NOT NULL DEFAULT false;""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN IF NOT EXISTS "ReceivedBy" text NOT NULL DEFAULT '';""", ct);
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN IF NOT EXISTS "ReceivedWhere" text NOT NULL DEFAULT '';""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN IF NOT EXISTS "AcceptedAtUtc" timestamp with time zone NULL;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN IF NOT EXISTS "RejectedAtUtc" timestamp with time zone NULL;""", ct);
             await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN IF NOT EXISTS "RejectReason" text NOT NULL DEFAULT '';""", ct);
@@ -192,6 +195,9 @@ public static class FruviDataSeeder
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "AppConfigSettings" ADD COLUMN "SectionsJson" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "AppConfigSettings" ADD COLUMN "QuizJson" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN "AllowEarlyDelivery" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN "NeighborOk" INTEGER NOT NULL DEFAULT 0;""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN "ReceivedBy" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
+            try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN "ReceivedWhere" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN "AcceptedAtUtc" TEXT NULL;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN "RejectedAtUtc" TEXT NULL;""", ct); } catch { /* already exists */ }
             try { await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "Orders" ADD COLUMN "RejectReason" TEXT NOT NULL DEFAULT '';""", ct); } catch { /* already exists */ }
@@ -299,6 +305,10 @@ public static class FruviDataSeeder
             var products = LoadProductsFromEmbeddedResource();
             db.Products.AddRange(products);
         }
+
+        // Brócolis e couve-flor são verduras (categoria "folhas"), não legumes: corrige bancos já populados.
+        foreach (var verdura in await db.Products.Where(p => (p.Id == "brocolis-ninja" || p.Id == "couve-flor") && p.Category == "legumes").ToListAsync(ct))
+            verdura.Category = "folhas";
 
         if (!await db.Coupons.AnyAsync(ct))
         {

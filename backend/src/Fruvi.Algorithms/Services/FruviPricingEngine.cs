@@ -25,11 +25,25 @@ public sealed class FruviPricingEngine : IPricingEngine
     public const int KgMax = 30;
     private static readonly Regex KgLabelRegex = new(@"^(\d{1,2})\s*kg(\s*\(-\d{1,2}%\))?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    // Desconto por peso: 5 kg = 5%, 10 kg = 10%, 15 kg = 15%.
     private static readonly (int MinKg, decimal DiscountPct)[] BulkTiers =
     [
+        (5, 5m),
         (10, 10m),
-        (20, 20m)
+        (15, 15m)
     ];
+
+    /// <summary>Teto do desconto total (promoção + peso) num pedido por peso, sobre o preço cheio.
+    /// Promoção maior que isso continua valendo: levar mais nunca fica mais caro por kg.</summary>
+    public const decimal BulkMaxOffPct = 15m;
+
+    public static decimal BulkTierPct(int kg)
+    {
+        decimal pct = 0m;
+        foreach (var (minKg, tierPct) in BulkTiers)
+            if (kg >= minKg) pct = tierPct;
+        return pct;
+    }
 
     public decimal CalculateRetailPrice(decimal cost, decimal markupPct)
     {
@@ -127,7 +141,14 @@ public sealed class FruviPricingEngine : IPricingEngine
         var mult = ResolvePortionMultiplier(product, unit, portion, out var recognized);
         if (!recognized) { portion = unit; mult = 1m; }
         var label = suffix.Length > 0 ? $"{portion} {suffix}" : portion;
-        var floor = Money(basePrice * NominalQty(portion, mult) * keep);
+        var nominal = NominalQty(portion, mult);
+        if (recognized && nominal >= KgMin && KgLabelRegex.IsMatch(portion))
+        {
+            // pedido por peso: promoção + desconto por peso param no teto (ou na promoção, se ela for maior)
+            var bulkCap = Math.Min(product.MaxOffPct, Math.Max(BulkMaxOffPct, promoPct));
+            keep = 1m - bulkCap / 100m;
+        }
+        var floor = Money(basePrice * nominal * keep);
         var unitPrice = Math.Max(Money(effective * mult), floor);
         return new LinePriceResult(unitPrice, basePrice, promoPct, mult, label, recognized, floor);
     }
@@ -167,7 +188,7 @@ public sealed class FruviPricingEngine : IPricingEngine
             if (m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var kg)
                 && kg is >= KgMin and <= KgMax)
             {
-                var pct = kg >= 20 ? 20m : kg >= 10 ? 10m : 0m;
+                var pct = BulkTierPct(kg);
                 return kg * (1m - pct / 100m);
             }
         }
