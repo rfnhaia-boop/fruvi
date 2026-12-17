@@ -2,18 +2,29 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <script>
     // Endereco normal = so o app do cliente. /painel = tela da equipe (pede login de administrador).
     window.FRUVI_PAINEL = /^\/painel\/?$/i.test(location.pathname) || /[?&]painel\b/.test(location.search);
     if (location.pathname === '/painel/') history.replaceState(null, '', '/painel' + location.search);
     document.documentElement.classList.add(window.FRUVI_PAINEL ? 'fv-painel' : 'fv-app');
     if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('fv-instalado');
+    // Cor da pagina e das barras do celular acompanham o tema (claro = off-white, escuro = preto do app)
+    window.fvPageColor = function () {
+      let light = false; try { light = localStorage.getItem('fruvi-theme') === 'light'; } catch (e) {}
+      const c = light ? '#FAF9F6' : '#121212';
+      document.documentElement.style.setProperty('--dd-page-bg', c);
+      if (!window.FRUVI_PAINEL) { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', c); }
+    };
     // Para poder "Adicionar a Tela de Inicio" (no iPhone, so assim chegam notificacoes)
     document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="/${window.FRUVI_PAINEL ? 'painel' : 'manifest'}.webmanifest">`);
   </script>
   <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png?v=2" sizes="180x180" />
-  <meta name="theme-color" content="#0F0F10" />
+  <meta name="theme-color" content="#121212" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>window.fvPageColor();</script>
   <meta name="apple-mobile-web-app-title" content="Fruvi" />
   <title>Fruvi</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -38,7 +49,7 @@
     @keyframes ddkPulso{0%{box-shadow:0 0 0 0 rgba(161,204,41,.6)}70%{box-shadow:0 0 0 8px rgba(161,204,41,0)}100%{box-shadow:0 0 0 0 rgba(161,204,41,0)}}
     .ddk-total{text-align:center;margin:6px 0 10px}
     .ddk-total small{color:#9C9A9A;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
-    .ddk-total b{display:block;font:400 30px/1.2 Shrikhand,Georgia,serif}
+    .ddk-total b{display:block;font:600 30px/1.2 "Figtree","Roboto",system-ui,sans-serif;letter-spacing:-0.015em}
     .ddk-palco{perspective:1100px;height:172px;flex:none}
     .ddk-cartao{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.35,.4,1)}
     .ddk-cartao.virado{transform:rotateY(180deg)}
@@ -47,7 +58,7 @@
     .ddk-face::after{content:"";position:absolute;top:-40%;bottom:-40%;width:34%;left:-60%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:ddkBrilho 4.2s ease-in-out infinite}
     @keyframes ddkBrilho{0%,55%{left:-60%}85%,100%{left:140%}}
     .ddk-verso{transform:rotateY(180deg);padding:0}
-    .ddk-marca{font:400 19px Shrikhand,Georgia,serif}
+    .ddk-marca{font:600 19px "Figtree","Roboto",system-ui,sans-serif;letter-spacing:-0.015em}
     .ddk-bandeira{position:absolute;right:20px;top:18px;height:26px;display:flex;align-items:center;font-weight:900;font-style:italic;font-size:17px;z-index:1}
     .ddk-bandeira u{display:inline-block;width:26px;height:26px;border-radius:50%;background:#EB001B;text-decoration:none}
     .ddk-bandeira u+u{background:#F79E1B;margin-left:-10px;opacity:.92}
@@ -85,7 +96,7 @@
     .ddk-espera{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 24px;background:#0C0C0D;opacity:0;visibility:hidden;transition:.3s}
     .ddk-espera.on{opacity:1;visibility:visible}
     .ddk-meio{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
-    .ddk-meio h1{font:400 22px/1.3 Shrikhand,Georgia,serif;margin:0 0 8px}
+    .ddk-meio h1{font:600 22px/1.3 "Figtree","Roboto",system-ui,sans-serif;letter-spacing:-0.015em;margin:0 0 8px}
     .ddk-meio p{color:#9C9A9A;font-size:13.5px;margin:0}.ddk-meio p b{color:#fff}
     .ddk-roda{position:relative;width:124px;height:124px;display:flex;align-items:center;justify-content:center;color:#A1CC29;margin-bottom:22px}
     .ddk-roda i{position:absolute;inset:0;border-radius:50%;border:6px solid #222123;border-top-color:#A1CC29;animation:ddkGira 1s linear infinite}
@@ -109,7 +120,7 @@
 </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto:wght@300;400;500;700;900&family=Shrikhand&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     /* área de toque invisível maior em volta dos botões pequenos (+ e −), ~44px */
     .dd-hit:not(.absolute){position:relative}
@@ -1718,7 +1729,7 @@
 
     /* Fonte do app */
     .device-screen { font-family: "Figtree", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
-    .dd-script { font-family: "Shrikhand", "Roboto", cursive; font-weight: 400; letter-spacing: 0.005em; }
+    .dd-script { font-family: "Figtree", "Roboto", system-ui, sans-serif; font-weight: 600; letter-spacing: -0.015em; }
 
     /* ===== Dashboard compacto (mesma escala do app: títulos menores, pesos 500/600, cantos e espaços menores) ===== */
     :is(#osWorkspace, #osSidebar, #osDrawerRoot) .font-black { font-weight: 600; }
@@ -1766,7 +1777,7 @@
     .ddc-bar { display:flex; gap:6px; margin:12px 0; flex-shrink:0; }
     .ddc-bar i { flex:1; height:4px; border-radius:4px; background:rgba(255,255,255,.10); }
     .ddc-bar i.on { background:#DE231C; }
-    .ddc h1 { font-family:Shrikhand,serif; font-weight:400; font-size:24px; text-align:center; line-height:1.25; margin:0; flex-shrink:0; }
+    .ddc h1 { font-family:"Figtree","Roboto",system-ui,sans-serif; font-weight:600; letter-spacing:-0.015em; font-size:24px; text-align:center; line-height:1.25; margin:0; flex-shrink:0; }
     .ddc-sub { font-size:13px; color:#9A9AA2; text-align:center; margin-top:6px; line-height:1.45; }
     .ddc-stage { display:flex; justify-content:center; padding:14px 0 16px; flex-shrink:0; }
     .ddc-hero { width:152px; height:152px; border-radius:50%; overflow:hidden; border:3px solid rgba(255,255,255,.92); }
@@ -1850,9 +1861,10 @@
       html.fv-app #statusBar > * { display:none; }
       html.fv-app #homeStickyBar { top:max(10px, env(safe-area-inset-top)) !important; }
       /* aberto pelo icone nao ha barra do navegador embaixo: sobe tudo um pouco para sair da risca do iPhone */
-      html.fv-app.fv-instalado body { background:#121212 !important; }
+      html.fv-app, html.fv-app body { background:var(--dd-page-bg, #121212) !important; }
+      html.fv-app .dd-dock { bottom:env(safe-area-inset-bottom, 0px); }
       html.fv-app.fv-instalado body > div.fixed.inset-0.pointer-events-none { display:none; }
-      html.fv-app.fv-instalado body > div.h-screen { height:calc(100dvh - max(40px, env(safe-area-inset-bottom))); }
+      html.fv-app.fv-instalado body > div.h-screen { height:100dvh; }
     }
 
     /* ===== Painel da equipe: porta com senha ===== */
@@ -1860,7 +1872,7 @@
     html.fv-painel #fvGate { display:flex; }
     html.fv-painel.fv-ok #fvGate { display:none; }
     #fvGate form { width:100%; max-width:340px; display:flex; flex-direction:column; gap:12px; text-align:center; }
-    #fvGate h1 { font-family:Shrikhand,serif; font-weight:400; font-size:27px; margin:6px 0 0; }
+    #fvGate h1 { font-family:"Figtree","Roboto",system-ui,sans-serif; font-weight:600; letter-spacing:-0.015em; font-size:27px; margin:6px 0 0; }
     #fvGate p { font-size:13px; color:#9C9A9A; margin:0 0 6px; }
     #fvGate input { height:46px; border-radius:23px; background:#2B2929; border:1px solid transparent; outline:0; padding:0 20px; font-size:14px; color:#fff; }
     #fvGate input:focus { border-color:rgba(222,87,82,.55); }
@@ -2469,7 +2481,7 @@
         greeting: 'Boa noite, Rafael',
         address: 'Defina seu endereço de entrega',
         minOrder: 150.00,
-        deliveryFee: 15.00,
+        deliveryFee: 10.00,
         discountPct: 0,
         couponBannerText: 'Entrega grátis acima de R$ 150!',
         sections: {
@@ -3037,7 +3049,7 @@
 
     function getCartStats() {
       const minOrder = Number(state.appConfig.minOrder) || 100;
-      const baseFee = Number(state.appConfig.deliveryFee ?? 15);
+      const baseFee = Number(state.appConfig.deliveryFee ?? 10);
       const rate = (Number(state.appConfig.discountPct ?? 0) || 0) / 100;
       // A sacola sempre mostra o preço que o servidor vai cobrar, venha o item de onde vier
       osSyncAllCartPromoPrices();
@@ -4635,7 +4647,7 @@
       const n = 1;
       const price = ddCestaPrice(pl, freq);
       const perDelivery = price / n;
-      const fee = perDelivery >= Number(state.appConfig.minOrder || 150) ? 0 : Number(state.appConfig.deliveryFee ?? 15);
+      const fee = perDelivery >= Number(state.appConfig.minOrder || 150) ? 0 : Number(state.appConfig.deliveryFee ?? 10);
       return { fee, n, total: fee * n };
     }
     const cestaR90 = v => Math.max(0.9, Math.round(v) - 0.10);
@@ -6548,7 +6560,6 @@
       { id: 'cartao', label: 'Cartão de crédito', sub: 'Protegido pelo Mercado Pago', icon: 'card', color: '#F79E1B' },
       { id: 'dinheiro', label: 'Dinheiro', sub: 'Pague na entrega', icon: 'wallet', color: '#A1CC29' }
     ];
-    const DD_COURIER = { name: 'Diego Alves', role: 'Entregador Fruvi' };
     const DD_NAV = [
       { id: 'home', label: 'Início', icon: 'home' },
       { id: 'busca', label: 'Busca', icon: 'search' },
@@ -6628,7 +6639,7 @@
       ? `<img src="${state.userAvatar}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`
       : `<span class="w-full h-full flex items-center justify-center font-semibold text-white" style="font-size:${size}px;background:#2B2929;">${ddUserInitial()}</span>`;
     const ddTitleCase = s => String(s || '').toLowerCase().replace(/(^|\s|·)(\S)/g, (m, a, b) => a + b.toUpperCase());
-    function ddDeliveryFee(stats) { return stats.freeShipping || stats.subtotal === 0 ? 0 : Number(state.appConfig.deliveryFee ?? 15); }
+    function ddDeliveryFee(stats) { return stats.freeShipping || stats.subtotal === 0 ? 0 : Number(state.appConfig.deliveryFee ?? 10); }
 
     // ---------- peças reutilizáveis ----------
     function ddCircleBtn(icon, onclick, opts = {}) {
@@ -6642,7 +6653,7 @@
         <div class="relative h-[56px] px-5 flex items-center justify-between">
           ${backFn ? ddCircleBtn('back', backFn, { size: 42, label: 'Voltar' }) : '<span class="w-[42px]"></span>'}
           <h1 class="absolute left-1/2 -translate-x-1/2 text-[17px] font-medium tracking-[-0.01em] whitespace-nowrap">${title}</h1>
-          ${right || ddCircleBtn('more', "showToast('Mais opções')", { size: 42, label: 'Mais opções' })}
+          ${right || '<span class="w-[42px]"></span>'}
         </div>`;
     }
     function ddSectionTitle(title, linkLabel, linkFn) {
@@ -6863,7 +6874,7 @@
       const list = [
         { group: 'Hoje', icon: 'tag', title: 'Ofertas da semana no ar', text: 'Abacaxi, mamão, melancia, chuchu, abobrinha e repolho com preço de feira. Vale até domingo.', time: '09:00', unread: true, go: "ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" },
         { group: 'Esta semana', icon: 'calendar', title: 'Sexta da feira', text: 'Toda sexta tem seleção nova com preço especial. Corre que acaba rápido.', time: 'Sex', go: "ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" },
-        { group: 'Esta semana', icon: 'basket', title: 'Cestas da semana atualizadas', text: 'Frutas da estação toda semana na sua porta.', time: 'Qua', go: "ddGo('cestas')" },
+        { group: 'Esta semana', icon: 'basket', title: 'Cestas chegando em breve', text: 'Vamos avisar por aqui quando estiverem disponíveis.', time: 'Qua', go: "ddGo('cestas')" },
         { group: 'Esta semana', icon: 'flame', title: 'Churrasco no fim de semana?', text: 'Vinagrete, salada e abacaxi na brasa já separados para você.', time: 'Ter', go: "ddOpenMoment('churrasco')" }
       ];
       if (state.order && state.order.stage < 3) list.unshift({ group: 'Hoje', icon: 'truck', title: 'Seu pedido está a caminho', text: `Pedido #${state.order.id || 'FRV-8921'} saiu para entrega. Acompanhe em tempo real.`, time: 'Agora', unread: true, go: "ddGo('rastreio')" });
@@ -7858,9 +7869,8 @@
                     
                   </span>
                   <span class="block px-3.5 py-3">
-                    <span class="flex items-center gap-1.5 min-w-0"><span class="text-[15px] font-medium truncate">${plan.name}</span>${plan.badge ? `<span class="inline-block shrink-0 text-[9.5px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#EE8A12;">${plan.badge}</span>` : ''}</span>
-                    <span class="block text-[12px] mt-1 leading-snug line-clamp-2" style="color:${DD.muted};">${plan.weight}</span>
-                    <span class="block text-[14px] font-medium mt-1.5" style="color:#FFFFFF;">${formatBRL(plan.priceWeekly)}<span class="text-[12px] font-normal" style="color:${DD.muted};"> /semana</span></span>
+                    <span class="flex items-center gap-1.5 min-w-0"><span class="text-[15px] font-medium truncate">${plan.name}</span></span>
+                    <span class="flex items-center justify-between gap-2 text-[14px] font-medium mt-1.5" style="color:#FFFFFF;"><span class="whitespace-nowrap">${formatBRL(plan.priceWeekly)}<span class="text-[12px] font-normal" style="color:${DD.muted};"> /semana</span></span>${ddSoonBadge}</span>
                   </span>
                 </button>`).join('')}
             </div>
@@ -8423,8 +8433,7 @@
                   </div>
                   <div class="flex items-center gap-3 mt-3">
                     <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-1.5"><span class="text-[16px] font-medium truncate">${plan.name}</span><span style="color:#A1CC29;">${ddi('verified', 15, 2)}</span>${plan.badge ? `<span class="inline-block shrink-0 text-[9.5px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#EE8A12;">${plan.badge}</span>` : ''}</div>
-                      <div class="text-[12px] mt-0.5 leading-snug" style="color:${DD.muted};">${plan.weight}</div>
+                      <div class="flex items-center gap-1.5"><span class="text-[16px] font-medium truncate">${plan.name}</span><span style="color:#A1CC29;">${ddi('verified', 15, 2)}</span>${ddSoonBadge}</div>
                       <div class="flex items-center gap-3 mt-1 text-[12px]" style="color:#CFCFCF;">
                         <span class="flex items-center gap-1 whitespace-nowrap">${ddi('truck', 13, 2)}${cestaFrete(plan, 'semanal').fee ? `Frete ${formatBRL(cestaFrete(plan, 'semanal').fee)}` : 'Frete grátis'}</span>
                         <span class="flex items-center gap-1 whitespace-nowrap">${ddi('tag', 13, 2)}${formatBRL(plan.priceWeekly)}/sem</span>
@@ -8444,6 +8453,17 @@
       state.tab = 'cestas';
       renderAppOnly();
     }
+    // Cestas ainda nao estao a venda: o toque so garante que os avisos do celular estejam ligados para o dia do lancamento.
+    const ddCestaAvisoOn = () => { try { return fvStored('fruvi_cesta_aviso') === '1'; } catch { return false; } };
+    async function ddCestaEmBreve() {
+      if (ddCestaAvisoOn()) { showToast('Pode deixar, avisamos você aqui ✓'); return; }
+      if (!fvPushOn()) { const ok = await fvPushEnable(); if (!ok) return; }
+      fvStore('fruvi_cesta_aviso', '1');
+      showToast('Pode deixar, avisamos você aqui ✓');
+      renderAppContent();
+    }
+    // Cestas ainda nao estao a venda: selo cinza ao lado do nome (sem "10% OFF", que nao diz de que)
+    const ddSoonBadge = '<span class="inline-block shrink-0 text-[9px] font-bold whitespace-nowrap leading-none" style="color:#9C9A9A;">Disponível em breve</span>';
     function renderCestaDetail() {
       const plan = SUBSCRIPTION_PLANS.find(p => p.id === state.cestaFocusedId);
       if (!plan) return renderCestasScreen();
@@ -8464,8 +8484,8 @@
           </div>
           <div class="relative -mt-5 rounded-t-[24px] px-5 pt-5 pb-[110px] flex-1" style="background:${DD.bg};">
             <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0"><h1 class="text-[21px] font-medium leading-tight">${plan.name}</h1><div class="text-[13px] mt-1" style="color:${DD.muted};">${plan.weight}</div></div>
-              <span class="shrink-0 h-[28px] px-3 rounded-full flex items-center text-[12.5px]" style="border:1px solid #EE8A12;color:#EE8A12;">${plan.badge}</span>
+              <div class="min-w-0"><h1 class="text-[20px] font-medium leading-tight">${plan.name}</h1></div>
+              <span class="shrink-0 h-[24px] px-2 rounded-full flex items-center text-[10.5px] whitespace-nowrap" style="border:1px solid rgba(156,154,154,0.55);color:#9C9A9A;">Disponível em breve</span>
             </div>
             <p class="text-[13.5px] leading-[1.55] mt-3" style="color:#BDBBBB;">${plan.tagline}</p>
 
@@ -8500,7 +8520,7 @@
                   <span class="relative w-full aspect-square rounded-[16px] overflow-hidden ${ddTileBg(p.img)} transition-all group-hover:brightness-105" style="border:1px solid rgba(255,255,255,0.10);box-shadow:0 8px 18px -10px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.16);">
                     <img src="${p.img}" alt="${p.name}" class="w-full h-full ${ddFit(p.img)} transition-transform duration-300 group-hover:scale-105" />
                     <span class="absolute top-1.5 right-1.5 w-[20px] h-[20px] rounded-full flex items-center justify-center text-white/90" style="background:rgba(16,15,16,0.88);border:1px solid rgba(255,255,255,0.16);">${ddi('refresh', 10, 2.3)}</span>
-                  </span>
+                                      </span>
                   <span class="text-[11.5px] font-medium truncate max-w-full" style="color:#E8E6E6;">${p.name.split(' ')[0]}</span>
                   <span class="text-[10.5px] -mt-1" style="color:${DD.muted};">${formatPlanItemQty(it)}</span>
                 </button>`;
@@ -8512,13 +8532,11 @@
               </div>
             </div>
 
-            <h2 class="text-[17px] font-medium mt-6 mb-3">Dia da entrega</h2>
-            ${ddDayPicker(state.cestaDayId, 'ddSetCestaDay')}
           </div>
           <div class="dd-bottom-bar">
             <div class="dd-prod-dock">
-              ${(() => { const fr = cestaFrete(plan, state.cestaFreq); return `<div class="min-w-0 flex-1 pl-2"><div class="text-[10.5px] leading-none truncate" style="color:${DD.muted};">${freqs.find(f => f.id === state.cestaFreq)?.label || 'Semanal'} · por entrega</div><div class="leading-tight mt-1 truncate"><span class="text-[17.5px] font-semibold tabular-nums text-white">${formatBRL(ddCestaPrice(plan, state.cestaFreq))}</span> <span class="text-[11px] tabular-nums" style="color:${fr.fee ? DD.muted : '#A1CC29'};">${fr.fee ? `+ frete ${formatBRL(fr.fee)}` : 'Frete grátis'}</span></div></div>`; })()}
-              <button onclick="ddConfirmCesta()" class="dd-prod-cta is-add shrink-0"><span>${state.cestaFreq === 'unica' ? 'Pedir cesta' : 'Assinar cesta'}</span></button>
+              ${(() => { const fr = cestaFrete(plan, state.cestaFreq); return `<div class="min-w-0 flex-1 pl-2"><div class="leading-none"><span class="block text-[10.5px] truncate" style="color:${DD.muted};">${freqs.find(f => f.id === state.cestaFreq)?.label || 'Semanal'} · por entrega</span></div><div class="leading-tight mt-1 truncate"><span class="text-[17.5px] font-semibold tabular-nums text-white">${formatBRL(ddCestaPrice(plan, state.cestaFreq))}</span> <span class="text-[11px] tabular-nums" style="color:${fr.fee ? DD.muted : '#A1CC29'};">${fr.fee ? `+ frete ${formatBRL(fr.fee)}` : 'Frete grátis'}</span></div></div>`; })()}
+              <button onclick="ddCestaEmBreve()" class="dd-prod-cta is-add shrink-0" ${ddCestaAvisoOn() ? 'style="opacity:.75;"' : ''}><span>${ddCestaAvisoOn() ? 'Você será notificado' : 'Avise-me'}</span></button>
             </div>
           </div>
         </div>`;
@@ -8575,7 +8593,7 @@
     }
     function ddSummaryRows(stats, big = false) {
       const fee = ddDeliveryFee(stats);
-      const baseFee = Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 15);
+      const baseFee = Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 10);
       const row = (k, v, color) => `<div class="flex items-center justify-between text-[13.5px]"><span style="color:#CFCFCF;">${k}</span><span class="tabular-nums" style="color:${color || '#fff'};">${v}</span></div>`;
       const entregaVal = fee === 0 && stats.subtotal > 0
         ? `<span class="inline-flex items-center gap-2 tabular-nums"><span class="line-through text-[12px]" style="color:#7A7878;">${formatBRL(baseFee)}</span><span class="font-semibold" style="color:#A1CC29;">Grátis</span></span>`
@@ -8725,7 +8743,7 @@
                 <div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style="width:${stats.pct}%;background:#DE231C;"></div>
                 <span class="absolute -top-[20px] -translate-x-1/2 flex transition-[left] duration-500" style="left:clamp(10px, ${stats.pct}%, calc(100% - 10px));color:#F0554E;">${ddi('truck', 19, 2)}</span>
               </div>
-              <div class="text-[11.5px] mt-2 whitespace-nowrap" style="color:${DD.muted};">Faltam <b class="font-semibold text-white tabular-nums">${formatBRL(stats.missing)}</b> para economizar <b class="font-semibold" style="color:#9BCC29;">${formatBRL(Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 15))}</b> na entrega</div>
+              <div class="text-[11.5px] mt-2 whitespace-nowrap" style="color:${DD.muted};">Faltam <b class="font-semibold text-white tabular-nums">${formatBRL(stats.missing)}</b> para economizar <b class="font-semibold" style="color:#9BCC29;">${formatBRL(Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 10))}</b> na entrega</div>
             </div>` : `<div class="rounded-full px-4 py-2.5 text-[13px] font-medium flex items-center gap-2" style="background:rgba(155,204,41,0.12);color:#9BCC29;">${ddi('check', 15, 2.6)}${stats.discountPct > 0 ? `${stats.discountPct}% OFF e entrega grátis liberados` : 'Entrega grátis liberada'}</div>`}
             ${state.cart.map((c, idx) => {
               const p = getProd(c.prodId);
@@ -8943,27 +8961,31 @@
     }
     function renderPaySuccess() {
       if (state.payResult === 'pending') return renderPayPending();
-      const confetti = [
-        ['10%', '14%', '#A1CC29', 'M2 10 C 8 2, 14 18, 22 8'], ['78%', '12%', '#A1CC29', 'M2 12 C 8 4, 14 16, 22 6'],
-        ['16%', '50%', '#FFFFFF', 'M4 16 C 6 8, 14 6, 18 2'], ['82%', '48%', '#FFFFFF', 'M2 4 C 10 4, 16 10, 18 18']
-      ];
+      const delivery = state.payResult === 'delivery';
+      const win = state.order && state.order.when ? ddGetOrderWindow(state.order) : null;
+      // Duas linhas empilhadas (rotulo a esquerda, valor a direita): o texto do dia pode ser longo e nunca encosta em nada
+      const row = (icon, label, value, first) => `<div class="flex items-center justify-between gap-3 py-3 ${first ? '' : 'border-t'}" style="border-color:rgba(255,255,255,0.08);">
+          <span class="flex items-center gap-2.5 shrink-0">
+            <span class="w-[32px] h-[32px] shrink-0 rounded-full flex items-center justify-center" style="background:rgba(161,204,41,0.12);color:#A1CC29;">${ddi(icon, 15, 2)}</span>
+            <span class="text-[12.5px]" style="color:${DD.muted};">${label}</span>
+          </span>
+          <span class="min-w-0 text-right text-[14.5px] font-medium leading-tight tabular-nums text-white">${value}</span>
+        </div>`;
       return `
-        <div class="absolute inset-0 z-30 flex items-center justify-center px-6 anim-fade" style="background:rgba(0,0,0,0.62);">
-          <div class="relative w-full rounded-[26px] px-6 pt-8 pb-6 text-center anim-sheet" style="background:#1F1E1E;border:1px solid ${DD.line};">
-            ${confetti.map(c => `<svg class="absolute" style="left:${c[0]};top:${c[1]};" width="26" height="22" viewBox="0 0 24 20" fill="none" stroke="${c[2]}" stroke-width="2.4" stroke-linecap="round"><path d="${c[3]}"/></svg>`).join('')}
-            <span class="absolute left-[30%] top-[10%] w-2.5 h-2.5 rounded-full bg-white"></span>
-            <span class="absolute right-[26%] top-[26%] w-2 h-2 rounded-full" style="background:#A1CC29;"></span>
-            <span class="absolute left-[24%] top-[38%] text-[14px]" style="color:#A1CC29;">✦</span>
-            <span class="absolute right-[34%] top-[8%] text-[12px] text-white">✦</span>
-            <div class="mx-auto w-[96px] h-[96px] rounded-full flex items-center justify-center" style="background:rgba(161,204,41,0.12);">
-              <div class="w-[66px] h-[66px] rounded-[22px] rotate-45 flex items-center justify-center" style="background:#2F3A10;border:2px solid #A1CC29;"><span class="-rotate-45" style="color:#A1CC29;">${ddi('check', 30, 2.6)}</span></div>
+        <div class="absolute inset-0 z-30 flex items-center justify-center px-5 anim-fade" style="background:rgba(0,0,0,0.62);">
+          <div class="relative w-full rounded-[28px] px-5 pt-8 pb-5 text-center anim-sheet" style="background:#1F1E1E;border:1px solid ${DD.line};">
+            <div class="mx-auto w-[84px] h-[84px] rounded-full flex items-center justify-center" style="background:rgba(161,204,41,0.10);">
+              <div class="w-[58px] h-[58px] rounded-full flex items-center justify-center" style="background:rgba(161,204,41,0.18);border:2px solid #A1CC29;color:#A1CC29;">${ddi('check', 28, 2.8)}</div>
             </div>
-            <h2 class="text-[24px] font-medium mt-5">Parabéns!</h2>
-            <p class="text-[13.5px] mt-1.5" style="color:${DD.muted};">${state.payResult === 'delivery' ? 'Pedido recebido. Você paga na entrega.' : 'Pagamento confirmado.'}<br/>${state.order && state.order.when ? 'Sua entrega está agendada.' : 'Seu pedido já está sendo separado.'}</p>
-            ${state.order && state.order.when ? `<div class="relative z-10 mt-3 mx-auto inline-flex items-center gap-2 h-[36px] px-4 rounded-full text-[13px] tabular-nums" style="background:${DD.field};color:#fff;">${ddi('calendar', 15, 2)}${state.order.when}</div>` : ''}
-            <div class="relative z-10">${ddSpamHint()}</div>
+            <h2 class="text-[22px] font-semibold mt-5 tracking-[-0.01em]">${delivery ? 'Pedido recebido' : 'Pagamento confirmado'}</h2>
+            <p class="text-[13.5px] mt-1.5 leading-snug" style="color:${DD.muted};">${delivery ? 'Você paga na entrega. ' : ''}${win ? 'Sua entrega está agendada.' : 'Seu pedido já está sendo separado.'}</p>
+            ${win ? `<div class="mt-5 rounded-[18px] px-4 text-left" style="background:${DD.field};border:1px solid ${DD.line};">
+              ${row('calendar', 'Dia', win.dayLabel, true)}
+              ${row('clock', 'Horário', win.slotLabel, false)}
+            </div>` : ''}
+            <p class="mt-4 text-[11.5px] leading-[1.5] px-1" style="color:${DD.muted};">Enviamos a confirmação por e-mail. Se não chegar, olhe o spam e toque em <b class="font-medium text-white">Não é spam</b>.</p>
             <div class="mt-5">${ddPrimaryBtn('Acompanhar pedido', "state.paySuccess=false; ddGo('rastreio'); fvPushAsk()")}</div>
-            <button onclick="state.paySuccess=false; ddGo('home'); fvPushAsk()" class="mt-3 w-full h-[50px] rounded-full text-[15px] cursor-pointer" style="border:1px solid ${DD.red};color:${DD.red2};">Voltar ao início</button>
+            <button onclick="state.paySuccess=false; ddGo('home'); fvPushAsk()" class="mt-1.5 w-full h-[44px] rounded-full text-[14px] cursor-pointer active:opacity-70" style="color:${DD.muted};">Voltar ao início</button>
           </div>
         </div>`;
     }
@@ -9150,7 +9172,7 @@
 
       const stage = o.stage;
       const activeStep = [0, 1, 2, 3][Math.min(3, stage)];
-      const animKey = `${state._nav || 0}|${stage}|${state.trackView || 'status'}`;
+      const animKey = `${state._nav || 0}|${stage}|status`;
       if (state._trackAnimKey === animKey) return;
       state._trackAnimKey = animKey;
 
@@ -9237,10 +9259,6 @@
 
           <!-- Top Controls: Mode Switcher + Live Pill -->
           <div class="relative z-10 flex flex-col items-center gap-2.5">
-            <div class="dd-track-seg">
-              <button type="button" onclick="ddSetTrackView('status')" class="dd-track-seg-btn is-on">${ddi('truck', 13, 2.2)}Status</button>
-              <button type="button" onclick="ddSetTrackView('map')" class="dd-track-seg-btn">${ddi('pin', 13, 2.2)}Mapa</button>
-            </div>
             <span class="h-[28px] px-3.5 rounded-full inline-flex items-center gap-2 text-[12px] font-medium text-white/95" style="background:rgba(20,19,22,0.92);border:1px solid rgba(255,255,255,0.12);box-shadow:inset 0 1px 0 rgba(255,255,255,0.14);">
               <span class="w-[7px] h-[7px] rounded-full shrink-0" style="background:${stage >= 3 ? '#A1CC29' : DD.red};box-shadow:0 0 10px ${stage >= 3 ? 'rgba(161,204,41,0.85)' : 'rgba(222,35,28,0.85)'};"></span>
               <span>${badgeTxt}</span>
@@ -9620,7 +9638,7 @@
       const activeAll = ddGetActiveClientOrders();
       const otherActive = ddGetOtherActiveOrders(o.id);
       const stage = o.stage;
-      const view = state.trackView || 'status';
+      const view = 'status'; // mapa escondido por enquanto (nao ha GPS do entregador); para voltar: state.trackView || 'status'
       const place = state.trackPlace || 'porta';
       const okSched = !!state.trackScheduleOk;
       const win = ddGetOrderWindow(o);
@@ -9662,19 +9680,7 @@
           <!-- Overlapping Liquid Glass Sheet -->
           <div class="relative -mt-6 flex-1 rounded-t-[28px] px-5 pt-5 pb-[106px] space-y-4" style="background:linear-gradient(180deg, #19181A 0%, #121212 100%);border-top:1px solid rgba(255,255,255,0.10);">
             <!-- Schedule Card: Expands before OK, Collapses into Compact Confirmed Pill after OK! -->
-            ${okSched ? `
-              <div id="ddTrackScheduleCard" class="rounded-[18px] px-4 py-3 flex items-center justify-between gap-3" style="background:linear-gradient(155deg, rgba(161,204,41,0.11) 0%, rgba(255,255,255,0.03) 100%); border:1px solid rgba(161,204,41,0.30);">
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0" style="background:rgba(161,204,41,0.16); color:#A1CC29;">${ddi('check', 16, 2.6)}</span>
-                  <div class="min-w-0">
-                    <div class="text-[11px] font-semibold uppercase tracking-[0.1em]" style="color:#A1CC29;">Entrega confirmada</div>
-                    <div class="text-[14px] font-semibold text-white truncate mt-0.5">${win.dayLabel} · ${win.slotLabel}</div>
-                    <div class="text-[11.5px] text-zinc-400 truncate">${place === 'condominio' ? 'Condomínio · Em mãos' : 'Casa · Em mãos'}</div>
-                  </div>
-                </div>
-                <button type="button" onclick="ddToggleScheduleOk()" class="shrink-0 h-[28px] px-2.5 rounded-full text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10);">Alterar</button>
-              </div>
-            ` : `
+            ${`
               <div id="ddTrackScheduleCard" class="dd-glass-panel rounded-[22px] p-4">
                 <div class="relative z-10">
                   <div class="flex items-start justify-between gap-3">
@@ -9690,11 +9696,6 @@
                     <div class="text-[11.5px] mt-1 leading-snug" style="color:#A8A6A6;">Esteja no endereço neste horário, ou deixe um vizinho avisado, para receber das nossas mãos.</div>
                   </div>
 
-                  <!-- Confirmação do horário pelo cliente -->
-                  <button type="button" onclick="ddToggleScheduleOk()" class="mt-3 w-full h-[38px] rounded-full flex items-center justify-center gap-1.5 text-[12.5px] font-semibold cursor-pointer active:scale-[0.98] transition" style="background:${DD.red};color:#FFFFFF;box-shadow:0 8px 20px rgba(222,35,28,0.28);">
-                    ${ddi('check', 14, 2.5)}
-                    <span>Confirmar entrega (${win.slotLabel})</span>
-                  </button>
                 </div>
               </div>
             `}
@@ -9720,13 +9721,12 @@
 
             <!-- Courier Card -->
             <div class="rounded-[20px] p-3.5 flex items-center gap-3" style="background:${DD.card};border:1px solid ${DD.line};">
-              <span class="w-[46px] h-[46px] rounded-full flex items-center justify-center shrink-0 text-[17px] font-bold text-white" style="background:linear-gradient(145deg, #DE5D59, #AB1611);box-shadow:0 6px 16px rgba(222,35,28,0.34);">${DD_COURIER.name.charAt(0)}</span>
+              <span class="w-[46px] h-[46px] rounded-full flex items-center justify-center shrink-0 text-[17px] font-bold text-white" style="background:linear-gradient(145deg, #DE5D59, #AB1611);box-shadow:0 6px 16px rgba(222,35,28,0.34);">F</span>
               <div class="flex-1 min-w-0">
-                <div class="text-[15px] font-medium text-white truncate">${DD_COURIER.name}</div>
-                <div class="text-[12px] mt-0.5" style="color:${DD.muted};">${DD_COURIER.role}</div>
+                <div class="text-[15px] font-medium text-white truncate">Atendimento Fruvi</div>
+                <div class="text-[12px] mt-0.5" style="color:${DD.muted};">Dúvidas sobre o seu pedido</div>
               </div>
               ${ddCircleBtn('chat', 'openAppChatModal()', { size: 42, bg: 'rgba(255,255,255,0.07)', label: 'Mensagem', style: 'border:1px solid rgba(255,255,255,0.10);' })}
-              ${ddCircleBtn('phone', "showToast('Ligando para o entregador...')", { size: 42, bg: 'rgba(222,35,28,0.14)', color: DD.red2, label: 'Ligar', style: 'border:1px solid rgba(222,87,82,0.30);' })}
             </div>
 
             <!-- Order Summary Card -->
@@ -12110,7 +12110,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-3 text-xs">
                   <label for="osDeliveryFee" class="text-zinc-400">Frete padrão abaixo do mínimo (R$)</label>
-                  <input id="osDeliveryFee" type="number" min="0" step="0.5" value="${Number(state.appConfig.deliveryFee ?? 15).toFixed(2)}" onchange="osUpdatePromoRule('deliveryFee', this.value); renderStudio();" class="os-input w-[90px] py-1 text-right text-[15px] font-semibold tabular-nums" />
+                  <input id="osDeliveryFee" type="number" min="0" step="0.5" value="${Number(state.appConfig.deliveryFee ?? 10).toFixed(2)}" onchange="osUpdatePromoRule('deliveryFee', this.value); renderStudio();" class="os-input w-[90px] py-1 text-right text-[15px] font-semibold tabular-nums" />
                 </div>
                 <div class="space-y-2">
                   <div class="flex items-center justify-between text-xs"><span class="text-zinc-400">Desconto automático ao atingir</span><span id="promoPctReadout" class="text-[18px] font-black tabular-nums" style="color:#DE5752;">${state.appConfig.discountPct > 0 ? `${state.appConfig.discountPct}% OFF` : 'Sem desconto'}</span></div>
@@ -13192,7 +13192,7 @@
     // As telas continuam escritas no escuro; no claro as cores são trocadas depois de desenhar
     // (o estilo original fica guardado para voltar sem recarregar).
     const DD_LIGHT_BG = { '121212': '#FAF9F6', '1c1c1c': '#FAF9F6', '1e1d1d': '#FFFFFF', '1f1e1e': '#FFFFFF', '1c1b1d': '#FFFFFF', '1a1919': '#FFFFFF', '191819': '#FFFFFF', '161517': '#FFFFFF', '09090b': '#FFFFFF', '2b2929': '#F1EFEA', '3a3838': '#E4E1DA', '252326': '#FFFFFF', '1a191b': '#FFFFFF', '241416': '#FBE3E2', '232123': '#F1EFEA' };
-    const DD_LIGHT_INK = { 'ffffff': '#151414', 'f4f4f5': '#1F1D1D', 'eae8e8': '#262323', 'e4e4e7': '#2E2B2A', 'd6d6d6': '#45413F', 'd4d4d8': '#45413F', 'cfcfcf': '#45413F', 'bdbbbb': '#55504D', 'a1a1aa': '#75706B', '9c9a9a': '#75706B', '8e8c8c': '#75706B', '9e9c9c': '#6A655F', 'a1cc29': '#5F8A0A', '9bcc29': '#5F8A0A', 'fbbe24': '#A06D00', 'fcca4d': '#A06D00', 'ffc32b': '#A06D00', 'f2bc33': '#A06D00', 'bddc68': '#4F7209', 'a7f3d0': '#4F7209', 'e6e6e6': '#45413F', 'd8d8d8': '#3F3B39', 'ee8a12': '#B35F00' };
+    const DD_LIGHT_INK = { 'ffffff': '#151414', 'f4f4f5': '#1F1D1D', 'eae8e8': '#262323', 'e8e6e6': '#2E2B2A', 'e4e4e7': '#2E2B2A', 'd6d6d6': '#45413F', 'd4d4d8': '#45413F', 'cfcfcf': '#45413F', 'bdbbbb': '#55504D', 'a1a1aa': '#75706B', '9c9a9a': '#75706B', '8e8c8c': '#75706B', '9e9c9c': '#6A655F', 'a1cc29': '#5F8A0A', '9bcc29': '#5F8A0A', 'fbbe24': '#A06D00', 'fcca4d': '#A06D00', 'ffc32b': '#A06D00', 'f2bc33': '#A06D00', 'bddc68': '#4F7209', 'a7f3d0': '#4F7209', 'e6e6e6': '#45413F', 'd8d8d8': '#3F3B39', 'ee8a12': '#B35F00' };
     const DD_SOLID = /background[^;]*(#de231c|#de4944|#a1cc29|#9bcc29|#8dbb12|rgb\(222, 35, 28\))/i;
     let ddThemeObs = null;
     const ddIsLight = () => { try { return localStorage.getItem('fruvi-theme') === 'light'; } catch { return !!state.lightTheme; } };
@@ -13244,6 +13244,7 @@
       if (!root) return;
       const light = ddIsLight();
       root.classList.toggle('dd-light', light);
+      if (window.fvPageColor) window.fvPageColor();
       if (ddThemeObs) { ddThemeObs.disconnect(); ddThemeObs = null; }
       if (!light) {
         root.querySelectorAll('[style]').forEach(el => {
@@ -14743,7 +14744,7 @@
       wrap('openProductSheet', ([prodId]) => api.track('ViewProduct', prodId));
       wrap('addCartEntry', ([prodId, variant, , qty]) => {
         api.track('AddToCart', prodId, variant, qty);
-        api.refreshRecommendations();
+        // Sem recarregar "Escolhidos para você" aqui: o servidor joga para o fim o que já está na sacola e os cards trocavam de lugar.
       });
       let searchTimer = null;
       wrap('ddRunSearch', ([q]) => {
