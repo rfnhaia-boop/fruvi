@@ -14231,6 +14231,7 @@
             <div class="ddk-grade">${field('num', 'Número do cartão', '', true)}${field('exp', 'Validade', 'meio', true)}${field('cvv', 'CVV', 'meio', true)}${field('nome', 'Nome no cartão')}${field('cpf', 'CPF do titular')}</div>
             <div class="ddk-erro" role="alert"></div>
             <button type="button" class="ddk-pagar"><b class="ddk-enche"></b><span>${ddkLock(18)}Pagar ${total}</span></button>
+            <button type="button" class="ddk-trocar" style="width:100%;height:44px;margin-top:10px;border-radius:999px;background:transparent;color:#fff;border:1.5px solid #4A4747;font-size:14px;font-weight:500;cursor:pointer;">Prefiro pagar com Pix</button>
             <div class="ddk-rodape">Processado pelo <b>Mercado Pago</b></div>
           </div>
           <div class="ddk-espera"></div>`;
@@ -14250,6 +14251,7 @@
         const shake = el => { el.classList.add('treme'); setTimeout(() => el.classList.remove('treme'), 500); };
         const fail = text => { q('.ddk-erro').textContent = text; };
         q('.ddk-volta').onclick = ddClosePayment;
+        q('.ddk-trocar').onclick = () => ddSwitchPay(orderId, 'pix');
         const nome = q('#ddk-nome'), cpf = q('#ddk-cpf');
         nome.oninput = () => { q('.ddk-vnome').textContent = nome.value || 'SEU NOME'; mark('nome', nome.value.trim().length >= 3); };
         cpf.oninput = () => {
@@ -14302,11 +14304,7 @@
             : ddkSvg(['M7 7l10 10', 'M17 7L7 17'], 60)}</div><h1>${title}</h1><p>${text}</p>${extra}</div><div class="ddk-acoes">${actions.map((a, i) => `<button type="button" data-a="${i}" class="${i ? 'sec' : ''}">${a[0]}</button>`).join('')}</div>`;
           box.querySelectorAll('[data-a]').forEach(b => { b.onclick = actions[Number(b.dataset.a)][1]; });
         };
-        const payPix = () => {
-          if (state.payOrder?.id === orderId) state.payOrder.method = 'pix';
-          if (state.order?.id === orderId) state.order.paymentMethod = 'pix';
-          ddShowPayment(orderId, 'pix');
-        };
+        const payPix = () => ddSwitchPay(orderId, 'pix');
         const goTrack = () => { ddPaymentDone(orderId); ddGo('rastreio'); };
         let busy = false;
         q('.ddk-pagar').onclick = async () => {
@@ -14390,6 +14388,7 @@
             <div id="ddPayCode" class="mt-4 px-3 py-2.5 rounded-[14px] text-[11.5px] break-all text-left" style="background:${DD.field};color:#CFCFCF;max-height:76px;overflow:auto;border:1.5px solid transparent;">${esc(pay.pix.copyPaste)}</div>
             <button id="ddPayCopy" class="mt-3 w-full h-[46px] rounded-full text-white font-medium cursor-pointer" style="background:${DD.red};">Copiar código Pix</button>
             <div class="mt-3 text-[12.5px]"><span id="ddPayState">Aguardando pagamento…</span> · vence em <span id="ddPayLeft">--:--</span></div>
+            <button onclick="ddSwitchPay('${orderId}','card')" class="mt-3 w-full h-[44px] rounded-full text-[14px] font-medium cursor-pointer" style="background:transparent;color:#fff;border:1.5px solid #4A4747;">Prefiro pagar com cartão</button>
             <button onclick="ddClosePayment()" class="mt-3 text-[13px] cursor-pointer" style="color:${DD.muted};">Pagar depois (o pedido espera 30 min)</button>`;
           // O aviso comum fica atrás desta folha, então o próprio botão confirma a cópia.
           document.getElementById('ddPayCopy').onclick = async () => {
@@ -14413,6 +14412,7 @@
             <div class="mt-1 text-[13px]">Você vai para o ambiente seguro do Mercado Pago. Seus dados do cartão não passam pela Fruvi.</div>
             <a href="${esc(pay.checkoutUrl)}" target="_blank" rel="noopener" class="mt-5 w-full h-[46px] rounded-full text-white font-medium cursor-pointer flex items-center justify-center" style="background:${DD.red};">Abrir pagamento seguro</a>
             <div class="mt-3 text-[12.5px]"><span id="ddPayState">Aguardando pagamento…</span> · vence em <span id="ddPayLeft">--:--</span></div>
+            <button onclick="ddSwitchPay('${orderId}','pix')" class="mt-3 w-full h-[44px] rounded-full text-[14px] font-medium cursor-pointer" style="background:transparent;color:#fff;border:1.5px solid #4A4747;">Prefiro pagar com Pix</button>
             <button onclick="ddClosePayment()" class="mt-3 text-[13px] cursor-pointer" style="color:${DD.muted};">Pagar depois (o pedido espera 30 min)</button>`;
         } else { ddClosePayment(); return; }
         ddPayTick = setInterval(() => {
@@ -14429,6 +14429,15 @@
         }, 4000);
       }
       window.ddClosePayment = ddClosePayment;
+      // Trocar de ideia antes de pagar (Pix <-> cartão). O servidor cancela o Pix antigo no banco antes de seguir.
+      window.ddSwitchPay = async (orderId, to) => {
+        const r = await api.req(`/api/orders/${encodeURIComponent(orderId)}/payment/switch`, { method: 'POST', body: JSON.stringify({ method: to }) });
+        if (!r || !r.status) { showToast((api.lastError && api.lastError.message) || 'Não consegui trocar agora. Tente de novo.'); return; }
+        if (r.status === 'paid') { ddPaymentDone(orderId); return; }
+        if (state.payOrder?.id === orderId) state.payOrder.method = to;
+        if (state.order?.id === orderId) state.order.paymentMethod = to;
+        ddShowPayment(orderId, to);
+      };
       window.ddPayOrder = (orderId, method) => { state.payOrder = { id: orderId, method }; ddShowPayment(orderId, method); };
       const ddRefreshOrders = async () => { await api.bootstrap(true); renderStudio(); };
       function ddPaymentDone(orderId) {

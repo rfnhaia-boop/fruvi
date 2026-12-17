@@ -110,6 +110,32 @@ public class PaymentTests
         Assert.Contains("a@b.com", call.Body);
     }
 
+    [Fact]
+    public async Task Cancelar_Pix_chama_o_cancelamento_da_Order_no_Mercado_Pago()
+    {
+        var stub = new StubMp(_ => OrderJson("canceled"));
+        Assert.True(await Mp(stub).CancelAsync("ORD01ABC", default));
+        Assert.Equal("https://api.mercadopago.com/v1/orders/ORD01ABC/cancel", Assert.Single(stub.Calls).Url);
+        Assert.False(await Mp(stub).CancelAsync("123; drop", default));   // id estranho nem sai daqui
+    }
+
+    [Fact]
+    public async Task Pix_pago_depois_de_ja_pago_por_outra_cobranca_fica_marcado_para_devolver()
+    {
+        var (db, conn) = NewDb();
+        using (conn) using (db)
+        {
+            var gw = new FakePaymentGateway();
+            var o = PendingOrder(method: "card"); o.PaymentProviderId = "ORDFAKE1";
+            db.Orders.Add(o); await db.SaveChangesAsync();
+            Assert.Equal("paid", await PaymentService.ApplyAsync(db, new NullHub(), gw, o, new ProviderPayment("ORDFAKE1", "approved", o.Id, 50m, null, null), default));
+            var again = new ProviderPayment("999", "approved", o.Id, 50m, null, null);
+            Assert.Equal("already_paid", await PaymentService.ApplyAsync(db, new NullHub(), gw, o, again, default));
+            Assert.Equal("already_paid", await PaymentService.ApplyAsync(db, new NullHub(), gw, o, again, default));   // repetir o aviso nao duplica o registro
+            Assert.Equal(1, await db.PaymentLogs.CountAsync(l => l.Event == "duplicate_payment"));
+        }
+    }
+
     [Theory]
     [InlineData("action_required", "pending")]
     [InlineData("processed", "approved")]

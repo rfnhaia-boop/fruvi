@@ -11,6 +11,7 @@ namespace Fruvi.Api.Payments;
 public static class PaymentEndpoints
 {
     public sealed record PayRequest(string? Method);
+    public sealed record SwitchRequest(string? Method);
     public sealed record CardRequest(string? Token, string? Brand);
     // um pagamento por pedido de cada vez (dois toques no botao nao cobram duas vezes)
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> Charging = new();
@@ -54,6 +55,7 @@ public static class PaymentEndpoints
             var email = await db.UserProfiles.AsNoTracking().Where(u => u.Id == o.UserId).Select(u => u.Email).FirstAsync(ct);
             var expires = o.PaymentExpiresAtUtc ?? DateTime.UtcNow.AddMinutes(PaymentRules.PendingMinutes);
             ProviderPayment? live = null;
+            var attempt = await db.PaymentLogs.CountAsync(l => l.OrderId == o.Id && l.Event == "switched", ct);
             try
             {
                 o.PaymentMethod = method;
@@ -61,7 +63,7 @@ public static class PaymentEndpoints
                 {
                     if (o.PixCopyPaste.Length == 0)
                     {
-                        var c = await gw.CreatePixAsync(o, email, NotificationUrl(config), expires, ct);
+                        var c = await gw.CreatePixAsync(o, email, NotificationUrl(config), expires, ct, attempt);
                         o.PaymentProviderId = c.ProviderId; o.PixCopyPaste = c.CopyPaste;
                         PaymentService.Log(db, o, gw.Name, c.ProviderId, "created", o.Total, "pix");
                         live = new ProviderPayment(c.ProviderId, "pending", o.Id, o.Total, c.CopyPaste, c.QrBase64);
@@ -71,19 +73,64 @@ public static class PaymentEndpoints
                 else if (o.CheckoutUrl.Length == 0)
                 {
                     var back = (PublicBase(config) ?? "http://localhost:5181") + "/?pedido=" + Uri.EscapeDataString(o.Id);
-                    var c = await gw.CreateCheckoutAsync(o, email, NotificationUrl(config), back, expires, ct);
+                    var c = await gw.CreateCheckoutAsync(o, email, NotificationUrl(config), back, expires, ct, attempt);
                     o.PaymentProviderId = c.ProviderId; o.CheckoutUrl = c.Url;
                     PaymentService.Log(db, o, gw.Name, c.ProviderId, "created", o.Total, "card");
                 }
                 o.PaymentExpiresAtUtc = expires;
                 await db.SaveChangesAsync(ct);
             }
-            catch (PaymentGatewayException ex)
+            catch (Exception ex) when (ex is PaymentGatewayException or HttpRequestException or TaskCanceledException)
             {
                 lf.CreateLogger("Fruvi.Payments").LogWarning("Cobranca do pedido {Order} falhou: {Erro}", o.Id, ex.Message);
                 return Results.Json(new { error = "Não foi possível gerar a cobrança agora. Tente de novo em instantes.", code = "gateway_error" }, statusCode: 502);
             }
             return Results.Ok(View(o, live));
+        }).RequireAuthorization("Customer").RequireRateLimiting("pay");
+
+        // Cliente trocou de ideia antes de pagar (Pix -> cartao ou o contrario). O Pix antigo e cancelado no banco antes de seguir.
+        app.MapPost("/api/orders/{id}/payment/switch", async (string id, HttpContext ctx, SwitchRequest? req, FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, ILoggerFactory lf, CancellationToken ct) =>
+        {
+            var method = (req?.Method ?? "").Trim().ToLowerInvariant();
+            if (!PaymentRules.IsOnline(method)) return Results.BadRequest(new { error = "Forma de pagamento inválida." });
+            var o = await db.Orders.Include(x => x.LineItems).FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (o is null || o.UserId != ctx.GetFruviUserId()) return Results.NotFound();
+            if (o.PaymentStatus == "paid") return Results.Ok(View(o));
+            if (o.PaymentStatus != "pending" || o.Stage != OrderStage.Novo)
+                return Results.Conflict(new { error = "Esse pedido não está aguardando pagamento.", code = "not_pending" });
+            if (o.PaymentExpiresAtUtc is { } exp && exp < DateTime.UtcNow)
+                return Results.Conflict(new { error = "O prazo para pagar acabou. Faça um novo pedido.", code = "payment_expired" });
+            if (!gw.IsConfigured) return Results.Json(new { error = "Pagamento online indisponível no momento.", code = "payment_unavailable" }, statusCode: 503);
+            if (method == o.PaymentMethod) return Results.Ok(View(o));
+            if (o.PaymentMethod == "card" && o.PaymentProviderId.StartsWith("ORD", StringComparison.Ordinal))
+                return Results.Conflict(new { error = "Seu pagamento no cartão está em análise. Aguarde a confirmação.", code = "in_review" });
+            if (!Charging.TryAdd(o.Id, 0)) return Results.Conflict(new { error = "Já estamos processando esse pagamento.", code = "busy" });
+            try
+            {
+                if (o.PaymentMethod == "pix" && o.PaymentProviderId.Length > 0)
+                {
+                    // se o Pix acabou de ser pago, nao troca: confirma
+                    var live = await gw.GetPaymentAsync(o.PaymentProviderId, ct);
+                    if (live is { Status: "approved" })
+                    {
+                        await PaymentService.ApplyAsync(db, hub, gw, o, live, ct);
+                        return Results.Ok(View(o));
+                    }
+                    if (!await gw.CancelAsync(o.PaymentProviderId, ct))
+                        return Results.Conflict(new { error = "Não consegui cancelar o Pix agora. Se você já pagou, aguarde a confirmação; senão, tente de novo em instantes.", code = "switch_failed" });
+                }
+                PaymentService.Log(db, o, gw.Name, o.PaymentProviderId, "switched", o.Total, $"{o.PaymentMethod} -> {method}");
+                o.PaymentMethod = method;
+                o.PaymentProviderId = ""; o.PixCopyPaste = ""; o.CheckoutUrl = "";
+                await db.SaveChangesAsync(ct);
+                return Results.Ok(View(o));
+            }
+            catch (Exception ex) when (ex is PaymentGatewayException or HttpRequestException or TaskCanceledException)
+            {
+                lf.CreateLogger("Fruvi.Payments").LogWarning("Troca de pagamento do pedido {Order} falhou: {Erro}", o.Id, ex.Message);
+                return Results.Json(new { error = "Não foi possível trocar agora. Tente de novo em instantes.", code = "gateway_error" }, statusCode: 502);
+            }
+            finally { Charging.TryRemove(o.Id, out _); }
         }).RequireAuthorization("Customer").RequireRateLimiting("pay");
 
         // Chave publica (nao e segredo) para o navegador montar os campos seguros do cartao.

@@ -255,6 +255,13 @@ $pay2 = Api POST "/api/orders/$($po.id)/pay" $cToken @{ method = 'pix' }
 $switch = ApiCode POST "/api/orders/$($po.id)/pay" $cToken @{ method = 'card' }
 Assert-Test '35. Pedido com Pix nasce pendente: nao aceita nem avanca; cobranca so do dono e sem duplicar' ($badMethod -eq 400 -and $po.paymentStatus -eq 'pending' -and $acceptEarly -eq 409 -and $stageEarly -eq 409 -and $strangerPay -eq 404 -and $pay.pix.copyPaste -and $pay2.pix.copyPaste -eq $pay.pix.copyPaste -and $switch -eq 409) "aceitar=$acceptEarly, avancar=$stageEarly, estranho=$strangerPay, trocarMetodo=$switch"
 
+# Trocar de ideia antes de pagar: Pix -> cartao -> Pix (o Pix antigo e cancelado; o novo e outro codigo)
+$strangerSw = ApiCode POST "/api/orders/$($po.id)/payment/switch" $strangerReg.token @{ method = 'card' }
+$badSw = ApiCode POST "/api/orders/$($po.id)/payment/switch" $cToken @{ method = 'bitcoin' }
+$toCard = Api POST "/api/orders/$($po.id)/payment/switch" $cToken @{ method = 'card' }
+$backPix = Api POST "/api/orders/$($po.id)/pay" $cToken @{ method = 'pix' }
+Assert-Test '35b. Trocar a forma de pagamento antes de pagar: Pix vira cartao e volta, com Pix novo; so o dono troca' ($strangerSw -eq 404 -and $badSw -eq 400 -and $toCard.method -eq 'card' -and -not $toCard.pix -and $backPix.method -eq 'pix' -and $backPix.pix.copyPaste -and $backPix.pix.copyPaste -ne $pay.pix.copyPaste) "estranho=$strangerSw, invalido=$badSw, metodo=$($toCard.method), novoPix=$([bool]($backPix.pix.copyPaste -ne $pay.pix.copyPaste))"
+
 # 36 e 37 usam o botao de simular do gateway de mentira: so existem quando o servidor nao esta com o Mercado Pago de teste
 if ($pstat.simulated) {
 $sim1 = Api POST '/api/payments/dev/simulate' $admToken @{ orderId = $po.id; status = 'approved'; amount = 0.01 }

@@ -20,13 +20,16 @@ public interface IPaymentGateway
     string Name { get; }
     bool IsFake { get; }
     bool IsConfigured { get; }
-    Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct);
-    Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct);
+    /// <summary>attempt: 0 na primeira cobranca; sobe a cada troca de forma de pagamento (chave de idempotencia nova, senao o provedor devolve a cobranca cancelada).</summary>
+    Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct, int attempt = 0);
+    Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct, int attempt = 0);
     /// <summary>Cobra o cartao ja transformado em codigo (token) pelo navegador; o numero nunca chega aqui.</summary>
     Task<CardCharge> CreateCardAsync(Order order, string payerEmail, string cardToken, string brand, CancellationToken ct);
     Task<ProviderPayment?> GetPaymentAsync(string providerId, CancellationToken ct);
     /// <summary>Procura um pagamento aprovado pelo numero do pedido (cartao: nao sabemos o id antes do aviso chegar).</summary>
     Task<ProviderPayment?> FindApprovedAsync(string orderId, CancellationToken ct);
+    /// <summary>Cancela um Pix ainda nao pago (para o cliente trocar de forma de pagamento sem risco de pagar duas vezes). true = nao ficou nada aberto.</summary>
+    Task<bool> CancelAsync(string providerId, CancellationToken ct);
     /// <summary>Confere a assinatura x-signature do webhook (HMAC-SHA256 com o segredo).</summary>
     bool VerifyWebhook(string? dataId, string? xSignature, string? xRequestId);
 }
@@ -68,7 +71,7 @@ public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) :
     }
 
     // API de Orders: valores vao como texto e o aviso (webhook) e configurado no painel, nao na chamada.
-    public async Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct)
+    public async Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct, int attempt = 0)
     {
         var payer = _testPayer.Length > 0
             ? new Dictionary<string, object?> { ["email"] = "test_payer@testuser.com", ["first_name"] = _testPayer }
@@ -86,7 +89,7 @@ public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) :
                 payments = new[] { new { amount = Money(order.Total), payment_method = new { id = "pix", type = "bank_transfer" }, expiration_time = "PT30M" } }
             }
         };
-        using var doc = await SendAsync(HttpMethod.Post, "https://api.mercadopago.com/v1/orders", body, $"fruvi-pix-{order.Id}", ct);
+        using var doc = await SendAsync(HttpMethod.Post, "https://api.mercadopago.com/v1/orders", body, $"fruvi-pix-{order.Id}" + (attempt > 0 ? $"-{attempt}" : ""), ct);
         var root = doc.RootElement;
         var (copy, qr) = PixData(root);
         var id = Text(root, "id");
@@ -148,7 +151,7 @@ public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) :
         return (Text(pm, "qr_code"), string.IsNullOrEmpty(qr) ? null : qr);
     }
 
-    public async Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct)
+    public async Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct, int attempt = 0)
     {
         var body = new Dictionary<string, object?>
         {
@@ -162,7 +165,7 @@ public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) :
         };
         if (notificationUrl is not null) body["notification_url"] = notificationUrl;
         if (backUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) body["auto_return"] = "approved";
-        using var doc = await SendAsync(HttpMethod.Post, "https://api.mercadopago.com/checkout/preferences", body, $"fruvi-card-{order.Id}", ct);
+        using var doc = await SendAsync(HttpMethod.Post, "https://api.mercadopago.com/checkout/preferences", body, $"fruvi-card-{order.Id}" + (attempt > 0 ? $"-{attempt}" : ""), ct);
         var root = doc.RootElement;
         return new CheckoutLink(root.GetProperty("id").GetString() ?? "", root.GetProperty("init_point").GetString() ?? "");
     }
@@ -203,6 +206,22 @@ public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) :
             return new ProviderPayment(providerId, mapped, Text(r, "external_reference"), Number(r, "transaction_amount"), null, null);
         }
         catch (PaymentGatewayException ex) when (ex.StatusCode == 404) { return null; }
+    }
+
+    public async Task<bool> CancelAsync(string providerId, CancellationToken ct)
+    {
+        if (!providerId.StartsWith("ORD", StringComparison.OrdinalIgnoreCase) || providerId.Length > 40 || !providerId.All(char.IsAsciiLetterOrDigit)) return false;
+        try
+        {
+            using var doc = await SendAsync(HttpMethod.Post, $"https://api.mercadopago.com/v1/orders/{providerId}/cancel", null, $"fruvi-cancel-{providerId}", ct);
+            return true;
+        }
+        catch (PaymentGatewayException)
+        {
+            // ja cancelado/expirado tambem serve; pago ou em processamento nao
+            var p = await GetPaymentAsync(providerId, ct);
+            return p?.Status == "cancelled";
+        }
     }
 
     public async Task<ProviderPayment?> FindApprovedAsync(string orderId, CancellationToken ct)
@@ -250,7 +269,7 @@ public sealed class FakePaymentGateway : IPaymentGateway
     public bool IsFake => true;
     public bool IsConfigured => true;
 
-    public Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct)
+    public Task<PixCharge> CreatePixAsync(Order order, string payerEmail, string? notificationUrl, DateTime expiresAtUtc, CancellationToken ct, int attempt = 0)
     {
         var id = "9" + Random.Shared.NextInt64(100_000_000, 999_999_999);
         var code = $"00020126FAKE-PIX-{order.Id}-{id}";
@@ -258,7 +277,7 @@ public sealed class FakePaymentGateway : IPaymentGateway
         return Task.FromResult(new PixCharge(id, code, null, expiresAtUtc));
     }
 
-    public Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct)
+    public Task<CheckoutLink> CreateCheckoutAsync(Order order, string payerEmail, string? notificationUrl, string backUrl, DateTime expiresAtUtc, CancellationToken ct, int attempt = 0)
     {
         var id = "8" + Random.Shared.NextInt64(100_000_000, 999_999_999);
         lock (_lock) _payments[id] = new ProviderPayment(id, "pending", order.Id, Math.Round(order.Total, 2), null, null);
@@ -282,6 +301,17 @@ public sealed class FakePaymentGateway : IPaymentGateway
     public Task<ProviderPayment?> FindApprovedAsync(string orderId, CancellationToken ct)
     {
         lock (_lock) return Task.FromResult(_payments.Values.FirstOrDefault(p => p.ExternalReference == orderId && p.Status == "approved"));
+    }
+
+    public Task<bool> CancelAsync(string providerId, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            if (!_payments.TryGetValue(providerId, out var p)) return Task.FromResult(true);
+            if (p.Status != "pending") return Task.FromResult(p.Status == "cancelled");
+            _payments[providerId] = p with { Status = "cancelled" };
+            return Task.FromResult(true);
+        }
     }
 
     /// <summary>Teste: muda o status como se o banco tivesse confirmado.</summary>

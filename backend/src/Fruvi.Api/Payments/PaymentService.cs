@@ -69,7 +69,18 @@ public static class PaymentService
         switch (p.Status)
         {
             case "approved":
-                if (order.PaymentStatus == "paid") return "already_paid";
+                if (order.PaymentStatus == "paid")
+                {
+                    // pagou por outra cobranca depois de ja estar pago (ex.: trocou de Pix para cartao e o Pix saiu mesmo assim): fica registrado para devolver
+                    if (!string.IsNullOrEmpty(p.ProviderId) && order.PaymentProviderId != p.ProviderId
+                        && !db.PaymentLogs.Local.Any(l => l.OrderId == order.Id && l.ProviderPaymentId == p.ProviderId && l.Event == "duplicate_payment")
+                        && !await db.PaymentLogs.AnyAsync(l => l.OrderId == order.Id && l.ProviderPaymentId == p.ProviderId && l.Event == "duplicate_payment", ct))
+                    {
+                        Log(db, order, gw.Name, p.ProviderId, "duplicate_payment", p.Amount, "pago duas vezes: devolver o valor da cobranca extra");
+                        await db.SaveChangesAsync(ct);
+                    }
+                    return "already_paid";
+                }
                 if (p.Amount + 0.005m < order.Total)
                 {
                     Log(db, order, gw.Name, p.ProviderId, "mismatch", p.Amount, $"valor pago {p.Amount} menor que o pedido {order.Total}");
