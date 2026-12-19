@@ -7852,14 +7852,24 @@
     }
     const DD_HOME_META = { algorithmId: 'fruvi-reco', algorithmVersion: 'v1', variant: 'rule' };
     function renderAlgoritmoHomeSection() {
-      const recs = (state.algorithmRecommendations || []).slice(0, 8);
+      let recs = (state.algorithmRecommendations || []).slice(0, 8);
+      const fromAlgo = recs.length > 0;
+      if (!recs.length) {
+        // Sem recomendação do servidor (conta nova, sem histórico, servidor lento ou fora): a seção continua na home com os produtos
+        // ativos que não estão na sacola, os que o cliente marcou no quiz primeiro e os de "Mais vendidos" por último (para não repetir a fileira de baixo).
+        const inCart = new Set((state.cart || []).map(c => c.prodId));
+        const boost = getQuizBoostSet();
+        const pool = (state.products || []).filter(q => q && q.active && !inCart.has(q.id));
+        const rank = q => (boost.has(q.id) ? 0 : 1) + (DD_BESTSELLERS.includes(q.id) ? 2 : 0);
+        recs = pool.map((q, i) => ({ q, i })).sort((a, b) => rank(a.q) - rank(b.q) || a.i - b.i).slice(0, 8).map(x => ({ productId: x.q.id }));
+      }
       if (!recs.length) return '';
-      FruviCollect.imp('home', recs.filter(r => { const q = getProd(r.productId); return q && q.active; }).map(r => r.productId), DD_HOME_META);
+      if (fromAlgo) FruviCollect.imp('home', recs.filter(r => { const q = getProd(r.productId); return q && q.active; }).map(r => r.productId), DD_HOME_META);
       // Mesmo card e mesmo titulo de "Mais vendidos" (padrao da home); o clique continua registrado para o algoritmo
       const cards = recs.map((r, ri) => {
         const pr = getProd(r.productId);
         if (!pr || !pr.active) return '';
-        return ddSellerCardHtml(pr, `FruviCollect.click('home',${ri},'${pr.id}',DD_HOME_META);openProductSheet('${pr.id}')`);
+        return ddSellerCardHtml(pr, fromAlgo ? `FruviCollect.click('home',${ri},'${pr.id}',DD_HOME_META);openProductSheet('${pr.id}')` : `openProductSheet('${pr.id}')`);
       }).filter(Boolean).join('');
       if (!cards) return '';
       return `
