@@ -6,7 +6,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data.json(); } catch {}
   // aviso da equipe sai com o ícone do app da equipe
-  const icon = String(d.url || '').startsWith('/equipe') ? '/equipe/icones/equipe-192.png' : '/icones/fruvi-192.png?v=2';
+  const icon = String(d.url || '').startsWith('/equipe') ? '/equipe/icones/equipe-192.png' : '/icones/fruvi-192.png?v=3';
   e.waitUntil(self.registration.showNotification(d.title || 'Fruvi', {
     body: d.body || '', tag: d.tag || undefined, icon, data: { url: d.url || '/' }
   }));
