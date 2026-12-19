@@ -125,6 +125,11 @@
     /* área de toque invisível maior em volta dos botões pequenos (+ e −), ~44px */
     .dd-hit:not(.absolute){position:relative}
     .dd-hit::before{content:'';position:absolute;inset:-11px;}
+    /* controles pequenos (links, estrelas, mais/menos): area de toque maior, invisivel, sem mexer no layout */
+    .dd-tap{position:relative;}
+    .dd-tap::after{content:'';position:absolute;inset:-9px -7px;}
+    .dd-star-btn{position:relative;}
+    .dd-star-btn::after{content:'';position:absolute;inset:-7px -4px;}
     /* botoes redondos (sino, voltar, coracao): encolhem ao apertar; a margem invisivel impede soltar o mouse fora do botao e perder o clique */
     .dd-circ::before{content:'';position:absolute;inset:-5px;border-radius:50%;}
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1947,9 +1952,9 @@
     .dd-light .dd-step-sm, .dd-light .dd-step-sm .text-white, .dd-light .dd-step-sm span { color:#fff !important; }
     .dd-freeship-pill, .dd-freeship-pill.is-ok { background: #1E1D1D; border-radius: 16px; border-color: rgba(255,255,255,0.09); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
     .dd-prod-carousel-card { background: #1E1D1D; box-shadow: none; }
-    .dd-mini .line-through { font-size: 8.5px !important; }
+    .dd-mini .line-through { font-size: 10px !important; }
     .dd-mini .flex:has(> .line-through) { gap: 2px !important; letter-spacing: -0.02em; }
-    .dd-mini span[class*="text-[9.5px]"] { font-size: 8px; }
+    .dd-mini span[class*="text-[9.5px]"] { font-size: 10px; }
       /* tema claro: o que vem de classe (o resto é trocado no estilo de cada elemento) */
     .dd-light { background:#FAF9F6 !important; color:#151414; }
     .dd-light .text-white, .dd-light .text-zinc-100, .dd-light .text-zinc-200 { color:#151414; }
@@ -4864,7 +4869,7 @@
     // Selo de desconto não fica mais sobre a foto: aparece ao lado do preço riscado (ddPriceHtml)
     function ddPromoBadgeHtml(p) { return ''; }
     // Selo pequeno de desconto (sempre cabe ao lado do preço riscado)
-    const ddOffPill = txt => `<span class="inline-block shrink-0 text-[9.5px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#EE8A12;">${txt}</span>`;
+    const ddOffPill = txt => `<span class="inline-block shrink-0 text-[10px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#EE8A12;">${txt}</span>`;
     // card = true: vitrines/grades. Sempre 2 linhas (riscado + selo / preço); sem desconto, a 1ª linha fica reservada para alinhar.
     function ddPriceHtml(p, perColor, card) {
       const promo = ddGetProductPromo(p);
@@ -6024,7 +6029,7 @@
                           : 'background:rgba(18,18,18,0.68);border:1px solid rgba(255,255,255,0.22);color:transparent;'}">${act ? ddi('check', 11, 3) : ''}</span>
                         <span class="absolute inset-x-2.5 bottom-2.5">
                           <span class="block text-[13px] font-medium text-white leading-tight">${k.title}</span>
-                          <span class="block text-[10.5px] mt-0.5" style="color:${ddIsLight() ? '#D6D6D6' : (act ? DD.red2 : '#CFCFCF')};">${k.ids.length} itens</span>
+                          <span class="block text-[10.5px] mt-0.5" style="color:${ddIsLight() ? '#D6D6D6' : (act ? DD.red2 : '#CFCFCF')};">${ddItens(k.ids.length)}</span>
                         </span>
                       </button>`;
                   }).join('')}
@@ -6156,7 +6161,7 @@
       const prods = ddMomentProds(m);
       prods.forEach(p => ddMomentAddItem(m, p));
       ddPatchHome();
-      showToast(`Seleção ${m.title} na sacola · ${prods.length} itens`);
+      showToast(`Seleção ${m.title} na sacola · ${ddItens(prods.length)}`);
     }
     // "Como chega na sua casa" (abaixo de Ofertas da semana)
     function ddSellerRow(title, list, moreFn) {
@@ -6512,7 +6517,7 @@
         <section class="mt-7">
           <div class="flex items-center justify-between">
             <h2 class="text-[19px] font-medium tracking-[-0.01em]">Seleções para cada rotina</h2>
-            <button onclick="ddGo('momentos')" class="text-[13px] cursor-pointer" style="color:${DD.red2};">Ver mais</button>
+            <button onclick="ddGo('momentos')" class="dd-tap text-[13px] cursor-pointer" style="color:${DD.red2};">Ver mais</button>
           </div>
           <div id="ddMomentTabs" class="flex justify-between mt-4 mb-3.5">
             ${tabs.map(x => {
@@ -6529,13 +6534,13 @@
               <div class="text-[12px] mt-1 leading-snug" style="color:${DD.muted};">${m.sub}</div>
               ${(m.kits && m.kits.length) ? `
                 <div class="flex items-center flex-nowrap whitespace-nowrap overflow-hidden mt-2 text-[11.5px]" style="color:#CFCFCF;">
-                  ${m.kits.map((k, ki) => `${ki ? '<span class="px-1.5" style="color:#6E6C6C;" aria-hidden="true">·</span>' : ''}<button onclick="event.stopPropagation(); ddOpenMoment('${m.id}', '${k.id}')" class="cursor-pointer hover:text-white active:opacity-70 transition">${k.title}</button>`).join('')}
+                  ${m.kits.map((k, ki) => `${ki ? '<span class="px-1.5" style="color:#6E6C6C;" aria-hidden="true">·</span>' : ''}<button onclick="event.stopPropagation(); ddOpenMoment('${m.id}', '${k.id}')" class="dd-tap cursor-pointer hover:text-white active:opacity-70 transition">${k.title}</button>`).join('')}
                 </div>
               ` : ''}
               <div class="flex -space-x-2 mt-2.5">${prods.slice(0, 5).map(pr => `<img src="${pr.img}" alt="${pr.name}" class="w-[28px] h-[28px] rounded-full object-cover ${ddTileBg(pr.img)}" style="box-shadow:0 0 0 2px ${DD.card};" />`).join('')}</div>
-              <div class="text-[12px] mt-2" style="color:${DD.muted};">${prods.length} itens · <span class="font-medium" style="color:#fff;">${formatBRL(total)}</span></div>
+              <div class="text-[12px] mt-2" style="color:${DD.muted};">${ddItens(prods.length)} · <span class="font-medium" style="color:#fff;">${formatBRL(total)}</span></div>
               <button onclick="ddAddMoment('${m.id}')" class="dd-add mt-3 h-[34px] rounded-full flex items-center justify-center gap-1.5 text-[12.5px] font-medium text-white cursor-pointer active:scale-[0.97] transition-transform">${ddi('plus', 12, 2.6)}Adicionar seleção</button>
-              <button onclick="ddOpenMoment('${m.id}')" class="mt-2 text-[12px] cursor-pointer" style="color:${DD.muted};">Ver itens</button>
+              <button onclick="ddOpenMoment('${m.id}')" class="dd-tap mt-2 text-[12px] cursor-pointer" style="color:${DD.muted};">Ver itens</button>
             </div>
           </div>
         </section>`;
@@ -6665,7 +6670,7 @@
         </div>`;
     }
     function ddSectionTitle(title, linkLabel, linkFn) {
-      return `<div class="flex items-center justify-between mb-3.5"><h2 class="text-[19px] font-medium tracking-[-0.01em]">${title}</h2>${linkLabel ? `<button onclick="${linkFn}" class="text-[13px] cursor-pointer" style="color:${DD.red2};">${linkLabel}</button>` : ''}</div>`;
+      return `<div class="flex items-center justify-between mb-3.5"><h2 class="text-[19px] font-medium tracking-[-0.01em]">${title}</h2>${linkLabel ? `<button onclick="${linkFn}" class="dd-tap text-[13px] cursor-pointer" style="color:${DD.red2};">${linkLabel}</button>` : ''}</div>`;
     }
     // Fotos novas (fruta brilhante no fundo cimento): ocupam o quadro inteiro, sem fundo branco
     const DD_STUDIO = ['banana', 'manga', 'morango', 'laranja', 'uva', 'uva_hero', 'maca', 'abacaxi', 'abacaxi_hero', 'alface', 'tomate', 'catCitricas', 'catTropicais', 'catRaizes', 'catTemperos', 'catFrutas', 'catFolhas', 'catLegumes', 'cestaFrutas', 'cestaFeira', 'cestaPremium'];
@@ -6709,7 +6714,7 @@
             <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] truncate" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>${eyebrow}</span>
             <h2 class="text-[17px] font-medium leading-tight text-white mt-1.5 line-clamp-2">${sl.title}</h2>
             ${pct > 0
-              ? `<div class="flex items-baseline gap-1.5 mt-1"><span class="text-[26px] font-semibold leading-none tabular-nums" style="color:#EE8A12;">${pct}%</span><span class="text-[11.5px] font-semibold uppercase" style="color:#fff;">OFF</span>${prodCount > 0 ? `<span class="text-[10.5px] ml-0.5" style="color:${DD.muted};">· ${prodCount} itens</span>` : ''}</div>`
+              ? `<div class="flex items-baseline gap-1.5 mt-1"><span class="text-[26px] font-semibold leading-none tabular-nums" style="color:#EE8A12;">${pct}%</span><span class="text-[11.5px] font-semibold uppercase" style="color:#fff;">OFF</span>${prodCount > 0 ? `<span class="text-[10.5px] ml-0.5" style="color:${DD.muted};">· ${ddItens(prodCount)}</span>` : ''}</div>`
               : `<p class="text-[12px] leading-snug mt-1 line-clamp-2" style="color:${DD.muted};">${sl.sub}</p>`}
             <span class="mt-auto inline-flex self-start items-center gap-1 h-[30px] px-3.5 rounded-full text-[12px] font-medium text-white whitespace-nowrap" style="background:${DD.red};">${sl.cta} ${ddi('right', 11, 2.6)}</span>
           </div>
@@ -6891,6 +6896,7 @@
         else { if (m.lf) state.listFilter = m.lf; ddGo(m.tab === 'product' ? 'home' : m.tab); }
       } finally { h.popping = false; }
     });
+    function ddItens(n) { n = Number(n) || 0; return n === 1 ? '1 item' : n + ' itens'; }
     function ddOpenList(type, value, title) {
       state.listFilter = { type, value, title };
       if (type === 'cat' && value === 'cestas') { ddGo('cestas'); return; }
@@ -7605,7 +7611,7 @@
     function renderRecoverScreens() {
       const escL = v => String(v || '').replace(/"/g, '&quot;');
       const ld = state.loginDraft || { email: '' };
-      const eye = `<button onclick="ddTogglePassword()" aria-label="Mostrar senha" class="cursor-pointer" style="color:#CFCFCF;">${ddi('eyeOff', 19, 1.8)}</button>`;
+      const eye = `<button onclick="ddTogglePassword()" aria-label="Mostrar senha" class="dd-tap cursor-pointer" style="color:#CFCFCF;">${ddi('eyeOff', 19, 1.8)}</button>`;
       const err = state.loginError ? `<div class="mt-4 px-3.5 py-2.5 rounded-[14px] text-[12.5px] leading-snug text-center" style="background:rgba(222,35,28,0.14); border:1px solid rgba(222,87,82,0.34); color:#DE9491;">${state.loginError}</div>` : '';
       const ok = state.loginNotice ? `<div class="mt-4 px-3.5 py-2.5 rounded-[14px] text-[12.5px] leading-snug text-center" style="background:rgba(137,184,7,0.14); border:1px solid rgba(137,184,7,0.34); color:#B8D174;">${state.loginNotice}</div>${ddSpamHint()}` : '';
       const back = `<p class="text-center text-[13px] mt-7" style="color:${DD.muted};"><button onclick="ddSetLoginMode('entrar')" class="text-white cursor-pointer">Voltar para o login</button></p>`;
@@ -7710,7 +7716,7 @@
       ddSilentAdd = false;
       osSyncAllCartPromoPrices();
       ddGo('sacola');
-      showToast(`${plan.name} na sacola · ${added} itens`);
+      showToast(`${plan.name} na sacola · ${ddItens(added)}`);
     }
     function ddOpenOrderLink(orderId, stars) {
       const order = (state.realOrders || []).find(o => o.id === orderId);
@@ -7731,7 +7737,7 @@
     function renderLoginScreen() {
       if (state.loginMode === 'recuperar' || state.loginMode === 'nova-senha') return renderRecoverScreens();
       const signup = state.loginMode === 'cadastrar';
-      const eye = `<button onclick="ddTogglePassword()" aria-label="Mostrar senha" class="cursor-pointer" style="color:#CFCFCF;">${ddi('eyeOff', 19, 1.8)}</button>`;
+      const eye = `<button onclick="ddTogglePassword()" aria-label="Mostrar senha" class="dd-tap cursor-pointer" style="color:#CFCFCF;">${ddi('eyeOff', 19, 1.8)}</button>`;
       const pwType = state.showPassword ? 'text' : 'password';
       const seg = `
         <div class="h-[46px] rounded-full p-1 grid grid-cols-2" style="background:${DD.field};">
@@ -7796,13 +7802,13 @@
             <div><label class="block text-[13px] mb-2" style="color:#CFCFCF;">Senha</label>${ddField('lock', 'Digite sua senha', pwType, eye, `id="loginPassword" value="${escL(ld.password)}" oninput="state.loginDraft.password=this.value;state.loginError=''" onkeydown="if(event.key==='Enter')ddLogin()"`)}</div>
           </div>
           <div class="flex items-center justify-between mt-4">
-            <button onclick="ddToggleRemember()" class="flex items-center gap-2 text-[13px] cursor-pointer">
+            <button onclick="ddToggleRemember()" class="dd-tap flex items-center gap-2 text-[13px] cursor-pointer">
               <span class="w-[18px] h-[18px] rounded-[5px] flex items-center justify-center" style="${state.rememberMe ? `background:${DD.red};` : `border:1.5px solid #8E8C8C;`}">${state.rememberMe ? ddi('check', 13, 3) : ''}</span>Lembrar de mim
             </button>
-            <button onclick="ddSetLoginMode('recuperar')" class="text-[13px] cursor-pointer" style="color:${DD.red2};">Esqueci a senha</button>
+            <button onclick="ddSetLoginMode('recuperar')" class="dd-tap text-[13px] cursor-pointer" style="color:${DD.red2};">Esqueci a senha</button>
           </div>
           <div class="mt-7">${ddPrimaryBtn(state.loginBusy ? 'Entrando...' : 'Entrar', 'ddLogin()')}</div>
-          <p class="text-center text-[13px] mt-7" style="color:${DD.muted};">Não tem conta? <button onclick="ddSetLoginMode('cadastrar')" class="text-white cursor-pointer">Cadastre-se</button></p>
+          <p class="text-center text-[13px] mt-7" style="color:${DD.muted};">Não tem conta? <button onclick="ddSetLoginMode('cadastrar')" class="dd-tap text-white cursor-pointer">Cadastre-se</button></p>
         </div>`;
     }
 
@@ -7868,7 +7874,7 @@
         <div class="px-5 pt-3 pb-8 anim-enter">
 
           <div class="flex items-center justify-between">
-            <button onclick="openAddressModal()" class="flex items-center gap-1.5 cursor-pointer active:opacity-70">
+            <button onclick="openAddressModal()" class="dd-tap flex items-center gap-1.5 cursor-pointer active:opacity-70">
               <span style="color:${DD.red2};">${ddi('pin', 15, 2.2)}</span>
               <span class="text-[14px] font-medium">Jundiaí, SP</span>
               <span class="rotate-90" style="color:${DD.muted};">${ddi('right', 13, 2.4)}</span>
@@ -7886,7 +7892,7 @@
           <section class="mt-6">
             <div class="flex items-center justify-between mb-3.5">
               <h2 class="text-[19px] font-medium tracking-[-0.01em]">O que vai na sua feira?</h2>
-              <span class="h-[22px] px-2.5 rounded-full inline-flex items-center text-[11px] font-medium tabular-nums" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);color:#BDBBBB;">${state.products.filter(p => p.active).length} itens</span>
+              <span class="h-[22px] px-2.5 rounded-full inline-flex items-center text-[11px] font-medium tabular-nums" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);color:#BDBBBB;">${ddItens(state.products.filter(p => p.active).length)}</span>
             </div>
             <div class="grid grid-cols-4 gap-x-2.5 gap-y-3.5">
               ${DD_FEIRA.map(c => `
@@ -8280,7 +8286,7 @@
               ${DD_KCAL[prod.id] ? `<span class="shrink-0 h-[26px] px-2 rounded-full flex items-center gap-1 text-[11.5px] whitespace-nowrap" style="background:rgba(242,188,51,0.14);border:1px solid rgba(242,188,51,0.55);color:#F2BC33;box-shadow:0 0 12px rgba(242,188,51,0.22);">${ddi('flame', 13, 2)}<span class="font-semibold">${DD_KCAL[prod.id]} kcal</span><span style="color:rgba(242,188,51,0.7);">/100 g</span></span>` : ''}
             </div>
             <p class="text-[13.5px] leading-[1.55] mt-3" style="color:#BDBBBB;">${desc}${ddAlsoFruit(prod) ? ' Tomate é fruta, hein?' : ''}</p>
-            <div class="flex items-center gap-1.5 mt-2.5 text-[7pt]" style="color:${DD.muted};">${ddi('leaf', '7.7pt', 1.8)}<span>Seleção especial, pode variar em tamanho.</span></div>
+            <div class="flex items-center gap-1.5 mt-2.5 text-[10px]" style="color:${DD.muted};">${ddi('leaf', 11, 1.8)}<span>Seleção especial, pode variar em tamanho.</span></div>
 
             ${ddSale(prod) === 'kg' ? (() => {
               const stdPortions = portions.filter(pt => pt.id !== 'caixa' && pt.id !== 'kg');
@@ -8372,9 +8378,9 @@
                 const q = state.sheetExtras[o.id] || 0;
                 const ctrl = q
                   ? `<div class="shrink-0 h-[36px] rounded-full px-1 flex items-center gap-1" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10);">
-                      <button onclick="ddExtraQty('${o.id}',-1)" aria-label="Menos ${o.name}" class="w-[28px] h-[28px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition" style="background:rgba(255,255,255,0.08);">${ddi('minus', 14, 2.4)}</button>
+                      <button onclick="ddExtraQty('${o.id}',-1)" aria-label="Menos ${o.name}" class="dd-tap w-[28px] h-[28px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition" style="background:rgba(255,255,255,0.08);">${ddi('minus', 14, 2.4)}</button>
                       <span class="w-5 text-center text-[13.5px] font-semibold tabular-nums">${q}</span>
-                      <button onclick="ddExtraQty('${o.id}',1)" aria-label="Mais ${o.name}" class="dd-orb-add" style="width:28px;height:28px;">${ddi('plus', 13, 2.5)}</button>
+                      <button onclick="ddExtraQty('${o.id}',1)" aria-label="Mais ${o.name}" class="dd-tap dd-orb-add" style="width:28px;height:28px;">${ddi('plus', 13, 2.5)}</button>
                     </div>`
                   : `<button onclick="ddExtraQty('${o.id}',1)" aria-label="Adicionar ${o.name}" class="dd-orb-add">${ddi('plus', 16, 2.4)}</button>`;
                 return `<div class="flex items-center gap-3 py-3" style="${idx ? `border-top:1px solid ${DD.line};` : ''}">
@@ -8400,9 +8406,9 @@
                     const q = state.sheetExtras[item.id] || 0;
                     const ctrl = q
                       ? `<div class="h-[30px] rounded-full px-0.5 flex items-center gap-0.5" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12);">
-                          <button onclick="event.stopPropagation(); ddExtraQty('${item.id}',-1)" aria-label="Menos ${item.name}" class="w-[24px] h-[24px] rounded-full flex items-center justify-center cursor-pointer active:scale-90">${ddi('minus', 12, 2.5)}</button>
+                          <button onclick="event.stopPropagation(); ddExtraQty('${item.id}',-1)" aria-label="Menos ${item.name}" class="dd-tap w-[24px] h-[24px] rounded-full flex items-center justify-center cursor-pointer active:scale-90">${ddi('minus', 12, 2.5)}</button>
                           <span class="min-w-[16px] text-center text-[12px] font-semibold tabular-nums">${q}</span>
-                          <button onclick="event.stopPropagation(); ddExtraQty('${item.id}',1)" aria-label="Mais ${item.name}" class="dd-orb-add" style="width:24px;height:24px;">${ddi('plus', 11, 2.6)}</button>
+                          <button onclick="event.stopPropagation(); ddExtraQty('${item.id}',1)" aria-label="Mais ${item.name}" class="dd-tap dd-orb-add" style="width:24px;height:24px;">${ddi('plus', 11, 2.6)}</button>
                         </div>`
                       : `<button onclick="event.stopPropagation(); ddExtraQty('${item.id}',1)" aria-label="Adicionar ${item.name}" class="dd-orb-add" style="width:30px;height:30px;">${ddi('plus', 14, 2.5)}</button>`;
                     return `
@@ -8517,7 +8523,7 @@
       renderAppContent();
     }
     // Cestas ainda nao estao a venda: selo cinza ao lado do nome (sem "10% OFF", que nao diz de que)
-    const ddSoonBadge = '<span class="inline-block shrink-0 text-[9px] font-bold whitespace-nowrap leading-none" style="color:#9C9A9A;">Disponível em breve</span>';
+    const ddSoonBadge = '<span class="inline-block shrink-0 text-[10px] font-bold whitespace-nowrap leading-none" style="color:#9C9A9A;">Disponível em breve</span>';
     function renderCestaDetail() {
       const plan = SUBSCRIPTION_PLANS.find(p => p.id === state.cestaFocusedId);
       if (!plan) return renderCestasScreen();
@@ -8550,7 +8556,7 @@
                 const sel = state.cestaFreq === f.id;
                 const off = ddCestaOff(plan, f.id);
                 return `<button onclick="ddSetCestaFreq('${f.id}')" class="relative rounded-[16px] px-2 pt-3 pb-2.5 flex flex-col items-center text-center cursor-pointer active:scale-95 transition" style="background:${sel ? 'rgba(222,35,28,0.12)' : DD.card};border:1.5px solid ${sel ? DD.red : DD.line};">
-                  <span class="h-[18px] px-2 rounded-full flex items-center text-[10px] font-medium whitespace-nowrap" style="${off > 0 ? `background:#EE8A12;color:#fff;` : `background:${DD.field};color:#CFCFCF;`}">${off > 0 ? `${off}% OFF` : 'Preço cheio'}</span>
+                  <span class="h-[18px] px-2 rounded-full flex items-center text-[10px] font-medium whitespace-nowrap" style="${off > 0 ? `background:#EE8A12;color:#161515;` : `background:${DD.field};color:#CFCFCF;`}">${off > 0 ? `${off}% OFF` : 'Preço cheio'}</span>
                   <span class="text-[13.5px] font-medium mt-2 whitespace-nowrap">${f.label}</span>
                   <span class="text-[10.5px] h-[14px] mt-1 tabular-nums line-through" style="color:#6E6C6C;">${off > 0 ? formatBRL(plan.priceOnce) : ''}</span>
                   <span class="text-[14px] font-medium tabular-nums" style="color:${sel ? DD.red2 : '#fff'};">${formatBRL(ddCestaPrice(plan, f.id))}</span>
@@ -8663,7 +8669,7 @@
           ${row(big ? 'Valor do pedido' : 'Subtotal', formatBRL(stats.subtotal))}
           ${(stats.itemDiscount || 0) > 0 ? row('Desconto nas frutas', '− ' + formatBRL(stats.itemDiscount), '#A1CC29') : ''}
           ${stats.discount > 0 ? row(`Desconto Fruvi (${stats.discountPct}%)`, '− ' + formatBRL(stats.discount), '#A1CC29') : ''}
-          ${big ? `<div class="flex items-center justify-between text-[13.5px]"><span style="color:#CFCFCF;">Cupom</span><button onclick="ddOpenCoupons()" class="cursor-pointer tabular-nums" style="color:${stats.coupon && !stats.couponMissing ? '#A1CC29' : DD.red2};">${stats.coupon ? (stats.couponMissing > 0 ? `${stats.coupon.code} · faltam ${formatBRL(stats.couponMissing)}` : stats.couponDiscount > 0 ? '− ' + formatBRL(stats.couponDiscount) : stats.coupon.code) : 'Adicionar'}</button></div>` : (stats.coupon && stats.couponDiscount > 0 ? row(`Cupom ${stats.coupon.code}`, '− ' + formatBRL(stats.couponDiscount), '#A1CC29') : '')}
+          ${big ? `<div class="flex items-center justify-between text-[13.5px]"><span style="color:#CFCFCF;">Cupom</span><button onclick="ddOpenCoupons()" class="dd-tap cursor-pointer tabular-nums" style="color:${stats.coupon && !stats.couponMissing ? '#A1CC29' : DD.red2};">${stats.coupon ? (stats.couponMissing > 0 ? `${stats.coupon.code} · faltam ${formatBRL(stats.couponMissing)}` : stats.couponDiscount > 0 ? '− ' + formatBRL(stats.couponDiscount) : stats.coupon.code) : 'Adicionar'}</button></div>` : (stats.coupon && stats.couponDiscount > 0 ? row(`Cupom ${stats.coupon.code}`, '− ' + formatBRL(stats.couponDiscount), '#A1CC29') : '')}
           ${row('Entrega', entregaVal, fee === 0 ? '#A1CC29' : '#fff')}
         </div>
         ${savedTotal > 0 ? `
@@ -9473,7 +9479,7 @@
               ${resolved.length > 3 ? `<span class="w-[40px] h-[40px] rounded-[12px] flex items-center justify-center text-[11px] font-semibold text-white ring-2 ring-[#161517]" style="background:rgba(255,255,255,0.10);">+${resolved.length - 3}</span>` : ''}
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-[14px] font-medium text-white truncate">${h.title || `${resolved.length} itens · Feira Fruvi`}</div>
+              <div class="text-[14px] font-medium text-white truncate">${h.title || `${ddItens(resolved.length)} · Feira Fruvi`}</div>
               <div class="text-[11.5px] truncate mt-0.5" style="color:${DD.muted};">${previewNames}</div>
             </div>
             <span class="shrink-0 text-[11px] flex items-center gap-0.5 transition-transform" style="color:${DD.muted};">
@@ -9525,7 +9531,7 @@
 
               <div class="text-[11px] font-semibold uppercase tracking-[0.16em] mt-3" style="color:#A1CC29;">${o.receivedBy === 'vizinho' ? `Entregue ao vizinho${o.receivedWhere ? ' · ' + ddcEsc(o.receivedWhere) : ''}` : 'Entregue em mãos'}</div>
               <h1 class="text-[23px] font-semibold text-white tracking-[-0.025em] mt-1 leading-tight">Seu pedido chegou!</h1>
-              <div class="text-[12.5px] mt-1" style="color:#A1A1AA;">#${o.id} · ${orderItems.length || o.itemsCount} itens · <span class="text-white font-medium tabular-nums">${formatBRL(o.total)}</span></div>
+              <div class="text-[12.5px] mt-1" style="color:#A1A1AA;">#${o.id} · ${ddItens(orderItems.length || o.itemsCount)} · <span class="text-white font-medium tabular-nums">${formatBRL(o.total)}</span></div>
 
               <!-- Floating Fruit Thumbnails (No Box) -->
               <div class="flex items-center justify-center -space-x-2 mt-3.5">
@@ -9630,7 +9636,7 @@
                     </div>
                     <div class="min-w-0">
                       <div class="text-[13.5px] font-semibold text-white tabular-nums">${formatBRL(o.total)}</div>
-                      <div class="text-[11px] truncate" style="color:${DD.muted};">${orderItems.length || o.itemsCount} itens · ${place === 'condominio' ? 'Condomínio' : 'Na porta'}</div>
+                      <div class="text-[11px] truncate" style="color:${DD.muted};">${ddItens(orderItems.length || o.itemsCount)} · ${place === 'condominio' ? 'Condomínio' : 'Na porta'}</div>
                     </div>
                   </div>
                   <button type="button" onclick="ddRepeatAnyOrder('${o.id}')" class="dd-prod-cta is-add shrink-0" style="height:36px; padding:0 14px; font-size:12.5px;">
@@ -9797,7 +9803,7 @@
             <!-- Order Summary Card -->
             <div class="rounded-[18px] p-3.5 flex items-center justify-between gap-3" style="background:${DD.card};border:1px solid ${DD.line};">
               <div>
-                <div class="text-[12px]" style="color:${DD.muted};">Pedido #${o.id} · ${o.itemsCount} itens</div>
+                <div class="text-[12px]" style="color:${DD.muted};">Pedido #${o.id} · ${ddItens(o.itemsCount ?? (o.items || o.lineItems || []).length)}</div>
                 <div class="text-[15.5px] font-semibold text-white mt-0.5 tabular-nums">${formatBRL(o.total)}</div>
               </div>
               ${view === 'map' ? `
@@ -9818,7 +9824,7 @@
             <div class="rounded-[18px] p-3.5" style="background:${DD.card};border:1px solid ${DD.line};">
               <div class="flex items-center justify-between mb-3">
                 <span class="text-[13.5px] font-semibold text-white">O que você pediu</span>
-                <span class="text-[11.5px]" style="color:${DD.muted};">${o.itemsCount || (o.items || o.lineItems).length} itens</span>
+                <span class="text-[11.5px]" style="color:${DD.muted};">${ddItens(o.itemsCount || (o.items || o.lineItems || []).length)}</span>
               </div>
               <div class="space-y-2.5">${ddOrderItemsHtml(o)}</div>
             </div>` : ''}
@@ -10050,9 +10056,9 @@
                   const q = ddCartQty(p.id);
                   const ctrl = q > 0
                     ? `<div onclick="event.stopPropagation()" class="h-[34px] rounded-full px-1 inline-flex items-center gap-1" style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);">
-                        <button type="button" onclick="ddLikedStep('${p.id}', -1)" aria-label="Menos ${p.name}" class="w-[26px] h-[26px] rounded-full flex items-center justify-center cursor-pointer active:scale-90">${ddi('minus', 13, 2.5)}</button>
+                        <button type="button" onclick="ddLikedStep('${p.id}', -1)" aria-label="Menos ${p.name}" class="dd-tap w-[26px] h-[26px] rounded-full flex items-center justify-center cursor-pointer active:scale-90">${ddi('minus', 13, 2.5)}</button>
                         <span class="min-w-[18px] text-center text-[13px] font-semibold tabular-nums text-white">${q}</span>
-                        <button type="button" onclick="ddLikedStep('${p.id}', 1)" aria-label="Mais ${p.name}" class="dd-orb-add" style="width:26px;height:26px;">${ddi('plus', 12, 2.5)}</button>
+                        <button type="button" onclick="ddLikedStep('${p.id}', 1)" aria-label="Mais ${p.name}" class="dd-tap dd-orb-add" style="width:26px;height:26px;">${ddi('plus', 12, 2.5)}</button>
                       </div>`
                     : `<button type="button" onclick="event.stopPropagation(); ddLikedStep('${p.id}', 1)" aria-label="Adicionar ${p.name}" class="dd-orb-add" style="width:34px;height:34px;">${ddi('plus', 15, 2.5)}</button>`;
                   return `
@@ -10102,7 +10108,7 @@
               <div>
                 <div class="text-[17px] font-semibold text-white">${state.userName}</div>
                 <div class="text-[12px] mt-0.5" style="color:${DD.muted};">Cliente Fruvi · Jundiaí</div>
-                <button type="button" onclick="ddOpenSetup('perfil')" class="text-[12px] mt-1 cursor-pointer" style="color:${DD.red2};">Trocar avatar</button>
+                <button type="button" onclick="ddOpenSetup('perfil')" class="dd-tap text-[12px] mt-1 cursor-pointer" style="color:${DD.red2};">Trocar avatar</button>
               </div>
             </div>
 
@@ -10225,11 +10231,11 @@
                     </span>
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center gap-2">
-                        <span class="text-[14px] font-semibold text-white truncate">${a.label}</span>
+                        <span class="text-[14px] font-semibold text-white truncate">${a.label || 'Endereço'}</span>
                         ${act ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:rgba(222,35,28,0.18); color:${DD.red2};">Principal</span>` : ''}
                       </div>
                       <div class="text-[13px] text-zinc-200 mt-0.5">${a.street}</div>
-                      <div class="text-[11.5px] mt-0.5" style="color:${DD.muted};">${a.detail} · ${a.place === 'condominio' ? 'Condomínio' : 'Na porta'}</div>
+                      <div class="text-[11.5px] mt-0.5" style="color:${DD.muted};">${a.detail || 'Em mãos'} · ${a.place === 'condominio' ? 'Condomínio' : 'Na porta'}</div>
                     </div>
                     ${addrs.length > 1 ? `<button type="button" onclick="event.stopPropagation(); ddDeleteUserAddress('${a.id}')" aria-label="Remover endereço" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer" style="background:rgba(255,255,255,0.06);">×</button>` : ''}
                   </div>`;
@@ -13270,7 +13276,7 @@
     // As telas continuam escritas no escuro; no claro as cores são trocadas depois de desenhar
     // (o estilo original fica guardado para voltar sem recarregar).
     const DD_LIGHT_BG = { '121212': '#FAF9F6', '1c1c1c': '#FAF9F6', '1e1d1d': '#FFFFFF', '1f1e1e': '#FFFFFF', '1c1b1d': '#FFFFFF', '1a1919': '#FFFFFF', '191819': '#FFFFFF', '161517': '#FFFFFF', '09090b': '#FFFFFF', '2b2929': '#F1EFEA', '3a3838': '#E4E1DA', '252326': '#FFFFFF', '1a191b': '#FFFFFF', '241416': '#FBE3E2', '232123': '#F1EFEA' };
-    const DD_LIGHT_INK = { 'ffffff': '#151414', 'f4f4f5': '#1F1D1D', 'eae8e8': '#262323', 'e8e6e6': '#2E2B2A', 'e4e4e7': '#2E2B2A', 'd6d6d6': '#45413F', 'd4d4d8': '#45413F', 'cfcfcf': '#45413F', 'bdbbbb': '#55504D', 'a1a1aa': '#75706B', '9c9a9a': '#75706B', '8e8c8c': '#75706B', '9e9c9c': '#6A655F', 'a1cc29': '#5F8A0A', '9bcc29': '#5F8A0A', 'fbbe24': '#A06D00', 'fcca4d': '#A06D00', 'ffc32b': '#A06D00', 'f2bc33': '#A06D00', 'bddc68': '#4F7209', 'a7f3d0': '#4F7209', 'e6e6e6': '#45413F', 'd8d8d8': '#3F3B39', 'ee8a12': '#B35F00', 'fddc8a': '#8A5A00', 'a8a6a6': '#5E5A58', 'de6e6a': '#C4231B', 'de4944': '#B3180F', 'f79e1b': '#B86E00', '32bcad': '#0E7F72' };
+    const DD_LIGHT_INK = { 'ffffff': '#151414', 'f4f4f5': '#1F1D1D', 'eae8e8': '#262323', 'e8e6e6': '#2E2B2A', 'e4e4e7': '#2E2B2A', 'd6d6d6': '#45413F', 'd4d4d8': '#45413F', 'cfcfcf': '#45413F', 'bdbbbb': '#55504D', 'a1a1aa': '#75706B', '9c9a9a': '#75706B', '8e8c8c': '#75706B', '9e9c9c': '#6A655F', 'a1cc29': '#5F8A0A', '9bcc29': '#5F8A0A', 'fbbe24': '#A06D00', 'fcca4d': '#A06D00', 'ffc32b': '#A06D00', 'f2bc33': '#A06D00', 'bddc68': '#4F7209', 'a7f3d0': '#4F7209', 'e6e6e6': '#45413F', 'd8d8d8': '#3F3B39', 'ee8a12': '#B35F00', 'fddc8a': '#8A5A00', 'a8a6a6': '#5E5A58', 'de6e6a': '#C4231B', 'de4944': '#B3180F', 'f79e1b': '#B86E00', '32bcad': '#0E7F72', 'fab915': '#9A6A00', 'de7976': '#B3180F', 'de9491': '#A8211A' };
     const DD_SOLID = /background[^;]*(#de231c|#de4944|#a1cc29|#9bcc29|#8dbb12|rgb\(222, 35, 28\))/i;
     let ddThemeObs = null;
     const ddIsLight = () => { try { return localStorage.getItem('fruvi-theme') === 'light'; } catch { return !!state.lightTheme; } };
