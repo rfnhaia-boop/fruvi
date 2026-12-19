@@ -1,3 +1,4 @@
+using Fruvi.Domain.Security;
 using Fruvi.Api.Auth;
 using Fruvi.Api.Push;
 using Fruvi.Api.Team;
@@ -46,7 +47,7 @@ public static class TeamEndpoints
                     total = bought.Sum(o => o.Total)
                 };
             }).OrderByDescending(c => c.total));
-        }).WithTags("Team").RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.CustomersView).WithTags("Team").RequireAuthorization("AdminOnly");
 
         // Criar conta da equipe: cria (ou confere) a conta, mas o acesso só vem depois da aprovação.
         app.MapPost("/api/team/request", async (TeamAskRequest req, HttpContext ctx, FruviDbContext db, IEmailSender mail, IConfiguration config, IJwtTokenService jwt, CancellationToken ct) =>
@@ -149,7 +150,7 @@ public static class TeamEndpoints
         app.MapGet("/api/team/requests", async (HttpContext ctx, FruviDbContext db, IConfiguration config, CancellationToken ct) =>
         {
             var uid = ctx.GetFruviUserId();
-            var owner = TeamAccess.IsOwner(config, await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == uid, ct));
+            var owner = ctx.Can(Permissions.TeamManage);
             var requests = !owner ? [] : await (from r in db.TeamRequests.AsNoTracking()
                                                 join u in db.UserProfiles.AsNoTracking() on r.Id equals u.Id
                                                 where r.Status == TeamAccess.Pending
@@ -160,8 +161,7 @@ public static class TeamEndpoints
 
         app.MapPost("/api/team/requests/{userId}", async (string userId, TeamChoiceRequest req, HttpContext ctx, FruviDbContext db, IEmailSender mail, IPushSender push, IConfiguration config, CancellationToken ct) =>
         {
-            var uid = ctx.GetFruviUserId();
-            if (!TeamAccess.IsOwner(config, await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == uid, ct)))
+            if (!ctx.Can(Permissions.TeamManage))
                 return Results.Json(new { error = "Só o responsável pela loja aprova." }, statusCode: StatusCodes.Status403Forbidden);
             return await TeamAccess.DecideByUserAsync(db, mail, push, config, userId, req.Approve, DateTime.UtcNow, ct) is { } status
                 ? Results.Ok(new { status })

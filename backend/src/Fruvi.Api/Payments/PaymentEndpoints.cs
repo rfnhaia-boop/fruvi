@@ -1,3 +1,6 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
+using Fruvi.Api.Orders;
 using Fruvi.Api.Auth;
 using Fruvi.Api.Hubs;
 using Fruvi.Domain.Entities;
@@ -199,7 +202,7 @@ public static class PaymentEndpoints
         app.MapGet("/api/orders/{id}/payment", async (string id, HttpContext ctx, FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, ILoggerFactory lf, CancellationToken ct) =>
         {
             var o = await db.Orders.Include(x => x.LineItems).FirstOrDefaultAsync(x => x.Id == id, ct);
-            if (o is null || !(ctx.IsFruviAdmin() || (o.UserId.Length > 0 && o.UserId == ctx.GetFruviUserId()))) return Results.NotFound();
+            if (o is null || !(ctx.Can(Permissions.OrdersView) || (o.UserId.Length > 0 && o.UserId == ctx.GetFruviUserId()))) return Results.NotFound();
             ProviderPayment? live = null;
             if (o.PaymentStatus == "pending" && o.PaymentProviderId.Length > 0)
             {
@@ -254,28 +257,35 @@ public static class PaymentEndpoints
         // Admin: dinheiro/transferencia fora do sistema. Fica registrado quem marcou e por que.
         app.MapPost("/api/orders/{id}/payment/mark-paid", async (string id, HttpContext ctx, ManualPaidRequest? req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
-            var reason = req?.Reason?.Trim();
+            var reason = Redact.Text(req?.Reason?.Trim());
             if (string.IsNullOrWhiteSpace(reason) || reason.Length < 3) return Results.BadRequest(new { error = "Informe como o pagamento foi recebido." });
             var o = await db.Orders.Include(x => x.LineItems).FirstOrDefaultAsync(x => x.Id == id, ct);
             if (o is null) return Results.NotFound();
-            if (o.PaymentStatus != "pending") return Results.Conflict(new { error = "Esse pedido não está aguardando pagamento.", code = "not_pending" });
-            o.PaymentStatus = "paid"; o.PaidAtUtc = DateTime.UtcNow;
-            PaymentService.Log(db, o, "manual", "", "manual_paid", o.Total, $"{ctx.User.Identity?.Name}: {reason}");
-            PaymentService.RecordPurchase(db, o);
-            await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = o.Id, payment = "paid" }, ct);
+            var marked = await OrderTransaction.RunAsync(db, OrderTransaction.For(o.Id), async () =>
+            {
+                await db.Entry(o).ReloadAsync(ct);
+                if (o.PaymentStatus != "pending") return false;
+                o.PaymentStatus = "paid"; o.PaidAtUtc = DateTime.UtcNow;
+                db.ChangeReason = reason;
+                PaymentService.Log(db, o, "manual", "", "manual_paid", o.Total, $"{ctx.User.Identity?.Name}: {reason}");
+                PaymentService.RecordPurchase(db, o);
+                await db.SaveChangesAsync(ct);
+                return true;
+            }, ct);
+            if (!marked) return Results.Conflict(new { error = "Esse pedido não está aguardando pagamento.", code = "not_pending" });
+            await hub.PrivateChangedAsync(o.UserId, new { area = "orders", id = o.Id, payment = "paid" }, ct);
             return Results.Ok(View(o));
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.FinanceManage).RequireAuthorization("AdminOnly");
 
         app.MapGet("/api/orders/{id}/payment-log", async (string id, FruviDbContext db, CancellationToken ct)
-            => Results.Ok(await db.PaymentLogs.AsNoTracking().Where(l => l.OrderId == id).OrderBy(l => l.Id).ToListAsync(ct))).RequireAuthorization("AdminOnly");
+            => Results.Ok(await db.PaymentLogs.AsNoTracking().Where(l => l.OrderId == id).OrderBy(l => l.Id).ToListAsync(ct))).RequirePermission(Permissions.FinanceView).RequireAuthorization("AdminOnly");
 
         app.MapGet("/api/payments/status", (IPaymentGateway gw, IConfiguration config) => Results.Ok(new
         {
             provider = gw.Name, configured = gw.IsConfigured, simulated = gw.IsFake,
             webhookSecretSet = !string.IsNullOrWhiteSpace(config["MercadoPago:WebhookSecret"]),
             webhookUrl = NotificationUrl(config), pendingMinutes = PaymentRules.PendingMinutes
-        })).RequireAuthorization("AdminOnly");
+        })).RequirePermission(Permissions.FinanceView).RequireAuthorization("AdminOnly");
 
         // So em desenvolvimento com o gateway de mentira: simula o banco confirmando (passa pelo mesmo caminho do webhook).
         app.MapPost("/api/payments/dev/simulate", async (SimulateRequest req, FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, IHostEnvironment env, CancellationToken ct) =>
@@ -287,7 +297,7 @@ public static class PaymentEndpoints
             fake.Set(o.PaymentProviderId, req.Status, req.Amount);
             var p = await fake.GetPaymentAsync(o.PaymentProviderId, ct);
             return Results.Ok(new { outcome = await PaymentService.ApplyAsync(db, hub, gw, o, p!, ct) });
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.FinanceManage).RequireAuthorization("AdminOnly");
 
         return app;
     }

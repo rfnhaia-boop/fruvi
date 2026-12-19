@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: descartavel
+          POSTGRES_DB: fruvi
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      ConnectionStrings__Postgres: Host=127.0.0.1;Database=fruvi;Username=postgres;Password=descartavel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: Testes de unidade
+        run: dotnet test backend/tests/Fruvi.Tests -c Release
+      - name: Modelo sem migration pendente
+        run: |
+          dotnet tool install --global dotnet-ef --version 8.0.11
+          for c in SqliteFruviDbContext PostgresFruviDbContext; do
+            dotnet ef migrations has-pending-model-changes -p backend/src/Fruvi.Infrastructure -s backend/src/Fruvi.Infrastructure -c $c
+          done
+      - name: Ponta a ponta e permissões em PostgreSQL
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://localhost:5181
+        run: |
+          dotnet run --project backend/src/Fruvi.Api -c Release --no-launch-profile > api.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:5181/health && break; sleep 2; done
+          pwsh -NoProfile -File scripts/test-e2e.ps1 -Base http://localhost:5181
+          python3 scripts/test-permissoes.py http://localhost:5181
+      - name: Log da API
+        if: failure()
+        run: tail -100 api.log
+      - name: Imagem Docker
+        run: docker build -t fruvi-api:ci .

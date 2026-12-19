@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Api.Payments;
 using Fruvi.Algorithms.Models;
 using Fruvi.Algorithms.Services;
@@ -39,6 +41,7 @@ public static class BootstrapEndpoints
             CancellationToken ct) =>
         {
             var isAdmin = ctx.IsFruviAdmin();
+            var seesOrders = ctx.Can(Permissions.OrdersView);
             var userId = ctx.IsFruviCustomerOrAdmin() ? ctx.GetFruviUserId() : string.Empty;
 
             var products = await db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct);
@@ -76,13 +79,14 @@ public static class BootstrapEndpoints
                     .ToListAsync(ct);
 
                 var ordersQuery = db.Orders.AsNoTracking().Include(o => o.LineItems).Include(o => o.Review).AsQueryable();
-                if (!isAdmin) ordersQuery = ordersQuery.Where(o => o.UserId == userId);
-                orders = await ordersQuery.OrderByDescending(o => o.CreatedAtUtc).Take(isAdmin ? 300 : 50).ToListAsync(ct);
+                if (seesOrders) ordersQuery = ordersQuery.Where(o => o.ArchivedAtUtc == null);
+                if (!seesOrders) ordersQuery = ordersQuery.Where(o => o.UserId == userId);
+                orders = await ordersQuery.OrderByDescending(o => o.CreatedAtUtc).Take(seesOrders ? 300 : 50).ToListAsync(ct);
                 myOrders = orders.Where(o => o.UserId == userId).ToList();
                 // quem ja comprou nao ve (nem paga) o preco de primeira compra; a equipe ve tudo
                 if (!isAdmin) campaigns = FirstPurchase.For(campaigns, await FirstPurchase.PriorAsync(db, userId, ct));
 
-                if (isAdmin)
+                if (ctx.Can(Permissions.ChatReply))
                 {
                     var all = await db.Conversations.AsNoTracking().Include(c => c.Messages).ToListAsync(ct);
                     conversations = all.Select(c => (object)ToConversationDto(c, c.Id)).ToList();
@@ -112,7 +116,7 @@ public static class BootstrapEndpoints
                 engine = "Fruvi .NET 8 · Operação Real",
                 viewer = userId.Length == 0 ? "anonymous" : (isAdmin ? "admin" : "customer"),
                 // Custo e margem só para o admin; o cliente vê preço de venda.
-                products = isAdmin ? (object)products : products.Select(ToPublicProduct).ToList(),
+                products = !isAdmin ? products.Select(ToPublicProduct).ToList() : (object)(ctx.Can(Permissions.CostsView) ? products : PublicViews.HideCosts(products)),
                 coupons,
                 campaigns,
                 orders,
@@ -135,8 +139,8 @@ public static class BootstrapEndpoints
                 deliveryZones = zones,
                 deliverySlots = slots,
                 conversations,
-                algorithmWeights = isAdmin ? weights : null,
-                recommendations
+                algorithmWeights = ctx.Can(Permissions.ConfigEdit) ? weights : null,
+                recommendations = PublicViews.Recommendations(recommendations, ctx.Can(Permissions.CostsView))
             });
         }).WithTags("Bootstrap");
 
@@ -148,12 +152,16 @@ public static class BootstrapEndpoints
             FruviDbContext db,
             IHubContext<FruviHub> hub,
             ILoggerFactory loggerFactory,
+            IHostEnvironment env,
             CancellationToken ct) =>
         {
+            if (!env.IsDevelopment())
+                return Results.Json(new { error = "Zerar a operação é bloqueado em produção. Cancele ou arquive os pedidos.", code = "reset_blocked" }, statusCode: 403);
             if (!string.Equals(req?.Confirm, "ZERAR", StringComparison.Ordinal))
                 return Results.BadRequest(new { error = "Envie { \"confirm\": \"ZERAR\" } para confirmar." });
 
             loggerFactory.CreateLogger("Fruvi.Admin").LogWarning("reset-operations executado por {Admin}.", ctx.User.Identity?.Name);
+            db.AllowOrderDeletion = true;
             db.OrderReviews.RemoveRange(db.OrderReviews);
             db.OrderLineItems.RemoveRange(db.OrderLineItems);
             db.Orders.RemoveRange(db.Orders);
@@ -161,9 +169,9 @@ public static class BootstrapEndpoints
             db.Conversations.RemoveRange(db.Conversations);
             db.InteractionEvents.RemoveRange(db.InteractionEvents);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "reset" }, ct);
+            await hub.PublicChangedAsync(new { area = "reset" }, ct);
             return Results.Ok(new { reset = true, orders = 0, revenue = 0m, message = "Operação zerada para teste real." });
-        }).WithTags("Admin").RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.ConfigEdit).WithTags("Admin").RequireAuthorization("AdminOnly");
 
         return app;
     }

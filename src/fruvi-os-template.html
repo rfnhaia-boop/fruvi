@@ -2334,9 +2334,9 @@
       osSelectedCestaId: 'feira-casa',
       osCestaCat: 'todas',
       osNewCondoName: '',
-      osGlobalMarkupPct: 70,
+      osGlobalMarkupPct: 100,
       osDrawer: null, // { type: 'product'|'campaign', id: null|string }
-      osFormProd: { name: '', unit: '500g', cost: '10.00', markupPct: '70', price: '17.00', stock: '28', cat: 'dia-a-dia', note: 'Safra nova', imgKey: 'banana', description: 'Fruta selecionada à mão na madrugada.' },
+      osFormProd: { name: '', unit: '500g', cost: '', markupPct: '', price: '', stock: '28', cat: 'dia-a-dia', note: 'Safra nova', imgKey: 'banana', description: 'Fruta selecionada à mão na madrugada.' },
       osFormCamp: { eyebrow: 'NOVA SAFRA', title: 'Semana das Vermelhas', sub: 'Morango graúdo e uva sem semente no ponto exato', cta: 'Explorar seleção', tone: 'dark', imgKey: 'morango', onclick: "scrollToRec('vermelhas')" },
       osNewCoupon: { code: '', label: '', type: 'fixed', value: '15' },
       osActiveChatId: 'conv-1',
@@ -2388,98 +2388,98 @@
         }
       },
 
-      // Live Pure-Fruit Catalog (100% Frutas · ZERO Sucos · Custo + 70%!)
+      // Catálogo inicial (só dados de venda). Custo, margem e fornecedor chegam do servidor e só para o admin.
       products: [
-        { id: 'banana-prata', cat: 'dia-a-dia', name: 'Banana Prata', imgKey: 'banana', img: IMG.banana, unit: '1 kg', sale: 'kg', cost: 5.50, markupPct: 70, boxCost: 110.00, supplier: 'BANANA PRATA · KG', price: 9.35, badge: '15%', note: 'Doce · Firme', active: true, stock: 48, description: 'Doce na medida e firme, sem desmanchar. Boa para o lanche, a vitamina e o pré-treino.' },
-        { id: 'manga-palmer', cat: 'tropicais', name: 'Manga Palmer', imgKey: 'manga', img: IMG['manga'], unit: '1 kg', sale: 'kg', premium: true, cost: 4.50, markupPct: 70, boxCost: 77.00, supplier: 'MANGA PALMER · KG', price: 7.65, badge: '15%', note: 'Zero fiapos', active: true, stock: 34, description: 'Polpa dourada, muito doce e sem fiapos. Corta em cubos fácil, direto da casca.' },
-        { id: 'morango-organico', cat: 'vermelhas', name: 'Morango Graúdo', imgKey: 'morango', img: IMG['morango'], unit: 'Bandeja 300g', sale: 'un', premium: true, cost: 8.80, markupPct: 70, boxCost: null, supplier: '', price: 14.96, badge: '15%', note: 'Colhido 04h', active: true, stock: 29, description: 'Graúdo, vermelho e perfumado. Perfeito puro, com iogurte ou na cobertura da sobremesa.' },
-        { id: 'laranja-pera', cat: 'citricas', name: 'Laranja Pera', imgKey: 'laranja', img: IMG['laranja'], unit: '1 kg', sale: 'kg', cost: 2.75, markupPct: 70, boxCost: 50.00, supplier: 'LARANJA PERA RIO 20 KG · KG', price: 4.68, badge: '15%', note: 'Muito caldo', active: true, stock: 52, description: 'Casca fina e muito suco. A laranja certa para o suco da manhã e para chupar gelada.' },
-        { id: 'uva-vitoria', cat: 'dia-a-dia', name: 'Uva Vitória', imgKey: 'uva', img: IMG['uva'], unit: 'Bandeja 500g', sale: 'un', cost: 9.00, markupPct: 70, boxCost: 85.00, supplier: 'UVA VITÓRIA BDJ 500 GR · CX 10 BDJ', price: 15.30, badge: '15%', note: 'Sem semente', active: true, stock: 38, description: 'Roxa, sem semente e crocante. Lanche prático para levar na bolsa ou deixar na geladeira.' },
-        { id: 'maca-gala', cat: 'dia-a-dia', name: 'Maçã Gala', imgKey: 'maca', img: IMG['maca'], unit: '1 kg', sale: 'kg', cost: 5.00, markupPct: 70, boxCost: 85.00, supplier: 'MAÇA GALA · KG', price: 8.50, badge: '15%', note: 'Crocante', active: true, stock: 44, description: 'Vermelha, crocante e suculenta, com doce suave. A fruta mais prática para o dia a dia.' },
-        { id: 'abacaxi-perola', cat: 'tropicais', name: 'Abacaxi Pérola', imgKey: 'abacaxi', img: IMG['abacaxi'], unit: '1 un', sale: 'un', cost: 9.80, markupPct: 70, boxCost: 95.00, supplier: 'ABACAXI PÉROLA GRAÚDO · UND', price: 16.66, badge: '15%', note: 'Baixa acidez', active: true, stock: 19, description: 'Polpa clara, doce e suculenta, com pouca acidez. Refresca no calor e vai bem no churrasco.' },
-        { id: 'alface-crespa', cat: 'folhas', name: 'Alface Crespa', imgKey: 'alface', img: IMG['alface'], unit: '1 un', sale: 'un', cost: 5.00, markupPct: 70, boxCost: 55.00, supplier: 'ALFACE CRESPA/ LISA/ MIMOSA/ ROXA · UN', price: 8.50, badge: '', note: 'Folhas crocantes', active: true, stock: 40, description: 'Folhas verdes, macias e crocantes. A salada do dia a dia, pronta em minutos.' },
-        { id: 'tomate-italiano', cat: 'legumes', name: 'Tomate Italiano', imgKey: 'tomate', img: IMG['tomate'], unit: '1 kg', sale: 'kg', cost: 11.50, markupPct: 70, boxCost: 225.00, supplier: 'TOMATE MOLHO · KG', price: 19.55, badge: '', note: 'Firme e vermelho', active: true, stock: 36, description: 'Firme, carnudo e com pouca semente. O tomate certo para molho e salada.' },
-        { id: 'abobora-paulista', cat: 'legumes', name: 'Abóbora Paulista', imgKey: 'p_abobora-paulista', img: IMG['p_abobora-paulista'], unit: '1 kg', sale: 'kg', cost: 4.00, markupPct: 70, boxCost: 75.00, supplier: 'ABÓBORA PAULISTA · KG', price: 6.80, badge: '', note: '', active: true, stock: 0, description: 'Polpa alaranjada e firme, que não desmancha no cozimento. Boa para refogado e sopa.' },
-        { id: 'abobora-seca-pescoco', cat: 'legumes', name: 'Abóbora Seca / Pescoço', imgKey: 'p_abobora-seca-pescoco', img: IMG['p_abobora-seca-pescoco'], unit: '1 kg', sale: 'kg', cost: 3.50, markupPct: 70, boxCost: null, supplier: 'ABÓBORA SECA/ PESCOÇO · KG', price: 5.95, badge: '', note: '', active: true, stock: 0, description: 'Polpa densa e adocicada, quase sem água. A abóbora certa para doce, purê e quibebe.' },
-        { id: 'abobora-kabotia', cat: 'legumes', name: 'Abóbora Kabotiá', imgKey: 'p_abobora-kabotia', img: IMG['p_abobora-kabotia'], unit: '1 kg', sale: 'kg', cost: 4.50, markupPct: 70, boxCost: 90.00, supplier: 'ABÓBORA KABOTIAN · KG', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Casca verde-escura e polpa doce e cremosa. Fica ótima assada ou em sopa.' },
-        { id: 'abobrinha-italiana', cat: 'legumes', name: 'Abobrinha Italiana', imgKey: 'p_abobrinha-italiana', img: IMG['p_abobrinha-italiana'], unit: '1 kg', sale: 'kg', cost: 7.00, markupPct: 70, boxCost: null, supplier: 'ABOBRINHA ITALIA · KG', price: 11.90, badge: '', note: '', active: true, stock: 0, description: 'Casca fina e polpa macia, de sabor suave. Vai grelhada, refogada ou no recheio.' },
-        { id: 'acelga', cat: 'folhas', name: 'Acelga', imgKey: 'p_acelga', img: IMG['p_acelga'], unit: '1 un', sale: 'un', cost: 6.00, markupPct: 70, boxCost: null, supplier: 'ACELGA · UND', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Folhas largas e talos crocantes. Boa crua na salada ou refogada com alho.' },
-        { id: 'alface-americana', cat: 'folhas', name: 'Alface Americana', imgKey: 'p_alface-americana', img: IMG['p_alface-americana'], unit: '1 un', sale: 'un', cost: 6.00, markupPct: 70, boxCost: 70.00, supplier: 'ALFACE AMERICANA · UN', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Folhas firmes e bem crocantes, que aguentam o molho. A base do sanduíche e da salada.' },
-        { id: 'alho-poro', cat: 'temperos', name: 'Alho-poró', imgKey: 'p_alho-poro', img: IMG['p_alho-poro'], unit: 'Maço', sale: 'un', cost: 35.00, markupPct: 70, boxCost: null, supplier: 'ALHO PORÓ · MAÇO', price: 59.50, badge: '', note: '', active: true, stock: 0, description: 'Sabor de cebola, só que mais delicado. Deixa sopa, quiche e risoto mais saborosos.' },
-        { id: 'agriao', cat: 'folhas', name: 'Agrião', imgKey: 'p_agriao', img: IMG['p_agriao'], unit: '1 un', sale: 'un', cost: 4.50, markupPct: 70, boxCost: null, supplier: 'AGRIÃO · UND', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Folhas pequenas com sabor levemente picante. Dá personalidade à salada e à sopa.' },
-        { id: 'ameixa-rubi-mel', cat: 'frutas', name: 'Ameixa Rubi Mel', imgKey: 'p_ameixa-rubi-mel', img: IMG['p_ameixa-rubi-mel'], unit: '1 un', sale: 'un', cost: 8.00, markupPct: 70, boxCost: null, supplier: 'AMEIXA RUBI MEL · UND', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Casca vermelho-rubi e polpa doce como mel. Suculenta, com um leve azedinho no fim.' },
-        { id: 'amendoim-torrado', cat: 'outros', name: 'Amendoim Torrado', imgKey: 'p_amendoim-torrado', img: IMG['p_amendoim-torrado'], unit: '1 kg', sale: 'kg', cost: 12.00, markupPct: 70, boxCost: 110.00, supplier: 'AMENDOIM TORRADO · KG', price: 20.40, badge: '', note: '', active: true, stock: 0, description: 'Crocante e saboroso, já torrado. Petisco pronto e energia para o pré-treino.' },
-        { id: 'amendoim-cru', cat: 'outros', name: 'Amendoim Cru', imgKey: 'p_amendoim-cru', img: IMG['p_amendoim-cru'], unit: '1 kg', sale: 'kg', cost: 10.00, markupPct: 70, boxCost: 95.00, supplier: 'AMENDOIM CRU · KG', price: 17.00, badge: '', note: '', active: true, stock: 0, description: 'Grão cru e selecionado, para torrar do seu jeito. Base da paçoca e do pé de moleque.' },
-        { id: 'alho-descascado', cat: 'temperos', name: 'Alho Descascado', imgKey: 'p_alho-descascado', img: IMG['p_alho-descascado'], unit: 'Pacote 1 kg', sale: 'un', cost: 22.00, markupPct: 70, boxCost: null, supplier: 'ALHO DESCASCADO · 1 KG', price: 37.40, badge: '', note: '', active: true, stock: 0, description: 'Dentes inteiros, já descascados. Economiza tempo: é só picar e temperar.' },
-        { id: 'alho-extra-tipo-7', cat: 'temperos', name: 'Alho Extra Tipo 7', imgKey: 'p_alho-extra-tipo-7', img: IMG['p_alho-extra-tipo-7'], unit: '1 kg', sale: 'kg', cost: 26.00, markupPct: 70, boxCost: 260.00, supplier: 'ALHO EXTRA COMERCIAL TIPO 7 · KG', price: 44.20, badge: '', note: '', active: true, stock: 0, description: 'Cabeças graúdas, de dentes firmes e sabor intenso. O tempero da comida de todo dia.' },
-        { id: 'banana-nanica', cat: 'frutas', name: 'Banana Nanica', imgKey: 'p_banana-nanica', img: IMG['p_banana-nanica'], unit: '1 kg', sale: 'kg', cost: 4.50, markupPct: 70, boxCost: 85.00, supplier: 'BANANA NANICA · KG', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Mais doce e macia que a prata. Ideal para vitamina, bolo e para amassar no café da manhã.' },
-        { id: 'batata-doce-rosada', cat: 'raizes', name: 'Batata-doce Rosada', imgKey: 'p_batata-doce-rosada', img: IMG['p_batata-doce-rosada'], unit: '1 kg', sale: 'kg', cost: 4.50, markupPct: 70, boxCost: null, supplier: 'BATATA DOCE ROSADA BOA · KG', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Casca rosada e polpa doce, que fica cremosa assada. Energia na medida para quem treina.' },
-        { id: 'batata-comum', cat: 'raizes', name: 'Batata', imgKey: 'p_batata', img: IMG['p_batata'], unit: '1 kg', sale: 'kg', cost: 7.50, markupPct: 70, boxCost: 180.00, supplier: 'BATATA COMUM BOA · KG', price: 12.75, badge: '', note: '', active: true, stock: 0, description: 'Firme no cozimento e muito versátil. Serve para purê, fritura, assado e salada.' },
-        { id: 'batata-diversa', cat: 'raizes', name: 'Batata Diversa', imgKey: 'p_batata', img: IMG['p_batata'], unit: '1 kg', sale: 'kg', cost: 3.50, markupPct: 70, boxCost: 77.00, supplier: 'BATATA DIVERSA · KG', price: 5.95, badge: '', note: '', active: false, stock: 0, description: 'Firme no cozimento e muito versátil. Serve para purê, fritura, assado e salada.' },
-        { id: 'batata-pirulito', cat: 'raizes', name: 'Batata Pirulito', imgKey: 'p_batata-pirulito', img: IMG['p_batata-pirulito'], unit: '1 kg', sale: 'kg', cost: 5.00, markupPct: 70, boxCost: 115.00, supplier: 'BATATA PIRULITO · KG', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Batatinhas pequenas, de casca fina. Ficam perfeitas assadas inteiras com alecrim.' },
-        { id: 'berinjela', cat: 'legumes', name: 'Berinjela', imgKey: 'p_berinjela', img: IMG['p_berinjela'], unit: '1 kg', sale: 'kg', cost: 10.00, markupPct: 70, boxCost: null, supplier: 'BERINJELA · KG', price: 17.00, badge: '', note: '', active: true, stock: 0, description: 'Casca roxa brilhante e polpa macia. Vai grelhada, à parmegiana ou em antepasto.' },
-        { id: 'beterraba', cat: 'raizes', name: 'Beterraba', imgKey: 'p_beterraba', img: IMG['p_beterraba'], unit: '1 kg', sale: 'kg', cost: 8.50, markupPct: 70, boxCost: null, supplier: 'BETERRABA BOA · KG', price: 14.45, badge: '', note: '', active: true, stock: 0, description: 'Doce e de cor intensa. Boa ralada crua na salada, cozida ou no suco.' },
-        { id: 'beterraba-grauda', cat: 'raizes', name: 'Beterraba Graúda', imgKey: 'p_beterraba', img: IMG['p_beterraba'], unit: '1 kg', sale: 'kg', cost: 7.00, markupPct: 70, boxCost: null, supplier: 'BETERRABA G · KG', price: 11.90, badge: '', note: '', active: false, stock: 0, description: 'Doce e de cor intensa. Boa ralada crua na salada, cozida ou no suco.' },
-        { id: 'brocolis-ninja', cat: 'folhas', name: 'Brócolis Ninja', imgKey: 'p_brocolis-ninja', img: IMG['p_brocolis-ninja'], unit: '1 un', sale: 'un', cost: 9.80, markupPct: 70, boxCost: null, supplier: 'BRÓCOLIS NINJA · UND', price: 16.66, badge: '', note: '', active: true, stock: 0, description: 'Floretes firmes e bem verdes, com talo macio. Fica no ponto no vapor em poucos minutos.' },
-        { id: 'cebola-nacional-cx-3', cat: 'legumes', name: 'Cebola', imgKey: 'p_cebola', img: IMG['p_cebola'], unit: '1 kg', sale: 'kg', cost: 9.50, markupPct: 70, boxCost: 180.00, supplier: 'CEBOLA NACIONAL CX 3 · KG', price: 16.15, badge: '', note: '', active: true, stock: 0, description: 'Firme, de casca seca e dourada. O tempero que começa quase toda receita.' },
-        { id: 'cebola-nacional-cx-4', cat: 'legumes', name: 'Cebola Nacional Cx 4', imgKey: 'p_cebola', img: IMG['p_cebola'], unit: '1 kg', sale: 'kg', cost: 9.00, markupPct: 70, boxCost: 175.00, supplier: 'CEBOLA NACIONAL CX 4 · KG', price: 15.30, badge: '', note: '', active: false, stock: 0, description: 'Firme, de casca seca e dourada. O tempero que começa quase toda receita.' },
-        { id: 'cebola-roxa', cat: 'legumes', name: 'Cebola Roxa', imgKey: 'p_cebola-roxa', img: IMG['p_cebola-roxa'], unit: '1 kg', sale: 'kg', cost: 15.00, markupPct: 70, boxCost: 290.00, supplier: 'CEBOLA ROXA · KG', price: 25.50, badge: '', note: '', active: true, stock: 0, description: 'Sabor mais suave e cor intensa. Deixa a salada, o vinagrete e o churrasco mais bonitos.' },
-        { id: 'cebolinha', cat: 'temperos', name: 'Cebolinha', imgKey: 'p_cebolinha', img: IMG['p_cebolinha'], unit: 'Maço', sale: 'un', cost: 22.00, markupPct: 70, boxCost: null, supplier: 'CEBOLINHA INDUSTRIAL · MAÇO', price: 37.40, badge: '', note: '', active: true, stock: 0, description: 'Maço verde e perfumado. Finaliza omelete, arroz, sopa e carne com sabor fresco.' },
-        { id: 'cenoura', cat: 'raizes', name: 'Cenoura', imgKey: 'p_cenoura', img: IMG['p_cenoura'], unit: '1 kg', sale: 'kg', cost: 6.00, markupPct: 70, boxCost: null, supplier: 'CENOURA BOA · KG', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Laranja intensa, firme e adocicada. Vai crua ralada, cozida, no bolo ou no suco.' },
-        { id: 'cenoura-grauda', cat: 'raizes', name: 'Cenoura Graúda', imgKey: 'p_cenoura', img: IMG['p_cenoura'], unit: '1 kg', sale: 'kg', cost: 6.00, markupPct: 70, boxCost: null, supplier: 'CENOURA G · KG', price: 10.20, badge: '', note: '', active: false, stock: 0, description: 'Laranja intensa, firme e adocicada. Vai crua ralada, cozida, no bolo ou no suco.' },
-        { id: 'cheiro-verde-industrial', cat: 'temperos', name: 'Cheiro-verde Industrial', imgKey: 'p_cheiro-verde', img: IMG['p_cheiro-verde'], unit: 'Maço', sale: 'un', cost: 70.00, markupPct: 70, boxCost: null, supplier: 'CHEIRO VERDE INDUSTRIAL · MAÇO', price: 119.00, badge: '', note: '', active: false, stock: 0, description: 'Salsa e cebolinha no mesmo maço. O toque fresco que finaliza o feijão e o peixe.' },
-        { id: 'cheiro-verde', cat: 'temperos', name: 'Cheiro-verde', imgKey: 'p_cheiro-verde', img: IMG['p_cheiro-verde'], unit: 'Maço', sale: 'un', cost: 6.00, markupPct: 70, boxCost: null, supplier: 'CHEIRO VERDE COMUM · MAÇO', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Salsa e cebolinha no mesmo maço. O toque fresco que finaliza o feijão e o peixe.' },
-        { id: 'chuchu', cat: 'legumes', name: 'Chuchu', imgKey: 'p_chuchu', img: IMG['p_chuchu'], unit: '1 kg', sale: 'kg', cost: 3.50, markupPct: 70, boxCost: null, supplier: 'CHUCHU · KG', price: 5.95, badge: '', note: '', active: true, stock: 0, description: 'Sabor suave e textura macia. Combina com refogado, sopa e suflê.' },
-        { id: 'coco-verde', cat: 'tropicais', name: 'Coco Verde', imgKey: 'p_coco-verde', img: IMG['p_coco-verde'], unit: '10 un', sale: 'un', cost: 45.00, markupPct: 70, boxCost: null, supplier: 'COCO VERDE · 10 UND', price: 76.50, badge: '', note: '', active: true, stock: 0, description: 'Água fresca e levemente doce, direto do coco. Hidrata no calor e no pós-treino.' },
-        { id: 'coentro-industrial', cat: 'temperos', name: 'Coentro', imgKey: 'p_coentro', img: IMG['p_coentro'], unit: 'Maço', sale: 'un', cost: 45.00, markupPct: 70, boxCost: null, supplier: 'COENTRO INDUSTRIAL · MAÇO', price: 76.50, badge: '', note: '', active: true, stock: 0, description: 'Aroma marcante e fresco. Indispensável na moqueca, no peixe e no vinagrete.' },
-        { id: 'couve-manteiga', cat: 'folhas', name: 'Couve Manteiga', imgKey: 'p_couve-manteiga', img: IMG['p_couve-manteiga'], unit: '1 un', sale: 'un', cost: 5.00, markupPct: 70, boxCost: null, supplier: 'COUVE MANTEGA · UND', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Folhas largas e macias. Fica perfeita fininha e refogada, junto do feijão.' },
-        { id: 'couve-flor', cat: 'folhas', name: 'Couve-flor', imgKey: 'p_couve-flor', img: IMG['p_couve-flor'], unit: '1 un', sale: 'un', cost: 9.80, markupPct: 70, boxCost: null, supplier: 'COUVE FLOR · UND', price: 16.66, badge: '', note: '', active: true, stock: 0, description: 'Cabeça branca e firme. Vai gratinada, empanada, no vapor ou em purê leve.' },
-        { id: 'ervilha-torta', cat: 'legumes', name: 'Ervilha Torta', imgKey: 'p_ervilha-torta', img: IMG['p_ervilha-torta'], unit: '1 kg', sale: 'kg', cost: 35.00, markupPct: 70, boxCost: null, supplier: 'ERVILHA TORTA · KG', price: 59.50, badge: '', note: '', active: true, stock: 0, description: 'Vagem achatada e crocante, que se come inteira. Fica no ponto salteada em poucos minutos.' },
-        { id: 'escarola', cat: 'folhas', name: 'Escarola', imgKey: 'p_escarola', img: IMG['p_escarola'], unit: '1 un', sale: 'un', cost: 6.50, markupPct: 70, boxCost: null, supplier: 'ESCAROLA · UND', price: 11.05, badge: '', note: '', active: true, stock: 0, description: 'Folhas de sabor levemente amargo. Ótima refogada com alho ou no recheio da pizza.' },
-        { id: 'gengibre', cat: 'temperos', name: 'Gengibre', imgKey: 'p_gengibre', img: IMG['p_gengibre'], unit: '1 kg', sale: 'kg', cost: 14.00, markupPct: 70, boxCost: null, supplier: 'GENGIBRE · KG', price: 23.80, badge: '', note: '', active: true, stock: 0, description: 'Raiz firme e picante. Dá sabor ao chá, ao suco verde e ao refogado oriental.' },
-        { id: 'kiwi-verde', cat: 'frutas', name: 'Kiwi Verde', imgKey: 'p_kiwi-verde', img: IMG['p_kiwi-verde'], unit: 'Bandeja 500g', sale: 'un', cost: 15.00, markupPct: 70, boxCost: null, supplier: 'KIWI VERDE BDJ · 500 GR', price: 25.50, badge: '', note: '', active: true, stock: 0, description: 'Polpa verde, doce e levemente ácida, rica em vitamina C. Corte ao meio e coma de colher.' },
-        { id: 'jilo', cat: 'legumes', name: 'Jiló', imgKey: 'p_jilo', img: IMG['p_jilo'], unit: '1 kg', sale: 'kg', cost: 18.00, markupPct: 70, boxCost: null, supplier: 'JILO · KG', price: 30.60, badge: '', note: '', active: true, stock: 0, description: 'Amargor característico, que tem muitos fãs. Fica ótimo frito, refogado ou em conserva.' },
-        { id: 'limao', cat: 'citricas', name: 'Limão', imgKey: 'p_limao', img: IMG['p_limao'], unit: '1 kg', sale: 'kg', cost: 5.00, markupPct: 70, boxCost: 90.00, supplier: 'LIMAO M · KG', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Taiti verde, suculento e bem ácido. Tempera a salada, o peixe, o suco e a caipirinha.' },
-        { id: 'laranja-pera-saco-4-kg', cat: 'citricas', name: 'Laranja Pera · Saco 4 kg', imgKey: 'p_laranja-pera-saco-4-kg', img: IMG['p_laranja-pera-saco-4-kg'], unit: 'Saco 4 kg', sale: 'un', cost: 11.50, markupPct: 70, boxCost: null, supplier: 'LARANJA PERA RIO 4 KG · 4 KG', price: 19.55, badge: '', note: '', active: true, stock: 0, description: '4 kg de laranja pera com muito suco. Garante o suco da família a semana toda.' },
-        { id: 'louro', cat: 'temperos', name: 'Louro', imgKey: 'p_louro', img: IMG['p_louro'], unit: 'Maço', sale: 'un', cost: 12.00, markupPct: 70, boxCost: null, supplier: 'LOURO · MAÇO', price: 20.40, badge: '', note: '', active: true, stock: 0, description: 'Folhas aromáticas para o feijão, o molho e o cozido. Poucas folhas já perfumam a panela.' },
-        { id: 'maca-fuji', cat: 'frutas', name: 'Maçã Fuji', imgKey: 'p_maca-fuji', img: IMG['p_maca-fuji'], unit: '1 kg', sale: 'kg', cost: 5.00, markupPct: 70, boxCost: 85.00, supplier: 'MAÇA FUJI · KG', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Mais firme e mais doce que a gala. Crocante até o miolo e dura mais na fruteira.' },
-        { id: 'mamao-formosa', cat: 'tropicais', name: 'Mamão Formosa', imgKey: 'p_mamao-formosa', img: IMG['p_mamao-formosa'], unit: '1 un', sale: 'un', cost: 12.00, markupPct: 70, boxCost: 140.00, supplier: 'MAMÃO FORMOSA 20 KG CX TIPO 12 · UND', price: 20.40, badge: '', note: '', active: true, stock: 0, description: 'Grande, de polpa alaranjada e macia. Rende vários cafés da manhã para a família toda.' },
-        { id: 'mamao-papaia', cat: 'tropicais', name: 'Mamão Papaia', imgKey: 'p_mamao-papaia', img: IMG['p_mamao-papaia'], unit: '1 un', sale: 'un', cost: 5.00, markupPct: 70, boxCost: 70.00, supplier: 'MAMAO PAPAIA CX TIPO 15 10 KG · UND', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Pequeno e muito doce, na medida para uma ou duas pessoas. Clássico do café da manhã.' },
-        { id: 'mandioca-com-casca', cat: 'raizes', name: 'Mandioca com Casca', imgKey: 'p_mandioca-com-casca', img: IMG['p_mandioca-com-casca'], unit: '1 kg', sale: 'kg', cost: 6.00, markupPct: 70, boxCost: null, supplier: 'MANDIOCA CASCA · KG', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Raiz fresca, que cozinha macia. Vira mandioca frita, cozida ou escondidinho.' },
-        { id: 'mandioca-descascada', cat: 'raizes', name: 'Mandioca Descascada', imgKey: 'p_mandioca-descascada', img: IMG['p_mandioca-descascada'], unit: 'Pacote 1 kg', sale: 'un', cost: 7.50, markupPct: 70, boxCost: null, supplier: 'MANDIOCA VACUO DESCASCADA · 1 KG', price: 12.75, badge: '', note: '', active: true, stock: 0, description: 'Já descascada e limpa, pronta para cozinhar. A mesma mandioca macia, sem trabalho.' },
-        { id: 'mandioquinha', cat: 'raizes', name: 'Mandioquinha', imgKey: 'p_mandioquinha', img: IMG['p_mandioquinha'], unit: '1 kg', sale: 'kg', cost: 13.00, markupPct: 70, boxCost: null, supplier: 'MANDIOQUINHA · KG', price: 22.10, badge: '', note: '', active: true, stock: 0, description: 'Sabor adocicado e textura cremosa. Faz o purê e a sopa mais delicados da feira.' },
-        { id: 'manjericao', cat: 'temperos', name: 'Manjericão', imgKey: 'p_manjericao', img: IMG['p_manjericao'], unit: '1 un', sale: 'un', cost: 14.00, markupPct: 70, boxCost: null, supplier: 'MANJERICÃO · UND', price: 23.80, badge: '', note: '', active: true, stock: 0, description: 'Folhas perfumadas e frescas. Finaliza a pizza, o molho de tomate e a salada caprese.' },
-        { id: 'melancia', cat: 'frutas', name: 'Melancia', imgKey: 'p_melancia', img: IMG['p_melancia'], unit: '1 kg', sale: 'kg', cost: 4.20, markupPct: 70, boxCost: null, supplier: 'MELANCIA · KG', price: 7.14, badge: '', note: '', active: true, stock: 0, description: 'Vermelha, doce e cheia de água. Hidrata e refresca nos dias quentes.' },
-        { id: 'melao-tipo-6', cat: 'frutas', name: 'Melão Tipo 6', imgKey: 'p_melao-amarelo', img: IMG['p_melao-amarelo'], unit: 'Caixa 13 kg', sale: 'un', cost: 80.00, markupPct: 70, boxCost: null, supplier: 'MELÃO TIPO 6 · 13 KG', price: 136.00, badge: '', note: '', active: false, stock: 0, description: 'Polpa clara, doce e suculenta. Fica ainda melhor gelado, em fatias ou no café da manhã.' },
-        { id: 'melao-tipo-7-9', cat: 'frutas', name: 'Melão Amarelo', imgKey: 'p_melao-amarelo', img: IMG['p_melao-amarelo'], unit: '1 kg', sale: 'kg', cost: 5.00, markupPct: 70, boxCost: 63.00, supplier: 'MELÃO TIPO 7/9 · KG', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Polpa clara, doce e suculenta. Fica ainda melhor gelado, em fatias ou no café da manhã.' },
-        { id: 'melao-rei', cat: 'frutas', name: 'Melão Rei', imgKey: 'p_melao-rei', img: IMG['p_melao-rei'], unit: '1 un', sale: 'un', cost: 30.00, markupPct: 70, boxCost: 120.00, supplier: 'MELAO REI CX · UND', price: 51.00, badge: '', note: '', active: true, stock: 0, description: 'Casca rajada e polpa verde-clara, bem doce e perfumada. Um melão especial para servir.' },
-        { id: 'milho-verde-saco', cat: 'legumes', name: 'Milho Verde · Saco', imgKey: 'p_milho-verde-saco', img: IMG['p_milho-verde-saco'], unit: 'Saco (encomenda)', sale: 'un', cost: 78.00, markupPct: 70, boxCost: null, supplier: 'MILHO VERDE SACO (ENCOMENDA) · UND', price: 132.60, badge: '', note: '', active: true, stock: 0, description: 'Espigas frescas em quantidade, sob encomenda. Ideal para pamonha, curau e festa.' },
-        { id: 'milho-verde-bandeja', cat: 'legumes', name: 'Milho Verde · Bandeja', imgKey: 'p_milho-verde-bandeja', img: IMG['p_milho-verde-bandeja'], unit: 'Bandeja', sale: 'un', cost: 8.00, markupPct: 70, boxCost: null, supplier: 'MILHO VERDE BANDEJA · UNIDADE', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Espigas limpas e prontas para cozinhar. Grãos macios e doces, direto da panela.' },
-        { id: 'manga-tommy', cat: 'tropicais', name: 'Manga Tommy', imgKey: 'p_manga-tommy', img: IMG['p_manga-tommy'], unit: '1 kg', sale: 'kg', cost: 5.50, markupPct: 70, boxCost: 91.00, supplier: 'MANGA TOMMY · KG', price: 9.35, badge: '', note: '', active: true, stock: 0, description: 'Casca vermelha e polpa firme, com doce equilibrado. Ótima para salada de frutas e suco.' },
-        { id: 'maracuja', cat: 'tropicais', name: 'Maracujá', imgKey: 'p_maracuja', img: IMG['p_maracuja'], unit: '1 kg', sale: 'kg', cost: 17.00, markupPct: 70, boxCost: 165.00, supplier: 'MARACUJÁ SUPER · KG', price: 28.90, badge: '', note: '', active: true, stock: 0, description: 'Azedinho e perfumado, com muita polpa. Base do suco, da mousse e da caipirinha.' },
-        { id: 'mexerica-ole', cat: 'citricas', name: 'Mexerica Olé', imgKey: 'p_mexerica-ole', img: IMG['p_mexerica-ole'], unit: '1 kg', sale: 'kg', cost: 8.00, markupPct: 70, boxCost: 135.00, supplier: 'MEXERICA OLÉ · KG', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Doce, suculenta e fácil de descascar. Lanche rápido para qualquer hora do dia.' },
-        { id: 'tangerina-murcote', cat: 'citricas', name: 'Tangerina Murcote', imgKey: 'p_tangerina-murcote', img: IMG['p_tangerina-murcote'], unit: '1 kg', sale: 'kg', cost: 8.00, markupPct: 70, boxCost: 140.00, supplier: 'MORGOTE TANGERINA · KG', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Casca fina e brilhante, gomos muito doces e suculentos. Das tangerinas mais saborosas.' },
-        { id: 'ovos', cat: 'outros', name: 'Ovos', imgKey: 'p_ovos', img: IMG['p_ovos'], unit: 'Bandeja 30 ovos', sale: 'un', cost: 18.00, markupPct: 70, boxCost: null, supplier: 'OVOS BANDEJA · 30 OVOS', price: 30.60, badge: '', note: '', active: true, stock: 0, description: 'Bandeja com 30 ovos frescos. Proteína prática para o café da manhã e o pós-treino.' },
-        { id: 'pepino-caipira', cat: 'legumes', name: 'Pepino Caipira', imgKey: 'p_pepino-caipira', img: IMG['p_pepino-caipira'], unit: '1 kg', sale: 'kg', cost: 6.50, markupPct: 70, boxCost: 130.00, supplier: 'PEPINO CAIPIRA · KG', price: 11.05, badge: '', note: '', active: true, stock: 0, description: 'Casca clara e polpa macia, de sabor suave. Ótimo na salada e em conserva.' },
-        { id: 'pepino-comum', cat: 'legumes', name: 'Pepino Comum', imgKey: 'p_pepino-comum', img: IMG['p_pepino-comum'], unit: '1 kg', sale: 'kg', cost: 5.25, markupPct: 70, boxCost: 105.00, supplier: 'PEPINO COMUM · KG', price: 8.93, badge: '', note: '', active: true, stock: 0, description: 'Crocante e refrescante. A base da salada de verão e do suco verde.' },
-        { id: 'pepino-japones', cat: 'legumes', name: 'Pepino Japonês', imgKey: 'p_pepino-japones', img: IMG['p_pepino-japones'], unit: '1 kg', sale: 'kg', cost: 6.00, markupPct: 70, boxCost: 115.00, supplier: 'PEPINO JAPONES · KG', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Fino, crocante e quase sem semente. Perfeito no sunomono e em rodelas na salada.' },
-        { id: 'pera-park', cat: 'frutas', name: 'Pera Park', imgKey: 'p_pera-park', img: IMG['p_pera-park'], unit: '1 kg', sale: 'kg', cost: 12.50, markupPct: 70, boxCost: null, supplier: 'PERA PARK · KG', price: 21.25, badge: '', note: '', active: true, stock: 0, description: 'Polpa macia, suculenta e de doce delicado. Fica perfeita madura, em fatias ou assada.' },
-        { id: 'pimenta-cambuci', cat: 'legumes', name: 'Pimenta Cambuci', imgKey: 'p_pimenta-cambuci', img: IMG['p_pimenta-cambuci'], unit: '1 kg', sale: 'kg', cost: 17.00, markupPct: 70, boxCost: null, supplier: 'PIMENTA CAMBUCI · KG', price: 28.90, badge: '', note: '', active: true, stock: 0, description: 'Formato de chapéu e sabor adocicado, sem ardor. Vai recheada, assada ou na salada.' },
-        { id: 'pimenta-de-cheiro', cat: 'temperos', name: 'Pimenta de Cheiro', imgKey: 'p_pimenta-de-cheiro', img: IMG['p_pimenta-de-cheiro'], unit: '1 kg', sale: 'kg', cost: 28.00, markupPct: 70, boxCost: null, supplier: 'PIMENTA DE CHEIRO · KG', price: 47.60, badge: '', note: '', active: true, stock: 0, description: 'Muito aroma e quase nenhum ardor. Perfuma o feijão, o peixe e o arroz.' },
-        { id: 'pimenta-dedo-de-moca', cat: 'temperos', name: 'Pimenta Dedo-de-moça', imgKey: 'p_pimenta-dedo-de-moca', img: IMG['p_pimenta-dedo-de-moca'], unit: '1 kg', sale: 'kg', cost: 35.00, markupPct: 70, boxCost: null, supplier: 'PIMENTA DEDO DE MOÇA · KG', price: 59.50, badge: '', note: '', active: true, stock: 0, description: 'Ardor médio e sabor frutado. Tempera molho, carne e geleia de pimenta.' },
-        { id: 'pimentao-colorido', cat: 'legumes', name: 'Pimentão Colorido', imgKey: 'p_pimentao-colorido', img: IMG['p_pimentao-colorido'], unit: '1 kg', sale: 'kg', cost: 24.00, markupPct: 70, boxCost: 238.00, supplier: 'PIMENTAO COLORIDO · KG', price: 40.80, badge: '', note: '', active: true, stock: 0, description: 'Vermelho, amarelo e verde, doces e crocantes. Dão cor ao refogado e ao churrasco.' },
-        { id: 'pimentao-verde', cat: 'legumes', name: 'Pimentão Verde', imgKey: 'p_pimentao-verde', img: IMG['p_pimentao-verde'], unit: '1 kg', sale: 'kg', cost: 15.00, markupPct: 70, boxCost: 140.00, supplier: 'PIMENTAO VERDE · KG', price: 25.50, badge: '', note: '', active: true, stock: 0, description: 'Crocante e de sabor marcante. O clássico do refogado, do molho e da farofa.' },
-        { id: 'quiabo', cat: 'legumes', name: 'Quiabo', imgKey: 'p_quiabo', img: IMG['p_quiabo'], unit: '1 kg', sale: 'kg', cost: 26.00, markupPct: 70, boxCost: null, supplier: 'QUIABO · KG', price: 44.20, badge: '', note: '', active: true, stock: 0, description: 'Vagens novas e macias. Fica no ponto refogado ou no frango com quiabo.' },
-        { id: 'rabanete', cat: 'raizes', name: 'Rabanete', imgKey: 'p_rabanete', img: IMG['p_rabanete'], unit: 'Pacote', sale: 'un', cost: 10.00, markupPct: 70, boxCost: null, supplier: 'RABANETE · PCT', price: 17.00, badge: '', note: '', active: true, stock: 0, description: 'Vermelho por fora, branco e crocante por dentro. Sabor picante que anima a salada.' },
-        { id: 'repolho-verde', cat: 'folhas', name: 'Repolho Verde', imgKey: 'p_repolho-verde', img: IMG['p_repolho-verde'], unit: '1 un', sale: 'un', cost: 7.00, markupPct: 70, boxCost: null, supplier: 'REPOLHO VERDE · UND', price: 11.90, badge: '', note: '', active: true, stock: 0, description: 'Cabeça firme e folhas crocantes. Rende salada, refogado e charuto para a semana.' },
-        { id: 'repolho-roxo', cat: 'folhas', name: 'Repolho Roxo', imgKey: 'p_repolho-roxo', img: IMG['p_repolho-roxo'], unit: '1 un', sale: 'un', cost: 9.00, markupPct: 70, boxCost: null, supplier: 'REPOLHO ROXO · UND', price: 15.30, badge: '', note: '', active: true, stock: 0, description: 'Folhas roxas, crocantes e levemente adocicadas. Dão cor e crocância à salada.' },
-        { id: 'rucula', cat: 'folhas', name: 'Rúcula', imgKey: 'p_rucula', img: IMG['p_rucula'], unit: 'Maço', sale: 'un', cost: 7.00, markupPct: 70, boxCost: null, supplier: 'RÚCULA · MAÇO', price: 11.90, badge: '', note: '', active: true, stock: 0, description: 'Folhas com sabor levemente picante. Combina com tomate seco, queijo e pizza.' },
-        { id: 'salsa-industrial', cat: 'temperos', name: 'Salsa', imgKey: 'p_salsa', img: IMG['p_salsa'], unit: 'Maço', sale: 'un', cost: 50.00, markupPct: 70, boxCost: null, supplier: 'SALSA INDUSTRIAL · MAÇO', price: 85.00, badge: '', note: '', active: true, stock: 0, description: 'Maço fresco e bem verde. Finaliza molho, peixe e salada com sabor e cor.' },
-        { id: 'salsao', cat: 'folhas', name: 'Salsão', imgKey: 'p_salsao', img: IMG['p_salsao'], unit: 'Maço', sale: 'un', cost: 6.00, markupPct: 70, boxCost: null, supplier: 'SALSÃO · MAÇO', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Talos crocantes e aromáticos. Base do caldo e do molho, ótimo também em palitos.' },
-        { id: 'tomate-cereja', cat: 'legumes', name: 'Tomate Cereja', imgKey: 'p_tomate-cereja', img: IMG['p_tomate-cereja'], unit: '1 kg', sale: 'kg', cost: 39.00, markupPct: 70, boxCost: null, supplier: 'TOMATE CEREJA · KG', price: 66.30, badge: '', note: '', active: true, stock: 0, description: 'Pequeno, doce e firme. Vai inteiro na salada, no espeto ou assado com azeite.' },
-        { id: 'tomate-salada-graudo', cat: 'legumes', name: 'Tomate Salada Graúdo', imgKey: 'p_tomate-salada-graudo', img: IMG['p_tomate-salada-graudo'], unit: '1 kg', sale: 'kg', cost: 14.50, markupPct: 70, boxCost: 280.00, supplier: 'TOMATE SALADA GRAÚDO · KG', price: 24.65, badge: '', note: '', active: true, stock: 0, description: 'Graúdo, firme e suculento. Rende fatias bonitas para a salada e o sanduíche.' },
-        { id: 'vagem', cat: 'legumes', name: 'Vagem', imgKey: 'p_vagem', img: IMG['p_vagem'], unit: '1 kg', sale: 'kg', cost: 21.00, markupPct: 70, boxCost: null, supplier: 'VAGEM · KG', price: 35.70, badge: '', note: '', active: true, stock: 0, description: 'Vagens tenras e crocantes. Ficam no ponto no vapor ou salteadas com alho.' },
-        { id: 'uva-thompson', cat: 'frutas', name: 'Uva Thompson', imgKey: 'p_uva-thompson', img: IMG['p_uva-thompson'], unit: 'Bandeja 500g', sale: 'un', cost: 9.00, markupPct: 70, boxCost: 85.00, supplier: 'UVA TOMPSON BDJ 500 GR · CX 10 BDJ', price: 15.30, badge: '', note: '', active: true, stock: 0, description: 'Verde, sem semente e bem doce. Refrescante e boa para a lancheira das crianças.' },
+        { id: 'banana-prata', cat: 'dia-a-dia', name: 'Banana Prata', imgKey: 'banana', img: IMG.banana, unit: '1 kg', sale: 'kg', price: 9.35, badge: '15%', note: 'Doce · Firme', active: true, stock: 48, description: 'Doce na medida e firme, sem desmanchar. Boa para o lanche, a vitamina e o pré-treino.' },
+        { id: 'manga-palmer', cat: 'tropicais', name: 'Manga Palmer', imgKey: 'manga', img: IMG['manga'], unit: '1 kg', sale: 'kg', premium: true, price: 7.65, badge: '15%', note: 'Zero fiapos', active: true, stock: 34, description: 'Polpa dourada, muito doce e sem fiapos. Corta em cubos fácil, direto da casca.' },
+        { id: 'morango-organico', cat: 'vermelhas', name: 'Morango Graúdo', imgKey: 'morango', img: IMG['morango'], unit: 'Bandeja 300g', sale: 'un', premium: true, price: 14.96, badge: '15%', note: 'Colhido 04h', active: true, stock: 29, description: 'Graúdo, vermelho e perfumado. Perfeito puro, com iogurte ou na cobertura da sobremesa.' },
+        { id: 'laranja-pera', cat: 'citricas', name: 'Laranja Pera', imgKey: 'laranja', img: IMG['laranja'], unit: '1 kg', sale: 'kg', price: 4.68, badge: '15%', note: 'Muito caldo', active: true, stock: 52, description: 'Casca fina e muito suco. A laranja certa para o suco da manhã e para chupar gelada.' },
+        { id: 'uva-vitoria', cat: 'dia-a-dia', name: 'Uva Vitória', imgKey: 'uva', img: IMG['uva'], unit: 'Bandeja 500g', sale: 'un', price: 15.30, badge: '15%', note: 'Sem semente', active: true, stock: 38, description: 'Roxa, sem semente e crocante. Lanche prático para levar na bolsa ou deixar na geladeira.' },
+        { id: 'maca-gala', cat: 'dia-a-dia', name: 'Maçã Gala', imgKey: 'maca', img: IMG['maca'], unit: '1 kg', sale: 'kg', price: 8.50, badge: '15%', note: 'Crocante', active: true, stock: 44, description: 'Vermelha, crocante e suculenta, com doce suave. A fruta mais prática para o dia a dia.' },
+        { id: 'abacaxi-perola', cat: 'tropicais', name: 'Abacaxi Pérola', imgKey: 'abacaxi', img: IMG['abacaxi'], unit: '1 un', sale: 'un', price: 16.66, badge: '15%', note: 'Baixa acidez', active: true, stock: 19, description: 'Polpa clara, doce e suculenta, com pouca acidez. Refresca no calor e vai bem no churrasco.' },
+        { id: 'alface-crespa', cat: 'folhas', name: 'Alface Crespa', imgKey: 'alface', img: IMG['alface'], unit: '1 un', sale: 'un', price: 8.50, badge: '', note: 'Folhas crocantes', active: true, stock: 40, description: 'Folhas verdes, macias e crocantes. A salada do dia a dia, pronta em minutos.' },
+        { id: 'tomate-italiano', cat: 'legumes', name: 'Tomate Italiano', imgKey: 'tomate', img: IMG['tomate'], unit: '1 kg', sale: 'kg', price: 19.55, badge: '', note: 'Firme e vermelho', active: true, stock: 36, description: 'Firme, carnudo e com pouca semente. O tomate certo para molho e salada.' },
+        { id: 'abobora-paulista', cat: 'legumes', name: 'Abóbora Paulista', imgKey: 'p_abobora-paulista', img: IMG['p_abobora-paulista'], unit: '1 kg', sale: 'kg', price: 6.80, badge: '', note: '', active: true, stock: 0, description: 'Polpa alaranjada e firme, que não desmancha no cozimento. Boa para refogado e sopa.' },
+        { id: 'abobora-seca-pescoco', cat: 'legumes', name: 'Abóbora Seca / Pescoço', imgKey: 'p_abobora-seca-pescoco', img: IMG['p_abobora-seca-pescoco'], unit: '1 kg', sale: 'kg', price: 5.95, badge: '', note: '', active: true, stock: 0, description: 'Polpa densa e adocicada, quase sem água. A abóbora certa para doce, purê e quibebe.' },
+        { id: 'abobora-kabotia', cat: 'legumes', name: 'Abóbora Kabotiá', imgKey: 'p_abobora-kabotia', img: IMG['p_abobora-kabotia'], unit: '1 kg', sale: 'kg', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Casca verde-escura e polpa doce e cremosa. Fica ótima assada ou em sopa.' },
+        { id: 'abobrinha-italiana', cat: 'legumes', name: 'Abobrinha Italiana', imgKey: 'p_abobrinha-italiana', img: IMG['p_abobrinha-italiana'], unit: '1 kg', sale: 'kg', price: 11.90, badge: '', note: '', active: true, stock: 0, description: 'Casca fina e polpa macia, de sabor suave. Vai grelhada, refogada ou no recheio.' },
+        { id: 'acelga', cat: 'folhas', name: 'Acelga', imgKey: 'p_acelga', img: IMG['p_acelga'], unit: '1 un', sale: 'un', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Folhas largas e talos crocantes. Boa crua na salada ou refogada com alho.' },
+        { id: 'alface-americana', cat: 'folhas', name: 'Alface Americana', imgKey: 'p_alface-americana', img: IMG['p_alface-americana'], unit: '1 un', sale: 'un', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Folhas firmes e bem crocantes, que aguentam o molho. A base do sanduíche e da salada.' },
+        { id: 'alho-poro', cat: 'temperos', name: 'Alho-poró', imgKey: 'p_alho-poro', img: IMG['p_alho-poro'], unit: 'Maço', sale: 'un', price: 59.50, badge: '', note: '', active: true, stock: 0, description: 'Sabor de cebola, só que mais delicado. Deixa sopa, quiche e risoto mais saborosos.' },
+        { id: 'agriao', cat: 'folhas', name: 'Agrião', imgKey: 'p_agriao', img: IMG['p_agriao'], unit: '1 un', sale: 'un', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Folhas pequenas com sabor levemente picante. Dá personalidade à salada e à sopa.' },
+        { id: 'ameixa-rubi-mel', cat: 'frutas', name: 'Ameixa Rubi Mel', imgKey: 'p_ameixa-rubi-mel', img: IMG['p_ameixa-rubi-mel'], unit: '1 un', sale: 'un', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Casca vermelho-rubi e polpa doce como mel. Suculenta, com um leve azedinho no fim.' },
+        { id: 'amendoim-torrado', cat: 'outros', name: 'Amendoim Torrado', imgKey: 'p_amendoim-torrado', img: IMG['p_amendoim-torrado'], unit: '1 kg', sale: 'kg', price: 20.40, badge: '', note: '', active: true, stock: 0, description: 'Crocante e saboroso, já torrado. Petisco pronto e energia para o pré-treino.' },
+        { id: 'amendoim-cru', cat: 'outros', name: 'Amendoim Cru', imgKey: 'p_amendoim-cru', img: IMG['p_amendoim-cru'], unit: '1 kg', sale: 'kg', price: 17.00, badge: '', note: '', active: true, stock: 0, description: 'Grão cru e selecionado, para torrar do seu jeito. Base da paçoca e do pé de moleque.' },
+        { id: 'alho-descascado', cat: 'temperos', name: 'Alho Descascado', imgKey: 'p_alho-descascado', img: IMG['p_alho-descascado'], unit: 'Pacote 1 kg', sale: 'un', price: 37.40, badge: '', note: '', active: true, stock: 0, description: 'Dentes inteiros, já descascados. Economiza tempo: é só picar e temperar.' },
+        { id: 'alho-extra-tipo-7', cat: 'temperos', name: 'Alho Extra Tipo 7', imgKey: 'p_alho-extra-tipo-7', img: IMG['p_alho-extra-tipo-7'], unit: '1 kg', sale: 'kg', price: 44.20, badge: '', note: '', active: true, stock: 0, description: 'Cabeças graúdas, de dentes firmes e sabor intenso. O tempero da comida de todo dia.' },
+        { id: 'banana-nanica', cat: 'frutas', name: 'Banana Nanica', imgKey: 'p_banana-nanica', img: IMG['p_banana-nanica'], unit: '1 kg', sale: 'kg', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Mais doce e macia que a prata. Ideal para vitamina, bolo e para amassar no café da manhã.' },
+        { id: 'batata-doce-rosada', cat: 'raizes', name: 'Batata-doce Rosada', imgKey: 'p_batata-doce-rosada', img: IMG['p_batata-doce-rosada'], unit: '1 kg', sale: 'kg', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Casca rosada e polpa doce, que fica cremosa assada. Energia na medida para quem treina.' },
+        { id: 'batata-comum', cat: 'raizes', name: 'Batata', imgKey: 'p_batata', img: IMG['p_batata'], unit: '1 kg', sale: 'kg', price: 12.75, badge: '', note: '', active: true, stock: 0, description: 'Firme no cozimento e muito versátil. Serve para purê, fritura, assado e salada.' },
+        { id: 'batata-diversa', cat: 'raizes', name: 'Batata Diversa', imgKey: 'p_batata', img: IMG['p_batata'], unit: '1 kg', sale: 'kg', price: 5.95, badge: '', note: '', active: false, stock: 0, description: 'Firme no cozimento e muito versátil. Serve para purê, fritura, assado e salada.' },
+        { id: 'batata-pirulito', cat: 'raizes', name: 'Batata Pirulito', imgKey: 'p_batata-pirulito', img: IMG['p_batata-pirulito'], unit: '1 kg', sale: 'kg', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Batatinhas pequenas, de casca fina. Ficam perfeitas assadas inteiras com alecrim.' },
+        { id: 'berinjela', cat: 'legumes', name: 'Berinjela', imgKey: 'p_berinjela', img: IMG['p_berinjela'], unit: '1 kg', sale: 'kg', price: 17.00, badge: '', note: '', active: true, stock: 0, description: 'Casca roxa brilhante e polpa macia. Vai grelhada, à parmegiana ou em antepasto.' },
+        { id: 'beterraba', cat: 'raizes', name: 'Beterraba', imgKey: 'p_beterraba', img: IMG['p_beterraba'], unit: '1 kg', sale: 'kg', price: 14.45, badge: '', note: '', active: true, stock: 0, description: 'Doce e de cor intensa. Boa ralada crua na salada, cozida ou no suco.' },
+        { id: 'beterraba-grauda', cat: 'raizes', name: 'Beterraba Graúda', imgKey: 'p_beterraba', img: IMG['p_beterraba'], unit: '1 kg', sale: 'kg', price: 11.90, badge: '', note: '', active: false, stock: 0, description: 'Doce e de cor intensa. Boa ralada crua na salada, cozida ou no suco.' },
+        { id: 'brocolis-ninja', cat: 'folhas', name: 'Brócolis Ninja', imgKey: 'p_brocolis-ninja', img: IMG['p_brocolis-ninja'], unit: '1 un', sale: 'un', price: 16.66, badge: '', note: '', active: true, stock: 0, description: 'Floretes firmes e bem verdes, com talo macio. Fica no ponto no vapor em poucos minutos.' },
+        { id: 'cebola-nacional-cx-3', cat: 'legumes', name: 'Cebola', imgKey: 'p_cebola', img: IMG['p_cebola'], unit: '1 kg', sale: 'kg', price: 16.15, badge: '', note: '', active: true, stock: 0, description: 'Firme, de casca seca e dourada. O tempero que começa quase toda receita.' },
+        { id: 'cebola-nacional-cx-4', cat: 'legumes', name: 'Cebola Nacional Cx 4', imgKey: 'p_cebola', img: IMG['p_cebola'], unit: '1 kg', sale: 'kg', price: 15.30, badge: '', note: '', active: false, stock: 0, description: 'Firme, de casca seca e dourada. O tempero que começa quase toda receita.' },
+        { id: 'cebola-roxa', cat: 'legumes', name: 'Cebola Roxa', imgKey: 'p_cebola-roxa', img: IMG['p_cebola-roxa'], unit: '1 kg', sale: 'kg', price: 25.50, badge: '', note: '', active: true, stock: 0, description: 'Sabor mais suave e cor intensa. Deixa a salada, o vinagrete e o churrasco mais bonitos.' },
+        { id: 'cebolinha', cat: 'temperos', name: 'Cebolinha', imgKey: 'p_cebolinha', img: IMG['p_cebolinha'], unit: 'Maço', sale: 'un', price: 37.40, badge: '', note: '', active: true, stock: 0, description: 'Maço verde e perfumado. Finaliza omelete, arroz, sopa e carne com sabor fresco.' },
+        { id: 'cenoura', cat: 'raizes', name: 'Cenoura', imgKey: 'p_cenoura', img: IMG['p_cenoura'], unit: '1 kg', sale: 'kg', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Laranja intensa, firme e adocicada. Vai crua ralada, cozida, no bolo ou no suco.' },
+        { id: 'cenoura-grauda', cat: 'raizes', name: 'Cenoura Graúda', imgKey: 'p_cenoura', img: IMG['p_cenoura'], unit: '1 kg', sale: 'kg', price: 10.20, badge: '', note: '', active: false, stock: 0, description: 'Laranja intensa, firme e adocicada. Vai crua ralada, cozida, no bolo ou no suco.' },
+        { id: 'cheiro-verde-industrial', cat: 'temperos', name: 'Cheiro-verde Industrial', imgKey: 'p_cheiro-verde', img: IMG['p_cheiro-verde'], unit: 'Maço', sale: 'un', price: 119.00, badge: '', note: '', active: false, stock: 0, description: 'Salsa e cebolinha no mesmo maço. O toque fresco que finaliza o feijão e o peixe.' },
+        { id: 'cheiro-verde', cat: 'temperos', name: 'Cheiro-verde', imgKey: 'p_cheiro-verde', img: IMG['p_cheiro-verde'], unit: 'Maço', sale: 'un', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Salsa e cebolinha no mesmo maço. O toque fresco que finaliza o feijão e o peixe.' },
+        { id: 'chuchu', cat: 'legumes', name: 'Chuchu', imgKey: 'p_chuchu', img: IMG['p_chuchu'], unit: '1 kg', sale: 'kg', price: 5.95, badge: '', note: '', active: true, stock: 0, description: 'Sabor suave e textura macia. Combina com refogado, sopa e suflê.' },
+        { id: 'coco-verde', cat: 'tropicais', name: 'Coco Verde', imgKey: 'p_coco-verde', img: IMG['p_coco-verde'], unit: '10 un', sale: 'un', price: 76.50, badge: '', note: '', active: true, stock: 0, description: 'Água fresca e levemente doce, direto do coco. Hidrata no calor e no pós-treino.' },
+        { id: 'coentro-industrial', cat: 'temperos', name: 'Coentro', imgKey: 'p_coentro', img: IMG['p_coentro'], unit: 'Maço', sale: 'un', price: 76.50, badge: '', note: '', active: true, stock: 0, description: 'Aroma marcante e fresco. Indispensável na moqueca, no peixe e no vinagrete.' },
+        { id: 'couve-manteiga', cat: 'folhas', name: 'Couve Manteiga', imgKey: 'p_couve-manteiga', img: IMG['p_couve-manteiga'], unit: '1 un', sale: 'un', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Folhas largas e macias. Fica perfeita fininha e refogada, junto do feijão.' },
+        { id: 'couve-flor', cat: 'folhas', name: 'Couve-flor', imgKey: 'p_couve-flor', img: IMG['p_couve-flor'], unit: '1 un', sale: 'un', price: 16.66, badge: '', note: '', active: true, stock: 0, description: 'Cabeça branca e firme. Vai gratinada, empanada, no vapor ou em purê leve.' },
+        { id: 'ervilha-torta', cat: 'legumes', name: 'Ervilha Torta', imgKey: 'p_ervilha-torta', img: IMG['p_ervilha-torta'], unit: '1 kg', sale: 'kg', price: 59.50, badge: '', note: '', active: true, stock: 0, description: 'Vagem achatada e crocante, que se come inteira. Fica no ponto salteada em poucos minutos.' },
+        { id: 'escarola', cat: 'folhas', name: 'Escarola', imgKey: 'p_escarola', img: IMG['p_escarola'], unit: '1 un', sale: 'un', price: 11.05, badge: '', note: '', active: true, stock: 0, description: 'Folhas de sabor levemente amargo. Ótima refogada com alho ou no recheio da pizza.' },
+        { id: 'gengibre', cat: 'temperos', name: 'Gengibre', imgKey: 'p_gengibre', img: IMG['p_gengibre'], unit: '1 kg', sale: 'kg', price: 23.80, badge: '', note: '', active: true, stock: 0, description: 'Raiz firme e picante. Dá sabor ao chá, ao suco verde e ao refogado oriental.' },
+        { id: 'kiwi-verde', cat: 'frutas', name: 'Kiwi Verde', imgKey: 'p_kiwi-verde', img: IMG['p_kiwi-verde'], unit: 'Bandeja 500g', sale: 'un', price: 25.50, badge: '', note: '', active: true, stock: 0, description: 'Polpa verde, doce e levemente ácida, rica em vitamina C. Corte ao meio e coma de colher.' },
+        { id: 'jilo', cat: 'legumes', name: 'Jiló', imgKey: 'p_jilo', img: IMG['p_jilo'], unit: '1 kg', sale: 'kg', price: 30.60, badge: '', note: '', active: true, stock: 0, description: 'Amargor característico, que tem muitos fãs. Fica ótimo frito, refogado ou em conserva.' },
+        { id: 'limao', cat: 'citricas', name: 'Limão', imgKey: 'p_limao', img: IMG['p_limao'], unit: '1 kg', sale: 'kg', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Taiti verde, suculento e bem ácido. Tempera a salada, o peixe, o suco e a caipirinha.' },
+        { id: 'laranja-pera-saco-4-kg', cat: 'citricas', name: 'Laranja Pera · Saco 4 kg', imgKey: 'p_laranja-pera-saco-4-kg', img: IMG['p_laranja-pera-saco-4-kg'], unit: 'Saco 4 kg', sale: 'un', price: 19.55, badge: '', note: '', active: true, stock: 0, description: '4 kg de laranja pera com muito suco. Garante o suco da família a semana toda.' },
+        { id: 'louro', cat: 'temperos', name: 'Louro', imgKey: 'p_louro', img: IMG['p_louro'], unit: 'Maço', sale: 'un', price: 20.40, badge: '', note: '', active: true, stock: 0, description: 'Folhas aromáticas para o feijão, o molho e o cozido. Poucas folhas já perfumam a panela.' },
+        { id: 'maca-fuji', cat: 'frutas', name: 'Maçã Fuji', imgKey: 'p_maca-fuji', img: IMG['p_maca-fuji'], unit: '1 kg', sale: 'kg', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Mais firme e mais doce que a gala. Crocante até o miolo e dura mais na fruteira.' },
+        { id: 'mamao-formosa', cat: 'tropicais', name: 'Mamão Formosa', imgKey: 'p_mamao-formosa', img: IMG['p_mamao-formosa'], unit: '1 un', sale: 'un', price: 20.40, badge: '', note: '', active: true, stock: 0, description: 'Grande, de polpa alaranjada e macia. Rende vários cafés da manhã para a família toda.' },
+        { id: 'mamao-papaia', cat: 'tropicais', name: 'Mamão Papaia', imgKey: 'p_mamao-papaia', img: IMG['p_mamao-papaia'], unit: '1 un', sale: 'un', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Pequeno e muito doce, na medida para uma ou duas pessoas. Clássico do café da manhã.' },
+        { id: 'mandioca-com-casca', cat: 'raizes', name: 'Mandioca com Casca', imgKey: 'p_mandioca-com-casca', img: IMG['p_mandioca-com-casca'], unit: '1 kg', sale: 'kg', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Raiz fresca, que cozinha macia. Vira mandioca frita, cozida ou escondidinho.' },
+        { id: 'mandioca-descascada', cat: 'raizes', name: 'Mandioca Descascada', imgKey: 'p_mandioca-descascada', img: IMG['p_mandioca-descascada'], unit: 'Pacote 1 kg', sale: 'un', price: 12.75, badge: '', note: '', active: true, stock: 0, description: 'Já descascada e limpa, pronta para cozinhar. A mesma mandioca macia, sem trabalho.' },
+        { id: 'mandioquinha', cat: 'raizes', name: 'Mandioquinha', imgKey: 'p_mandioquinha', img: IMG['p_mandioquinha'], unit: '1 kg', sale: 'kg', price: 22.10, badge: '', note: '', active: true, stock: 0, description: 'Sabor adocicado e textura cremosa. Faz o purê e a sopa mais delicados da feira.' },
+        { id: 'manjericao', cat: 'temperos', name: 'Manjericão', imgKey: 'p_manjericao', img: IMG['p_manjericao'], unit: '1 un', sale: 'un', price: 23.80, badge: '', note: '', active: true, stock: 0, description: 'Folhas perfumadas e frescas. Finaliza a pizza, o molho de tomate e a salada caprese.' },
+        { id: 'melancia', cat: 'frutas', name: 'Melancia', imgKey: 'p_melancia', img: IMG['p_melancia'], unit: '1 kg', sale: 'kg', price: 7.14, badge: '', note: '', active: true, stock: 0, description: 'Vermelha, doce e cheia de água. Hidrata e refresca nos dias quentes.' },
+        { id: 'melao-tipo-6', cat: 'frutas', name: 'Melão Tipo 6', imgKey: 'p_melao-amarelo', img: IMG['p_melao-amarelo'], unit: 'Caixa 13 kg', sale: 'un', price: 136.00, badge: '', note: '', active: false, stock: 0, description: 'Polpa clara, doce e suculenta. Fica ainda melhor gelado, em fatias ou no café da manhã.' },
+        { id: 'melao-tipo-7-9', cat: 'frutas', name: 'Melão Amarelo', imgKey: 'p_melao-amarelo', img: IMG['p_melao-amarelo'], unit: '1 kg', sale: 'kg', price: 8.50, badge: '', note: '', active: true, stock: 0, description: 'Polpa clara, doce e suculenta. Fica ainda melhor gelado, em fatias ou no café da manhã.' },
+        { id: 'melao-rei', cat: 'frutas', name: 'Melão Rei', imgKey: 'p_melao-rei', img: IMG['p_melao-rei'], unit: '1 un', sale: 'un', price: 51.00, badge: '', note: '', active: true, stock: 0, description: 'Casca rajada e polpa verde-clara, bem doce e perfumada. Um melão especial para servir.' },
+        { id: 'milho-verde-saco', cat: 'legumes', name: 'Milho Verde · Saco', imgKey: 'p_milho-verde-saco', img: IMG['p_milho-verde-saco'], unit: 'Saco (encomenda)', sale: 'un', price: 132.60, badge: '', note: '', active: true, stock: 0, description: 'Espigas frescas em quantidade, sob encomenda. Ideal para pamonha, curau e festa.' },
+        { id: 'milho-verde-bandeja', cat: 'legumes', name: 'Milho Verde · Bandeja', imgKey: 'p_milho-verde-bandeja', img: IMG['p_milho-verde-bandeja'], unit: 'Bandeja', sale: 'un', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Espigas limpas e prontas para cozinhar. Grãos macios e doces, direto da panela.' },
+        { id: 'manga-tommy', cat: 'tropicais', name: 'Manga Tommy', imgKey: 'p_manga-tommy', img: IMG['p_manga-tommy'], unit: '1 kg', sale: 'kg', price: 9.35, badge: '', note: '', active: true, stock: 0, description: 'Casca vermelha e polpa firme, com doce equilibrado. Ótima para salada de frutas e suco.' },
+        { id: 'maracuja', cat: 'tropicais', name: 'Maracujá', imgKey: 'p_maracuja', img: IMG['p_maracuja'], unit: '1 kg', sale: 'kg', price: 28.90, badge: '', note: '', active: true, stock: 0, description: 'Azedinho e perfumado, com muita polpa. Base do suco, da mousse e da caipirinha.' },
+        { id: 'mexerica-ole', cat: 'citricas', name: 'Mexerica Olé', imgKey: 'p_mexerica-ole', img: IMG['p_mexerica-ole'], unit: '1 kg', sale: 'kg', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Doce, suculenta e fácil de descascar. Lanche rápido para qualquer hora do dia.' },
+        { id: 'tangerina-murcote', cat: 'citricas', name: 'Tangerina Murcote', imgKey: 'p_tangerina-murcote', img: IMG['p_tangerina-murcote'], unit: '1 kg', sale: 'kg', price: 13.60, badge: '', note: '', active: true, stock: 0, description: 'Casca fina e brilhante, gomos muito doces e suculentos. Das tangerinas mais saborosas.' },
+        { id: 'ovos', cat: 'outros', name: 'Ovos', imgKey: 'p_ovos', img: IMG['p_ovos'], unit: 'Bandeja 30 ovos', sale: 'un', price: 30.60, badge: '', note: '', active: true, stock: 0, description: 'Bandeja com 30 ovos frescos. Proteína prática para o café da manhã e o pós-treino.' },
+        { id: 'pepino-caipira', cat: 'legumes', name: 'Pepino Caipira', imgKey: 'p_pepino-caipira', img: IMG['p_pepino-caipira'], unit: '1 kg', sale: 'kg', price: 11.05, badge: '', note: '', active: true, stock: 0, description: 'Casca clara e polpa macia, de sabor suave. Ótimo na salada e em conserva.' },
+        { id: 'pepino-comum', cat: 'legumes', name: 'Pepino Comum', imgKey: 'p_pepino-comum', img: IMG['p_pepino-comum'], unit: '1 kg', sale: 'kg', price: 8.93, badge: '', note: '', active: true, stock: 0, description: 'Crocante e refrescante. A base da salada de verão e do suco verde.' },
+        { id: 'pepino-japones', cat: 'legumes', name: 'Pepino Japonês', imgKey: 'p_pepino-japones', img: IMG['p_pepino-japones'], unit: '1 kg', sale: 'kg', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Fino, crocante e quase sem semente. Perfeito no sunomono e em rodelas na salada.' },
+        { id: 'pera-park', cat: 'frutas', name: 'Pera Park', imgKey: 'p_pera-park', img: IMG['p_pera-park'], unit: '1 kg', sale: 'kg', price: 21.25, badge: '', note: '', active: true, stock: 0, description: 'Polpa macia, suculenta e de doce delicado. Fica perfeita madura, em fatias ou assada.' },
+        { id: 'pimenta-cambuci', cat: 'legumes', name: 'Pimenta Cambuci', imgKey: 'p_pimenta-cambuci', img: IMG['p_pimenta-cambuci'], unit: '1 kg', sale: 'kg', price: 28.90, badge: '', note: '', active: true, stock: 0, description: 'Formato de chapéu e sabor adocicado, sem ardor. Vai recheada, assada ou na salada.' },
+        { id: 'pimenta-de-cheiro', cat: 'temperos', name: 'Pimenta de Cheiro', imgKey: 'p_pimenta-de-cheiro', img: IMG['p_pimenta-de-cheiro'], unit: '1 kg', sale: 'kg', price: 47.60, badge: '', note: '', active: true, stock: 0, description: 'Muito aroma e quase nenhum ardor. Perfuma o feijão, o peixe e o arroz.' },
+        { id: 'pimenta-dedo-de-moca', cat: 'temperos', name: 'Pimenta Dedo-de-moça', imgKey: 'p_pimenta-dedo-de-moca', img: IMG['p_pimenta-dedo-de-moca'], unit: '1 kg', sale: 'kg', price: 59.50, badge: '', note: '', active: true, stock: 0, description: 'Ardor médio e sabor frutado. Tempera molho, carne e geleia de pimenta.' },
+        { id: 'pimentao-colorido', cat: 'legumes', name: 'Pimentão Colorido', imgKey: 'p_pimentao-colorido', img: IMG['p_pimentao-colorido'], unit: '1 kg', sale: 'kg', price: 40.80, badge: '', note: '', active: true, stock: 0, description: 'Vermelho, amarelo e verde, doces e crocantes. Dão cor ao refogado e ao churrasco.' },
+        { id: 'pimentao-verde', cat: 'legumes', name: 'Pimentão Verde', imgKey: 'p_pimentao-verde', img: IMG['p_pimentao-verde'], unit: '1 kg', sale: 'kg', price: 25.50, badge: '', note: '', active: true, stock: 0, description: 'Crocante e de sabor marcante. O clássico do refogado, do molho e da farofa.' },
+        { id: 'quiabo', cat: 'legumes', name: 'Quiabo', imgKey: 'p_quiabo', img: IMG['p_quiabo'], unit: '1 kg', sale: 'kg', price: 44.20, badge: '', note: '', active: true, stock: 0, description: 'Vagens novas e macias. Fica no ponto refogado ou no frango com quiabo.' },
+        { id: 'rabanete', cat: 'raizes', name: 'Rabanete', imgKey: 'p_rabanete', img: IMG['p_rabanete'], unit: 'Pacote', sale: 'un', price: 17.00, badge: '', note: '', active: true, stock: 0, description: 'Vermelho por fora, branco e crocante por dentro. Sabor picante que anima a salada.' },
+        { id: 'repolho-verde', cat: 'folhas', name: 'Repolho Verde', imgKey: 'p_repolho-verde', img: IMG['p_repolho-verde'], unit: '1 un', sale: 'un', price: 11.90, badge: '', note: '', active: true, stock: 0, description: 'Cabeça firme e folhas crocantes. Rende salada, refogado e charuto para a semana.' },
+        { id: 'repolho-roxo', cat: 'folhas', name: 'Repolho Roxo', imgKey: 'p_repolho-roxo', img: IMG['p_repolho-roxo'], unit: '1 un', sale: 'un', price: 15.30, badge: '', note: '', active: true, stock: 0, description: 'Folhas roxas, crocantes e levemente adocicadas. Dão cor e crocância à salada.' },
+        { id: 'rucula', cat: 'folhas', name: 'Rúcula', imgKey: 'p_rucula', img: IMG['p_rucula'], unit: 'Maço', sale: 'un', price: 11.90, badge: '', note: '', active: true, stock: 0, description: 'Folhas com sabor levemente picante. Combina com tomate seco, queijo e pizza.' },
+        { id: 'salsa-industrial', cat: 'temperos', name: 'Salsa', imgKey: 'p_salsa', img: IMG['p_salsa'], unit: 'Maço', sale: 'un', price: 85.00, badge: '', note: '', active: true, stock: 0, description: 'Maço fresco e bem verde. Finaliza molho, peixe e salada com sabor e cor.' },
+        { id: 'salsao', cat: 'folhas', name: 'Salsão', imgKey: 'p_salsao', img: IMG['p_salsao'], unit: 'Maço', sale: 'un', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Talos crocantes e aromáticos. Base do caldo e do molho, ótimo também em palitos.' },
+        { id: 'tomate-cereja', cat: 'legumes', name: 'Tomate Cereja', imgKey: 'p_tomate-cereja', img: IMG['p_tomate-cereja'], unit: '1 kg', sale: 'kg', price: 66.30, badge: '', note: '', active: true, stock: 0, description: 'Pequeno, doce e firme. Vai inteiro na salada, no espeto ou assado com azeite.' },
+        { id: 'tomate-salada-graudo', cat: 'legumes', name: 'Tomate Salada Graúdo', imgKey: 'p_tomate-salada-graudo', img: IMG['p_tomate-salada-graudo'], unit: '1 kg', sale: 'kg', price: 24.65, badge: '', note: '', active: true, stock: 0, description: 'Graúdo, firme e suculento. Rende fatias bonitas para a salada e o sanduíche.' },
+        { id: 'vagem', cat: 'legumes', name: 'Vagem', imgKey: 'p_vagem', img: IMG['p_vagem'], unit: '1 kg', sale: 'kg', price: 35.70, badge: '', note: '', active: true, stock: 0, description: 'Vagens tenras e crocantes. Ficam no ponto no vapor ou salteadas com alho.' },
+        { id: 'uva-thompson', cat: 'frutas', name: 'Uva Thompson', imgKey: 'p_uva-thompson', img: IMG['p_uva-thompson'], unit: 'Bandeja 500g', sale: 'un', price: 15.30, badge: '', note: '', active: true, stock: 0, description: 'Verde, sem semente e bem doce. Refrescante e boa para a lancheira das crianças.' },
       ],
 
       // Live Hero Campaigns (Editable from Dashboard!)
@@ -3158,6 +3158,7 @@
     }
     function fruviLearningDays(d) { state.learning = { ...(state.learning || {}), days: d, loading: false, at: 0 }; renderDashboard(); }
     function setOsTab(tab) {
+      if (tab === 'finance') { location.href = '/financeiro/'; return; }
       state.osTab = tab;
       if (state.osView === 'app') setOsView('split');
       renderDashboard();
@@ -3196,7 +3197,7 @@
     }
 
     function calcMarkupFromPrice(cost, price) {
-      if (!cost || cost <= 0) return state.osGlobalMarkupPct || 70;
+      if (!cost || cost <= 0) return state.osGlobalMarkupPct || 100;
       return Math.max(0, Math.round(((price - cost) / cost) * 100));
     }
 
@@ -3211,7 +3212,7 @@
       const list = state.products;
       if (!list.length) return;
       const avgCost = list.reduce((s, p) => s + (p.cost || 0), 0) / list.length;
-      const avgPct = Math.round(list.reduce((s, p) => s + (p.markupPct ?? 70), 0) / list.length);
+      const avgPct = Math.round(list.reduce((s, p) => s + (p.markupPct ?? 100), 0) / list.length);
       const avgProfit = list.reduce((s, p) => s + Math.max(0, p.price - (p.cost || 0)), 0) / list.length;
       const cEl = document.getElementById('kpiAvgCost');
       const mEl = document.getElementById('kpiAvgMarkup');
@@ -3222,7 +3223,7 @@
     }
 
     function osPreviewGlobalMarkup(val) {
-      const pct = Math.max(5, Math.min(250, Number(val) || 70));
+      const pct = Math.max(5, Math.min(250, Number(val) || 100));
       state.osGlobalMarkupPct = pct;
       const rEl = document.getElementById('globalMarkupReadout');
       const bEl = document.getElementById('globalMarkupApplyBtn');
@@ -3232,7 +3233,7 @@
 
     const OS_MARKUP_OPTIONS = [50, 60, 70];
     function osApplyGlobalMarkup(pct) {
-      const want = Number(pct ?? state.osGlobalMarkupPct) || 70;
+      const want = Number(pct ?? state.osGlobalMarkupPct) || 100;
       const targetPct = OS_MARKUP_OPTIONS.includes(want) ? want : 70;
       state.osGlobalMarkupPct = targetPct;
       state.products.forEach(pr => {
@@ -3252,7 +3253,7 @@
       const cost = parseFloat(String(rawVal).replace(',', '.'));
       if (!pr || isNaN(cost) || cost <= 0) return;
       pr.cost = Math.round(cost * 100) / 100;
-      const pct = pr.markupPct ?? state.osGlobalMarkupPct ?? 70;
+      const pct = pr.markupPct ?? state.osGlobalMarkupPct ?? 100;
       pr.price = calcSaleFromCost(pr.cost, pct);
       syncCartPricesForProd(pr);
       const priceEl = document.getElementById(`cardPrice_${id}`);
@@ -3346,7 +3347,7 @@
           boxCost: pr.boxCost > 0 ? pr.boxCost.toFixed(2) : '', supplier: pr.supplier || ''
         };
       } else {
-        const defPct = state.osGlobalMarkupPct || 70;
+        const defPct = state.osGlobalMarkupPct || 100;
         const defCost = 10.00;
         state.osDrawer = { type: 'product', id: null };
         state.osFormProd = {
@@ -3536,7 +3537,7 @@
       const rawCost = parseFloat(String(f.cost).replace(',', '.'));
       const rawPct = parseFloat(String(f.markupPct).replace(',', '.'));
       let price = parseFloat(String(f.price).replace(',', '.'));
-      const markupPct = isNaN(rawPct) ? (state.osGlobalMarkupPct || 70) : Math.max(0, Math.round(rawPct));
+      const markupPct = isNaN(rawPct) ? (state.osGlobalMarkupPct || 100) : Math.max(0, Math.round(rawPct));
       if ((isNaN(price) || price <= 0) && !isNaN(rawCost) && rawCost > 0) {
         price = calcSaleFromCost(rawCost, markupPct);
       }
@@ -3847,7 +3848,7 @@
       const pr = getProd(id); const c = osNum(raw);
       if (!pr || isNaN(c) || c <= 0) return;
       pr.cost = Math.round(c * 100) / 100;
-      pr.price = calcSaleFromCost(pr.cost, pr.markupPct ?? state.osGlobalMarkupPct ?? 70);
+      pr.price = calcSaleFromCost(pr.cost, pr.markupPct ?? state.osGlobalMarkupPct ?? 100);
       syncCartPricesForProd(pr);
       const el = document.getElementById('ptSale_' + id);
       const pfEl = document.getElementById('ptProfit_' + id);
@@ -4533,7 +4534,7 @@
       renderStudio();
     }
 
-    // ===== Cestas: cálculo (custo, preço avulso +70%, margem) =====
+    // ===== Cestas: cálculo (custo, preço avulso, margem) =====
     // frete da cesta: grátis se a entrega passa do mínimo; senão o frete padrão por entrega
     function cestaFrete(pl, freq) {
       const n = 1;
@@ -4772,7 +4773,7 @@
     // Caixa fechada: custo da caixa do fornecedor + a mesma margem do produto
     // Caixa fechada fica só no dashboard por enquanto (true = volta a aparecer no app)
     const DD_SHOW_BOX_IN_APP = false;
-    function ddBoxPrice(p) { return p && p.boxCost > 0 ? calcSaleFromCost(p.boxCost, p.markupPct ?? state.osGlobalMarkupPct ?? 70) : 0; }
+    function ddBoxPrice(p) { return p && p.boxCost > 0 ? calcSaleFromCost(p.boxCost, p.markupPct ?? state.osGlobalMarkupPct ?? 100) : 0; }
     // Metas do "Escolha o peso". O % de cada meta é o desconto que a pessoa ganha de verdade
     // (já com o teto), em cima do preço que ela vê no produto.
     function ddKgTierInfo(kg, prod) {
@@ -5186,7 +5187,7 @@
         timeConfirmed: false,
         note: state.deliveryNote || `${chosenPlace} · ${state.appConfig.address}`,
         when: chosenWhen, window: chosenWhen, dayId: state.orderDayId, slot: state.orderSlot,
-        items: state.cart.map(c => ({ prodId: c.prodId, qty: c.qty, label: c.variant })),
+        items: state.cart.map(c => ({ prodId: c.prodId, qty: c.qty, label: c.variant, unitPrice: Number(c.unitPrice || 0) })),
         lineItems: state.cart.map(c => ({ prodId: c.prodId, qty: c.qty, label: c.variant || '1 un', note: 'Selecionado no app' }))
       };
       state.order = newOrder;
@@ -9270,6 +9271,26 @@
         </svg>`;
     }
 
+    // O que a pessoa pediu: foto, nome, quantidade/peso e o preço que ela pagou
+    function ddOrderItemsHtml(ord) {
+      const list = (ord && (ord.items && ord.items.length ? ord.items : ord.lineItems)) || [];
+      return list.map(it => {
+        const p = getProd(it.prodId);
+        const name = (p && p.name) || it.name || it.prodId;
+        const qty = Number(it.qty || 1);
+        const unit = Number(it.unitPrice) > 0 ? Number(it.unitPrice) : (p ? Number(p.price || 0) : 0);
+        return `<div class="flex items-center gap-2.5 text-[12.5px]">
+          ${p ? `<span class="w-[38px] h-[38px] rounded-[10px] overflow-hidden shrink-0 ${ddTileBg(p.img)}"><img src="${p.img}" alt="" class="w-full h-full ${ddFit(p.img)}"></span>` : `<span class="w-[38px] h-[38px] rounded-[10px] shrink-0" style="background:${DD.field};"></span>`}
+          <div class="min-w-0 flex-1"><div class="text-white truncate font-medium">${ddcEsc(name)}</div><div class="text-[11px]" style="color:${DD.muted};">${qty}× · ${ddcEsc(it.label || (p && p.unit) || '1 un')}</div></div>
+          <span class="tabular-nums shrink-0 text-white">${formatBRL(unit * qty)}</span>
+        </div>`;
+      }).join('');
+    }
+    function ddOrderItemNames(ord) {
+      const list = (ord && (ord.items && ord.items.length ? ord.items : ord.lineItems)) || [];
+      const names = list.map(it => (getProd(it.prodId) || {}).name || it.name).filter(Boolean);
+      return names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3}` : '');
+    }
     function ddRenderHistoryCard(h) {
       const expanded = state.expandedOrderId === h.id;
       const resolved = (h.items || []).map(it => ({ ...it, prod: getProd(it.prodId) })).filter(x => x.prod);
@@ -9302,16 +9323,7 @@
 
           ${expanded ? `
             <div class="pt-2.5 space-y-2" style="border-top:1px solid rgba(255,255,255,0.07);">
-              ${resolved.map(x => `
-                <div class="flex items-center gap-2.5 text-[12.5px]">
-                  <span class="w-[34px] h-[34px] rounded-[9px] overflow-hidden shrink-0 ring-1 ring-white/10 ${ddTileBg(x.prod.img)}"><img src="${x.prod.img}" alt="${x.prod.name}" class="w-full h-full ${ddFit(x.prod.img)}" /></span>
-                  <div class="min-w-0 flex-1">
-                    <div class="text-white truncate">${x.prod.name}</div>
-                    <div class="text-[11px]" style="color:${DD.muted};">${x.qty || 1}× · ${x.label || x.prod.unit}</div>
-                  </div>
-                  <span class="text-zinc-300 tabular-nums shrink-0">${formatBRL(x.prod.price * (x.qty || 1))}</span>
-                </div>
-              `).join('')}
+              ${ddOrderItemsHtml(h)}
             </div>
           ` : ''}
 
@@ -9622,7 +9634,7 @@
             </div>
 
             <!-- Order Summary Card -->
-            <div class="rounded-[18px] p-3.5 flex items-center justify-between gap-3" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);">
+            <div class="rounded-[18px] p-3.5 flex items-center justify-between gap-3" style="background:${DD.card};border:1px solid ${DD.line};">
               <div>
                 <div class="text-[12px]" style="color:${DD.muted};">Pedido #${o.id} · ${o.itemsCount} itens</div>
                 <div class="text-[15.5px] font-semibold text-white mt-0.5 tabular-nums">${formatBRL(o.total)}</div>
@@ -9639,6 +9651,16 @@
                 </div>
               `}
             </div>
+
+            <!-- O que você pediu -->
+            ${(o.items && o.items.length) || (o.lineItems && o.lineItems.length) ? `
+            <div class="rounded-[18px] p-3.5" style="background:${DD.card};border:1px solid ${DD.line};">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[13.5px] font-semibold text-white">O que você pediu</span>
+                <span class="text-[11.5px]" style="color:${DD.muted};">${o.itemsCount || (o.items || o.lineItems).length} itens</span>
+              </div>
+              <div class="space-y-2.5">${ddOrderItemsHtml(o)}</div>
+            </div>` : ''}
 
             <!-- Confirmação de recebimento direto pelo cliente -->
             ${stage >= 2 ? `<button type="button" onclick="ddConfirmReceivedByClient()" class="w-full h-[46px] px-5 rounded-full flex items-center justify-center gap-2 text-[13.5px] font-semibold cursor-pointer active:scale-[0.98] transition" style="background:linear-gradient(180deg, rgba(161,204,41,0.18) 0%, rgba(133,181,1,0.08) 100%); border:1px solid rgba(161,204,41,0.38); color:#BDDC68; box-shadow:0 8px 20px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.18);">
@@ -10116,6 +10138,7 @@
                       </div>
                       <div class="text-[11.5px] mt-1" style="color:${DD.muted};">${win.dayLabel} · ${win.slotLabel}</div>
                       <div class="flex -space-x-2 mt-3">${rawItems.slice(0, 4).map(it => getProd(it.prodId)).filter(Boolean).map(p => `<span class="w-[38px] h-[38px] rounded-[11px] overflow-hidden ring-2 ring-[#161517] ${ddTileBg(p.img)}"><img src="${p.img}" alt="${p.name}" class="w-full h-full ${ddFit(p.img, 'p-0.5')}" /></span>`).join('')}</div>
+                      <div class="text-[12px] mt-2 truncate" style="color:${DD.muted};">${ddcEsc(ddOrderItemNames(ord))}</div>
                       <div class="flex items-center justify-between mt-3"><span class="text-[15px] font-semibold text-white tabular-nums">${formatBRL(ord.total)}</span><span class="text-[12.5px] font-medium flex items-center gap-1" style="color:${DD.red2};">Acompanhar ${ddi('right', 15, 2)}</span></div>
                     </button>
                     ${unpaid ? `<button type="button" onclick="ddPayOrder('${ord.id}','${ord.paymentMethod === 'card' ? 'card' : 'pix'}')" class="mt-2 w-full h-[46px] rounded-full flex items-center justify-center gap-2 text-[14px] font-semibold text-white cursor-pointer" style="background:${DD.red};box-shadow:0 10px 24px rgba(222,35,28,0.30);">${ddi('lock', 16, 2)}Pagar agora · ${formatBRL(ord.total)}</button>` : ''}
@@ -10508,6 +10531,7 @@
       { id: 'inbox', label: 'Caixa de aprovação', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>` },
       { id: 'bridge', label: 'Conexão', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5"/></svg>` },
       { id: 'learning', label: 'Aprendizado', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>` },
+      { id: 'finance', label: 'Financeiro', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>` },
       { id: 'editor', label: 'Configurações & GPS', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>` }
     ];
 
@@ -10651,7 +10675,7 @@
       const unreadTotal = state.conversations.reduce((s, c) => s + (c.unread || 0), 0);
       const activeCount = getActiveProducts().length;
       const groups = [
-        { title: 'Operação', ids: ['overview', 'products', 'orders'] },
+        { title: 'Operação', ids: ['overview', 'products', 'orders', 'finance'] },
         { title: 'Vitrine & App', ids: ['moments', 'campaigns', 'gallery', 'editor'] },
         { title: 'Agentes', ids: ['inbox', 'bridge', 'learning'] }
       ];
@@ -10726,7 +10750,7 @@
         const f = state.osFormProd;
         const isEdit = !!state.osDrawer.id;
         const fCost = parseFloat(String(f.cost).replace(',', '.')) || 0;
-        const fPct = parseFloat(String(f.markupPct).replace(',', '.')) || 70;
+        const fPct = parseFloat(String(f.markupPct).replace(',', '.')) || 100;
         const fPrice = parseFloat(String(f.price).replace(',', '.')) || 0;
         const fProfit = Math.max(0, fPrice - fCost);
         root.innerHTML = `
@@ -10756,7 +10780,7 @@
                 <input type="text" value="${f.name.replace(/"/g, '&quot;')}" oninput="state.osFormProd.name=this.value; syncProdDrawerPreview();" placeholder="Ex: Lichia Fresca" class="os-input w-full py-2 text-[22px] font-black tracking-tight" />
               </div>
 
-              <!-- Smart Cost + 70% Markup Pricing Engine -->
+              <!-- Preço: custo + margem -->
               <div class="p-4 rounded-[20px] bg-emerald-500/[0.06] border border-emerald-500/20 space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-bold uppercase tracking-[0.12em] text-emerald-400">Precificação · Custo + %</span>
@@ -11402,7 +11426,8 @@
 
     async function osResetOperations() {
       if (window.FruviApi && window.FruviApi.connected) {
-        await window.FruviApi.req('/api/admin/reset-operations', { method: 'POST', body: JSON.stringify({ confirm: 'ZERAR' }) });
+        const done = await window.FruviApi.req('/api/admin/reset-operations', { method: 'POST', body: JSON.stringify({ confirm: 'ZERAR' }) });
+        if (!done) { showOsToast((window.fxLastError && window.fxLastError()?.message) || 'Não foi possível zerar.'); return; }
       }
       state.order = null;
       state.orderHistory = [];
@@ -11428,7 +11453,7 @@
 
       if (state.osTab === 'overview') {
         const rev = osComputeRealOverview(state.osChartRange);
-        const avgMarkup = state.products.length ? Math.round(state.products.reduce((s, p) => s + (p.markupPct ?? 70), 0) / state.products.length) : 70;
+        const avgMarkup = state.products.length ? Math.round(state.products.reduce((s, p) => s + (p.markupPct ?? 100), 0) / state.products.length) : 100;
         const topFruits = rev.topFruits;
         const allOverviewOrders = osGetAllOrders();
         const activeOrders = allOverviewOrders.filter(o => o.stage < 3);
@@ -11606,7 +11631,7 @@
           return pr.cat === state.osProdFilter;
         });
         const avgCost = state.products.length ? state.products.reduce((s, p) => s + (p.cost || 0), 0) / state.products.length : 0;
-        const avgMarkup = state.products.length ? Math.round(state.products.reduce((s, p) => s + (p.markupPct ?? 70), 0) / state.products.length) : 70;
+        const avgMarkup = state.products.length ? Math.round(state.products.reduce((s, p) => s + (p.markupPct ?? 100), 0) / state.products.length) : 100;
         const avgProfit = state.products.length ? state.products.reduce((s, p) => s + Math.max(0, p.price - (p.cost || 0)), 0) / state.products.length : 0;
 
         ws.innerHTML = `
@@ -11672,7 +11697,7 @@
               </div>
             </div>
 
-            <!-- Visual Gallery Product Cards with Inline Cost + 70% Markup -->
+            <!-- Galeria de produtos com custo e margem -->
             <div class="os-auto-grid">
               ${filtered.map(pr => {
                 const cost = pr.cost || Math.round((pr.price / 1.7) * 100) / 100;
@@ -11900,7 +11925,7 @@
                       <div class="flex justify-between text-xs"><span class="text-zinc-400">Surpresa (média da rotação)</span><span class="tabular-nums">${formatBRL(c.surprise)}</span></div>
                       <div class="flex justify-between items-center text-xs"><label for="pack-${pl.id}" class="text-zinc-400">Embalagem + custo da entrega (R$)</label><input id="pack-${pl.id}" type="number" min="0" step="0.5" value="${pl.packCost || 0}" onchange="osCestaNum('${pl.id}', 'packCost', this.value)" class="os-input w-[84px] py-0.5 text-right text-xs tabular-nums" /></div>
                       <div class="flex justify-between text-[13px] font-semibold pt-2 border-t border-white/[0.08]"><span>Custo por entrega</span><span class="tabular-nums">${formatBRL(c.perDelivery)}</span></div>
-                      <div class="flex justify-between text-xs"><span class="text-zinc-400">Preço avulso no app (custo +70%)</span><span class="tabular-nums">${formatBRL(c.retail)}</span></div>
+                      <div class="flex justify-between text-xs"><span class="text-zinc-400">Preço avulso no app (custo + margem)</span><span class="tabular-nums">${formatBRL(c.retail)}</span></div>
                     </div>
 
                     <div class="rounded-[18px] border border-white/[0.08] overflow-hidden">
@@ -11915,7 +11940,7 @@
                         </div>`).join('')}
                     </div>
                     <button onclick="osApplyCestaSug('${pl.id}')" class="w-full h-[40px] rounded-full text-[13px] font-semibold bg-emerald-500 text-white cursor-pointer active:scale-[0.98] transition">Aplicar preços sugeridos no app</button>
-                    <p class="text-[11px] leading-relaxed text-zinc-500">Só uma vez = soma dos itens a preço avulso (custo +70%), arredondada para cima no ,90. Quinzenal e Semanal = esse preço menos o desconto, arredondado para baixo no ,90 (o desconto anunciado é sempre verdadeiro). Frete: entrega abaixo de ${formatBRL(state.appConfig.minOrder)} paga ${formatBRL(state.appConfig.deliveryFee)}. Lucro e margem já contam o frete que o cliente paga.</p>
+                    <p class="text-[11px] leading-relaxed text-zinc-500">Só uma vez = soma dos itens a preço avulso (custo + margem), arredondada para cima no ,90. Quinzenal e Semanal = esse preço menos o desconto, arredondado para baixo no ,90 (o desconto anunciado é sempre verdadeiro). Frete: entrega abaixo de ${formatBRL(state.appConfig.minOrder)} paga ${formatBRL(state.appConfig.deliveryFee)}. Lucro e margem já contam o frete que o cliente paga.</p>
 
                     <div class="space-y-2">
                       <label class="text-xs text-zinc-500 block">Título da surpresa</label>
@@ -13529,7 +13554,10 @@
         },
         token: (typeof localStorage !== 'undefined' ? localStorage.getItem(window.FRUVI_PAINEL ? 'fruvi_jwt_painel' : 'fruvi_jwt') : null) || null,
         setToken(t) {
+          const who = v => { try { return JSON.parse(atob(v.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch { return ''; } };
+          const changedUser = who(api.token) !== who(t);
           api.token = t || null;
+          if (changedUser && api.hubConn) api.restartHub();
           try {
             const key = window.FRUVI_PAINEL ? 'fruvi_jwt_painel' : 'fruvi_jwt';
             if (t) localStorage.setItem(key, t);
@@ -13541,6 +13569,26 @@
             const body = JSON.parse(atob(api.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
             return (Date.now() / 1000 - Number(body.iat)) / 3600;
           } catch { return 0; }
+        },
+        askReason(reasons) {
+          // várias gravações ao mesmo tempo dividem uma única pergunta
+          return api._asking || (api._asking = new Promise(done => {
+            const box = document.createElement('div');
+            box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+            const button = 'display:block;width:100%;margin-top:8px;padding:13px;border-radius:9999px;border:1px solid rgba(255,255,255,.14);background:#2a282a;color:#fff;font:inherit;cursor:pointer';
+            box.innerHTML = '<div style="width:100%;max-width:340px;background:#1a191b;color:#fff;border-radius:24px;padding:20px;text-align:center"><b>Por que essa mudança?</b>'
+              + Object.entries(reasons || {}).map(([k, t]) => `<button type="button" data-why="${k}" style="${button}">${t}</button>`).join('')
+              + `<button type="button" data-why="" style="${button};background:none;border:0;opacity:.7">Cancelar</button></div>`;
+            box.addEventListener('click', e => {
+              e.stopPropagation();
+              const hit = e.target.closest('[data-why]');
+              if (!hit && e.target !== box) return;
+              box.remove();
+              api._asking = null;
+              done((hit && hit.dataset.why) || '');
+            });
+            document.body.appendChild(box);
+          }));
         },
         async req(path, opts = {}) {
           try {
@@ -13554,6 +13602,13 @@
               let message = '';
               try { const j = await res.clone().json(); message = j.error || j.message || j.title || ''; } catch { /* corpo sem JSON */ }
               api.lastError = { status: res.status, message };
+              try { api.lastError.data = await res.clone().json(); api.lastError.code = api.lastError.data.code; } catch { /* corpo sem JSON */ }
+              // preço e cupom mexidos à mão pedem um motivo, escolhido na lista que o servidor manda
+              if (res.status === 400 && api.lastError.code === 'reason_required') {
+                const why = await api.askReason(api.lastError.data.reasons);
+                if (why) return api.req(path + (path.includes('?') ? '&' : '?') + 'reason=' + why, opts);
+                api.lastError.message = 'escolha o motivo da mudança';
+              }
               return null;
             }
             if (res.status === 204) return true;
@@ -13655,23 +13710,38 @@
           topBar.appendChild(badge);
         },
         connectSignalR() {
-          if (api.signalRConnected || typeof document === 'undefined') return;
+          if (api.hubConn || typeof document === 'undefined') return;
           const startHub = () => {
-            if (!window.signalR || !window.signalR.HubConnectionBuilder) return;
+            if (api.hubConn || !window.signalR || !window.signalR.HubConnectionBuilder) return;
+            // Ticket de 60 s; sem login a conexão é anônima e só recebe avisos públicos.
+            const ticket = async () => {
+              if (!api.token) return '';
+              try {
+                const r = await fetch((apiBase || '') + '/api/realtime/ticket', { method: 'POST', headers: { Authorization: 'Bearer ' + api.token } });
+                return r.ok ? (await r.json()).ticket : '';
+              } catch { return ''; }
+            };
             const conn = new window.signalR.HubConnectionBuilder()
-              .withUrl((apiBase || '') + '/hubs/fruvi')
+              .withUrl((apiBase || '') + '/hubs/fruvi', { accessTokenFactory: ticket })
               .withAutomaticReconnect()
               .build();
+            api.hubConn = conn;
+            let chain = Promise.resolve();
+            const start = () => conn.start().then(() => {
+              api.signalRConnected = true;
+              api.mountStatusBadge('API .NET 8 · SignalR Vivo');
+            }).catch(() => { api.signalRConnected = false; setTimeout(() => { if (conn.state === 'Disconnected') chain = chain.then(start); }, 15000); });
+            api.restartHub = () => { chain = chain.then(() => conn.stop()).then(start).catch(() => {}); };
+            conn.onreconnected(() => api.bootstrap(true));
+            // fechada pelo servidor (sessão encerrada): volta a conectar com o login atual
+            conn.onclose(err => { api.signalRConnected = false; if (err !== undefined) setTimeout(() => api.restartHub(), 3000); });
             conn.on('StateChanged', () => {
               // Ignore immediate echo from our own local writes so the Desk stays rock-solid
               if (Date.now() - api._lastLocalWriteAt < 1200) return;
               clearTimeout(api._syncTimer);
               api._syncTimer = setTimeout(() => api.bootstrap(true), 250);
             });
-            conn.start().then(() => {
-              api.signalRConnected = true;
-              api.mountStatusBadge('API .NET 8 · SignalR Vivo');
-            }).catch(() => { /* fallback HTTP only */ });
+            chain = chain.then(start);
           };
           if (window.signalR) { startHub(); return; }
           const sc = document.createElement('script');
@@ -13858,7 +13928,7 @@
                   unit: bp.unit || '1 kg',
                   sale: bp.saleMode || 'kg',
                   cost: Number(bp.cost || 0),
-                  markupPct: Number(bp.markupPct || 70),
+                  markupPct: Number(bp.markupPct || 100),
                   price: Number(bp.price || 0),
                   refPrice: Number(bp.refPrice || 0),
                   maxOffPct: bp.maxOffPct,
@@ -13908,7 +13978,7 @@
               ratingTags: o.review && o.review.tagsCsv ? o.review.tagsCsv.split(',').filter(Boolean) : [],
               ratingComment: o.review ? (o.review.comment || '') : '',
               ratingDismissed: !!o.review,
-              items: (o.lineItems || []).map(it => ({ prodId: it.productId, qty: Number(it.quantity || 1), label: it.label || '1 un' })),
+              items: (o.lineItems || []).map(it => ({ prodId: it.productId, name: it.productName || '', qty: Number(it.quantity || 1), label: it.label || '1 un', unitPrice: Number(it.unitPrice || 0) })),
               lineItems: (o.lineItems || []).map(it => ({ prodId: it.productId, qty: Number(it.quantity || 1), label: it.label || '1 un', note: it.note || '', picked: !!it.picked }))
             }));
             const isAdminView = data.viewer === 'admin';
@@ -13998,6 +14068,7 @@
 
       // --- Sessão local persistente (carrinho, cupom aplicado, aba ativa e janela de entrega sobrevivem ao F5) ---
       const SESSION_KEY = window.FRUVI_PAINEL ? 'fruvi_session_painel' : 'fruvi_session_v1';
+      let pendingCart = []; // itens salvos cujo produto só chega com o catálogo do servidor
       function restoreLocalSession() {
         try {
           if (typeof localStorage === 'undefined') return;
@@ -14006,7 +14077,9 @@
           const s = JSON.parse(raw);
           if (!s || typeof s !== 'object') return;
           if (Array.isArray(s.cart)) {
-            state.cart = s.cart.filter(it => it && it.prodId && Number(it.qty) > 0 && getProd(it.prodId));
+            const saved = s.cart.filter(it => it && it.prodId && Number(it.qty) > 0);
+            state.cart = saved.filter(it => getProd(it.prodId));
+            pendingCart = saved.filter(it => !getProd(it.prodId));
           }
           if (typeof s.appliedCoupon === 'string' || s.appliedCoupon === null) state.appliedCoupon = s.appliedCoupon;
           if (s.orderDayId && typeof DELIVERY_DAYS !== 'undefined' && DELIVERY_DAYS.some(d => d.id === s.orderDayId)) state.orderDayId = s.orderDayId;
@@ -14036,7 +14109,7 @@
           sessionSaveTimer = setTimeout(() => {
             try {
               localStorage.setItem(SESSION_KEY, JSON.stringify({
-                cart: state.cart || [],
+                cart: [...(state.cart || []), ...pendingCart],
                 appliedCoupon: state.appliedCoupon || null,
                 orderDayId: state.orderDayId || null,
                 orderSlot: state.orderSlot || null,
@@ -14053,6 +14126,15 @@
         } catch { /* non-blocking */ }
       }
       restoreLocalSession();
+      const ddRestorePendingCart = () => {
+        if (!api.connected || !pendingCart.length) return;
+        const back = pendingCart.filter(it => getProd(it.prodId) && !state.cart.some(c => c.prodId === it.prodId && c.variant === it.variant));
+        pendingCart = [];
+        if (!back.length) return;
+        state.cart = [...state.cart, ...back];
+        osSyncAllCartPromoPrices();
+        renderStudio();
+      };
       if (!window.FRUVI_PAINEL) state.osView = 'app';
       setOsView(state.osView);
       // F5: quem já entrou volta direto para a última tela salva
@@ -14060,7 +14142,7 @@
 
       window.FruviApi = api;
       const bootstrapOnly = api.bootstrap.bind(api);
-      api.bootstrap = async (...args) => { const r = await bootstrapOnly(...args); ddRunEmailLink(); fvPushSync(); return r; };
+      api.bootstrap = async (...args) => { const r = await bootstrapOnly(...args); ddRestorePendingCart(); ddRunEmailLink(); fvPushSync(); return r; };
       api.bootstrap(false);
       // Vagas das janelas mudam o dia todo: atualiza em segundo plano (sem redesenhar a tela).
       setInterval(() => { if (api.connected && !document.hidden) api.loadAvailability(); }, 120000);
@@ -14074,6 +14156,43 @@
           try { if (api.connected && typeof before === 'function') ctx = before(args); } catch { /* non-blocking */ }
           const res = orig.apply(this, args);
           try { if (api.connected) after(args, res, ctx); } catch { /* non-blocking */ }
+          return res;
+        };
+      };
+
+      // ---------- Só anuncia sucesso depois que o servidor confirma ----------
+      // A tela muda na hora, mas o aviso de "salvo" espera a resposta; se falhar, volta ao que era.
+      const ddSnapshot = keys => {
+        const copy = keys.map(k => [k, JSON.stringify(state[k])]);
+        return () => copy.forEach(([k, v]) => { if (v !== undefined) state[k] = JSON.parse(v); });
+      };
+      async function ddNotSaved(undo) {
+        const why = api.lastError && api.lastError.message;
+        const msg = why ? `Não foi salvo: ${why}` : 'Não foi salvo. Confira a conexão e tente de novo.';
+        undo();
+        renderStudio();
+        showToast(msg);
+        showOsToast(msg); // no painel o aviso do celular fica escondido
+        await api.bootstrap(true);
+        renderStudio();
+      }
+      const confirmed = (fnName, keys, send, before) => {
+        const orig = window[fnName];
+        if (typeof orig !== 'function') return;
+        window[fnName] = function (...args) {
+          if (!api.connected) { showToast('Sem conexão: nada foi alterado.'); return; }
+          let ctx;
+          try { if (typeof before === 'function') ctx = before(args); } catch { /* non-blocking */ }
+          const undo = ddSnapshot(keys), held = [];
+          const toast = showToast, osToast = showOsToast;
+          showToast = (...a) => held.push([toast, a]);
+          showOsToast = (...a) => held.push([osToast, a]);
+          let res;
+          try { res = orig.apply(this, args); } finally { showToast = toast; showOsToast = osToast; }
+          const release = () => held.forEach(([f, a]) => f(...a));
+          const pending = send(args, res, ctx);
+          if (!pending) { release(); return res; }
+          Promise.resolve(pending).then(ok => ok ? release() : ddNotSaved(undo));
           return res;
         };
       };
@@ -14097,10 +14216,10 @@
       });
 
       // --- Cupons (Desk <-> App) ---
-      wrap('osSaveCouponDrawer', () => {
+      confirmed('osSaveCouponDrawer', ['coupons', 'appliedCoupon', 'osDrawer', 'osFormCoupon'], () => {
         const f = state.osFormCoupon;
-        if (!f || !f.code) return;
-        api.req('/api/coupons', {
+        if (state.osDrawer || !f || !f.code) return null; // formulário recusou: nada a enviar
+        return api.req('/api/coupons', {
           method: 'POST',
           body: JSON.stringify({
             origCode: f.origCode,
@@ -14115,14 +14234,14 @@
           })
         });
       });
-      wrap('osToggleCoupon', ([code]) => api.req(`/api/coupons/${encodeURIComponent(code)}/toggle`, { method: 'PATCH' }));
-      wrap('osDeleteCoupon', ([code]) => api.req(`/api/coupons/${encodeURIComponent(code)}`, { method: 'DELETE' }));
+      confirmed('osToggleCoupon', ['coupons', 'appliedCoupon'], ([code]) => api.req(`/api/coupons/${encodeURIComponent(code)}/toggle`, { method: 'PATCH' }));
+      confirmed('osDeleteCoupon', ['coupons', 'appliedCoupon'], ([code]) => api.req(`/api/coupons/${encodeURIComponent(code)}`, { method: 'DELETE' }));
 
       // --- Catálogo & Precificação (Desk) ---
       const prodPersistTimers = {};
       function persistProductNow(pr) {
-        if (!pr) return;
-        api.req('/api/products', {
+        if (!pr) return null;
+        return api.req('/api/products', {
           method: 'POST',
           body: JSON.stringify({
             id: pr.id, name: pr.name, category: pr.cat, unit: pr.unit, saleMode: pr.sale,
@@ -14132,37 +14251,48 @@
           })
         });
       }
-      function persistProductDebounced(id) {
-        const pr = getProd(id);
-        if (!pr) return;
-        clearTimeout(prodPersistTimers[id]);
-        prodPersistTimers[id] = setTimeout(() => persistProductNow(getProd(id)), 280);
+      const prodBefore = {}; // como o produto estava antes da primeira mudança ainda não salva
+      const ddKeepProduct = id => { const pr = getProd(id); if (pr && !prodBefore[id]) prodBefore[id] = JSON.stringify(pr); };
+      async function ddProductSaved(id, ok) {
+        const old = prodBefore[id];
+        delete prodBefore[id];
+        if (ok) return;
+        await ddNotSaved(() => { const pr = getProd(id); if (pr && old) Object.assign(pr, JSON.parse(old)); });
       }
+      function persistProductDebounced(id) {
+        if (!getProd(id)) return;
+        clearTimeout(prodPersistTimers[id]);
+        prodPersistTimers[id] = setTimeout(async () => ddProductSaved(id, await persistProductNow(getProd(id))), 280);
+      }
+      const ddProductEdit = fnName => {
+        const orig = window[fnName];
+        if (typeof orig !== 'function') return;
+        window[fnName] = function (...args) {
+          if (!api.connected) { showToast('Sem conexão: o preço não foi alterado.'); renderStudio(); return; }
+          ddKeepProduct(args[0]);
+          const res = orig.apply(this, args);
+          persistProductDebounced(args[0]);
+          return res;
+        };
+      };
+      ['osTableCost', 'osUpdateCardCost', 'osUpdateCardMarkup', 'osStepProdPrice', 'osUpdateProductPrice'].forEach(ddProductEdit);
 
-      wrap('osSaveProductDrawer', (_args, _res, drawerId) => {
-        if (state.osDrawer) return;
-        const pr = drawerId ? getProd(drawerId) : state.products[0];
-        persistProductNow(pr);
+      confirmed('osSaveProductDrawer', ['products', 'osDrawer', 'osFormProd'], (_args, _res, drawerId) => {
+        if (state.osDrawer) return null;
+        return persistProductNow(drawerId ? getProd(drawerId) : state.products[0]);
       }, () => state.osDrawer?.id || null);
-
-      wrap('osTableCost', ([id]) => persistProductDebounced(id));
-      wrap('osUpdateCardCost', ([id]) => persistProductDebounced(id));
-      wrap('osUpdateCardMarkup', ([id]) => persistProductDebounced(id));
-      wrap('osStepProdPrice', ([id]) => persistProductDebounced(id));
-      wrap('osUpdateProductPrice', ([id]) => persistProductDebounced(id));
-
-      wrap('osToggleProduct', ([id]) => api.req(`/api/products/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }));
-      wrap('osApplyGlobalMarkup', ([pct]) => api.req('/api/products/apply-markup', {
+      confirmed('osToggleProduct', ['products'], ([id]) => api.req(`/api/products/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }));
+      confirmed('osApplyGlobalMarkup', ['products', 'osGlobalMarkupPct'], ([pct]) => api.req('/api/products/apply-markup', {
         method: 'POST',
-        body: JSON.stringify({ globalMarkupPct: Number(pct) || state.osGlobalMarkupPct || 70 })
+        body: JSON.stringify({ globalMarkupPct: Number(pct) || state.osGlobalMarkupPct || 100 })
       }));
 
       // --- Campanhas & Promoções (Desk -> PostgreSQL) ---
-      wrap('osSaveCampaignDrawer', (_args, _res, drawerId) => {
-        if (state.osDrawer) return;
+      confirmed('osSaveCampaignDrawer', ['campaigns', 'osDrawer'], (_args, _res, drawerId) => {
+        if (state.osDrawer) return null;
         const cp = drawerId ? state.campaigns.find(x => x.id === drawerId) : state.campaigns[0];
-        if (!cp) return;
-        api.req('/api/campaigns', {
+        if (!cp) return null;
+        return api.req('/api/campaigns', {
           method: 'POST',
           body: JSON.stringify({
             id: cp.id, eyebrow: cp.eyebrow, title: cp.title, subtitle: cp.sub,
@@ -14172,8 +14302,8 @@
           })
         });
       }, () => state.osDrawer?.id || null);
-      wrap('osToggleCampaign', ([id]) => api.req(`/api/campaigns/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }));
-      wrap('osDeleteCampaign', ([id]) => api.req(`/api/campaigns/${encodeURIComponent(id)}`, { method: 'DELETE' }));
+      confirmed('osToggleCampaign', ['campaigns'], ([id]) => api.req(`/api/campaigns/${encodeURIComponent(id)}/toggle`, { method: 'PATCH' }));
+      confirmed('osDeleteCampaign', ['campaigns'], ([id]) => api.req(`/api/campaigns/${encodeURIComponent(id)}`, { method: 'DELETE' }));
 
       // --- Pedidos, Separação, Confirmação & Avaliação ---
       // ---------- Pagamento online (Pix / cartão pelo Checkout do Mercado Pago) ----------
@@ -14426,7 +14556,7 @@
           const st = await api.req(`/api/orders/${encodeURIComponent(orderId)}/payment`);
           if (!st) return;
           if (st.status === 'paid') ddPaymentDone(orderId);
-          else if (st.status === 'expired') ddPaymentExpired();
+          else if (st.status === 'expired' || st.status === 'cancelled') ddPaymentExpired();
         }, 4000);
       }
       window.ddClosePayment = ddClosePayment;
@@ -14455,11 +14585,49 @@
       }
       window.ddShowPayment = ddShowPayment;
 
+      // ---------- Envio do pedido sem duplicar ----------
+      // Cada envio leva um código guardado no aparelho. Sem resposta, o app pergunta se chegou antes de mandar outro.
+      const DD_ATTEMPT = 'fruvi_order_attempt';
+      const ddAttempt = v => {
+        try {
+          if (v === undefined) return JSON.parse(localStorage.getItem(DD_ATTEMPT) || 'null');
+          if (v) localStorage.setItem(DD_ATTEMPT, JSON.stringify(v)); else localStorage.removeItem(DD_ATTEMPT);
+        } catch {}
+        return null;
+      };
+      const ddNewKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      async function ddSubmitOrder(body) {
+        const sig = JSON.stringify([body.items, body.deliveryDate, body.deliverySlot, body.paymentMethod, body.couponCode]);
+        let prev = ddAttempt();
+        if (prev) {
+          const found = await api.req(`/api/orders/attempt/${encodeURIComponent(prev.key)}`);
+          if (found && found.id) {
+            ddAttempt(null);
+            const dead = found.stage === -3 || found.paymentStatus === 'expired' || found.paymentStatus === 'cancelled';
+            if (!dead) return { order: found, previous: prev.sig !== sig };
+            prev = null; // recusado ou vencido: é um pedido novo, com código novo
+          } else if (!api.lastError || api.lastError.status !== 404) {
+            return { unknown: !api.lastError || api.lastError.status >= 500 };
+          }
+        }
+        const key = prev && prev.sig === sig ? prev.key : ddNewKey();
+        ddAttempt({ key, sig });
+        const opts = { method: 'POST', body: JSON.stringify({ ...body, requestKey: key }) };
+        if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opts.signal = AbortSignal.timeout(30000);
+        const saved = await api.req('/api/orders', opts);
+        if (saved && saved.id) { ddAttempt(null); return { order: saved }; }
+        if (!api.lastError || api.lastError.status >= 500) return { unknown: true };
+        ddAttempt(null); // o servidor respondeu que não: nada foi criado
+        return {};
+      }
+
       // O servidor decide primeiro (preço, cupom, vaga na janela, área). Só se ele aceitar o pedido nasce no app.
       const placeOrderLocal = window.placeOrder;
       let placingOrder = false;
       window.placeOrder = function (...args) {
-        if (!api.connected || !state.cart.length) { state.payResult = 'paid'; return placeOrderLocal.apply(this, args); }
+        if (!state.cart.length) return placeOrderLocal.apply(this, args); // só avisa que a sacola está vazia
+        // Sem servidor não existe pedido: nada de "pago" de mentira. A sacola fica guardada.
+        if (!api.connected) { showToast('Sem conexão. Sua sacola está guardada, tente de novo.'); api.bootstrap(true); return; }
         if (!api.token) { showToast('Entre na sua conta para finalizar o pedido'); return; }
         if (ddNeedsSetup()) { showToast('Falta pouco para a gente entregar'); ddOpenSetup('checkout'); return; }
         const rcvProblem = ddRcvProblem();
@@ -14487,15 +14655,32 @@
           lng: !condo && gps.length === 2 && gps.every(Number.isFinite) ? gps[1] : null,
           note: [state.deliveryNote, ddRcvNote()].filter(Boolean).join(' · '),
           couponCode: snap.coupon || null,
+          expectedTotal: Math.round((stats.total + ddDeliveryFee(stats)) * 100) / 100,
           paymentMethod: ddPayMethodFor(state.payMethod),
           items: snap.items.map(i => ({ productId: i.prodId, quantity: i.qty, unitPrice: i.unitPrice, label: i.variant || '1 un', note: '' }))
         };
-        api.req('/api/orders', { method: 'POST', body: JSON.stringify(body) }).then(async saved => {
+        const ddSendOrder = body => { placingOrder = true; ddSubmitOrder(body).then(async res => {
           placingOrder = false;
-          if (!saved || !saved.id) {
+          const saved = res.order;
+          if (res.unknown) { showToast('Não recebemos a resposta. Sua sacola está guardada: toque em finalizar de novo que a gente confere, sem cobrar duas vezes.'); return; }
+          if (!saved) {
             const err = api.lastError || {};
+            if (err.code === 'total_changed' && err.data) {
+              const rs = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+              const why = err.data.couponMessage ? err.data.couponMessage + '\n\n' : '';
+              if (window.confirm(`${why}O total mudou de ${rs(err.data.expectedTotal)} para ${rs(err.data.total)}.\nFinalizar com o novo valor?`)) ddSendOrder({ ...body, expectedTotal: err.data.total });
+              else { await api.bootstrap(true); renderStudio(); }
+              return;
+            }
             showToast(err.message || 'Não foi possível finalizar o pedido agora. Tente de novo.');
             if (err.status === 422 || err.status === 400) { await api.loadAvailability(); renderStudio(); }
+            return;
+          }
+          if (res.previous) {
+            // o envio anterior tinha chegado e a sacola mudou depois: mostra o pedido antigo e não cria outro agora
+            showToast(`Seu pedido ${saved.id} já tinha sido registrado. Confira antes de fazer outro.`);
+            await api.bootstrap(true); renderStudio();
+            if (saved.paymentStatus === 'pending') ddPayOrder(saved.id, saved.paymentMethod);
             return;
           }
           // definido antes de desenhar: nunca aparece "pago" para quem ainda nao pagou
@@ -14515,39 +14700,33 @@
           renderStudio();
           api.refreshRecommendations();
           if (saved.paymentStatus === 'pending') ddShowPayment(saved.id, saved.paymentMethod);
-        });
+        }); };
+        ddSendOrder(body);
       };
 
-      wrap('advanceOrderStage', () => {
-        if (state.order?.id) {
-          api.req(`/api/orders/${encodeURIComponent(state.order.id)}/stage`, {
-            method: 'PATCH',
-            body: JSON.stringify({ stage: state.order.stage })
-          });
-        }
-      });
+      const ORDER_KEYS = ['order', 'orderHistory', 'osDispatchQueue', 'osOrderPickedMap', 'realOrders'];
+      confirmed('advanceOrderStage', ORDER_KEYS, () => state.order?.id ? api.req(`/api/orders/${encodeURIComponent(state.order.id)}/stage`, {
+        method: 'PATCH',
+        body: JSON.stringify({ stage: state.order.stage })
+      }) : null);
 
-      wrap('osAdvanceQueueOrder', ([orderId]) => {
+      confirmed('osAdvanceQueueOrder', ORDER_KEYS, ([orderId]) => {
         const q = (state.osDispatchQueue || []).find(x => x.id === orderId);
-        if (q) {
-          api.req(`/api/orders/${encodeURIComponent(orderId)}/stage`, {
-            method: 'PATCH',
-            body: JSON.stringify({ stage: q.stage })
-          });
-        }
+        return q ? api.req(`/api/orders/${encodeURIComponent(orderId)}/stage`, {
+          method: 'PATCH',
+          body: JSON.stringify({ stage: q.stage })
+        }) : null;
       });
 
-      wrap('osTogglePickItem', ([orderId, idx]) => {
+      confirmed('osTogglePickItem', ORDER_KEYS, ([orderId, idx]) => {
         const ord = osGetAllOrders().find(x => x.id === orderId);
         const prodId = ord?.lineItems?.[idx]?.prodId;
-        if (prodId) api.req(`/api/orders/${encodeURIComponent(orderId)}/pick/${encodeURIComponent(prodId)}`, { method: 'PATCH' });
+        return prodId ? api.req(`/api/orders/${encodeURIComponent(orderId)}/pick/${encodeURIComponent(prodId)}`, { method: 'PATCH' }) : null;
       });
 
-      wrap('osPickAllItems', ([orderId]) => api.req(`/api/orders/${encodeURIComponent(orderId)}/pick-all`, { method: 'POST' }));
+      confirmed('osPickAllItems', ORDER_KEYS, ([orderId]) => api.req(`/api/orders/${encodeURIComponent(orderId)}/pick-all`, { method: 'POST' }));
 
-      wrap('ddConfirmReceivedByClient', () => {
-        if (state.order?.id) api.req(`/api/orders/${encodeURIComponent(state.order.id)}/confirm-received`, { method: 'POST' });
-      });
+      confirmed('ddConfirmReceivedByClient', ORDER_KEYS, () => state.order?.id ? api.req(`/api/orders/${encodeURIComponent(state.order.id)}/confirm-received`, { method: 'POST' }) : null);
 
       function persistLiveOrderLogistics() {
         if (!state.order?.id) return;
@@ -14564,57 +14743,38 @@
       wrap('ddToggleScheduleOk', persistLiveOrderLogistics);
       wrap('ddSetDeliveryPlace', persistLiveOrderLogistics);
 
-      wrap('ddSubmitPostRating', () => {
-        if (state.order?.id && state.order.rated) {
-          api.req(`/api/orders/${encodeURIComponent(state.order.id)}/review`, {
-            method: 'POST',
-            body: JSON.stringify({
-              stars: state.order.rating || 5,
-              tags: state.order.ratingTags || [],
-              comment: state.order.ratingComment || ''
-            })
-          });
-        }
-      });
+      confirmed('ddSubmitPostRating', ORDER_KEYS, () => state.order?.id && state.order.rated
+        ? api.req(`/api/orders/${encodeURIComponent(state.order.id)}/review`, {
+          method: 'POST',
+          body: JSON.stringify({ stars: state.order.rating || 5, tags: state.order.ratingTags || [], comment: state.order.ratingComment || '' })
+        }) : null);
 
       // --- Perfil, Endereços, Pagamentos & Notificações ---
-      wrap('ddSaveProfileDados', () => {
-        api.req('/api/profile', {
-          method: 'PUT',
-          body: JSON.stringify({
-            name: state.userName,
-            email: state.userEmail,
-            phone: state.userPhone,
-            cpf: state.userCpf
-          })
-        });
-      });
+      confirmed('ddSaveProfileDados', ['userName', 'userEmail', 'userPhone', 'userCpf'], () => api.req('/api/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ name: state.userName, email: state.userEmail, phone: state.userPhone, cpf: state.userCpf })
+      }));
 
-      wrap('ddToggleNotifPref', () => {
+      confirmed('ddToggleNotifPref', ['notifPrefs'], () => {
         const p = state.notifPrefs || {};
-        api.req('/api/profile', {
+        return api.req('/api/profile', {
           method: 'PUT',
-          body: JSON.stringify({
-            notifyDelivery: p.delivery !== false,
-            notifyOffers: p.offers !== false,
-            notifyReplenishment: p.restock !== false
-          })
+          body: JSON.stringify({ notifyDelivery: p.delivery !== false, notifyOffers: p.offers !== false, notifyReplenishment: p.restock !== false })
         });
       });
 
-      wrap('ddSaveNewAddress', () => {
+      const ADDR_KEYS = ['userAddresses', 'activeAddrId', 'appConfig', 'trackPlace'];
+      confirmed('ddSaveNewAddress', ADDR_KEYS, (_args, _res, count) => {
         const item = (state.userAddresses || [])[0];
-        if (!item) return;
-        api.req('/api/profile/addresses', {
+        if (!item || (state.userAddresses || []).length <= count) return null;
+        return api.req('/api/profile/addresses', {
           method: 'POST',
-          body: JSON.stringify({
-            id: item.id, label: item.label, street: item.street,
-            complement: item.detail || '', neighborhood: 'Jundiaí · SP', isDefault: true
-          })
+          body: JSON.stringify({ id: item.id, label: item.label, street: item.street, complement: item.detail || '', neighborhood: 'Jundiaí · SP', isDefault: true })
         });
-      });
-      wrap('ddSelectUserAddress', ([addrId]) => api.req(`/api/profile/addresses/${encodeURIComponent(addrId)}/default`, { method: 'PATCH' }));
-      wrap('ddDeleteUserAddress', ([addrId]) => api.req(`/api/profile/addresses/${encodeURIComponent(addrId)}`, { method: 'DELETE' }));
+      }, () => (state.userAddresses || []).length);
+      confirmed('ddSelectUserAddress', ADDR_KEYS, ([addrId]) => api.req(`/api/profile/addresses/${encodeURIComponent(addrId)}/default`, { method: 'PATCH' }));
+      confirmed('ddDeleteUserAddress', ADDR_KEYS, ([addrId]) => (state.userAddresses || []).some(a => a.id === addrId)
+        ? null : api.req(`/api/profile/addresses/${encodeURIComponent(addrId)}`, { method: 'DELETE' }));
 
       wrap('ddSetPay', ([id]) => api.req(`/api/profile/payments/${encodeURIComponent(id)}/default`, { method: 'PATCH' }));
 

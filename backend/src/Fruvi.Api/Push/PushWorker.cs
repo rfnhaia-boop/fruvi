@@ -1,4 +1,6 @@
 using Fruvi.Api.Emails;
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Domain.Entities;
 using Fruvi.Domain.Enums;
 using Fruvi.Infrastructure.Persistence;
@@ -76,8 +78,8 @@ public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IC
             await db.SaveChangesAsync(ct);
 
             var devices = kind == Team
-                // quem deixou de ser da equipe para de receber os pedidos dos clientes
-                ? await db.PushDevices.Where(d => d.Team && db.UserProfiles.Any(u => u.Id == d.UserId && u.Role == "admin")).ToListAsync(ct)
+                // só quem está na equipe agora e pode ver pedidos
+                ? await StaffAccess.TeamDevicesAsync(db, config, Permissions.OrdersView, ct)
                 : await db.PushDevices.Where(d => !d.Team && d.UserId == userId).ToListAsync(ct);
             if (devices.Count == 0) continue;
             var user = await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
@@ -99,13 +101,14 @@ public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IC
         var sent = 0;
         foreach (var conversation in messages.Where(m => !known.Contains($"{Message}:{m.Id}")).GroupBy(m => m.ConversationId))
         {
-            var info = await db.Conversations.AsNoTracking().Where(c => c.Id == conversation.Key).Select(c => new { c.CustomerName, c.UserId }).FirstOrDefaultAsync(ct);
+            var info = await db.Conversations.AsNoTracking().Where(c => c.Id == conversation.Key).Select(c => new { c.UserId }).FirstOrDefaultAsync(ct);
             foreach (var m in conversation)
                 db.PushLogs.Add(new PushLog { Id = $"{Message}:{m.Id}", Kind = Message, UserId = info?.UserId ?? "", CreatedAtUtc = now });
             await db.SaveChangesAsync(ct);
-            var devices = await db.PushDevices.Where(d => d.Team && db.UserProfiles.Any(u => u.Id == d.UserId && u.Role == "admin")).ToListAsync(ct);
-            var text = conversation.Last().Text;
-            sent += await DeliverAsync(db, devices, new($"Mensagem de {info?.CustomerName ?? "cliente"} 💬",
+            var devices = await StaffAccess.TeamDevicesAsync(db, config, Permissions.ChatReply, ct);
+            var text = Redact.Text(conversation.Last().Text);
+            // o aviso aparece na tela bloqueada: sem o nome do cliente
+            sent += await DeliverAsync(db, devices, new("Mensagem de cliente 💬",
                 text.Length > 140 ? text[..140] + "…" : text, "/equipe/#mensagens", "msg-" + conversation.Key), ct);
         }
         return sent;
@@ -126,8 +129,7 @@ public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IC
             db.PushLogs.Add(new PushLog { Id = id, Kind = Access, UserId = request.Id, CreatedAtUtc = now });
             await db.SaveChangesAsync(ct);
             var devices = await db.PushDevices.Where(d => d.Team && db.UserProfiles.Any(u => u.Id == d.UserId && u.Role == "admin" && u.Email.ToLower() == owner)).ToListAsync(ct);
-            var name = await db.UserProfiles.AsNoTracking().Where(u => u.Id == request.Id).Select(u => u.Name).FirstOrDefaultAsync(ct);
-            sent += await DeliverAsync(db, devices, new("Pedido de acesso 🔐", $"{name} quer entrar na equipe. Toque para decidir.", "/equipe/#acessos", "ask-" + request.Id), ct);
+            sent += await DeliverAsync(db, devices, new("Pedido de acesso 🔐", "Alguém quer entrar na equipe. Toque para decidir.", "/equipe/#acessos", "ask-" + request.Id), ct);
         }
         return sent;
     }
@@ -176,7 +178,7 @@ public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IC
             OnTheWay => new("Saiu para entrega 🛵", "Suas frutas estão a caminho. Toque para acompanhar.", url, order!.Id),
             Delivered => new("Chegou! 🍓", "Como vieram as frutas? Toque para avaliar.", url, order!.Id),
             Team => new($"Novo pedido: {EmailTemplates.Money(order!.Total)} 🛒",
-                $"{order.CustomerName} · {order.DeliveryWindow} · {Paid(order)}\n{order.Address}", "/equipe/", "team-" + order.Id),
+                $"{order.DeliveryWindow} · {Paid(order)}", "/equipe/", "team-" + order.Id),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
     }

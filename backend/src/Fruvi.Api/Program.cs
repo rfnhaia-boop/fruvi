@@ -177,6 +177,7 @@ builder.Services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
 
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+builder.Services.AddSingleton<RealtimeConnections>();
 builder.Services.AddSingleton<ISessionVersionStore, SessionVersionStore>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
@@ -200,6 +201,9 @@ builder.Services.AddAuthorization(opt =>
     opt.AddPolicy("AdminOnly", policy => policy.RequireAuthenticatedUser().RequireClaim(ClaimTypes.Role, "admin"));
     opt.AddPolicy("Customer", policy => policy.RequireAuthenticatedUser().RequireClaim(ClaimTypes.Role, "customer", "admin"));
     opt.AddPolicy("AdminOrAgent", policy => policy.RequireClaim(ClaimTypes.Role, "admin", "agent"));
+    foreach (var permission in Fruvi.Domain.Security.Permissions.All)
+        opt.AddPolicy(Fruvi.Api.Team.StaffAccess.Policy(permission),
+            policy => policy.RequireAuthenticatedUser().RequireClaim(Fruvi.Api.Team.StaffAccess.Claim, permission));
 });
 
 builder.Services.AddSignalR(opt =>
@@ -237,10 +241,19 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<FruviDbContext>();
     var seedLog = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Fruvi.Seed");
+    // só leitura: mostra quem receberia cada perfil e sai, sem criar tabela nem gravar nada
+    if (args.Contains("previa-equipe"))
+    {
+        foreach (var p in await Fruvi.Api.Team.StaffAccess.PreviewAsync(db, builder.Configuration, default, isDev))
+            Console.WriteLine($"{p.UserId}\t{p.Email}\t{p.Proposed ?? "SEM PROPRIETÁRIO INEQUÍVOCO"}");
+        return;
+    }
+    await using var startupLock = await SchemaManager.StartupLockAsync(db, default);
     await FruviDataSeeder.SeedAsync(db, new FruviSeedOptions(
         isDev,
         builder.Configuration["Seed:AdminEmail"],
         builder.Configuration["Seed:AdminPassword"]), seedLog);
+    await Fruvi.Api.Team.StaffAccess.AdoptExistingAsync(db, builder.Configuration, seedLog, default, isDev);
 
     // Valida o serviço de JWT já no boot (em produção, segredo inválido derruba aqui e não no 1º login).
     scope.ServiceProvider.GetRequiredService<IJwtTokenService>();
@@ -276,7 +289,34 @@ app.UseResponseCompression();
 app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
+// Tentativa negada da equipe também fica na trilha.
+app.Use(async (ctx, next) =>
+{
+    await next();
+    if (ctx.Response.StatusCode != StatusCodes.Status403Forbidden || HttpMethods.IsGet(ctx.Request.Method) || !ctx.User.IsInRole("admin")) return;
+    using var scope = app.Services.CreateScope();
+    var audit = scope.ServiceProvider.GetRequiredService<Fruvi.Infrastructure.Persistence.FruviDbContext>();
+    var path = ctx.Request.Path.ToString();
+    audit.AuditEntries.Add(new Fruvi.Domain.Entities.AuditEntry
+    {
+        ActorId = ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "", ActorName = "equipe: " + ctx.User.Identity?.Name,
+        Operation = ctx.Request.Method, Entity = "Rota", EntityId = path.Length > 200 ? path[..200] : path, Result = "negado"
+    });
+    await audit.SaveChangesAsync();
+});
 app.UseAuthorization();
+// Quem está mexendo: vai para o histórico do pedido.
+app.Use(async (ctx, next) =>
+{
+    if (ctx.User.Identity?.IsAuthenticated == true && !HttpMethods.IsGet(ctx.Request.Method))
+    {
+        var db = ctx.RequestServices.GetRequiredService<Fruvi.Infrastructure.Persistence.FruviDbContext>();
+        var staff = ctx.User.IsInRole("admin");
+        db.Actor = (staff ? "equipe: " : "cliente: ") + (ctx.User.Identity.Name ?? "");
+        if (staff) db.ActorId = ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+    }
+    await next();
+});
 
 var enableSwagger = isDev
     || string.Equals(builder.Configuration["Security:EnableSwagger"], "true", StringComparison.OrdinalIgnoreCase);
@@ -306,6 +346,18 @@ app.UseStatusCodePages(async ctx =>
     await http.Response.SendFileAsync(file);
 });
 
+// Rascunhos (arquivos que começam com "_", como tabela de preços) nunca são servidos.
+app.Use(async (ctx, next) =>
+{
+    var path = ctx.Request.Path.Value ?? "";
+    if (!path.StartsWith("/api", StringComparison.OrdinalIgnoreCase) && path.Contains("/_", StringComparison.Ordinal))
+    {
+        ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+    await next();
+});
+
 // Serve Fruvi OS & Mobile App frontend from wwwroot/ with smart caching
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions
@@ -329,6 +381,10 @@ app.MapGet("/painel", (HttpContext http, IWebHostEnvironment env) =>
 // SignalR Real-Time Sync Hub
 app.MapHub<FruviHub>("/hubs/fruvi");
 
+// Entrada do tempo real: vale 60 s e só abre o hub. Assim o token de login nunca vai na URL (nem para os logs).
+app.MapPost("/api/realtime/ticket", (HttpContext ctx, IJwtTokenService jwt) => Results.Ok(new { ticket = jwt.GenerateRealtimeTicket(ctx.User) }))
+    .RequireAuthorization("Customer").ExcludeFromDescription();
+
 // REST + Auth + Security + Agent Gateway + Algorithm Engine Endpoints
 app.MapAuthEndpoints();
 app.MapBootstrapEndpoints();
@@ -345,6 +401,8 @@ app.MapProfileAndFavoritesEndpoints();
 app.MapAlgorithmEndpoints();
 app.MapEventEndpoints();
 app.MapBridgeEndpoints();
+app.MapFinanceEndpoints();
+app.MapStaffEndpoints();
 app.MapPaymentEndpoints();
 app.MapMediaEndpoints();
 

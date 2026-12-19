@@ -17,6 +17,15 @@ public interface IEmailSender
 /// SMTP via Email:Smtp:Host/Port/User/Password/From (+ Email:Smtp:Ssl, padrao true).
 /// Sem SMTP configurado: em Development o corpo vai para o log (para testar o link); em producao so avisa.
 /// </summary>
+/// <summary>Links de senha e de aprovação valem como senha: o token nunca vai para o log.</summary>
+public static partial class LogRedaction
+{
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<=[#?&](reset|token|t)=)[^\s""'<>&]+")]
+    private static partial System.Text.RegularExpressions.Regex Token();
+
+    public static string Secrets(string text) => Token().Replace(text ?? string.Empty, "[oculto]");
+}
+
 public sealed class SmtpEmailSender(IConfiguration config, IHostEnvironment env, ILogger<SmtpEmailSender> log) : IEmailSender
 {
     private readonly string? _host = config["Email:Smtp:Host"]?.Trim();
@@ -26,7 +35,7 @@ public sealed class SmtpEmailSender(IConfiguration config, IHostEnvironment env,
     {
         if (!IsConfigured)
         {
-            if (env.IsDevelopment()) log.LogWarning("[email-dev] Para {To} | {Subject}\n{Body}", to, subject, textBody);
+            if (env.IsDevelopment()) log.LogWarning("[email-dev] Para {To} | {Subject}\n{Body}", to, subject, LogRedaction.Secrets(textBody));
             else log.LogWarning("E-mail nao enviado: Email:Smtp nao esta configurado.");
             return false;
         }

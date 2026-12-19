@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Api.Auth;
 using Fruvi.Domain.Entities;
 using Fruvi.Infrastructure.Persistence;
@@ -106,7 +108,7 @@ public static class EventEndpoints
                 // Pontos de partida do M5: quanto falta para o algoritmo sair do modo Sombra.
                 readiness = new { minOrders = 200, ordersNow = orders, minPairs = 20, note = "Pares e pedidos mínimos medidos no M5; aqui só o contador de pedidos." }
             });
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.ConfigEdit).RequireAuthorization("AdminOnly");
 
         return app;
     }

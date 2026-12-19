@@ -1,3 +1,6 @@
+using Fruvi.Api.Catalog;
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Api.Payments;
 using Fruvi.Algorithms.Models;
 using Fruvi.Algorithms.Services;
@@ -22,7 +25,8 @@ public static class CouponEndpoints
         string Conditions,
         string Expires,
         bool Active = true,
-        bool? FirstOrderOnly = null
+        bool? FirstOrderOnly = null,
+        string? Reason = null
     );
 
     public sealed record EvaluateCouponRequest(
@@ -44,6 +48,7 @@ public static class CouponEndpoints
 
         admin.MapPost("/", async (
             UpsertCouponRequest req,
+            HttpContext ctx,
             FruviDbContext db,
             IHubContext<FruviHub> hub,
             CancellationToken ct) =>
@@ -62,6 +67,10 @@ public static class CouponEndpoints
                     // aceita 15 ou 0.15; teto de 90% para nunca zerar o pedido por engano
                     ? Math.Min(0.9m, req.Value >= 1m ? Math.Round(req.Value / 100m, 4) : Math.Max(0m, req.Value))
                     : Math.Max(0m, req.Value);
+
+            if (ChangeReasons.Find(ChangeReasons.Coupon, ChangeReasons.Given(ctx, req.Reason)) is not { } why)
+                return ChangeReasons.Missing(ChangeReasons.Coupon);
+            db.ChangeReason = why;
 
             var label = type == "shipping"
                 ? "Frete Grátis"
@@ -96,32 +105,36 @@ public static class CouponEndpoints
             cp.UpdatedAtUtc = DateTime.UtcNow;
 
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "coupons", code = cp.Code }, ct);
+            await hub.PublicChangedAsync(new { area = "coupons", code = cp.Code }, ct);
             return Results.Ok(cp);
-        });
+        }).RequirePermission(Permissions.CouponsEdit);
 
-        admin.MapPatch("/{code}/toggle", async (string code, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
+        admin.MapPatch("/{code}/toggle", async (string code, HttpContext ctx, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
             var key = code.Trim().ToUpperInvariant();
             var cp = await db.Coupons.FirstOrDefaultAsync(c => c.Code == key, ct);
             if (cp is null) return Results.NotFound();
+            if (ChangeReasons.Find(ChangeReasons.Coupon, ChangeReasons.Given(ctx, null)) is not { } why) return ChangeReasons.Missing(ChangeReasons.Coupon);
+            db.ChangeReason = why;
             cp.Active = !cp.Active;
             cp.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "coupons", code = cp.Code, active = cp.Active }, ct);
+            await hub.PublicChangedAsync(new { area = "coupons", code = cp.Code, active = cp.Active }, ct);
             return Results.Ok(cp);
-        });
+        }).RequirePermission(Permissions.CouponsEdit);
 
-        admin.MapDelete("/{code}", async (string code, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
+        admin.MapDelete("/{code}", async (string code, HttpContext ctx, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
             var key = code.Trim().ToUpperInvariant();
             var cp = await db.Coupons.FirstOrDefaultAsync(c => c.Code == key, ct);
             if (cp is null) return Results.NotFound();
+            if (ChangeReasons.Find(ChangeReasons.Coupon, ChangeReasons.Given(ctx, null)) is not { } why) return ChangeReasons.Missing(ChangeReasons.Coupon);
+            db.ChangeReason = why;
             db.Coupons.Remove(cp);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "coupons", deleted = key }, ct);
+            await hub.PublicChangedAsync(new { area = "coupons", deleted = key }, ct);
             return Results.NoContent();
-        });
+        }).RequirePermission(Permissions.CouponsEdit);
 
         group.MapPost("/evaluate", async (
             HttpContext ctx,

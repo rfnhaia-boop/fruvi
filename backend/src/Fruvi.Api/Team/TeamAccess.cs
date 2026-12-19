@@ -112,7 +112,11 @@ public static class TeamAccess
 
         request.Status = approve ? Approved : Rejected;
         request.DecidedAtUtc = now;
-        if (approve) { user.Role = "admin"; user.UpdatedAtUtc = now; }
+        if (approve)
+        {
+            user.Role = "admin"; user.UpdatedAtUtc = now;
+            await StaffAccess.GrantDefaultAsync(db, user.Id, "responsável pela loja", now, ct);
+        }
         await db.SaveChangesAsync(ct);
         if (!approve) return request.Status;
 

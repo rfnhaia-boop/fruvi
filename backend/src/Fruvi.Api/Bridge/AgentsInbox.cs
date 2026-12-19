@@ -127,6 +127,7 @@ public sealed class AgentsInbox(AgentsBridge bridge)
             using var rc = JsonDocument.Parse(x.Item2);
             var newVersion = rc.RootElement.GetProperty("offerVersion").GetInt64();
 
+            db.ChangeReason = "Proposta de preço aprovada";
             product.Price = prop.ProposedPriceCents / 100m;
             if (product.Cost > 0) product.MarkupPct = Math.Round((product.Price / product.Cost - 1m) * 100m, 2);
             var st = await db.BridgeSyncStates.FirstOrDefaultAsync(s => s.ProductId == prop.ProductId);

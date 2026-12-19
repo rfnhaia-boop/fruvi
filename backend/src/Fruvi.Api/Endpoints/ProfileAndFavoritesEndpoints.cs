@@ -101,7 +101,7 @@ public static class ProfileAndFavoritesEndpoints
             }
 
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "profile" }, ct);
+            await hub.OwnerChangedAsync(uid, new { area = "profile" }, ct);
             return Results.Ok(p);
         });
 
@@ -256,7 +256,7 @@ public static class ProfileAndFavoritesEndpoints
                     OccurredAtUtc = DateTime.UtcNow
                 });
                 await db.SaveChangesAsync(ct);
-                await hub.Clients.All.SendAsync("StateChanged", new { area = "favorites", productId, liked = true }, ct);
+                await hub.OwnerChangedAsync(uid, new { area = "favorites", productId, liked = true }, ct);
             }
             return Results.Ok(new { userId = uid, productId, liked = true });
         });
@@ -276,7 +276,7 @@ public static class ProfileAndFavoritesEndpoints
                     OccurredAtUtc = DateTime.UtcNow
                 });
                 await db.SaveChangesAsync(ct);
-                await hub.Clients.All.SendAsync("StateChanged", new { area = "favorites", productId, liked = false }, ct);
+                await hub.OwnerChangedAsync(uid, new { area = "favorites", productId, liked = false }, ct);
             }
             return Results.Ok(new { userId = uid, productId, liked = false });
         });

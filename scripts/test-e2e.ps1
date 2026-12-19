@@ -74,8 +74,13 @@ Assert-Test '06. Login admin' ($adm.user.role -eq 'admin' -and $null -eq $adm.us
 # Janela de teste so para este script (dia 3 = depois de amanha, nunca fecha por horario)
 $avail = Api GET '/api/delivery/availability' $null $null
 $testDay = @($avail.days)[2].date
-$null = Api POST '/api/delivery/slots' $admToken @{ id = 'e2e-slot'; label = '12h-13h'; name = 'Teste'; startHour = 12; capacity = 3; cutoffMinutes = 0; active = $true }
-$dl = @{ deliveryDate = $testDay; deliverySlot = 'e2e-slot'; zoneId = 'c2' }
+# horario novo a cada execucao: pedido entregue continua ocupando a vaga, entao nao da para reaproveitar
+$run = [guid]::NewGuid().ToString('N').Substring(0,6)
+$slotMain = "e2e-slot-$run"; $slotCap = "e2e-cap-$run"
+# sobras de uma execucao interrompida lotam o horario de teste: limpa antes
+Api GET '/api/orders' $admToken $null | ForEach-Object { $_ } | Where-Object { $_.deliverySlotId -like 'e2e-*' } | ForEach-Object { $null = ApiCode DELETE "/api/orders/$($_.id)?reason=limpeza%20de%20teste" $admToken $null }
+$null = Api POST '/api/delivery/slots' $admToken @{ id = $slotMain; label = '12h-13h'; name = 'Teste'; startHour = 12; capacity = 3; cutoffMinutes = 0; active = $true }
+$dl = @{ deliveryDate = $testDay; deliverySlot = $slotMain; zoneId = 'c2' }
 
 $fakeSvg = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('<svg onload=alert(1)></svg>'))
 $xss = ApiCode POST '/api/media/upload-base64' $admToken @{ key = 'evil'; fileName = 'evil.png'; dataUrl = "data:image/png;base64,$fakeSvg" }
@@ -166,11 +171,11 @@ $item = @(@{ productId = $prod.id; quantity = 1; label = '1 kg' })
 $noSlot = ApiCode POST '/api/orders' $cToken @{ items = $item; zoneId = 'c2' }
 $full = Get-Code { Api POST '/api/orders' $cToken @{ items = $item; deliveryDate = $dl.deliveryDate; deliverySlot = $dl.deliverySlot; zoneId = 'c2' } }
 $availNow = Api GET '/api/delivery/availability' $null $null
-$e2eSlot = @(@($availNow.days)[2].slots | Where-Object { $_.id -eq 'e2e-slot' })[0]
+$e2eSlot = @(@($availNow.days)[2].slots | Where-Object { $_.id -eq $slotMain })[0]
 Assert-Test '18. Pedido exige janela e respeita a lotacao' ($noSlot -eq 422 -and $full -eq 422 -and $e2eSlot.available -eq 0 -and $e2eSlot.open -eq $false -and $e2eSlot.reason -eq 'lotado') "semJanela=$noSlot, lotada=$full, vagas=$($e2eSlot.available) ($($e2eSlot.reason))"
 
-$yesterday = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd'); deliverySlot = 'e2e-slot'; zoneId = 'c2' }
-$farDay = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = (Get-Date).AddDays(10).ToString('yyyy-MM-dd'); deliverySlot = 'e2e-slot'; zoneId = 'c2' }
+$yesterday = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd'); deliverySlot = $slotMain; zoneId = 'c2' }
+$farDay = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = (Get-Date).AddDays(10).ToString('yyyy-MM-dd'); deliverySlot = $slotMain; zoneId = 'c2' }
 Assert-Test '19. Dia no passado ou longe demais recusado' ($yesterday -eq 422 -and $farDay -eq 422) "ontem=$yesterday, +10d=$farDay"
 
 $null = Api PATCH '/api/delivery/zones/c5/toggle' $admToken $null
@@ -296,6 +301,65 @@ $markTwice = ApiCode POST "/api/orders/$($mo.id)/payment/mark-paid" $admToken @{
 $noPay = ApiCode GET "/api/orders/$($mo.id)/payment" $null $null
 Assert-Test '38. Marcar como pago a mao exige motivo e admin, so uma vez; pagamento exige login' ($noReason -eq 400 -and $custMark -eq 403 -and $mark.status -eq 'paid' -and $markTwice -eq 409 -and $noPay -eq 401) "semMotivo=$noReason, cliente=$custMark, repetido=$markTwice, anonimo=$noPay"
 
+# PAG-01: resposta perdida. Reenviar o mesmo codigo nao cria outro pedido e o app consegue perguntar se chegou
+$rk = [guid]::NewGuid().ToString('N')
+$r1 = Api POST '/api/orders' $cToken ($payBase + @{ paymentMethod = 'pix'; requestKey = $rk })
+$r2 = Api POST '/api/orders' $cToken ($payBase + @{ paymentMethod = 'pix'; requestKey = $rk })
+$rf = Api GET "/api/orders/attempt/$rk" $cToken $null
+$rs = ApiCode GET "/api/orders/attempt/$rk" $strangerReg.token $null
+$rn = ApiCode GET "/api/orders/attempt/$([guid]::NewGuid().ToString('N'))" $cToken $null
+Assert-Test '38b. Envio repetido devolve o mesmo pedido; o app recupera a tentativa; so o dono' ($r1.id -and $r2.id -eq $r1.id -and $rf.id -eq $r1.id -and $rs -eq 404 -and $rn -eq 404) "primeiro=$($r1.id), repetido=$($r2.id), achado=$($rf.id), estranho=$rs, inexistente=$rn"
+
+# ---------- Fase 02: vagas, cancelamento, historico e pendencias ----------
+function NewClient($tag) { (Api POST '/api/auth/register' $null @{ name = "Cliente $tag"; email = "f2.$tag.$([guid]::NewGuid().ToString('N').Substring(0,8))@teste.fruvi.dev"; password = 'Correta123' }).token }
+$ca = NewClient 'a'; $cb = NewClient 'b'; $cc = NewClient 'c'
+$null = Api POST '/api/delivery/slots' $admToken @{ id = $slotCap; label = '16h-17h'; name = 'Teste vaga'; startHour = 16; capacity = 1; cutoffMinutes = 0; active = $true }
+$capBody = @{ items = $payItem; deliveryDate = $dl.deliveryDate; deliverySlot = $slotCap; zoneId = 'c2' }
+$race = @($ca, $cb) | ForEach-Object -Parallel {
+  try { $r = Invoke-RestMethod "$using:Base/api/orders" -Method POST -Headers @{ Authorization = "Bearer $_" } -ContentType 'application/json' -Body ($using:capBody | ConvertTo-Json -Depth 6); "ok:$($r.id)" }
+  catch { "erro:$([int]$_.Exception.Response.StatusCode)" }
+}
+$won = @($race | Where-Object { $_ -like 'ok:*' }); $lost = @($race | Where-Object { $_ -eq 'erro:422' })
+Assert-Test '41. Duas compras ao mesmo tempo na ultima vaga: so uma entra' ($won.Count -eq 1 -and $lost.Count -eq 1) "$($race -join ', ')"
+$capId = $won[0].Substring(3)
+
+$noReason = ApiCode DELETE "/api/orders/$capId" $admToken $null
+$custCancel = ApiCode POST "/api/orders/$capId/cancel" $ca @{ reason = 'nao quero' }
+$cancelled = Api POST "/api/orders/$capId/cancel" $admToken @{ reason = 'teste de cancelamento' }
+$twiceCancel = ApiCode POST "/api/orders/$capId/cancel" $admToken @{ reason = 'de novo' }
+$revive = ApiCode PATCH "/api/orders/$capId/stage" $admToken @{ stage = 0 }
+$after = Api POST '/api/orders' $cc $capBody
+Assert-Test '42. Cancelar exige motivo e equipe, vale uma vez, nao volta e libera a vaga' ($noReason -eq 400 -and $custCancel -eq 403 -and $cancelled.reservationStatus -eq 'cancelled' -and $twiceCancel -eq 409 -and $revive -eq 409 -and $after.id) "semMotivo=$noReason, cliente=$custCancel, repetido=$twiceCancel, reviver=$revive, novo=$($after.id)"
+
+$null = Api DELETE "/api/orders/$($after.id)?reason=pedido%20duplicado" $admToken $null
+$live = @(Api GET '/api/orders' $admToken $null | ForEach-Object { $_ } | Where-Object { $_.id -eq $after.id })
+$kept = @(Api GET '/api/orders?archived=true' $admToken $null | ForEach-Object { $_ } | Where-Object { $_.id -eq $after.id })
+$hist = @(Api GET "/api/orders/$($after.id)/history" $admToken $null | ForEach-Object { $_ })
+$histCust = ApiCode GET "/api/orders/$($after.id)/history" $cc $null
+Assert-Test '43. Excluir so arquiva: registro e historico ficam, com quem e por que' ($live.Count -eq 0 -and $kept.Count -eq 1 -and $hist[-1].reason -eq 'pedido duplicado' -and $hist[-1].actor -like 'equipe:*' -and $histCust -eq 403) "naFila=$($live.Count), arquivado=$($kept.Count), historico=$($hist.Count), cliente=$histCust"
+
+$paid = Api POST '/api/orders' $ca ($payBase + @{ paymentMethod = 'pix' })
+$null = Api POST "/api/orders/$($paid.id)/payment/mark-paid" $admToken @{ reason = 'recebido em dinheiro' }
+$null = Api POST "/api/orders/$($paid.id)/cancel" $admToken @{ reason = 'faltou fruta' }
+$issue = @(Api GET '/api/finance/issues?status=open' $admToken $null | ForEach-Object { $_ } | Where-Object { $_.orderId -eq $paid.id })
+$shortText = ApiCode POST "/api/finance/issues/$($issue[0].id)/resolve" $admToken @{ resolution = 'ok' }
+$issueCust = ApiCode GET '/api/finance/issues' $ca $null
+$solved = ApiCode POST "/api/finance/issues/$($issue[0].id)/resolve" $admToken @{ resolution = 'devolvido por Pix (teste)' }
+$solvedAgain = ApiCode POST "/api/finance/issues/$($issue[0].id)/resolve" $admToken @{ resolution = 'devolvido de novo' }
+Assert-Test '44. Cancelado e pago vira pendencia; so a equipe resolve, uma vez' ($issue.Count -eq 1 -and $issue[0].kind -eq 'cancelled_paid' -and $shortText -eq 400 -and $issueCust -eq 403 -and $solved -lt 300 -and $solvedAgain -eq 409) "pendencias=$($issue.Count), curto=$shortText, cliente=$issueCust, resolver=$solved, deNovo=$solvedAgain"
+
+$cash = NewClient 'd'
+$null = Api POST '/api/delivery/slots' $admToken @{ id = 'e2e-pay'; label = '14h-15h'; name = 'Teste pagamento'; startHour = 14; capacity = 40; cutoffMinutes = 0; active = $true }
+$codes = 1..4 | ForEach-Object { ApiCode POST '/api/orders' $cash $payBase }
+Assert-Test '45. Pagamento na entrega: no maximo 3 pedidos aguardando confirmacao' ($codes[2] -lt 300 -and $codes[3] -eq 422) "$($codes -join ', ')"
+
+$rk2 = [guid]::NewGuid().ToString('N')
+$same = 1..2 | ForEach-Object -Parallel {
+  try { (Invoke-RestMethod "$using:Base/api/orders" -Method POST -Headers @{ Authorization = "Bearer $using:cb" } -ContentType 'application/json' -Body (($using:payBase + @{ paymentMethod = 'pix'; requestKey = $using:rk2 }) | ConvertTo-Json -Depth 6)).id } catch { "erro:$([int]$_.Exception.Response.StatusCode)" }
+}
+Assert-Test '46. O mesmo envio duas vezes ao mesmo tempo gera um pedido so' (@($same).Count -eq 2 -and $same[0] -like 'FRV-*' -and $same[0] -eq $same[1]) "$($same -join ', ')"
+foreach ($o in @(Api GET '/api/orders' $admToken $null | ForEach-Object { $_ } | Where-Object { $_.deliverySlotId -in $slotCap, 'e2e-pay' -and $_.stage -ne -3 -and $_.userId -ne $po.userId })) { $null = ApiCode POST "/api/orders/$($o.id)/cancel" $admToken @{ reason = 'limpeza de teste' } }
+
 # --- Login blindado: trava por conta, sessao revogavel, recuperar senha ---
 Start-Sleep -Seconds 61   # zera a janela de 15 req/min por IP antes da rajada de ataque
 $atkMail = "atk.$([guid]::NewGuid().ToString('N').Substring(0,8))@teste.fruvi.dev"
@@ -340,11 +404,14 @@ $kinds = @($offBox.audit | ForEach-Object { $_.event })
 Assert-Test '31. Kill switch bloqueia proposta/envio e fica na auditoria; aprovar inexistente da 404' ($onBox.paused -eq $true -and $offBox.paused -eq $false -and $propPaused -eq 409 -and $syncPaused -eq 409 -and $unknownApprove -eq 404 -and ($kinds -contains 'kill_switch.on') -and ($kinds -contains 'kill_switch.off')) "pausado=$($onBox.paused), proposta=$propPaused, envio=$syncPaused, inexistente=$unknownApprove, auditoria ok"
 
 # limpeza
-foreach ($id in @($o1.id, $o2.id, $adminOrd.id)) { Api DELETE "/api/orders/$id" $admToken $null | Out-Null }
-Api DELETE '/api/delivery/slots/e2e-slot' $admToken $null | Out-Null
+foreach ($id in @($o1.id, $o2.id, $adminOrd.id)) { Api DELETE "/api/orders/$($id)?reason=limpeza%20de%20teste" $admToken $null | Out-Null }
+# horario com pedido nao pode ser apagado: nesse caso fica desativado
+foreach ($sid in @($slotMain, $slotCap)) {
+  if ((ApiCode DELETE "/api/delivery/slots/$sid" $admToken $null) -ge 400) { $null = ApiCode POST '/api/delivery/slots' $admToken @{ id = $sid; label = 'teste'; name = 'Teste'; startHour = 12; capacity = 1; cutoffMinutes = 0; active = $false } }
+}
 $allOrders = Api GET '/api/orders' $admToken $null
-foreach ($leftover in $allOrders) { if ($leftover.deliverySlotId -eq 'e2e-pay') { Api DELETE "/api/orders/$($leftover.id)" $admToken $null | Out-Null } }
-Api DELETE '/api/delivery/slots/e2e-pay' $admToken $null | Out-Null
+foreach ($leftover in $allOrders) { if ($leftover.deliverySlotId -eq 'e2e-pay') { Api DELETE "/api/orders/$($leftover.id)?reason=limpeza%20de%20teste" $admToken $null | Out-Null } }
+if ((ApiCode DELETE '/api/delivery/slots/e2e-pay' $admToken $null) -ge 400) { $null = ApiCode POST '/api/delivery/slots' $admToken @{ id = 'e2e-pay'; label = '14h-15h'; name = 'Teste'; startHour = 14; capacity = 1; cutoffMinutes = 0; active = $false } }
 
 Write-Output ""
 Write-Output ("RESUMO: {0} aprovados | {1} falhas" -f $passed, $failed.Count)

@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Api.Emails;
 using System.Text.Json;
 using Fruvi.Api.Auth;
@@ -104,7 +106,7 @@ public static class AuthEndpoints
             cfg.GoogleClientId = string.IsNullOrWhiteSpace(raw) ? null : raw;
             cfg.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "config", googleEnabled = !string.IsNullOrWhiteSpace(raw) }, ct);
+            await hub.PublicChangedAsync(new { area = "config", googleEnabled = !string.IsNullOrWhiteSpace(raw) }, ct);
 
             return Results.Ok(new
             {
@@ -112,7 +114,7 @@ public static class AuthEndpoints
                 googleClientId = raw,
                 googleSource = string.IsNullOrWhiteSpace(raw) ? "none" : "database"
             });
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.ConfigEdit).RequireAuthorization("AdminOnly");
 
         // Sanitized list of real registered accounts in PostgreSQL (zero PasswordHash or CPF exposure)
         group.MapGet("/users", async (FruviDbContext db, CancellationToken ct) =>
@@ -135,7 +137,7 @@ public static class AuthEndpoints
                 .ToListAsync(ct);
 
             return Results.Ok(users);
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.CustomersView).RequireAuthorization("AdminOnly");
 
         group.MapPost("/google", async (
             GoogleAuthRequest req,
@@ -330,6 +332,7 @@ public static class AuthEndpoints
 
             user.PasswordHash = PasswordHasher.Hash(req.NewPassword);
             user.TokenVersion++; // derruba as outras sessoes
+            db.PushDevices.RemoveRange(await db.PushDevices.Where(d => d.UserId == user.Id && d.Team).ToListAsync(ct)); // o aparelho se cadastra de novo ao entrar
             user.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
             sessions.Invalidate(user.Id);
@@ -403,6 +406,7 @@ public static class AuthEndpoints
             user.FailedLoginCount = 0;
             user.LockedUntilUtc = null;
             user.TokenVersion++; // derruba todas as sessoes abertas
+            db.PushDevices.RemoveRange(await db.PushDevices.Where(d => d.UserId == user.Id && d.Team).ToListAsync(ct)); // o aparelho se cadastra de novo ao entrar
             user.UpdatedAtUtc = now;
             await db.SaveChangesAsync(ct);
             sessions.Invalidate(user.Id);
@@ -415,6 +419,7 @@ public static class AuthEndpoints
             var user = await db.UserProfiles.FirstOrDefaultAsync(u => u.Id == uid, ct);
             if (user is null) return Results.Unauthorized();
             user.TokenVersion++;
+            db.PushDevices.RemoveRange(await db.PushDevices.Where(d => d.UserId == user.Id && d.Team).ToListAsync(ct)); // o aparelho se cadastra de novo ao entrar
             user.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
             sessions.Invalidate(user.Id);

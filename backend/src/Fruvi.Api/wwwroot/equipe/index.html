@@ -88,6 +88,11 @@ h2 button{font-size:14px;color:#ff4d54}
 .trilha{display:flex;gap:6px;margin:14px 0 4px} .trilha i{flex:1;height:7px;border-radius:9px;background:#37353a} .trilha i.on{background:#ff080a}
 #folha{position:absolute;inset:0;background:rgba(0,0,0,.68);display:none;align-items:flex-end;z-index:5}
 #folha.on{display:flex}
+#motivo{position:absolute;inset:0;background:rgba(0,0,0,.68);display:flex;align-items:flex-end;justify-content:center;z-index:6}
+#motivo>div{width:100%;max-width:420px;max-height:92%;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#1a191b;border-radius:36px 36px 0 0;border-top:1px solid rgba(255,255,255,.12);padding:22px 20px calc(var(--rodape) + 16px)}
+#motivo b{font-size:19px;font-weight:500;margin-bottom:4px}
+#motivo .vidro{flex:none}
+#motivo .mut{padding:10px}
 #folha>div{width:100%;max-height:92%;overflow-y:auto;background:#1a191b;border-radius:36px 36px 0 0;border-top:1px solid rgba(255,255,255,.12);padding:12px 20px calc(var(--rodape) + 16px);animation:sobe .24s cubic-bezier(.22,1,.36,1)}
 @keyframes sobe{from{transform:translateY(60px);opacity:.3}}
 .pega{width:46px;height:5px;border-radius:9px;background:#4a474c;margin:0 auto 18px}
@@ -255,12 +260,33 @@ async function api(path, method = 'GET', body, outro) {
   } catch { const e = new Error('Sem internet. Tente de novo.'); e.rede = true; throw e; }
   const data = await res.json().catch(() => null);
   if (res.status === 401 && token && !outro) { sair(); throw new Error('Entre de novo para continuar.'); }
+  // preço e cupom mexidos à mão pedem um motivo, escolhido na lista que o servidor manda
+  if (res.status === 400 && data?.code === 'reason_required') {
+    const motivo = motivoLote?.valor || await pedirMotivo(data.reasons);
+    if (motivoLote) motivoLote.valor = motivo;
+    return api(path + (path.includes('?') ? '&' : '?') + 'reason=' + motivo, method, body, outro);
+  }
   if (!res.ok) {
     const e = new Error(data?.error || (res.status === 429 ? 'Muitos toques seguidos. Espere um pouco.' : 'Não deu certo. Tente de novo.'));
     e.status = res.status; e.code = data?.code; throw e;
   }
   return data;
 }
+
+let motivoLote = null; // salvando vários de uma vez, pergunta o motivo só na primeira
+
+const pedirMotivo = motivos => new Promise((ok, cancela) => {
+  const c = document.createElement('div');
+  c.id = 'motivo';
+  c.innerHTML = `<div><b>Por que essa mudança?</b>${Object.entries(motivos).map(([k, t]) => `<button class="vidro" data-m="${k}">${t}</button>`).join('')}<button class="mut" data-m="">Cancelar</button></div>`;
+  c.onclick = e => {
+    const b = e.target.closest('[data-m]');
+    if (!b && e.target !== c) return;
+    c.remove();
+    b?.dataset.m ? ok(b.dataset.m) : cancela(new Error('Nada foi salvo.'));
+  };
+  $('#folha').after(c);
+});
 
 async function carregar() {
   const [estado, lista, pedem] = await Promise.all([api('/api/state/bootstrap'), api('/api/media').catch(() => []), api('/api/team/requests').catch(() => null)]);
@@ -279,6 +305,13 @@ function abrirDestino(hash) {
 navigator.serviceWorker?.addEventListener('message', e => {
   if (e.data?.fruviHash !== undefined && D) carregar().then(() => { abrirDestino(e.data.fruviHash); desenhar(); }).catch(() => {});
 });
+
+// "Sair" tocado pela pessoa: este celular também para de receber os avisos da equipe
+async function sairDeVez() {
+  try { const sub = await inscricao(); if (sub) await api('/api/push/devices/remove', 'POST', { endpoint: sub.endpoint, team: true }); } catch { /* sem internet: o aparelho sai na próxima entrada */ }
+  localStorage.removeItem('fruvi_equipe_avisos'); avisosLigados = false;
+  sair();
+}
 
 function sair() {
   token = ''; D = null; clientes = null;
@@ -774,14 +807,15 @@ function ligarPreco(r) {
 
 // grava só o que mudou: custo e preço, quantidade e à venda
 async function gravar(p, m) {
-  let novo = p;
+  const tudo = {};
   if (m.price !== undefined || m.cost !== undefined) {
     const preco = m.price ?? p.price, custo = m.cost ?? p.cost;
-    novo = await api(`/api/products/${encodeURIComponent(p.id)}/pricing`, 'PATCH', { price: preco, cost: custo, markupPct: Math.max(0, margem(preco, custo) ?? p.markupPct) });
+    Object.assign(tudo, { price: preco, cost: custo, markupPct: Math.max(0, margem(preco, custo) ?? p.markupPct) });
   }
-  if (m.stock !== undefined) novo = await api(`/api/products/${encodeURIComponent(p.id)}/stock`, 'PATCH', { quantity: m.stock });
-  if (m.active !== undefined && m.active !== p.active) novo = await api(`/api/products/${encodeURIComponent(p.id)}/toggle`, 'PATCH');
-  Object.assign(p, novo);
+  if (m.stock !== undefined && m.stock !== null) tudo.quantity = m.stock;
+  if (m.active !== undefined && m.active !== p.active) tudo.active = m.active;
+  // uma chamada só: o servidor grava tudo ou nada
+  if (Object.keys(tudo).length) Object.assign(p, await api(`/api/products/${encodeURIComponent(p.id)}`, 'PATCH', tudo));
 }
 
 function folhaProduto(p) {
@@ -808,7 +842,9 @@ function folhaProduto(p) {
     try {
       avisar('Enviando a foto…');
       const url = await enviarFoto(dataUrl, p.id, p.name);
-      Object.assign(p, await api('/api/products', 'POST', { ...dadosDoProduto(p), customImageUrl: url }));
+      // parte do que está no servidor agora, para a foto não regravar preço ou estoque antigos
+      const atual = (await api('/api/products')).find(x => x.id === p.id) || p;
+      Object.assign(p, await api('/api/products', 'POST', { ...dadosDoProduto(atual), customImageUrl: url }));
       if ($('#fimg')) $('#fimg').src = url;
       desenhar(); avisar('Foto trocada no app ✓');
     } catch (e) { avisar(e.message); }
@@ -849,8 +885,8 @@ function folhaNovoProduto() {
     if (D.products.some(p => p.id === id)) return avisar('Já existe um produto com esse nome.');
     const url = await enviarFoto(dataUrl, id, nome);
     const criado = await api('/api/products', 'POST', { id, name: nome, category: $('#ncat').value, unit: modo, saleMode: modo, cost: custo,
-      markupPct: Math.max(0, margem(preco, custo) ?? 0), price: preco, stock: 24, imgKey: id, customImageUrl: url, active: true });
-    if ($('#nqtd').value.trim() !== '') Object.assign(criado, await api(`/api/products/${encodeURIComponent(criado.id)}/stock`, 'PATCH', { quantity: num($('#nqtd').value) }));
+      markupPct: Math.max(0, margem(preco, custo) ?? 0), price: preco, stock: 24, imgKey: id, customImageUrl: url, active: true,
+      quantity: $('#nqtd').value.trim() === '' ? null : num($('#nqtd').value) });
     D.products.push(criado); D.products.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     fechar(); desenhar(); avisar(`${nome} já está na loja ✓`);
   });
@@ -903,7 +939,8 @@ function folhaPedido(p) {
       ${acao ? `<button class="cta" id="avanca">${acao}</button>` : ''}
       ${p.stage === 2 && p.neighborOk ? '<button class="vidro" id="vizinho">Entregue ao vizinho</button>' : ''}
       <div class="grade" style="margin:0;gap:10px"><a class="vidro" href="${esc(mapa)}" target="_blank" rel="noopener">${ic('pin', 19)} Mapa</a><a class="vidro" id="zap" target="_blank" rel="noopener">${ic('chat', 19)} WhatsApp</a></div>
-      ${p.stage === -2 || p.stage === -1 ? '<button class="vidro" id="recusa">Recusar pedido</button>' : ''}</div>`);
+      ${p.stage === -2 ? '<button class="vidro" id="recusa">Recusar pedido</button>' : ''}
+      ${p.stage >= -1 && p.stage <= 2 ? '<button class="vidro" id="cancela">Cancelar pedido</button>' : ''}</div>`);
 
   const zap = $('#zap');
   (clientes ? Promise.resolve(clientes) : carregarClientes()).then(lista => {
@@ -951,6 +988,17 @@ function folhaPedido(p) {
       await api(caminho('deliver'), 'POST', { receivedBy: 'vizinho', where: onde });
       return concluir('Entregue ao vizinho. Cliente avisado');
     });
+  };
+
+  const cancela = $('#cancela');
+  if (cancela) cancela.onclick = () => {
+    const motivos = ['Cliente pediu para cancelar', 'Acabou um item do pedido', 'Não foi possível entregar'];
+    cancela.outerHTML = `<div id="motivos" style="display:grid;gap:8px"><div class="mut" style="text-align:center;margin-top:6px">Por que cancelar? Fica no histórico e o cliente vê.</div>${motivos.map(m => `<button class="vidro" data-motivo="${esc(m)}">${esc(m)}</button>`).join('')}</div>`;
+    $('#motivos').querySelectorAll('[data-motivo]').forEach(b => b.onclick = () => fazer(b, async () => {
+      await api(caminho('cancel'), 'POST', { reason: b.dataset.motivo });
+      await concluir('Pedido cancelado');
+    }));
+    $('#folha>div').scrollTop = 9999;
   };
 
   const recusa = $('#recusa');
@@ -1031,10 +1079,13 @@ async function salvarLote(botao) {
   const ids = Object.keys(ed.mud);
   if (ids.some(id => ed.mud[id].price === 0)) return avisar('Tem preço zerado. Confira antes de salvar.');
   await fazer(botao, async () => {
-    for (const id of ids) {
-      await gravar(D.products.find(p => p.id === id), ed.mud[id]);
-      delete ed.mud[id]; // se cair a internet no meio, o que falta continua marcado
-    }
+    motivoLote = {};
+    try {
+      for (const id of ids) {
+        await gravar(D.products.find(p => p.id === id), ed.mud[id]);
+        delete ed.mud[id]; // se cair a internet no meio, o que falta continua marcado
+      }
+    } finally { motivoLote = null; }
     ed.lote = false; desenhar(); avisar(`${plural(ids.length, 'produto atualizado', 'produtos atualizados')} ✓`);
   });
 }
@@ -1102,7 +1153,7 @@ $('#tela').addEventListener('click', e => {
     desenhar(); avisar(d.aprovar ? 'Acesso liberado ✓' : 'Pedido recusado.');
   });
   else if ('completo' in d) location.href = '/painel';
-  else if ('sair' in d) { if (el.dataset.certeza) sair(); else { el.dataset.certeza = '1'; avisar('Toque de novo para sair.'); } }
+  else if ('sair' in d) { if (el.dataset.certeza) sairDeVez(); else { el.dataset.certeza = '1'; avisar('Toque de novo para sair.'); } }
   else if ('atualizar' in d) fazer(el, async () => { await carregar(); desenhar(); avisar('Atualizado ✓'); });
 });
 

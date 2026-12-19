@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Infrastructure.Storage;
 
 namespace Fruvi.Api.Endpoints;
@@ -63,7 +65,7 @@ public static class MediaEndpoints
             ms.Position = 0;
             var asset = await storage.SaveImageAsync(key, file.FileName, verifiedType, ms, imgGroup, label, ct);
             return Results.Ok(new { asset, url = $"/api/media/{asset.Key}" });
-        }).DisableAntiforgery();
+        }).RequirePermission(Permissions.MediaEdit).DisableAntiforgery();
 
         // Data-URL upload with strict size & binary magic-byte validation
         admin.MapPost("/upload-base64", async (Base64ImageUploadRequest req, IMediaStorageService storage, CancellationToken ct) =>
@@ -89,7 +91,7 @@ public static class MediaEndpoints
             await using var ms = new MemoryStream(bytes);
             var asset = await storage.SaveImageAsync(key, req.FileName, verifiedType, ms, req.Group ?? "frutas", req.Label, ct);
             return Results.Ok(new { asset, url = $"/api/media/{asset.Key}" });
-        });
+        }).RequirePermission(Permissions.MediaEdit);
 
         return app;
     }

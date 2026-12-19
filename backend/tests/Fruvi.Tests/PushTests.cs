@@ -35,6 +35,7 @@ public class PushTests
         db.Database.EnsureCreated();
         db.UserProfiles.Add(new UserProfile { Id = "u1", Name = "Ana Souza", Email = "ana@teste.fruvi.dev" });
         db.UserProfiles.Add(new UserProfile { Id = "adm", Name = "Equipe", Email = "equipe@teste.fruvi.dev", Role = "admin" });
+        db.StaffMembers.Add(new StaffMember { UserId = "adm", Role = "administrator", PermissionsCsv = string.Join(",", Fruvi.Domain.Security.Permissions.Roles["administrator"]) });
         db.SaveChanges();
         var push = new FakePush();
         var worker = new PushWorker(services.GetRequiredService<IServiceScopeFactory>(), push, new ConfigurationBuilder().Build(), NullLogger<PushWorker>.Instance);

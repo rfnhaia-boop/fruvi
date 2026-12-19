@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Algorithms.Services;
 using Fruvi.Api.Catalog;
 using Fruvi.Api.Hubs;
@@ -26,15 +28,20 @@ public static class CatalogEndpoints
         string? Badge,
         string? Description,
         bool Active = true,
-        bool IsSeasonalPeak = false
+        bool IsSeasonalPeak = false,
+        // quantidade contada (pede stock.edit); entra na mesma gravação do produto
+        decimal? Quantity = null,
+        string? Reason = null
     );
 
-    public sealed record ApplyMarkupRequest(decimal GlobalMarkupPct);
+    private static IResult Forbidden(string error) => Results.Json(new { error }, statusCode: StatusCodes.Status403Forbidden);
+
+    public sealed record ApplyMarkupRequest(decimal GlobalMarkupPct, string? Reason = null);
 
     /// <summary>Quantity null = parar de controlar a quantidade deste produto.</summary>
     public sealed record UpdateStockRequest(decimal? Quantity);
 
-    public sealed record UpdatePricingRequest(decimal? Cost, decimal? MarkupPct, decimal? Price, decimal? BoxCost);
+    public sealed record UpdatePricingRequest(decimal? Cost, decimal? MarkupPct, decimal? Price, decimal? BoxCost, string? Reason = null);
 
     public sealed record UpdateConfigRequest(
         decimal? MinOrderForFreeShipping,
@@ -49,7 +56,9 @@ public static class CatalogEndpoints
         string? EtaRange = null,
         string? CouponBannerText = null,
         string? SectionsJson = null,
-        string? QuizJson = null
+        string? QuizJson = null,
+        int? MaxOpenCashOrders = null,
+        int? CashAcceptHours = null
     );
 
     public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder app)
@@ -72,7 +81,7 @@ public static class CatalogEndpoints
                 list = list.Where(p => p.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
                                     || p.Description.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
             }
-            if (isAdmin) return Results.Ok(list);
+            if (isAdmin) return Results.Ok(ctx.Can(Permissions.CostsView) ? list : PublicViews.HideCosts(list));
             return Results.Ok(list.Select(p => new
             {
                 p.Id, p.Category, p.Name, p.ImgKey, p.CustomImageUrl, p.Unit, p.SaleMode, p.Price,
@@ -81,6 +90,7 @@ public static class CatalogEndpoints
         });
 
         admin.MapPost("/", async (
+            HttpContext ctx,
             UpsertProductRequest req,
             FruviDbContext db,
             IPricingEngine pricing,
@@ -100,6 +110,9 @@ public static class CatalogEndpoints
                 db.Products.Add(prod);
             }
 
+            var isNew = db.Entry(prod).State == EntityState.Added;
+            var before = (prod.Price, prod.Cost, prod.MarkupPct);
+            var stockBefore = (prod.TrackStock, prod.StockMilli, prod.Stock, prod.Active);
             prod.Name = req.Name.Trim();
             prod.Category = string.IsNullOrWhiteSpace(req.Category) ? "frutas" : req.Category.Trim();
             prod.Unit = string.IsNullOrWhiteSpace(req.Unit) ? "1 kg" : req.Unit.Trim();
@@ -122,11 +135,26 @@ public static class CatalogEndpoints
             prod.Active = req.Active;
             prod.IsSeasonalPeak = req.IsSeasonalPeak;
             prod.UpdatedAtUtc = DateTime.UtcNow;
+            // tudo conferido antes de gravar: ou a edição inteira vale, ou nada muda
+            if (req.Quantity is { } counted)
+            {
+                if (!ctx.Can(Permissions.StockEdit)) return Forbidden("Você não tem permissão para mudar o estoque.");
+                StockControl.Set(prod, counted);
+            }
+            var priceChanged = before != (prod.Price, prod.Cost, prod.MarkupPct);
+            if (priceChanged && !ctx.Can(Permissions.PricesEdit)) return Forbidden("Você não tem permissão para mudar preço ou custo.");
+            if (!isNew && stockBefore != (prod.TrackStock, prod.StockMilli, prod.Stock, prod.Active) && !ctx.Can(Permissions.StockEdit))
+                return Forbidden("Você não tem permissão para mudar estoque ou disponibilidade.");
+            if (!isNew && priceChanged)
+            {
+                if (ChangeReasons.Find(ChangeReasons.Price, ChangeReasons.Given(ctx, req.Reason)) is not { } why) return ChangeReasons.Missing(ChangeReasons.Price);
+                db.ChangeReason = why;
+            }
 
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", id = prod.Id }, ct);
+            await hub.PublicChangedAsync(new { area = "catalog", id = prod.Id }, ct);
             return Results.Ok(prod);
-        });
+        }).RequirePermission(Permissions.ProductsEdit);
 
         admin.MapDelete("/{id}", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -134,8 +162,26 @@ public static class CatalogEndpoints
             if (prod is null) return Results.NotFound();
             db.Products.Remove(prod);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", id }, ct);
+            await hub.PublicChangedAsync(new { area = "catalog", id }, ct);
             return Results.NoContent();
+        }).RequirePermission(Permissions.ProductsEdit);
+
+        // preço, estoque e "à venda" numa edição só
+        admin.MapPatch("/{id}", async (string id, ProductEdit.Change req, HttpContext ctx, FruviDbContext db, IPricingEngine pricing, IHubContext<FruviHub> hub, CancellationToken ct) =>
+        {
+            if (!req.TouchesPrice && !req.TouchesStock) return Results.BadRequest(new { error = "Nada para mudar." });
+            if (req.TouchesPrice && !ctx.Can(Permissions.PricesEdit)) return Forbidden("Você não tem permissão para mudar preço ou custo. Nada foi salvo.");
+            if (req.TouchesStock && !ctx.Can(Permissions.StockEdit)) return Forbidden("Você não tem permissão para mudar estoque ou disponibilidade. Nada foi salvo.");
+            if (req.Price is <= 0m) return Results.BadRequest(new { error = "Coloque um preço maior que zero." });
+            var why = "";
+            if (req.TouchesPrice)
+            {
+                if (ChangeReasons.Find(ChangeReasons.Price, ChangeReasons.Given(ctx, req.Reason)) is not { } label) return ChangeReasons.Missing(ChangeReasons.Price);
+                why = label;
+            }
+            if (await ProductEdit.ApplyAsync(db, id, req, why, pricing, ct) is not { } prod) return Results.NotFound();
+            await hub.PublicChangedAsync(new { area = "catalog", id, price = prod.Price, stock = prod.Stock, active = prod.Active }, ct);
+            return Results.Ok(prod);
         });
 
         admin.MapPatch("/{id}/toggle", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
@@ -145,9 +191,9 @@ public static class CatalogEndpoints
             prod.Active = !prod.Active;
             prod.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", id, active = prod.Active }, ct);
+            await hub.PublicChangedAsync(new { area = "catalog", id, active = prod.Active }, ct);
             return Results.Ok(prod);
-        });
+        }).RequirePermission(Permissions.StockEdit);
 
         admin.MapPatch("/{id}/stock", async (string id, UpdateStockRequest req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -157,12 +203,13 @@ public static class CatalogEndpoints
             else prod.TrackStock = false;
             prod.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", id, stock = prod.Stock }, ct);
+            await hub.PublicChangedAsync(new { area = "catalog", id, stock = prod.Stock }, ct);
             return Results.Ok(prod);
-        });
+        }).RequirePermission(Permissions.StockEdit);
 
         admin.MapPatch("/{id}/pricing", async (
             string id,
+            HttpContext ctx,
             UpdatePricingRequest req,
             FruviDbContext db,
             IPricingEngine pricing,
@@ -171,23 +218,28 @@ public static class CatalogEndpoints
         {
             var prod = await db.Products.FirstOrDefaultAsync(p => p.Id == id, ct);
             if (prod is null) return Results.NotFound();
+            if (ChangeReasons.Find(ChangeReasons.Price, ChangeReasons.Given(ctx, req.Reason)) is not { } why) return ChangeReasons.Missing(ChangeReasons.Price);
+            db.ChangeReason = why;
             if (req.Cost.HasValue) prod.Cost = Math.Max(0m, req.Cost.Value);
             if (req.MarkupPct.HasValue) prod.MarkupPct = Math.Max(0m, req.MarkupPct.Value);
             if (req.BoxCost.HasValue) prod.BoxCost = req.BoxCost.Value > 0m ? req.BoxCost.Value : null;
             prod.Price = req.Price is > 0m ? Math.Round(req.Price.Value, 2) : pricing.CalculateRetailPrice(prod.Cost, prod.MarkupPct);
             prod.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", id, price = prod.Price }, ct);
+            await hub.PublicChangedAsync(new { area = "catalog", id, price = prod.Price }, ct);
             return Results.Ok(prod);
-        });
+        }).RequirePermission(Permissions.PricesEdit);
 
         admin.MapPost("/apply-markup", async (
+            HttpContext ctx,
             ApplyMarkupRequest req,
             FruviDbContext db,
             IPricingEngine pricing,
             IHubContext<FruviHub> hub,
             CancellationToken ct) =>
         {
+            if (ChangeReasons.Find(ChangeReasons.Price, ChangeReasons.Given(ctx, req.Reason)) is not { } why) return ChangeReasons.Missing(ChangeReasons.Price);
+            db.ChangeReason = why;
             var pct = Math.Clamp(req.GlobalMarkupPct, 5m, 300m);
             var products = await db.Products.ToListAsync(ct);
             foreach (var p in products)
@@ -199,9 +251,9 @@ public static class CatalogEndpoints
             var cfg = await db.AppConfigSettings.OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
             if (cfg is not null) { cfg.GlobalMarkupPct = pct; cfg.UpdatedAtUtc = DateTime.UtcNow; }
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", markupPct = pct }, ct);
+            await hub.PublicChangedAsync(new { area = "catalog" }, ct);
             return Results.Ok(new { updated = products.Count, globalMarkupPct = pct });
-        });
+        }).RequirePermission(Permissions.PricesEdit);
 
         app.MapPut("/api/config", async (
             UpdateConfigRequest req,
@@ -233,12 +285,14 @@ public static class CatalogEndpoints
                 if (!IsJsonUpTo(req.QuizJson, 30_000)) return Results.BadRequest(new { error = "quizJson inválido ou grande demais." });
                 cfg.QuizJson = req.QuizJson;
             }
+            if (req.MaxOpenCashOrders.HasValue) cfg.MaxOpenCashOrders = Math.Clamp(req.MaxOpenCashOrders.Value, 1, 20);
+            if (req.CashAcceptHours.HasValue) cfg.CashAcceptHours = Math.Clamp(req.CashAcceptHours.Value, 0, 72);
             cfg.UpdatedAtUtc = DateTime.UtcNow;
 
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "config" }, ct);
+            await hub.PublicChangedAsync(new { area = "config" }, ct);
             return Results.Ok(cfg);
-        }).WithTags("Config").RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.ConfigEdit).WithTags("Config").RequireAuthorization("AdminOnly");
 
         return app;
     }

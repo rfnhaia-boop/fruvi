@@ -1,3 +1,6 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
+using Fruvi.Api.Orders;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Fruvi.Algorithms.Models;
@@ -36,7 +39,9 @@ public static class OrderEndpoints
         double? Lng = null,
         bool? AllowEarlyDelivery = null,  // o cliente topa receber antes do dia combinado
         string? PaymentMethod = null,     // "pix" | "card" (cobranca online) | vazio = sem cobranca online
-        bool? NeighborOk = null           // o cliente topa deixar com um vizinho se não estiver
+        bool? NeighborOk = null,          // o cliente topa deixar com um vizinho se não estiver
+        string? RequestKey = null,        // código da tentativa: reenvio devolve o mesmo pedido
+        decimal? ExpectedTotal = null     // total que o cliente viu: se o servidor cobrar mais, pede confirmação
     );
 
     public sealed record UpdateStageRequest(int? Stage);
@@ -53,19 +58,88 @@ public static class OrderEndpoints
     private static readonly Regex ClientOrderIdRegex = new("^FRV-[A-Z0-9]{3,12}$", RegexOptions.Compiled);
     private const string IdAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0/O/1/I para ditar por telefone
 
+    /// <summary>Cancela (se couber) e, se pedido, arquiva. Nulo = deu certo.</summary>
+    private static async Task<IResult?> CloseAsync(string id, string? reasonText, bool archive, FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, ILoggerFactory lf, CancellationToken ct)
+    {
+        var reason = Truncate(reasonText, 200);
+        if (string.IsNullOrWhiteSpace(reason) || reason.Length < 3)
+            return Results.BadRequest(new { error = "Informe o motivo.", code = "reason_required" });
+
+        var pixToCancel = "";
+        string userId = "";
+        var problem = await OrderTransaction.RunAsync<IResult?>(db, OrderTransaction.For(id), async () =>
+        {
+            var ord = await db.Orders.Include(o => o.LineItems).FirstOrDefaultAsync(o => o.Id == id, ct);
+            if (ord is null) return Results.NotFound();
+            await db.Entry(ord).ReloadAsync(ct);
+            userId = ord.UserId;
+            var open = ord.Stage is not (OrderStage.Entregue or OrderStage.Recusado);
+            if (!archive && !open)
+                return Results.Conflict(new { error = "Esse pedido já foi entregue ou cancelado.", code = "wrong_stage", stage = (int)ord.Stage });
+            if (open)
+            {
+                if (ord.PaymentStatus == "pending" && ord.PaymentMethod == "pix") pixToCancel = ord.PaymentProviderId;
+                await Reservations.CancelAsync(db, ord, reason, ct);
+            }
+            if (archive) { ord.ArchivedAtUtc ??= DateTime.UtcNow; db.ChangeReason = reason; }
+            await db.SaveChangesAsync(ct);
+            return null;
+        }, ct);
+        if (problem is not null) return problem;
+
+        // fora da transação: se o banco não responder, o Pix vence sozinho e um pagamento tardio vira pendência
+        if (pixToCancel.Length > 0)
+        {
+            try { await gw.CancelAsync(pixToCancel, ct); }
+            catch (Exception ex) when (ex is PaymentGatewayException or HttpRequestException or TaskCanceledException)
+            {
+                lf.CreateLogger("Fruvi.Orders").LogWarning("Pix do pedido {OrderId} não foi cancelado no banco: {Erro}", id, ex.Message);
+            }
+        }
+        await hub.PrivateChangedAsync(userId, new { area = "orders", id }, ct);
+        await hub.StockChangedAsync(ct);
+        return null;
+    }
+
+    private static string CleanRequestKey(string? key)
+    {
+        var k = key?.Trim() ?? string.Empty;
+        return k.Length is >= 16 and <= 64 && k.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ? k : string.Empty;
+    }
+
+    private static Task<Order?> FindAttemptAsync(FruviDbContext db, string userId, string key, CancellationToken ct) =>
+        key.Length == 0 || string.IsNullOrEmpty(userId)
+            ? Task.FromResult<Order?>(null)
+            : db.Orders.AsNoTracking().Include(o => o.LineItems).FirstOrDefaultAsync(o => o.UserId == userId && o.RequestKey == key, ct);
+
+    private static object CreatedView(Order order, string? couponMessage = null, bool couponValid = true) => new
+    {
+        order.Id, order.UserId, order.CustomerName, order.Address, order.DeliveryPlace, order.DeliveryWindow, order.DeliveryDate,
+        order.DeliverySlotId, order.AllowEarlyDelivery, order.PaymentMethod, order.PaymentStatus, order.PaymentExpiresAtUtc,
+        order.Stage, order.Subtotal, order.Discount, order.CouponDiscount, order.AppliedCouponCode, order.DeliveryFee,
+        order.Total, order.Note, order.CreatedAtUtc, order.LineItems, couponMessage, couponValid
+    };
+
     public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/orders").WithTags("Orders");
 
+        // O app pergunta, depois de ficar sem resposta: o meu envio chegou?
+        group.MapGet("/attempt/{key}", async (string key, HttpContext ctx, FruviDbContext db, CancellationToken ct) =>
+            await FindAttemptAsync(db, ctx.GetFruviUserId(), CleanRequestKey(key), ct) is { } found
+                ? Results.Ok(CreatedView(found))
+                : Results.NotFound()).RequireAuthorization("Customer");
+
         // Admin vê todos; cliente vê só os dele.
-        group.MapGet("/", async (HttpContext ctx, FruviDbContext db, CancellationToken ct) =>
+        group.MapGet("/", async (bool? archived, HttpContext ctx, FruviDbContext db, CancellationToken ct) =>
         {
             var query = db.Orders.AsNoTracking().Include(o => o.LineItems).Include(o => o.Review).AsQueryable();
-            if (!ctx.IsFruviAdmin())
+            if (!ctx.Can(Permissions.OrdersView))
             {
                 var uid = ctx.GetFruviUserId();
                 query = query.Where(o => o.UserId == uid);
             }
+            else query = archived == true ? query.Where(o => o.ArchivedAtUtc != null) : query.Where(o => o.ArchivedAtUtc == null);
             return Results.Ok(await query.OrderByDescending(o => o.CreatedAtUtc).Take(500).ToListAsync(ct));
         }).RequireAuthorization("Customer");
 
@@ -95,16 +169,33 @@ public static class OrderEndpoints
             var user = await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (user is null) return Results.Unauthorized();
 
+            // Resposta perdida no caminho: o mesmo envio devolve o pedido que já existe, sem criar nem cobrar outro.
+            var requestKey = CleanRequestKey(req.RequestKey);
+            if (requestKey.Length > 0 && await FindAttemptAsync(db, userId, requestKey, ct) is { } already)
+                return Results.Ok(CreatedView(already));
+
             var productIds = items.Select(i => i.ProductId.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var cfg = await db.AppConfigSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct) ?? new AppConfigSetting();
+
+            // Daqui até gravar é uma transação só: vaga, cupom, estoque, itens e tentativa entram juntos ou não entram.
+            Order? created = null;
+            CartEvaluationResult? evaluated = null;
+            var failure = await OrderTransaction.RunAsync<IResult?>(db, OrderTransaction.Create, async () =>
+            {
+            if (requestKey.Length > 0 && await FindAttemptAsync(db, userId, requestKey, ct) is { } twin)
+                return Results.Ok(CreatedView(twin));
+            // preço e disponibilidade são lidos dentro da trava, junto com o resto do pedido
             var products = await db.Products.AsNoTracking().Where(p => productIds.Contains(p.Id)).ToListAsync(ct);
             var byId = products.ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
-
             var missing = productIds.Where(id => !byId.TryGetValue(id, out var p) || !p.Active).ToList();
             if (missing.Count > 0)
                 return Results.BadRequest(new { error = "Alguns itens não estão mais disponíveis. Atualize a sacola.", unavailable = missing });
-
             var campaigns = await db.Campaigns.AsNoTracking().Where(c => c.Active).ToListAsync(ct);
-            var cfg = await db.AppConfigSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct) ?? new AppConfigSetting();
+
+            // Pagamento na entrega: segura a vaga, por isso há um teto de pedidos ainda não aceitos.
+            if (!onlinePay && !ctx.IsFruviAdmin() && await db.Orders.CountAsync(o => o.UserId == userId && o.PaymentMethod == "none" && o.Stage == OrderStage.Novo && o.ReleasedAtUtc == null, ct)
+                    >= (cfg.MaxOpenCashOrders > 0 ? cfg.MaxOpenCashOrders : config.GetValue("Orders:MaxOpenCashOrders", 3)))
+                return Results.UnprocessableEntity(new { error = "Você já tem pedidos para pagar na entrega aguardando confirmação. Espere a equipe confirmar ou pague por Pix.", code = "cash_limit" });
 
             // Dia/janela: precisa existir, estar aberta e ter vaga.
             var slotCheck = await DeliveryRules.CheckSlotAsync(db, req.DeliverySlot, req.DeliveryDate, ct);
@@ -154,6 +245,14 @@ public static class OrderEndpoints
                 priorOrders
             ));
 
+            if (req.ExpectedTotal is decimal seen && eval.FinalTotal > seen + 0.01m)
+                return Results.Conflict(new
+                {
+                    error = "O total do pedido mudou. Confira antes de confirmar.",
+                    code = "total_changed", total = eval.FinalTotal, expectedTotal = seen,
+                    couponMessage = eval.CouponValid ? null : eval.CouponMessage
+                });
+
             var orderId = await NewOrderIdAsync(db, req.Id, ct);
             var defaultAddr = await db.UserAddresses.AsNoTracking()
                 .Where(a => a.UserId == userId)
@@ -184,6 +283,7 @@ public static class OrderEndpoints
                 DeliveryFee = eval.DeliveryFee,
                 Total = eval.FinalTotal,
                 Note = Truncate(req.Note, 500) ?? string.Empty,
+                RequestKey = requestKey,
                 IsLiveApp = true,
                 CreatedAtUtc = DateTime.UtcNow,
                 LineItems = priced.Select(p => new OrderLineItem
@@ -211,34 +311,15 @@ public static class OrderEndpoints
             if (!onlinePay) PaymentService.RecordPurchase(db, order);
 
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = order.Id }, ct);
-            return Results.Created($"/api/orders/{order.Id}", new
-            {
-                order.Id,
-                order.UserId,
-                order.CustomerName,
-                order.Address,
-                order.DeliveryPlace,
-                order.DeliveryWindow,
-                order.DeliveryDate,
-                order.DeliverySlotId,
-                order.AllowEarlyDelivery,
-                order.PaymentMethod,
-                order.PaymentStatus,
-                order.PaymentExpiresAtUtc,
-                order.Stage,
-                order.Subtotal,
-                order.Discount,
-                order.CouponDiscount,
-                order.AppliedCouponCode,
-                order.DeliveryFee,
-                order.Total,
-                order.Note,
-                order.CreatedAtUtc,
-                order.LineItems,
-                couponMessage = eval.CouponMessage,
-                couponValid = eval.CouponValid
-            });
+            created = order;
+            evaluated = eval;
+            return null;
+            }, ct);
+            if (failure is not null) return failure;
+            var (order, eval) = (created!, evaluated!);
+            await hub.PrivateChangedAsync(order.UserId, new { area = "orders", id = order.Id }, ct);
+            await hub.StockChangedAsync(ct);
+            return Results.Created($"/api/orders/{order.Id}", CreatedView(order, eval.CouponMessage, eval.CouponValid));
         }).RequireAuthorization("Customer");
 
         group.MapPatch("/{id}/stage", async (
@@ -256,6 +337,9 @@ public static class OrderEndpoints
             var next = req?.Stage is int explicitStage
                 ? (OrderStage)Math.Clamp(explicitStage, (int)OrderStage.Recusado, (int)OrderStage.Entregue)
                 : (OrderStage)Math.Min((int)OrderStage.Entregue, (int)ord.Stage + 1);
+            // recusar/cancelar libera vaga e estoque: só pelos caminhos com motivo, e não volta
+            if (next == OrderStage.Recusado || ord.ReleasedAtUtc != null)
+                return Results.Conflict(new { error = "Para cancelar use a recusa ou o cancelamento com motivo; pedido cancelado não volta.", code = "wrong_stage", stage = (int)ord.Stage });
 
             if (next == OrderStage.EmRota && ord.Stage != OrderStage.EmRota)
             {
@@ -267,9 +351,10 @@ public static class OrderEndpoints
             else ord.Stage = next;
             if (next >= OrderStage.Separacao) ord.AcceptedAtUtc ??= DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
+            await hub.StockChangedAsync(ct);
             return Results.Ok(ord);
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.OrdersOperate).RequireAuthorization("AdminOnly");
 
         group.MapPatch("/{id}/logistics", async (
             string id,
@@ -281,37 +366,29 @@ public static class OrderEndpoints
         {
             var ord = await db.Orders.FirstOrDefaultAsync(o => o.Id == id, ct);
             if (ord is null || !CanTouch(ctx, ord)) return Results.NotFound();
-            if (!ctx.IsFruviAdmin() && ord.Stage >= OrderStage.EmRota)
+            if (!ctx.Can(Permissions.OrdersOperate) && ord.Stage >= OrderStage.EmRota)
                 return Results.Conflict(new { error = "O pedido já saiu para entrega; fale com o suporte para alterar." });
 
             if (!string.IsNullOrWhiteSpace(req.DeliveryPlace)) ord.DeliveryPlace = Truncate(req.DeliveryPlace, 80)!;
             if (!string.IsNullOrWhiteSpace(req.DeliveryWindow)) ord.DeliveryWindow = Truncate(req.DeliveryWindow, 80)!;
             if (req.TimeConfirmed.HasValue) ord.TimeConfirmed = req.TimeConfirmed.Value;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, timeConfirmed = ord.TimeConfirmed }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, timeConfirmed = ord.TimeConfirmed }, ct);
             return Results.Ok(ord);
         }).RequireAuthorization("Customer");
 
-        group.MapDelete("/{id}", async (
-            string id,
-            FruviDbContext db,
-            IHubContext<FruviHub> hub,
-            ILoggerFactory loggerFactory,
-            HttpContext ctx,
-            CancellationToken ct) =>
-        {
-            var ord = await db.Orders.Include(o => o.LineItems).Include(o => o.Review).FirstOrDefaultAsync(o => o.Id == id, ct);
-            if (ord is null) return Results.NotFound();
-            loggerFactory.CreateLogger("Fruvi.Orders").LogWarning(
-                "Pedido {OrderId} (R$ {Total}) apagado por {Admin}.", ord.Id, ord.Total, ctx.User.Identity?.Name);
-            if (ord.Stage != OrderStage.Entregue) await StockControl.ReturnAsync(db, ord, ct);
-            if (ord.Review is not null) db.OrderReviews.Remove(ord.Review);
-            if (ord.LineItems.Count > 0) db.OrderLineItems.RemoveRange(ord.LineItems);
-            db.Orders.Remove(ord);
-            await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", deleted = id }, ct);
-            return Results.NoContent();
-        }).RequireAuthorization("AdminOnly");
+        // Nada é apagado: "excluir" cancela (se ainda não entregue) e arquiva, com motivo.
+        group.MapDelete("/{id}", async (string id, string? reason, FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, ILoggerFactory lf, CancellationToken ct) =>
+            await CloseAsync(id, reason, archive: true, db, hub, gw, lf, ct) is { } problem ? problem : Results.NoContent()).RequirePermission(Permissions.OrdersCancel)
+            .RequireAuthorization("AdminOnly");
+
+        group.MapPost("/{id}/cancel", async (string id, RejectRequest? req, FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, ILoggerFactory lf, CancellationToken ct) =>
+            await CloseAsync(id, req?.Reason, archive: false, db, hub, gw, lf, ct) is { } problem ? problem : Results.Ok(await db.Orders.AsNoTracking().Include(o => o.LineItems).FirstAsync(o => o.Id == id, ct))).RequirePermission(Permissions.OrdersCancel)
+            .RequireAuthorization("AdminOnly");
+
+        group.MapGet("/{id}/history", async (string id, FruviDbContext db, CancellationToken ct) =>
+            Results.Ok(await db.OrderHistories.AsNoTracking().Where(h => h.OrderId == id).OrderBy(h => h.Id).ToListAsync(ct))).RequirePermission(Permissions.OrdersView)
+            .RequireAuthorization("AdminOnly");
 
         // ---- Fluxo do Desk: aceitar -> agendado -> separar -> sair -> entregue ----
         group.MapPost("/{id}/accept", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
@@ -325,26 +402,21 @@ public static class OrderEndpoints
             ord.Stage = OrderStage.Agendado;
             ord.AcceptedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
             return Results.Ok(ord);
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.OrdersOperate).RequireAuthorization("AdminOnly");
 
-        group.MapPost("/{id}/reject", async (string id, RejectRequest? req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
+        group.MapPost("/{id}/reject", async (string id, RejectRequest? req, FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, ILoggerFactory lf, CancellationToken ct) =>
         {
             var reason = Truncate(req?.Reason, 200);
             if (string.IsNullOrWhiteSpace(reason)) return Results.BadRequest(new { error = "Informe o motivo da recusa (o cliente vai ver)." });
-            var ord = await db.Orders.Include(o => o.LineItems).FirstOrDefaultAsync(o => o.Id == id, ct);
-            if (ord is null) return Results.NotFound();
-            if (ord.Stage is not (OrderStage.Novo or OrderStage.Agendado))
-                return Results.Conflict(new { error = "Só dá para recusar pedido novo ou agendado.", code = "wrong_stage", stage = (int)ord.Stage });
-            await StockControl.ReturnAsync(db, ord, ct);
-            ord.Stage = OrderStage.Recusado;
-            ord.RejectReason = reason;
-            ord.RejectedAtUtc = DateTime.UtcNow;
-            await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
-            return Results.Ok(ord);
-        }).RequireAuthorization("AdminOnly");
+            var stage = await db.Orders.AsNoTracking().Where(o => o.Id == id).Select(o => (OrderStage?)o.Stage).FirstOrDefaultAsync(ct);
+            if (stage is null) return Results.NotFound();
+            if (stage is not (OrderStage.Novo or OrderStage.Agendado))
+                return Results.Conflict(new { error = "Só dá para recusar pedido novo ou agendado.", code = "wrong_stage", stage = (int)stage });
+            if (await CloseAsync(id, reason, archive: false, db, hub, gw, lf, ct) is { } problem) return problem;
+            return Results.Ok(await db.Orders.AsNoTracking().Include(o => o.LineItems).FirstAsync(o => o.Id == id, ct));
+        }).RequirePermission(Permissions.OrdersCancel).RequireAuthorization("AdminOnly");
 
         // Separação em lote: a tela fica local e manda tudo de uma vez. complete=false só salva o progresso.
         group.MapPost("/{id}/separation", async (string id, SeparationRequest req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
@@ -375,9 +447,9 @@ public static class OrderEndpoints
             }
             ord.AcceptedAtUtc ??= DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
             return Results.Ok(new { ord.Id, stage = (int)ord.Stage, picked = ord.LineItems.Count(i => i.Picked), total = ord.LineItems.Count, ord.SeparatedAtUtc });
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.OrdersOperate).RequireAuthorization("AdminOnly");
 
         group.MapPost("/{id}/dispatch", async (string id, DispatchRequest? req, FruviDbContext db, IHubContext<FruviHub> hub, ILoggerFactory lf, HttpContext ctx, CancellationToken ct) =>
         {
@@ -391,9 +463,9 @@ public static class OrderEndpoints
                 lf.CreateLogger("Fruvi.Orders").LogWarning("Pedido {OrderId} saiu antes do dia {Date} sem permissão do cliente (por {Admin}).", ord.Id, ord.DeliveryDate, ctx.User.Identity?.Name);
             MarkDispatched(ord);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
             return Results.Ok(ord);
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.OrdersOperate).RequireAuthorization("AdminOnly");
 
         group.MapPost("/{id}/deliver", async (string id, HttpContext http, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -419,9 +491,9 @@ public static class OrderEndpoints
             }
             MarkDelivered(ord);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
             return Results.Ok(ord);
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.OrdersOperate).RequireAuthorization("AdminOnly");
 
         group.MapPatch("/{id}/pick/{productId}", async (
             string id,
@@ -438,9 +510,9 @@ public static class OrderEndpoints
 
             item.Picked = !item.Picked;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, pickedProductId = productId, picked = item.Picked }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, pickedProductId = productId, picked = item.Picked }, ct);
             return Results.Ok(item);
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.OrdersOperate).RequireAuthorization("AdminOnly");
 
         group.MapPost("/{id}/pick-all", async (
             string id,
@@ -453,9 +525,9 @@ public static class OrderEndpoints
 
             foreach (var item in ord.LineItems) item.Picked = true;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, allPicked = true }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, allPicked = true }, ct);
             return Results.Ok(new { id = ord.Id, picked = ord.LineItems.Count });
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.OrdersOperate).RequireAuthorization("AdminOnly");
 
         group.MapPost("/{id}/confirm-received", async (
             string id,
@@ -466,13 +538,15 @@ public static class OrderEndpoints
         {
             var ord = await db.Orders.FirstOrDefaultAsync(o => o.Id == id, ct);
             if (ord is null || !CanTouch(ctx, ord)) return Results.NotFound();
-            if (!ctx.IsFruviAdmin() && ord.Stage < OrderStage.EmRota)
+            if (!ctx.Can(Permissions.OrdersOperate) && ord.Stage < OrderStage.EmRota)
                 return Results.Conflict(new { error = "O pedido ainda não saiu para entrega." });
 
+            if (ord.ReleasedAtUtc != null || ord.PaymentStatus == "pending")
+                return Results.Conflict(new { error = "Esse pedido não está em entrega." });
             MarkDelivered(ord);
             ord.ConfirmedByClient = true;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, confirmedByClient = true }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, confirmedByClient = true }, ct);
             return Results.Ok(ord);
         }).RequireAuthorization("Customer");
 
@@ -486,7 +560,7 @@ public static class OrderEndpoints
         {
             var ord = await db.Orders.Include(o => o.Review).FirstOrDefaultAsync(o => o.Id == id, ct);
             if (ord is null || !CanTouch(ctx, ord)) return Results.NotFound();
-            if (!ctx.IsFruviAdmin() && ord.Stage < OrderStage.Entregue)
+            if (!ctx.Can(Permissions.OrdersOperate) && ord.Stage < OrderStage.Entregue)
                 return Results.Conflict(new { error = "Avalie depois de receber o pedido." });
 
             var review = ord.Review ?? new OrderReview { OrderId = ord.Id };
@@ -499,7 +573,7 @@ public static class OrderEndpoints
 
             if (ord.Review is null) db.OrderReviews.Add(review);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = ord.Id, reviewed = true, stars = review.Stars }, ct);
+            await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, reviewed = true, stars = review.Stars }, ct);
             return Results.Ok(review);
         }).RequireAuthorization("Customer");
 
@@ -516,7 +590,7 @@ public static class OrderEndpoints
             var text = Truncate(req.Text, 2000);
             if (string.IsNullOrWhiteSpace(text)) return Results.BadRequest(new { error = "Mensagem vazia." });
 
-            var isAdmin = ctx.IsFruviAdmin();
+            var isAdmin = ctx.Can(Permissions.ChatReply);
             var asAgent = isAdmin && string.Equals(req.From, "agent", StringComparison.OrdinalIgnoreCase);
             var userId = ctx.GetFruviUserId();
 
@@ -561,7 +635,7 @@ public static class OrderEndpoints
             if (asAgent) conv.Unread = 0; else { conv.Unread += 1; conv.Status = "alerta"; }
 
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "chat", conversationId = conv.Id }, ct);
+            await hub.PrivateChangedAsync(conv.UserId, new { area = "chat", conversationId = conv.Id }, ct);
             return Results.Ok(msg);
         }).WithTags("Conversations").RequireAuthorization("Customer");
 
@@ -576,9 +650,9 @@ public static class OrderEndpoints
             conv.Status = "resolvido";
             conv.Unread = 0;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "chat", conversationId = conv.Id, status = conv.Status }, ct);
+            await hub.PrivateChangedAsync(conv.UserId, new { area = "chat", conversationId = conv.Id, status = conv.Status }, ct);
             return Results.Ok(conv);
-        }).WithTags("Conversations").RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.ChatReply).WithTags("Conversations").RequireAuthorization("AdminOnly");
 
         return app;
     }
@@ -586,7 +660,7 @@ public static class OrderEndpoints
     public static string OwnConversationId(string userId) => $"chat-{userId}";
 
     private static bool CanTouch(HttpContext ctx, Order ord)
-        => ctx.IsFruviAdmin() || (ord.UserId.Length > 0 && ord.UserId == ctx.GetFruviUserId());
+        => ctx.Can(Permissions.OrdersOperate) || (ord.UserId.Length > 0 && ord.UserId == ctx.GetFruviUserId());
 
     private static async Task<string> NewOrderIdAsync(FruviDbContext db, string? requested, CancellationToken ct)
     {

@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Algorithms.Models;
 using Fruvi.Algorithms.Services;
 using Fruvi.Api.Auth;
@@ -84,8 +86,8 @@ public static class AlgorithmEndpoints
                     telemetryEvents = events.Count,
                     quizProfile = $"{profile.QuizEstilo}/{profile.QuizPonto}/{profile.QuizMomento}"
                 },
-                weights = ctx.IsFruviAdmin() ? weights : null,
-                recommendations = ranked
+                weights = ctx.Can(Permissions.ConfigEdit) ? weights : null,
+                recommendations = PublicViews.Recommendations(ranked, ctx.Can(Permissions.CostsView))
             });
         });
 
@@ -150,7 +152,7 @@ public static class AlgorithmEndpoints
         });
 
         group.MapGet("/weights", async (FruviDbContext db, CancellationToken ct) =>
-            Results.Ok(await db.AlgorithmWeights.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct) ?? new AlgorithmWeightConfig()))
+            Results.Ok(await db.AlgorithmWeights.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct) ?? new AlgorithmWeightConfig())).RequirePermission(Permissions.ConfigEdit)
             .RequireAuthorization("AdminOnly");
 
         group.MapPut("/weights", async (AlgorithmWeightConfig input, FruviDbContext db, CancellationToken ct) =>
@@ -169,7 +171,7 @@ public static class AlgorithmEndpoints
 
             await db.SaveChangesAsync(ct);
             return Results.Ok(cfg);
-        }).RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.ConfigEdit).RequireAuthorization("AdminOnly");
 
         return app;
     }

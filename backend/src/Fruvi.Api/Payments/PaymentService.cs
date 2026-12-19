@@ -1,3 +1,4 @@
+using Fruvi.Api.Orders;
 using Fruvi.Api.Hubs;
 using Fruvi.Domain.Entities;
 using Fruvi.Domain.Enums;
@@ -57,74 +58,109 @@ public static class PaymentService
     /// <summary>Aplica o que o provedor informou. Idempotente: repetir o mesmo webhook nao muda nada.</summary>
     public static async Task<string> ApplyAsync(FruviDbContext db, IHubContext<FruviHub> hub, IPaymentGateway gw, Order order, ProviderPayment p, CancellationToken ct)
     {
-        if (!string.Equals(p.ExternalReference, order.Id, StringComparison.Ordinal))
+        // Trava do pedido + releitura: webhook, consulta e varredor podem chegar juntos.
+        string? notify = null;
+        var freed = false;
+        var outcome = await OrderTransaction.RunAsync(db, OrderTransaction.For(order.Id), async () =>
         {
-            Log(db, order, gw.Name, p.ProviderId, "mismatch", p.Amount, "external_reference diferente do pedido");
-            await db.SaveChangesAsync(ct);
-            return "mismatch";
-        }
-        if (order.PaymentMethod == "pix" && order.PaymentProviderId.Length > 0 && order.PaymentProviderId != p.ProviderId)
-            return "stale"; // cobranca Pix antiga: ignora
+            (notify, freed) = (null, false);
+            await db.Entry(order).ReloadAsync(ct);
+            if (!string.Equals(p.ExternalReference, order.Id, StringComparison.Ordinal))
+            {
+                Log(db, order, gw.Name, p.ProviderId, "mismatch", p.Amount, "external_reference diferente do pedido");
+                await Finance.OpenAsync(db, order, "amount_mismatch", p.Amount, p.ProviderId, "Cobrança que aponta para outro pedido.", ct);
+                await db.SaveChangesAsync(ct);
+                return "mismatch";
+            }
+            if (order.PaymentMethod == "pix" && order.PaymentProviderId.Length > 0 && order.PaymentProviderId != p.ProviderId && p.Status != "approved")
+                return "stale"; // cobranca Pix antiga sem dinheiro: ignora
 
-        switch (p.Status)
-        {
-            case "approved":
-                if (order.PaymentStatus == "paid")
-                {
-                    // pagou por outra cobranca depois de ja estar pago (ex.: trocou de Pix para cartao e o Pix saiu mesmo assim): fica registrado para devolver
-                    if (!string.IsNullOrEmpty(p.ProviderId) && order.PaymentProviderId != p.ProviderId
-                        && !db.PaymentLogs.Local.Any(l => l.OrderId == order.Id && l.ProviderPaymentId == p.ProviderId && l.Event == "duplicate_payment")
-                        && !await db.PaymentLogs.AnyAsync(l => l.OrderId == order.Id && l.ProviderPaymentId == p.ProviderId && l.Event == "duplicate_payment", ct))
+            switch (p.Status)
+            {
+                case "approved":
+                    var sameCharge = order.PaymentProviderId.Length == 0 || order.PaymentProviderId == p.ProviderId;
+                    if (order.PaymentStatus == "paid" || (order.PaymentMethod == "pix" && !sameCharge))
                     {
-                        Log(db, order, gw.Name, p.ProviderId, "duplicate_payment", p.Amount, "pago duas vezes: devolver o valor da cobranca extra");
-                        await db.SaveChangesAsync(ct);
+                        // dinheiro que entrou por outra cobranca: fica para devolver ou conferir
+                        if (!string.IsNullOrEmpty(p.ProviderId) && order.PaymentProviderId != p.ProviderId)
+                        {
+                            var twice = order.PaymentStatus == "paid";
+                            if (!await db.PaymentLogs.AnyAsync(l => l.OrderId == order.Id && l.ProviderPaymentId == p.ProviderId && l.Event == "duplicate_payment", ct))
+                                Log(db, order, gw.Name, p.ProviderId, "duplicate_payment", p.Amount, twice ? "pago duas vezes: devolver o valor da cobranca extra" : "pago numa cobranca que tinha sido trocada");
+                            await Finance.OpenAsync(db, order, twice ? "duplicate_payment" : "under_review", p.Amount, p.ProviderId, twice ? "Pago duas vezes: devolver a cobrança extra." : "Pago num Pix antigo: conferir.", ct);
+                            await db.SaveChangesAsync(ct);
+                        }
+                        return order.PaymentStatus == "paid" ? "already_paid" : "stale";
                     }
-                    return "already_paid";
-                }
-                if (p.Amount + 0.005m < order.Total)
-                {
-                    Log(db, order, gw.Name, p.ProviderId, "mismatch", p.Amount, $"valor pago {p.Amount} menor que o pedido {order.Total}");
+                    if (p.Amount + 0.005m < order.Total)
+                    {
+                        Log(db, order, gw.Name, p.ProviderId, "mismatch", p.Amount, $"valor pago {p.Amount} menor que o pedido {order.Total}");
+                        await Finance.OpenAsync(db, order, "amount_mismatch", p.Amount, p.ProviderId, $"Pago {p.Amount}, pedido {order.Total}.", ct);
+                        await db.SaveChangesAsync(ct);
+                        return "mismatch";
+                    }
+                    var late = order.PaymentStatus is "expired" or "cancelled" || order.Stage == OrderStage.Recusado;
+                    order.PaymentStatus = "paid";
+                    order.PaidAtUtc = DateTime.UtcNow;
+                    if (!string.IsNullOrEmpty(p.ProviderId)) order.PaymentProviderId = p.ProviderId;
+                    Log(db, order, gw.Name, p.ProviderId, late ? "paid_after_expiry" : "paid", p.Amount, late ? "pago depois de expirar: devolver o dinheiro ou reabrir o pedido" : "");
+                    if (late) await Finance.OpenAsync(db, order, "late_payment", p.Amount, p.ProviderId, "Pago depois de vencido ou cancelado: a vaga já foi liberada.", ct);
+                    else RecordPurchase(db, order);
                     await db.SaveChangesAsync(ct);
-                    return "mismatch";
-                }
-                var late = order.PaymentStatus == "expired" || order.Stage == OrderStage.Recusado;
-                order.PaymentStatus = "paid";
-                order.PaidAtUtc = DateTime.UtcNow;
-                if (!string.IsNullOrEmpty(p.ProviderId)) order.PaymentProviderId = p.ProviderId;
-                Log(db, order, gw.Name, p.ProviderId, late ? "paid_after_expiry" : "paid", p.Amount, late ? "pago depois de expirar: devolver o dinheiro ou reabrir o pedido" : "");
-                if (!late) RecordPurchase(db, order);
-                await db.SaveChangesAsync(ct);
-                await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = order.Id, payment = "paid" }, ct);
-                return late ? "paid_late" : "paid";
-            case "refunded":
-                if (order.PaymentStatus == "refunded") return "already_refunded";
-                order.PaymentStatus = "refunded";
-                Log(db, order, gw.Name, p.ProviderId, "refunded", p.Amount);
-                await db.SaveChangesAsync(ct);
-                await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = order.Id, payment = "refunded" }, ct);
-                return "refunded";
-            case "cancelled" or "rejected" when order.PaymentMethod == "pix" && order.PaymentStatus == "pending":
-                await ExpireAsync(db, hub, order, "Pix cancelado ou recusado pelo banco.", ct);
-                return "expired";
-            default:
-                return "pending"; // cartao recusado: o cliente pode tentar de novo no mesmo checkout
-        }
+                    notify = "paid";
+                    return late ? "paid_late" : "paid";
+                case "refunded":
+                    if (order.PaymentStatus == "refunded") return "already_refunded";
+                    order.PaymentStatus = "refunded";
+                    Log(db, order, gw.Name, p.ProviderId, "refunded", p.Amount);
+                    await Finance.OpenAsync(db, order, "refund_done", p.Amount, p.ProviderId, "O provedor informou estorno.", ct);
+                    if (order.Stage < OrderStage.EmRota && order.Stage != OrderStage.Recusado)
+                    {
+                        freed = await Reservations.ReleaseAsync(db, order, ct);
+                        db.ChangeReason = "pagamento estornado";
+                    }
+                    await db.SaveChangesAsync(ct);
+                    notify = "refunded";
+                    return "refunded";
+                case "cancelled" or "rejected" when order.PaymentMethod == "pix" && order.PaymentStatus == "pending":
+                    (notify, freed) = (await ExpireLockedAsync(db, order, "Pix cancelado ou recusado pelo banco.", ct) ? "expired" : null, true);
+                    return "expired";
+                default:
+                    return "pending"; // cartao recusado: o cliente pode tentar de novo no mesmo checkout
+            }
+        }, ct);
+        if (notify is not null) await hub.PrivateChangedAsync(order.UserId, new { area = "orders", id = order.Id, payment = notify, stage = (int)order.Stage }, ct);
+        if (freed) await hub.StockChangedAsync(ct);
+        return outcome;
     }
 
     public static async Task ExpireAsync(FruviDbContext db, IHubContext<FruviHub> hub, Order order, string reason, CancellationToken ct)
     {
-        if (order.PaymentStatus != "pending") return;
+        var expired = await OrderTransaction.RunAsync(db, OrderTransaction.For(order.Id), async () =>
+        {
+            await db.Entry(order).ReloadAsync(ct);
+            return await ExpireLockedAsync(db, order, reason, ct);
+        }, ct);
+        if (!expired) return;
+        await hub.PrivateChangedAsync(order.UserId, new { area = "orders", id = order.Id, payment = "expired", stage = (int)order.Stage }, ct);
+        await hub.StockChangedAsync(ct);
+    }
+
+    private static async Task<bool> ExpireLockedAsync(FruviDbContext db, Order order, string reason, CancellationToken ct)
+    {
+        if (order.PaymentStatus != "pending") return false;
         order.PaymentStatus = "expired";
         if (order.Stage == OrderStage.Novo)
         {
-            await Fruvi.Api.Catalog.StockControl.ReturnAsync(db, order, ct);
+            await Reservations.ReleaseAsync(db, order, ct);
             order.Stage = OrderStage.Recusado;
             order.RejectedAtUtc = DateTime.UtcNow;
             order.RejectReason = reason;
         }
+        db.ChangeReason = reason;
         Log(db, order, "system", order.PaymentProviderId, "expired", order.Total, reason);
         await db.SaveChangesAsync(ct);
-        await hub.Clients.All.SendAsync("StateChanged", new { area = "orders", id = order.Id, payment = "expired", stage = (int)order.Stage }, ct);
+        return true;
     }
 }
 
@@ -162,6 +198,31 @@ public sealed class PendingPaymentSweeper(IServiceScopeFactory scopes, IPaymentG
                 catch (Exception ex) { log.LogWarning(ex, "Nao deu para conferir {Order} no provedor; expira mesmo assim.", o.Id); }
             }
             await PaymentService.ExpireAsync(db, hub, o, "Pagamento não confirmado em 30 minutos.", ct);
+        }
+        await ExpireUnacceptedCashAsync(db, hub, now, ct);
+    }
+
+    /// <summary>"Pagar na entrega" que a equipe não aceitou no prazo configurado (0 = sem prazo): cancela e devolve vaga e estoque.</summary>
+    public static async Task ExpireUnacceptedCashAsync(FruviDbContext db, IHubContext<FruviHub> hub, DateTime now, CancellationToken ct)
+    {
+        var hours = await db.AppConfigSettings.AsNoTracking().OrderBy(x => x.Id).Select(x => x.CashAcceptHours).FirstOrDefaultAsync(ct);
+        if (hours <= 0) return;
+        var limit = now.AddHours(-hours);
+        var late = await db.Orders.Where(o => o.PaymentMethod == "none" && o.Stage == OrderStage.Novo && o.ReleasedAtUtc == null && o.CreatedAtUtc < limit)
+            .Select(o => o.Id).Take(50).ToListAsync(ct);
+        foreach (var id in late)
+        {
+            var owner = await OrderTransaction.RunAsync(db, OrderTransaction.For(id), async () =>
+            {
+                var order = await db.Orders.Include(o => o.LineItems).FirstAsync(o => o.Id == id, ct);
+                if (order.Stage != OrderStage.Novo || order.ReleasedAtUtc != null) return null;
+                await Reservations.CancelAsync(db, order, "A loja não confirmou o pedido no prazo.", ct);
+                await db.SaveChangesAsync(ct);
+                return order.UserId;
+            }, ct);
+            if (owner is null) continue;
+            await hub.PrivateChangedAsync(owner, new { area = "orders", id }, ct);
+            await hub.StockChangedAsync(ct);
         }
     }
 }

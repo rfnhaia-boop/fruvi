@@ -10,3 +10,8 @@ backend/src/Fruvi.Api/storage/
 *.suo
 
 credenciais-teste.env
+
+# rascunhos locais (tabela de preços, mockups) não vão para a imagem
+backend/src/Fruvi.Api/wwwroot/_*
+
+.env.*

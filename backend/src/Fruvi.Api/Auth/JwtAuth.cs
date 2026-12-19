@@ -16,6 +16,8 @@ public interface IJwtTokenService
 {
     string GenerateToken(UserProfile user, out DateTime expiresAtUtc);
     ClaimsPrincipal? ValidateToken(string token);
+    string GenerateRealtimeTicket(ClaimsPrincipal user);
+    ClaimsPrincipal? ValidateRealtimeTicket(string ticket);
 }
 
 /// <summary>
@@ -67,7 +69,30 @@ public sealed class JwtTokenService(IConfiguration config, IHostEnvironment env)
         return $"{signingInput}.{sig}";
     }
 
-    public ClaimsPrincipal? ValidateToken(string token)
+    private string RealtimeAudience => _audience + ":rt";
+
+    public string GenerateRealtimeTicket(ClaimsPrincipal user)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var header = Base64UrlEncode(Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}"));
+        var payload = Base64UrlEncode(JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
+        {
+            ["sub"] = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty,
+            ["role"] = user.FindFirstValue(ClaimTypes.Role) ?? "customer",
+            ["tv"] = int.TryParse(user.FindFirstValue("tv"), out var tv) ? tv : 0,
+            ["iss"] = _issuer,
+            ["aud"] = RealtimeAudience,
+            ["iat"] = now.ToUnixTimeSeconds(),
+            ["exp"] = now.AddSeconds(60).ToUnixTimeSeconds()
+        }));
+        return $"{header}.{payload}.{ComputeHmac($"{header}.{payload}")}";
+    }
+
+    public ClaimsPrincipal? ValidateRealtimeTicket(string ticket) => Validate(ticket, RealtimeAudience);
+
+    public ClaimsPrincipal? ValidateToken(string token) => Validate(token, _audience);
+
+    private ClaimsPrincipal? Validate(string token, string audience)
     {
         if (string.IsNullOrWhiteSpace(token) || token.Length > 4096) return null;
         var parts = token.Split('.');
@@ -95,7 +120,7 @@ public sealed class JwtTokenService(IConfiguration config, IHostEnvironment env)
             // Strict issuer & audience checks
             if (!root.TryGetProperty("iss", out var issEl) || !string.Equals(issEl.GetString(), _issuer, StringComparison.Ordinal))
                 return null;
-            if (!root.TryGetProperty("aud", out var audEl) || !string.Equals(audEl.GetString(), _audience, StringComparison.Ordinal))
+            if (!root.TryGetProperty("aud", out var audEl) || !string.Equals(audEl.GetString(), audience, StringComparison.Ordinal))
                 return null;
 
             // Expiration check is mandatory
@@ -188,6 +213,22 @@ public sealed class JwtAuthHandler(
             return AuthenticateResult.Fail("X-Fruvi-Agent-Key inválida.");
         }
 
+        // No tempo real só vale o ticket curto (cabeçalho na negociação, query no WebSocket).
+        if (Request.Path.StartsWithSegments("/hubs"))
+        {
+            var header = Request.Headers.Authorization.ToString();
+            var ticket = header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? header["Bearer ".Length..].Trim()
+                : Request.Query["access_token"].ToString();
+            if (string.IsNullOrEmpty(ticket)) return AuthenticateResult.NoResult();
+            var rt = jwtService.ValidateRealtimeTicket(ticket);
+            if (rt is null) return AuthenticateResult.Fail("Ticket de tempo real inválido ou vencido.");
+            _ = int.TryParse(rt.FindFirstValue("tv"), out var rtv);
+            return await sessions.IsCurrentAsync(rt.FindFirstValue(ClaimTypes.NameIdentifier) ?? "", rtv, Context.RequestAborted)
+                ? AuthenticateResult.Success(new AuthenticationTicket(rt, SchemeName))
+                : AuthenticateResult.Fail("Sessão encerrada. Entre novamente.");
+        }
+
         // 2. Standard Bearer JWT authentication
         if (!Request.Headers.TryGetValue("Authorization", out var headerVals))
             return AuthenticateResult.NoResult();
@@ -206,6 +247,11 @@ public sealed class JwtAuthHandler(
         _ = int.TryParse(principal.FindFirstValue("tv"), out var tv);
         if (!await sessions.IsCurrentAsync(uid, tv, Context.RequestAborted))
             return AuthenticateResult.Fail("Sessão encerrada. Entre novamente.");
+
+        // Equipe: as permissões vêm do banco a cada requisição (revogar vale na hora).
+        if (principal.IsInRole("admin") || principal.HasClaim(ClaimTypes.Role, "admin"))
+            await Fruvi.Api.Team.StaffAccess.ApplyAsync(principal, Context.RequestServices.GetRequiredService<FruviDbContext>(),
+                Context.RequestServices.GetRequiredService<IConfiguration>(), Context.RequestAborted);
 
         return AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName));
     }
@@ -246,14 +292,15 @@ public interface ISessionVersionStore
     void Invalidate(string userId);
 }
 
-public sealed class SessionVersionStore(IServiceScopeFactory scopes, IMemoryCache cache) : ISessionVersionStore
+public sealed class SessionVersionStore(IServiceScopeFactory scopes, IMemoryCache cache, Fruvi.Api.Hubs.RealtimeConnections? realtime = null) : ISessionVersionStore
 {
     private static string Key(string id) => "sv:" + id;
 
     public async Task<bool> IsCurrentAsync(string userId, int tokenVersion, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(userId)) return false;
-        if (!cache.TryGetValue(Key(userId), out int current))
+        // token mais novo que o guardado: outra instância trocou a versão, então relê do banco
+        if (!cache.TryGetValue(Key(userId), out int current) || current < tokenVersion)
         {
             using var scope = scopes.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<FruviDbContext>();
@@ -264,5 +311,9 @@ public sealed class SessionVersionStore(IServiceScopeFactory scopes, IMemoryCach
         return current >= 0 && current == tokenVersion;
     }
 
-    public void Invalidate(string userId) => cache.Remove(Key(userId));
+    public void Invalidate(string userId)
+    {
+        cache.Remove(Key(userId));
+        realtime?.Drop(userId); // sessão encerrada também perde o tempo real
+    }
 }

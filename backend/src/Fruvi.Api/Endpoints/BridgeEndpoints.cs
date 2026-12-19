@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Api.Auth;
 using Fruvi.Api.Bridge;
 using Fruvi.Api.Hubs;
@@ -45,9 +47,9 @@ public static class BridgeEndpoints
                     s.ProductId, name = names.GetValueOrDefault(s.ProductId), s.Status, s.Detail, s.OfferVersion, s.SalesVersion, s.LastAttemptUtc, s.LastOkUtc
                 })
             });
-        });
+        }).RequirePermission(Permissions.AgentsManage);
 
-        group.MapPost("/ping", async (AgentsBridge bridge, CancellationToken ct) => Results.Ok(new { engine = await bridge.Ping(ct), configuration = bridge.Configuration() }));
+        group.MapPost("/ping", async (AgentsBridge bridge, CancellationToken ct) => Results.Ok(new { engine = await bridge.Ping(ct), configuration = bridge.Configuration() })).RequirePermission(Permissions.AgentsManage);
 
         group.MapPost("/sync", async (AgentsBridge bridge, FruviDbContext db) =>
         {
@@ -55,7 +57,7 @@ public static class BridgeEndpoints
             var cfg = bridge.Configuration();
             if (cfg != "ready") return Results.Conflict(new { error = "bridge_" + cfg });
             return bridge.Start() ? Results.Accepted("/api/bridge/status", new { started = true }) : Results.Conflict(new { error = "sync_in_progress" });
-        });
+        }).RequirePermission(Permissions.AgentsManage);
 
 
         // ---- M3: caixa de aprovação, chave geral e auditoria ----
@@ -73,22 +75,22 @@ public static class BridgeEndpoints
             var audit = await db.BridgeAudit.AsNoTracking().OrderByDescending(a => a.Id).Take(30).ToListAsync(ct);
             return Results.Ok(new { paused = control.Paused, pausedReason = control.Reason, pausedBy = control.ChangedBy, pausedAtUtc = control.Paused ? control.ChangedAtUtc : (DateTime?)null, proposals = props,
                 audit = audit.Select(a => new { a.AtUtc, a.Actor, a.Event, a.ProductId, name = names.GetValueOrDefault(a.ProductId), a.Detail }) });
-        });
+        }).RequirePermission(Permissions.AgentsManage);
 
         group.MapPost("/control", async (HttpContext ctx, ControlDto dto, AgentsInbox inbox, FruviDbContext db) =>
-            Results.Ok(new { paused = await inbox.SetPaused(db, Actor(ctx), dto.Paused, dto.Reason) }));
+            Results.Ok(new { paused = await inbox.SetPaused(db, Actor(ctx), dto.Paused, dto.Reason) })).RequirePermission(Permissions.AgentsManage);
 
         group.MapPost("/proposals", async (HttpContext ctx, ProposeDto dto, AgentsInbox inbox, FruviDbContext db) =>
-            Reply(await inbox.Propose(db, Actor(ctx), dto.ProductId ?? "", BridgeMapping.Cents(dto.Price), dto.Note)));
+            Reply(await inbox.Propose(db, Actor(ctx), dto.ProductId ?? "", BridgeMapping.Cents(dto.Price), dto.Note))).RequirePermission(Permissions.AgentsManage);
 
         group.MapPost("/proposals/{id}/approve", async (HttpContext ctx, string id, AgentsInbox inbox, FruviDbContext db, IHubContext<FruviHub> hub) =>
         {
             var r = await inbox.Approve(db, Actor(ctx), id);
-            if (r.Ok) await hub.Clients.All.SendAsync("StateChanged", new { area = "catalog", id = r.Proposal!.ProductId });
+            if (r.Ok) await hub.PublicChangedAsync(new { area = "catalog", id = r.Proposal!.ProductId });
             return Reply(r);
-        });
+        }).RequirePermission(Permissions.PricesEdit);
 
-        group.MapPost("/proposals/{id}/reject", async (HttpContext ctx, string id, AgentsInbox inbox, FruviDbContext db) => Reply(await inbox.Reject(db, Actor(ctx), id)));
+        group.MapPost("/proposals/{id}/reject", async (HttpContext ctx, string id, AgentsInbox inbox, FruviDbContext db) => Reply(await inbox.Reject(db, Actor(ctx), id))).RequirePermission(Permissions.PricesEdit);
 
         return app;
     }

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Fruvi.Infrastructure.Persistence;
 
-public sealed class FruviDbContext(DbContextOptions<FruviDbContext> options) : DbContext(options)
+public partial class FruviDbContext(DbContextOptions options) : DbContext(options)
 {
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Coupon> Coupons => Set<Coupon>();
@@ -73,6 +73,27 @@ public sealed class FruviDbContext(DbContextOptions<FruviDbContext> options) : D
             e.HasIndex(x => x.CreatedAtUtc);
             e.HasIndex(x => x.UserId);
             e.HasIndex(x => new { x.DeliveryDate, x.DeliverySlotId });
+            e.HasIndex(x => new { x.UserId, x.RequestKey }).IsUnique().HasFilter("\"RequestKey\" <> ''");
+        });
+
+        modelBuilder.Entity<OrderHistory>(e => { e.HasKey(x => x.Id); e.HasIndex(x => x.OrderId); });
+        modelBuilder.Entity<FinancialIssue>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Amount).HasPrecision(10, 2);
+            e.HasIndex(x => new { x.OrderId, x.Kind, x.ProviderPaymentId }).IsUnique();
+        });
+
+        modelBuilder.Entity<StaffMember>(e => e.HasKey(x => x.UserId));
+        modelBuilder.Entity<AuditEntry>(e => { e.HasKey(x => x.Id); e.HasIndex(x => x.AtUtc); e.HasIndex(x => new { x.Entity, x.EntityId }); });
+        modelBuilder.Entity<FinancialAdjustment>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Amount).HasPrecision(10, 2);
+            e.HasIndex(x => x.OrderId);
+            e.HasIndex(x => new { x.OrderId, x.RequestKey }).IsUnique().HasFilter("\"RequestKey\" <> ''");
+            e.HasOne<Order>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+            e.ToTable(t => t.HasCheckConstraint("CK_FinancialAdjustments_Amount", "CAST(\"Amount\" AS NUMERIC) > 0"));
         });
 
         modelBuilder.Entity<OrderLineItem>(e =>

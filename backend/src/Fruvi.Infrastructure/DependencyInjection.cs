@@ -13,7 +13,7 @@ public static class DependencyInjection
         var postgresConn = configuration.GetConnectionString("Postgres");
         if (!string.IsNullOrWhiteSpace(postgresConn))
         {
-            services.AddDbContext<FruviDbContext>(opt => opt.UseNpgsql(postgresConn, npgsql =>
+            services.AddDbContext<FruviDbContext, PostgresFruviDbContext>(opt => opt.UseNpgsql(postgresConn, npgsql =>
             {
                 npgsql.EnableRetryOnFailure(
                     maxRetryCount: 5,
@@ -27,7 +27,7 @@ public static class DependencyInjection
             var dataDir = configuration["Storage:DataDir"] ?? Path.Combine(contentRootPath, "data");
             Directory.CreateDirectory(dataDir);
             var sqlitePath = Path.Combine(dataDir, "fruvi.db");
-            services.AddDbContext<FruviDbContext>(opt => opt.UseSqlite($"Data Source={sqlitePath}"));
+            services.AddDbContext<FruviDbContext, SqliteFruviDbContext>(opt => opt.UseSqlite($"Data Source={sqlitePath}"));
         }
 
         var mediaDir = configuration["Storage:MediaDir"] ?? Path.Combine(contentRootPath, "storage", "media");

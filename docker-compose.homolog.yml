@@ -1,0 +1,36 @@
+# Homologação isolada: nomes, portas e volumes próprios; não enxerga nada da produção.
+#   docker compose -p fruvi-homolog -f docker-compose.homolog.yml --env-file .env.homolog up -d --build
+# Sem Mercado Pago real e sem SMTP: nada é cobrado nem enviado.
+name: fruvi-homolog
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fruvi_homolog
+      POSTGRES_USER: fruvi_homolog
+      POSTGRES_PASSWORD: ${HOMOLOG_DB_PASSWORD:?defina HOMOLOG_DB_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fruvi_homolog -d fruvi_homolog"]
+      interval: 5s
+      retries: 10
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    image: fruvi-api:homolog-${VERSAO:-local}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Staging
+      ConnectionStrings__Postgres: Host=db;Database=fruvi_homolog;Username=fruvi_homolog;Password=${HOMOLOG_DB_PASSWORD}
+      Auth__JwtSecret: ${HOMOLOG_JWT_SECRET:?defina HOMOLOG_JWT_SECRET}
+      Seed__AdminEmail: ${HOMOLOG_ADMIN_EMAIL:?defina HOMOLOG_ADMIN_EMAIL}
+      Seed__AdminPassword: ${HOMOLOG_ADMIN_PASSWORD:?defina HOMOLOG_ADMIN_PASSWORD}
+      Team__ApprovalEmail: ${HOMOLOG_ADMIN_EMAIL}
+      Security__AllowedOrigins: http://localhost:5081
+    ports: ["127.0.0.1:5081:8080"]
+    volumes: [media:/app/storage/media]
+volumes:
+  pgdata:
+  media:

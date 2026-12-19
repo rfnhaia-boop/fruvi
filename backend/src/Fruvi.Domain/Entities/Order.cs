@@ -51,9 +51,17 @@ public sealed class Order
     public string PaymentStatus { get; set; } = "none";
     public DateTime? PaidAtUtc { get; set; }
     public DateTime? PaymentExpiresAtUtc { get; set; }
+    /// <summary>Código da tentativa gerado no aparelho: reenviar o mesmo não cria outro pedido.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public string RequestKey { get; set; } = string.Empty;
     [System.Text.Json.Serialization.JsonIgnore] public string PaymentProviderId { get; set; } = string.Empty;
     [System.Text.Json.Serialization.JsonIgnore] public string PixCopyPaste { get; set; } = string.Empty;
     [System.Text.Json.Serialization.JsonIgnore] public string CheckoutUrl { get; set; } = string.Empty;
+    /// <summary>pending_payment, reserved, confirmed, expired, cancelled ou released. Calculado ao salvar.</summary>
+    public string ReservationStatus { get; set; } = "reserved";
+    /// <summary>Quando a vaga e o estoque voltaram (uma vez só). Nulo = o pedido ainda ocupa a vaga.</summary>
+    public DateTime? ReleasedAtUtc { get; set; }
+    /// <summary>Tirado da fila da equipe, sem apagar.</summary>
+    public DateTime? ArchivedAtUtc { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? DeliveredAtUtc { get; set; }
 

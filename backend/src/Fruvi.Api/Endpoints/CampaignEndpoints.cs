@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Api.Hubs;
 using Fruvi.Domain.Entities;
 using Fruvi.Infrastructure.Persistence;
@@ -77,9 +79,9 @@ public static class CampaignEndpoints
             camp.Active = req.Active;
 
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "campaigns", id = camp.Id }, ct);
+            await hub.PublicChangedAsync(new { area = "campaigns", id = camp.Id }, ct);
             return Results.Ok(camp);
-        });
+        }).RequirePermission(Permissions.CampaignsEdit);
 
         admin.MapPatch("/{id}/products", async (
             string id,
@@ -96,9 +98,9 @@ public static class CampaignEndpoints
             if (!string.IsNullOrWhiteSpace(camp.ProductIdsCsv))
                 camp.ActionScript = $"ddOpenCampaignPromo('{camp.Id}')";
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "campaigns", id = camp.Id }, ct);
+            await hub.PublicChangedAsync(new { area = "campaigns", id = camp.Id }, ct);
             return Results.Ok(camp);
-        });
+        }).RequirePermission(Permissions.CampaignsEdit);
 
         admin.MapPatch("/{id}/toggle", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -106,9 +108,9 @@ public static class CampaignEndpoints
             if (camp is null) return Results.NotFound();
             camp.Active = !camp.Active;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "campaigns", id = camp.Id, active = camp.Active }, ct);
+            await hub.PublicChangedAsync(new { area = "campaigns", id = camp.Id, active = camp.Active }, ct);
             return Results.Ok(camp);
-        });
+        }).RequirePermission(Permissions.CampaignsEdit);
 
         admin.MapDelete("/{id}", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -116,9 +118,9 @@ public static class CampaignEndpoints
             if (camp is null) return Results.NotFound();
             db.Campaigns.Remove(camp);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "campaigns", deleted = id }, ct);
+            await hub.PublicChangedAsync(new { area = "campaigns", deleted = id }, ct);
             return Results.NoContent();
-        });
+        }).RequirePermission(Permissions.CampaignsEdit);
 
         return app;
     }

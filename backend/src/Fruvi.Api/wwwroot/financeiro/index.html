@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fruvi · Financeiro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #0b0b0d; color: #f4f4f5; font: 14px/1.5 -apple-system, "SF Pro Text", "Segoe UI", sans-serif; padding: 24px 16px 60px; }
+  main { max-width: 760px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  h1 { font-size: 22px; letter-spacing: -.02em; }
+  a { color: #a1a1aa; text-decoration: none; }
+  .card { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .muted { color: #a1a1aa; font-size: 12.5px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: rgba(226,32,37,.18); color: #ff8a8d; }
+  .tag.ok { background: rgba(161,204,41,.16); color: #c4e65a; }
+  button, input, select { font: inherit; color: inherit; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); padding: 9px 12px; }
+  button { cursor: pointer; font-weight: 600; }
+  button.primary { background: #e22025; border-color: #e22025; color: #fff; }
+  button.on { background: rgba(255,255,255,.14); }
+  select option { background: #18181b; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  form input { flex: 1; min-width: 180px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .log { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px; }
+  #msg { min-height: 22px; color: #ffb4b6; margin-bottom: 8px; }
+  #msg.ok { color: #c4e65a; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Pendências financeiras</h1><span><a href="/gestao/">Gestão</a> · <a href="/painel">← Voltar ao painel</a></span></header>
+  <p class="muted" style="margin-bottom:14px">Aqui só fica o registro do que a equipe decidiu. Nenhum estorno é feito por esta tela.</p>
+  <div class="tabs"><button data-tab="open" class="on">Abertas</button><button data-tab="resolved">Resolvidas</button></div>
+  <div id="msg" role="status"></div>
+  <div id="list"></div>
+  <div class="card">
+    <strong>Ajuste parcial de um pedido</strong>
+    <div class="muted">Falta de item, diferença de peso, troca ou devolução. Não devolve dinheiro: só registra o valor.</div>
+    <form id="find"><input name="orderId" placeholder="Pedido (FRV-...)" required><button>Abrir</button></form>
+    <div id="adj"></div>
+  </div>
+  <div class="card">
+    <strong>Registrar pendência</strong>
+    <form id="new">
+      <input name="orderId" placeholder="Pedido (FRV-...)" required>
+      <select name="kind"></select>
+      <input name="amount" inputmode="decimal" placeholder="Valor (vazio = total)">
+      <input name="note" placeholder="O que aconteceu" required minlength="3">
+      <button class="primary">Registrar</button>
+    </form>
+  </div>
+</main>
+<script>
+const KINDS = { late_payment: 'Pago depois do vencimento', duplicate_payment: 'Pagamento duplicado', cancelled_paid: 'Pedido cancelado e pago', amount_mismatch: 'Valor diferente', refund_requested: 'Estorno solicitado', refund_partial: 'Estorno parcial', refund_done: 'Estorno concluído', under_review: 'Pagamento em análise' };
+const token = localStorage.getItem('fruvi_jwt_painel');
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const when = v => v ? new Date(/Z|\+/.test(v) ? v : v + 'Z').toLocaleString('pt-BR') : '';
+let tab = 'open';
+const ADJ = { unavailable: 'Produto indisponível', weight: 'Diferença de peso', missing: 'Quantidade faltante', substitution: 'Substituição', return: 'Devolução', commercial: 'Ajuste comercial' };
+const ADJ_STATUS = { pending: 'a devolver', settled: 'devolvido', void: 'anulado' };
+let adjOrder = '', adjKey = '';
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+const TERMS = { PaymentStatus: 'Pagamento', PaymentMethod: 'Forma de pagamento', ReservationStatus: 'Reserva', Stage: 'Etapa', DeliveryWindow: 'Horário', ArchivedAtUtc: 'Arquivado', Total: 'Total', pending_payment: 'aguardando pagamento', pending: 'pendente', paid: 'pago', expired: 'vencido', cancelled: 'cancelado', confirmed: 'confirmado', reserved: 'reservado', released: 'liberado', Novo: 'Novo', Recusado: 'Recusado', card: 'cartão', none: 'na entrega' };
+const readable = s => String(s ?? '').replace(/[A-Za-z_]+/g, w => Object.hasOwn(TERMS, w) ? TERMS[w] : w);
+
+async function api(path, method = 'GET', body) {
+  let res;
+  try { res = await fetch(path, { method, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+  catch { throw new Error('Sem conexão. Nada foi alterado.'); }
+  if (res.status === 401 || res.status === 403) throw new Error('Entre no painel com a conta da equipe e volte aqui.');
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error || 'Não deu certo. Tente de novo.');
+  return data;
+}
+const say = (t, ok) => { $('#msg').textContent = t; $('#msg').classList.toggle('ok', !!ok); };
+
+async function loadAdj() {
+  const d = await api('/api/finance/adjustments?orderId=' + encodeURIComponent(adjOrder));
+  const s = d.summary; adjKey = newKey();
+  $('#adj').innerHTML = `<div class="log"><div class="row"><span>Recebido ${money(s.received)}</span><span>A devolver ${money(s.pending)}</span><span>Devolvido ${money(s.settled)}</span><strong>Ainda pode ajustar ${money(s.available)}</strong></div>
+    ${s.cashToConfirm ? '<form id="cash"><div class="muted">Pedido pago na entrega: entregar não confirma o dinheiro.</div><button class="primary">Confirmar que o dinheiro foi recebido</button></form>' : ''}
+    ${d.adjustments.map(a => `<div class="card"><div class="row"><strong>${money(a.amount)} · ${esc(ADJ[a.kind] || a.kind)}</strong><span class="tag ${a.status === 'settled' ? 'ok' : ''}">${esc(ADJ_STATUS[a.status])}</span></div>
+      <div class="muted">${esc(a.note)} · ${esc(a.createdBy)} em ${when(a.createdAtUtc)}${a.closedBy ? ' · encerrado por ' + esc(a.closedBy) + ': ' + esc(a.closingNote) : ''}</div>
+      ${a.status === 'pending' ? `<form data-close="${a.id}"><input name="note" placeholder="Como devolveu, ou por que anular" required minlength="3"><button value="settle">Marcar devolvido</button><button value="void">Anular</button></form>` : ''}</div>`).join('')}
+    ${s.available > 0 ? `<form id="addAdj"><select name="kind">${Object.entries(ADJ).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <select name="productId"><option value="">Pedido inteiro</option>${d.items.map(i => `<option value="${esc(i.productId)}">${esc(i.productName)} · ${esc(i.label)}</option>`).join('')}</select>
+      <input name="amount" inputmode="decimal" placeholder="Valor" required><input name="note" placeholder="Motivo" required minlength="3"><button class="primary">Lançar ajuste</button></form>`
+      : `<div class="muted">${s.received > 0 ? 'Nada mais a ajustar neste pedido.' : 'Este pedido ainda não teve dinheiro recebido.'}</div>`}</div>`;
+}
+
+async function load() {
+  try {
+    const items = await api('/api/finance/issues?status=' + tab);
+    $('#list').innerHTML = items.length ? items.map(i => `
+      <div class="card">
+        <div class="row"><strong>${esc(i.orderId)} · ${money(i.amount)}</strong><span class="tag ${i.status === 'resolved' ? 'ok' : ''}">${esc(KINDS[i.kind] || i.kind)}</span></div>
+        <div class="muted">${esc(i.note)} · aberta em ${when(i.createdAtUtc)}</div>
+        ${i.status === 'resolved'
+          ? `<div class="muted">Resolvida por ${esc(i.resolvedBy)} em ${when(i.resolvedAtUtc)}: ${esc(i.resolution)}</div>`
+          : `<form data-resolve="${i.id}"><input name="resolution" placeholder="Como foi resolvido" required minlength="5"><button>Marcar resolvida</button></form>`}
+        <form data-history="${esc(i.orderId)}"><button>Ver histórico do pedido</button></form>
+      </div>`).join('') : '<div class="card muted">Nada por aqui.</div>';
+  } catch (e) { say(e.message); }
+}
+
+document.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const f = ev.target, data = Object.fromEntries(new FormData(f));
+  say('');
+  try {
+    if (f.dataset.history) {
+      const rows = await api(`/api/orders/${encodeURIComponent(f.dataset.history)}/history`);
+      f.parentElement.querySelector('.log')?.remove();
+      f.insertAdjacentHTML('afterend', `<div class="log muted">${rows.map(h => `<div>${when(h.atUtc)} · ${esc(h.actor)} · ${esc(readable(h.detail))}${h.reason ? ' · motivo: ' + esc(h.reason) : ''}</div>`).join('') || 'Sem registros.'}</div>`);
+      return;
+    }
+    if (f.id === 'find') { adjOrder = data.orderId.trim().toUpperCase(); await loadAdj(); return; }
+    if (f.id === 'cash') { await api('/api/finance/adjustments/cash-received?orderId=' + encodeURIComponent(adjOrder), 'POST'); await loadAdj(); return; }
+    f.querySelector('button').disabled = true;
+    if (f.dataset.close) await api(`/api/finance/adjustments/${f.dataset.close}/${ev.submitter.value}`, 'POST', data);
+    else if (f.id === 'addAdj') {
+      const amount = Number(data.amount.replace(',', '.'));
+      if (!(amount > 0)) throw new Error('Valor inválido.');
+      await api('/api/finance/adjustments', 'POST', { ...data, orderId: adjOrder, amount, requestKey: adjKey });
+    }
+    else if (f.dataset.resolve) await api(`/api/finance/issues/${f.dataset.resolve}/resolve`, 'POST', data);
+    else {
+      const amount = data.amount.trim() ? Number(data.amount.replace(',', '.')) : null;
+      if (amount !== null && !(amount > 0)) throw new Error('Valor inválido.');
+      await api('/api/finance/issues', 'POST', { ...data, orderId: data.orderId.trim().toUpperCase(), amount });
+      f.reset();
+    }
+    say('Registrado.', true);
+    if (f.dataset.close || f.id === 'addAdj') await loadAdj(); else await load();
+  } catch (e) { say(e.message); }
+  finally { const b = f.querySelector('button'); if (b) b.disabled = false; }
+});
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  load();
+});
+$('[name=kind]').innerHTML = Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+load();
+</script>
+</body>
+</html>

@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using Fruvi.Api.Auth;
 using Fruvi.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -46,7 +48,7 @@ public static class AgentEndpoints
                 },
                 utc = DateTime.UtcNow
             });
-        }).WithTags("Security").RequireAuthorization("AdminOnly");
+        }).RequirePermission(Permissions.ConfigEdit).WithTags("Security").RequireAuthorization("AdminOnly");
 
         // Protected External AI Agent Gateway (requires X-Fruvi-Agent-Key or Admin JWT)
         var agents = app.MapGroup("/api/agents")

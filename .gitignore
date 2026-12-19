@@ -25,3 +25,7 @@ appsettings.Development.json
 precos/
 # material de divulgação (flyer, QR)
 flyer/
+
+# variáveis de homologação
+.env.*
+!.env.example

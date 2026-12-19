@@ -20,6 +20,10 @@ public sealed class Campaign
 
 public sealed class AppConfigSetting
 {
+    /// <summary>Quantos pedidos "pagar na entrega" um cliente pode ter esperando aceite.</summary>
+    public int MaxOpenCashOrders { get; set; } = 3;
+    /// <summary>Horas para a equipe aceitar um pedido "pagar na entrega"; 0 = sem prazo.</summary>
+    public int CashAcceptHours { get; set; }
     public int Id { get; set; } = 1;
     public decimal MinOrderForFreeShipping { get; set; } = 150m;
     public decimal StandardDeliveryFee { get; set; } = 15m;

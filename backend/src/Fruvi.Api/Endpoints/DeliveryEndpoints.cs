@@ -1,3 +1,5 @@
+using Fruvi.Api.Team;
+using Fruvi.Domain.Security;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Fruvi.Api.Auth;
@@ -111,9 +113,9 @@ public static class DeliveryEndpoints
             if (req.Active.HasValue) zone.Active = req.Active.Value;
             if (req.SortOrder.HasValue) zone.SortOrder = req.SortOrder.Value;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "delivery" }, ct);
+            await hub.PublicChangedAsync(new { area = "delivery" }, ct);
             return Results.Ok(zone);
-        });
+        }).RequirePermission(Permissions.DeliveryEdit);
 
         admin.MapPatch("/zones/{id}/toggle", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -121,9 +123,9 @@ public static class DeliveryEndpoints
             if (zone is null) return Results.NotFound();
             zone.Active = !zone.Active;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "delivery" }, ct);
+            await hub.PublicChangedAsync(new { area = "delivery" }, ct);
             return Results.Ok(zone);
-        });
+        }).RequirePermission(Permissions.DeliveryEdit);
 
         admin.MapDelete("/zones/{id}", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -131,9 +133,9 @@ public static class DeliveryEndpoints
             if (zone is null) return Results.NotFound();
             db.DeliveryZones.Remove(zone);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "delivery" }, ct);
+            await hub.PublicChangedAsync(new { area = "delivery" }, ct);
             return Results.NoContent();
-        });
+        }).RequirePermission(Permissions.DeliveryEdit);
 
         admin.MapPost("/slots", async (SlotRequest req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -157,9 +159,9 @@ public static class DeliveryEndpoints
             if (req.Active.HasValue) slot.Active = req.Active.Value;
             if (req.SortOrder.HasValue) slot.SortOrder = req.SortOrder.Value;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "delivery" }, ct);
+            await hub.PublicChangedAsync(new { area = "delivery" }, ct);
             return Results.Ok(slot);
-        });
+        }).RequirePermission(Permissions.DeliveryEdit);
 
         admin.MapPatch("/slots/{id}/toggle", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
@@ -167,9 +169,9 @@ public static class DeliveryEndpoints
             if (slot is null) return Results.NotFound();
             slot.Active = !slot.Active;
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "delivery" }, ct);
+            await hub.PublicChangedAsync(new { area = "delivery" }, ct);
             return Results.Ok(slot);
-        });
+        }).RequirePermission(Permissions.DeliveryEdit);
 
         // Só remove janela que nunca recebeu pedido; senão, desative.
         admin.MapDelete("/slots/{id}", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
@@ -180,9 +182,9 @@ public static class DeliveryEndpoints
                 return Results.Conflict(new { error = "Esse horário já tem pedidos. Desative em vez de apagar." });
             db.DeliverySlots.Remove(slot);
             await db.SaveChangesAsync(ct);
-            await hub.Clients.All.SendAsync("StateChanged", new { area = "delivery" }, ct);
+            await hub.PublicChangedAsync(new { area = "delivery" }, ct);
             return Results.NoContent();
-        });
+        }).RequirePermission(Permissions.DeliveryEdit);
 
         return app;
     }
@@ -246,7 +248,7 @@ public static class DeliveryRules
             return new(false, $"O horário {slot.Label} já encerrou para esse dia. Escolha outro.", slot, null);
 
         var date = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var used = await db.Orders.CountAsync(o => o.DeliveryDate == date && o.DeliverySlotId == slot.Id, ct);
+        var used = await db.Orders.CountAsync(o => o.DeliveryDate == date && o.DeliverySlotId == slot.Id && o.ReleasedAtUtc == null, ct);
         if (used >= slot.Capacity)
             return new(false, $"O horário {slot.Label} está lotado nesse dia. Escolha outro.", slot, null);
 
