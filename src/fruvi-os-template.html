@@ -13239,6 +13239,7 @@
     (function ddDragScroll() {
       if (typeof document.addEventListener !== 'function' || typeof getComputedStyle !== 'function') return;
       let box = null, startX = 0, startLeft = 0, moved = false;
+      let lastDrag = null; // fileira arrastada e a hora em que soltou: só o clique logo depois, nela, é descartado
       const findRow = t => {
         for (let n = t; n && n.nodeType === 1 && n !== document.body; n = n.parentElement) {
           const ox = getComputedStyle(n).overflowX;
@@ -13246,7 +13247,15 @@
         }
         return null;
       };
+      // encerra o arrasto de qualquer jeito (mouse solto fora da janela, troca de aba etc.)
+      const endDrag = () => {
+        if (!box) return;
+        box.style.cursor = ''; box.style.userSelect = ''; box.style.scrollSnapType = ''; box.style.scrollBehavior = '';
+        if (moved) lastDrag = { row: box, t: Date.now() };
+        box = null; moved = false;
+      };
       document.addEventListener('mousedown', e => {
+        endDrag(); lastDrag = null;
         if (e.button !== 0 || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         const row = findRow(e.target);
         if (!row) return;
@@ -13254,18 +13263,19 @@
       });
       document.addEventListener('mousemove', e => {
         if (!box) return;
+        if (e.buttons === 0) { endDrag(); return; } // soltou o botão fora da janela
         const dx = e.clientX - startX;
         if (!moved && Math.abs(dx) > 5) { moved = true; box.style.cursor = 'grabbing'; box.style.scrollBehavior = 'auto'; box.style.scrollSnapType = 'none'; box.style.userSelect = 'none'; }
         if (moved) { box.scrollLeft = startLeft - dx; e.preventDefault(); }
       });
-      document.addEventListener('mouseup', () => {
-        if (!box) return;
-        box.style.cursor = ''; box.style.userSelect = ''; box.style.scrollSnapType = ''; box.style.scrollBehavior = '';
-        box = null;
-        setTimeout(() => { moved = false; }, 0);
-      });
-      // não abre o card quando a pessoa só estava arrastando
-      document.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+      document.addEventListener('mouseup', endDrag);
+      window.addEventListener('blur', endDrag);
+      document.addEventListener('mouseleave', endDrag);
+      // não abre o card quando a pessoa só estava arrastando (só o clique na própria fileira, logo após soltar)
+      document.addEventListener('click', e => {
+        const d = lastDrag; lastDrag = null;
+        if (d && Date.now() - d.t < 400 && d.row.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
+      }, true);
       document.addEventListener('dragstart', e => { if (findRow(e.target)) e.preventDefault(); });
     })();
 
