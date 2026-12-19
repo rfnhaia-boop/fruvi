@@ -971,6 +971,8 @@
       transform: scale(0.92);
       transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease, color 0.3s ease, box-shadow 0.38s ease;
     }
+    .dd-light .dd-trk-orb { color: rgba(21, 20, 20, 0.42); background: rgba(21, 20, 20, 0.05); border-color: rgba(21, 20, 20, 0.14); }
+    .dd-light .dd-trk-step.is-done .dd-trk-orb { background: linear-gradient(155deg, color-mix(in srgb, var(--c, #DE5D59) 20%, #fff) 0%, #FFFFFF 100%); }
     .dd-trk-step.is-done .dd-trk-orb {
       transform: scale(1);
       color: var(--c, #DE5D59);
@@ -1830,9 +1832,7 @@
     .dds-bubble { background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
     /* Login: contraste preto no branco. Google branco no escuro, preto no claro; aba ativa preta no claro */
     .dd-login .dd-google { background:#FFFFFF !important; color:#151414 !important; font-weight:600; box-shadow:0 6px 16px rgba(0,0,0,.28); }
-    .dd-light .dd-login .dd-google { background:#151414 !important; color:#FFFFFF !important; box-shadow:0 8px 18px rgba(21,20,20,.18); }
-    .dd-light .dd-login .dd-google svg { background:#FFFFFF; border-radius:50%; padding:3px; width:24px; height:24px; }
-    .dd-light .dd-login .dd-seg-on { background:#151414 !important; color:#FFFFFF !important; }
+    .dd-light .dd-login .dd-google { background:#FFFFFF !important; color:#151414 !important; box-shadow:0 0 0 1px rgba(21,20,20,.14), 0 6px 16px rgba(21,20,20,.10); }
     .dd-light .dd-login img[alt="Fruvi"] { filter:brightness(0.15) !important; }
     /* Atendimento no tema claro: fundo off-white, vidro branco, texto escuro (antes ficava texto escuro no fundo escuro) */
     .dd-light .dds { background:radial-gradient(260px 220px at 8% 6%, rgba(222,35,28,.10), transparent 70%), radial-gradient(280px 260px at 105% 46%, rgba(222,59,54,.07), transparent 70%), radial-gradient(300px 220px at 20% 104%, rgba(222,35,28,.08), transparent 70%), #FAF9F6; color:#151414; }
@@ -1966,6 +1966,8 @@
     .dd-light .dd-sel-step-btn:not(.dd-sel-step-plus) { color:#151414; }
     .dd-light .dd-sel-step-plus, .dd-light .dd-sel-step-plus svg { color:#FFFFFF; }
     .dd-light [data-dd-dark] .text-white { color:#FFFFFF; }
+    .dd-light [data-dd-dark] .text-white\/80 { color:rgba(255,255,255,0.8); }
+    .dd-light [data-dd-dark] .text-white\/90, .dd-light [data-dd-dark] .text-white\/95 { color:rgba(255,255,255,0.92); }
     .dd-light .dd-freeship-pill { background:#FFFFFF !important; border-color:#E9E6E0 !important; box-shadow:0 10px 24px rgba(21,20,20,0.14) !important; }
     .dd-light .text-\[\#E6E6E6\], .dd-light .text-white\/80, .dd-light .text-white\/90 { color:#2E2B2A; }
     .dd-light .dd-care-card, .dd-light .dd-glass-panel, .dd-light .dd-prod-carousel-card {
@@ -9300,7 +9302,7 @@
           <rect x="356" y="93" width="4" height="17" fill="rgba(255,255,255,0.028)"/>
         </svg>`;
       return `
-        <div class="dd-track-stage h-[332px] shrink-0 flex flex-col justify-between pt-[60px] pb-11 px-5">
+        <div data-dd-dark class="dd-track-stage h-[332px] shrink-0 flex flex-col justify-between pt-[60px] pb-11 px-5">
           <!-- Parallax Moving Skyline Behind Truck -->
           <div class="dd-track-skyline flex ${moving ? 'is-moving' : ''}">
             ${skylineSvg}${skylineSvg}
@@ -13265,7 +13267,7 @@
     // As telas continuam escritas no escuro; no claro as cores são trocadas depois de desenhar
     // (o estilo original fica guardado para voltar sem recarregar).
     const DD_LIGHT_BG = { '121212': '#FAF9F6', '1c1c1c': '#FAF9F6', '1e1d1d': '#FFFFFF', '1f1e1e': '#FFFFFF', '1c1b1d': '#FFFFFF', '1a1919': '#FFFFFF', '191819': '#FFFFFF', '161517': '#FFFFFF', '09090b': '#FFFFFF', '2b2929': '#F1EFEA', '3a3838': '#E4E1DA', '252326': '#FFFFFF', '1a191b': '#FFFFFF', '241416': '#FBE3E2', '232123': '#F1EFEA' };
-    const DD_LIGHT_INK = { 'ffffff': '#151414', 'f4f4f5': '#1F1D1D', 'eae8e8': '#262323', 'e8e6e6': '#2E2B2A', 'e4e4e7': '#2E2B2A', 'd6d6d6': '#45413F', 'd4d4d8': '#45413F', 'cfcfcf': '#45413F', 'bdbbbb': '#55504D', 'a1a1aa': '#75706B', '9c9a9a': '#75706B', '8e8c8c': '#75706B', '9e9c9c': '#6A655F', 'a1cc29': '#5F8A0A', '9bcc29': '#5F8A0A', 'fbbe24': '#A06D00', 'fcca4d': '#A06D00', 'ffc32b': '#A06D00', 'f2bc33': '#A06D00', 'bddc68': '#4F7209', 'a7f3d0': '#4F7209', 'e6e6e6': '#45413F', 'd8d8d8': '#3F3B39', 'ee8a12': '#B35F00' };
+    const DD_LIGHT_INK = { 'ffffff': '#151414', 'f4f4f5': '#1F1D1D', 'eae8e8': '#262323', 'e8e6e6': '#2E2B2A', 'e4e4e7': '#2E2B2A', 'd6d6d6': '#45413F', 'd4d4d8': '#45413F', 'cfcfcf': '#45413F', 'bdbbbb': '#55504D', 'a1a1aa': '#75706B', '9c9a9a': '#75706B', '8e8c8c': '#75706B', '9e9c9c': '#6A655F', 'a1cc29': '#5F8A0A', '9bcc29': '#5F8A0A', 'fbbe24': '#A06D00', 'fcca4d': '#A06D00', 'ffc32b': '#A06D00', 'f2bc33': '#A06D00', 'bddc68': '#4F7209', 'a7f3d0': '#4F7209', 'e6e6e6': '#45413F', 'd8d8d8': '#3F3B39', 'ee8a12': '#B35F00', 'fddc8a': '#8A5A00', 'a8a6a6': '#5E5A58', 'de6e6a': '#C4231B', 'de4944': '#B3180F', 'f79e1b': '#B86E00', '32bcad': '#0E7F72' };
     const DD_SOLID = /background[^;]*(#de231c|#de4944|#a1cc29|#9bcc29|#8dbb12|rgb\(222, 35, 28\))/i;
     let ddThemeObs = null;
     const ddIsLight = () => { try { return localStorage.getItem('fruvi-theme') === 'light'; } catch { return !!state.lightTheme; } };
@@ -13360,6 +13362,9 @@
       const sb = document.getElementById('statusBar');
       const whiteTop = state.tab === 'product' && !ddIsStudio((getProd(state.sheetProdId) || {}).img);
       if (sb) {
+        // telas com foto ou cena escura no topo: a faixa de cima fica escura também no tema claro
+        const darkTop = ['rastreio', 'cesta', 'cuidado'].includes(state.tab) || (state.tab === 'product' && !whiteTop);
+        if (darkTop) sb.setAttribute('data-dd-dark', ''); else sb.removeAttribute('data-dd-dark');
         sb.style.background = state.tab === 'onboarding' ? '#DE231C' : (whiteTop ? '#FFFFFF' : (state.tab === 'product' ? '#1C1C1C' : '#121212'));
         sb.style.color = whiteTop ? '#121212' : '#FFFFFF';
         sb.style.marginBottom = state.tab === 'onboarding' ? '-1px' : '0px';
