@@ -1859,7 +1859,10 @@
       html.fv-app #scaleHost { transform:none !important; width:100% !important; height:100% !important; }
       html.fv-app .device-shell { width:100%; height:100%; padding:0; border-radius:0; box-shadow:none; background:none; }
       html.fv-app .device-screen { width:100%; height:100%; border-radius:0; }
-      html.fv-app #statusBar { height:env(safe-area-inset-top, 0px); }
+      html.fv-app { --dd-sat: env(safe-area-inset-top, 0px); }
+      html.fv-app #statusBar { height:env(safe-area-inset-top, 0px); padding:0 !important; }
+      /* foto de produto/cesta vai ate o topo da tela: a barra de cima fica por cima, transparente */
+      html.fv-app.fv-herotop #statusBar { position:absolute !important; top:0; left:0; right:0; background:transparent !important; z-index:6; }
       html.fv-app #statusBar > * { display:none; }
       html.fv-app #homeStickyBar { top:max(10px, env(safe-area-inset-top)) !important; }
       /* aberto pelo icone nao ha barra do navegador embaixo: sobe tudo um pouco para sair da risca do iPhone */
@@ -8144,13 +8147,13 @@
       const desc = String(prod.description || '').replace(/colhid[oa]s? na madrugada/gi, 'selecionados no ponto certo');
       return `
         <div class="relative min-h-full flex flex-col anim-enter">
-          <div class="relative ${ddIsStudio(prod.img) ? 'h-[340px]' : 'h-[300px]'} shrink-0 ${ddTileBg(prod.img)}">
+          <div class="relative ${ddIsStudio(prod.img) ? 'h-[340px]' : 'h-[300px]'} shrink-0 ${ddTileBg(prod.img)}" style="${ddIsStudio(prod.img) ? 'height:calc(340px + var(--dd-sat, 0px));' : ''}">
             ${(() => { const hs = IMG[prod.imgKey + '_hero'] || prod.img, hd = ddHd(hs), fit = ddFit(hs, 'p-6');
               // a versao da lista (ja carregada) fica por baixo enquanto a foto em alta chega: o topo nunca fica vazio
               return hd !== hs
                 ? `<img src="${hs}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full ${fit}" /><img src="${hd}" alt="${prod.name}" class="relative w-full h-full ${fit}" />`
                 : `<img src="${hs}" alt="${prod.name}" class="w-full h-full ${fit}" />`; })()}
-            <div class="absolute top-3 inset-x-5 flex items-center justify-between">
+            <div class="absolute top-3 inset-x-5 flex items-center justify-between" style="${ddIsStudio(prod.img) ? 'top:calc(12px + var(--dd-sat, 0px));' : ''}">
               ${ddCircleBtn('back', 'closeProductSheet()', { size: 42, bg: 'rgba(18,18,18,0.82)', label: 'Voltar' })}
               ${ddCircleBtn('heart', `toggleProdFavorite('${prod.id}')`, { size: 42, bg: 'rgba(18,18,18,0.82)', color: fav ? DD.red : '#fff', fill: fav ? DD.red : 'none', label: 'Favoritar' })}
             </div>
@@ -8418,9 +8421,9 @@
       ];
       return `
         <div class="relative min-h-full flex flex-col anim-enter">
-          <div class="relative h-[300px] shrink-0 overflow-hidden">
-            ${ddCestaStage(plan, '56px 24px 36px')}
-            <div class="absolute top-3 inset-x-5 flex items-center justify-between">
+          <div class="relative h-[300px] shrink-0 overflow-hidden" style="height:calc(300px + var(--dd-sat, 0px));">
+            ${ddCestaStage(plan, 'calc(56px + var(--dd-sat, 0px)) 24px 36px')}
+            <div class="absolute top-3 inset-x-5 flex items-center justify-between" style="top:calc(12px + var(--dd-sat, 0px));">
               ${ddCircleBtn('back', "ddGo('cestas')", { size: 42, bg: 'rgba(18,18,18,0.82)', label: 'Voltar' })}
               ${ddCircleBtn('heart', `ddToggleCestaFav('${plan.id}')`, { size: 42, bg: 'rgba(18,18,18,0.82)', color: state.cestaFavs[plan.id] ? DD.red : '#fff', fill: state.cestaFavs[plan.id] ? DD.red : 'none', label: 'Favoritar' })}
             </div>
@@ -13257,6 +13260,7 @@
         // telas com foto ou cena escura no topo: a faixa de cima fica escura também no tema claro
         const darkTop = ['rastreio', 'cesta', 'cuidado'].includes(state.tab) || (state.tab === 'product' && !whiteTop);
         if (darkTop) sb.setAttribute('data-dd-dark', ''); else sb.removeAttribute('data-dd-dark');
+        document.documentElement.classList.toggle('fv-herotop', state.tab === 'cesta' || (state.tab === 'product' && !whiteTop));
         sb.style.background = state.tab === 'onboarding' ? '#DE231C' : (whiteTop ? '#FFFFFF' : (state.tab === 'product' ? '#1C1C1C' : '#121212'));
         sb.style.color = whiteTop ? '#121212' : '#FFFFFF';
         sb.style.marginBottom = state.tab === 'onboarding' ? '-1px' : '0px';
