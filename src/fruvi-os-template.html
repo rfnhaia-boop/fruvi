@@ -125,6 +125,8 @@
     /* área de toque invisível maior em volta dos botões pequenos (+ e −), ~44px */
     .dd-hit:not(.absolute){position:relative}
     .dd-hit::before{content:'';position:absolute;inset:-11px;}
+    /* botoes redondos (sino, voltar, coracao): encolhem ao apertar; a margem invisivel impede soltar o mouse fora do botao e perder o clique */
+    .dd-circ::before{content:'';position:absolute;inset:-5px;border-radius:50%;}
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -6539,7 +6541,7 @@
       const size = opts.size || 44;
       const bg = opts.bg || DD.field;
       const color = opts.color || '#FFFFFF';
-      return `<button onclick="${onclick}" aria-label="${opts.label || icon}" class="relative shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" style="width:${size}px;height:${size}px;background:${bg};${opts.style || ''}">${ddi(icon, opts.iconSize || 20, opts.sw || 2, color, opts.fill || 'none')}${opts.dot ? `<span class="absolute top-[10px] right-[11px] w-2 h-2 rounded-full" style="background:${DD.red};box-shadow:0 0 0 2px ${bg};"></span>` : ''}</button>`;
+      return `<button onclick="${onclick}" aria-label="${opts.label || icon}" class="dd-circ relative shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" style="width:${size}px;height:${size}px;background:${bg};${opts.style || ''}">${ddi(icon, opts.iconSize || 20, opts.sw || 2, color, opts.fill || 'none')}${opts.dot ? `<span class="absolute top-[10px] right-[11px] w-2 h-2 rounded-full" style="background:${DD.red};box-shadow:0 0 0 2px ${bg};"></span>` : ''}</button>`;
     }
     function ddTopBar(title, backFn, right = '') {
       return `
