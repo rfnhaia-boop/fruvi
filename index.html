@@ -6118,7 +6118,7 @@
     const DD_OFFERS = ['abacaxi-perola', 'mamao-formosa', 'melancia', 'chuchu', 'abobrinha-italiana', 'repolho-verde'];
     function renderOfertasBanner() {
       return `
-        <button onclick="ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" class="relative mt-7 flex w-full h-[132px] rounded-[20px] overflow-hidden text-left cursor-pointer active:scale-[0.99] transition-transform" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
+        <button data-dd-dark onclick="ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" class="relative mt-7 flex w-full h-[132px] rounded-[20px] overflow-hidden text-left cursor-pointer active:scale-[0.99] transition-transform" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
           <span class="relative z-10 flex-1 min-w-0 pl-4 pr-2 py-4 flex flex-col">
             <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em]" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full" style="background:${DD.red};"></span>Ofertas da semana</span>
             <span class="text-[17px] font-medium leading-tight text-white mt-1.5 line-clamp-2">Preço de feira nos selecionados</span>
@@ -6704,7 +6704,7 @@
       const prodCount = Array.isArray(sl.productIds) ? sl.productIds.length : 0;
       const clickFn = prodCount > 0 ? `ddOpenCampaignPromo('${sl.id}')` : sl.onclick;
       return `
-        <div onclick="${clickFn}" class="relative h-[172px] rounded-[20px] overflow-hidden cursor-pointer select-none anim-fade active:scale-[0.99] transition-transform flex" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
+        <div data-dd-dark onclick="${clickFn}" class="relative h-[172px] rounded-[20px] overflow-hidden cursor-pointer select-none anim-fade active:scale-[0.99] transition-transform flex" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
           <div class="relative z-10 flex-1 min-w-0 pl-4 pr-3 py-4 flex flex-col">
             <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] truncate" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>${eyebrow}</span>
             <h2 class="text-[17px] font-medium leading-tight text-white mt-1.5 line-clamp-2">${sl.title}</h2>
@@ -8037,7 +8037,7 @@
             </div>
           </section>
 
-          <div onclick="ddGo('cestas')" class="relative mt-7 h-[172px] rounded-[20px] overflow-hidden cursor-pointer select-none active:scale-[0.99] transition-transform flex" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
+          <div data-dd-dark onclick="ddGo('cestas')" class="relative mt-7 h-[172px] rounded-[20px] overflow-hidden cursor-pointer select-none active:scale-[0.99] transition-transform flex" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
             <div class="relative z-10 flex-1 min-w-0 pl-4 pr-3 py-4 flex flex-col">
               <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] truncate" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>Bateu vontade?</span>
               <h3 class="dd-script text-[16px] leading-[1.15] text-white mt-1.5 whitespace-nowrap">Descubra as<br>cestas da semana</h3>
