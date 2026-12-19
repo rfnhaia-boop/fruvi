@@ -13238,8 +13238,25 @@
         moment: renderListaScreen, momentos: renderMomentosScreen, notificacoes: renderNotificacoesScreen, selecao: renderSelecaoScreen,
         cuidado: renderCuidadoScreen, completar: renderCompletarScreen
       };
-      return (screens[state.tab] || renderHomeScreen)();
+      try {
+        return (screens[state.tab] || renderHomeScreen)();
+      } catch (err) {
+        // DIAGNOSTICO-TEMPORARIO: mostra o erro da tela para descobrir porque nao abre
+        console.error('Tela ' + state.tab + ':', err);
+        const tabErr = state.tab;
+        state.tab = 'home';
+        try { showToast('Erro na tela ' + tabErr + ': ' + (err && err.message)); } catch { /* sem aviso */ }
+        return renderHomeScreen();
+      }
     }
+    // DIAGNOSTICO-TEMPORARIO: erro de clique (botao que nao reage) aparece na tela
+    (function () {
+      let last = 0;
+      window.addEventListener('error', e => {
+        if (Date.now() - last < 3000) return; last = Date.now();
+        try { showToast('Erro: ' + (e.message || 'desconhecido') + (e.lineno ? ' (linha ' + e.lineno + ')' : '')); } catch { /* sem aviso */ }
+      });
+    })();
     // ===== Atualiza a tela sem recriar tudo (não pisca, não recarrega imagem, não repete animação) =====
     function ddMorphChildren(a, b) {
       const an = Array.from(a.childNodes), bn = Array.from(b.childNodes);
