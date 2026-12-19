@@ -6728,6 +6728,54 @@
       document.getElementById('appContent')?.scrollTo({ top: 0, behavior: 'auto' });
       renderAppOnly();
     }
+    // ---------- botão voltar do navegador / do celular ----------
+    // Cada tela nova entra no histórico; voltar do aparelho volta uma tela do app (e não sai do site).
+    // A seta do app, quando volta para a tela anterior, usa o mesmo histórico (não empilha de novo).
+    const ddHist = { stack: [], metas: [], idx: 0, popping: false, ignorePop: 0, on: false };
+    function ddHistMeta() {
+      const m = { tab: state.tab };
+      if (state.tab === 'product') m.prod = state.sheetProdId;
+      if (state.tab === 'lista' && state.listFilter) m.lf = state.listFilter;
+      return m;
+    }
+    function ddHistKey(m) { return m.tab + '|' + (m.prod || '') + '|' + (m.lf ? [m.lf.type, m.lf.value].join(':') : ''); }
+    function ddHistSync() {
+      if (window.FRUVI_PAINEL || typeof history.pushState !== 'function') return;
+      if (ddHist.popping) return;
+      const m = ddHistMeta(), key = ddHistKey(m), h = ddHist;
+      if (!h.on) {
+        h.on = true; h.stack = [key]; h.metas = [m]; h.idx = 0;
+        try { history.replaceState({ fv: 0 }, '', location.href); } catch { /* sem histórico */ }
+        return;
+      }
+      if (key === h.stack[h.idx]) { h.metas[h.idx] = m; return; }
+      if (['onboarding', 'login', 'completar'].includes(m.tab)) {   // telas de entrada não ficam no histórico
+        h.stack[h.idx] = key; h.metas[h.idx] = m; return;
+      }
+      try {
+        if (h.idx > 0 && h.stack[h.idx - 1] === key) {              // a seta do app voltou: volta no histórico também
+          h.idx--; h.ignorePop++; history.back();
+        } else {
+          h.stack = h.stack.slice(0, h.idx + 1); h.metas = h.metas.slice(0, h.idx + 1);
+          h.stack.push(key); h.metas.push(m); h.idx++;
+          history.pushState({ fv: h.idx }, '', location.href);
+        }
+      } catch { /* sem histórico */ }
+    }
+    window.addEventListener('popstate', e => {
+      const h = ddHist;
+      if (!h.on) return;
+      if (h.ignorePop > 0) { h.ignorePop--; return; }
+      const i = e.state && typeof e.state.fv === 'number' ? e.state.fv : null;
+      let m = i !== null && h.metas[i] ? h.metas[i] : { tab: 'home' };
+      if (['onboarding', 'login', 'completar'].includes(m.tab)) m = { tab: 'home' };
+      if (i !== null && h.metas[i]) h.idx = i;
+      h.popping = true;
+      try {
+        if (m.tab === 'product' && m.prod && getProd(m.prod)) openProductSheet(m.prod);
+        else { if (m.lf) state.listFilter = m.lf; ddGo(m.tab === 'product' ? 'home' : m.tab); }
+      } finally { h.popping = false; }
+    });
     function ddOpenList(type, value, title) {
       state.listFilter = { type, value, title };
       if (type === 'cat' && value === 'cestas') { ddGo('cestas'); return; }
@@ -13200,6 +13248,7 @@
       if (!el) return;
       ddSetHTML(el, ddScreenHtml(), `${state.tab}|${state._nav || 0}`);
       el.style.background = '#121212';
+      ddHistSync();
       const sb = document.getElementById('statusBar');
       const whiteTop = state.tab === 'product' && !ddIsStudio((getProd(state.sheetProdId) || {}).img);
       if (sb) {
