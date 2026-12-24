@@ -37,6 +37,8 @@ jobs:
         run: |
           dotnet run --project backend/src/Fruvi.Api -c Release --no-launch-profile > api.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:5181/health && break; sleep 2; done
+          python3 scripts/test-regras-casa.py http://localhost:5181
+          python3 scripts/sem-pedido-minimo.py http://localhost:5181 # os pedidos dos próximos testes são pequenos
           pwsh -NoProfile -File scripts/test-e2e.ps1 -Base http://localhost:5181
           python3 scripts/test-permissoes.py http://localhost:5181
       - name: Log da API
