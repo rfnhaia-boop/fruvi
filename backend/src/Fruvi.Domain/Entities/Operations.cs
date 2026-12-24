@@ -24,7 +24,13 @@ public sealed class AppConfigSetting
     public int MaxOpenCashOrders { get; set; } = 3;
     /// <summary>Horas para a equipe aceitar um pedido "pagar na entrega"; 0 = sem prazo.</summary>
     public int CashAcceptHours { get; set; }
+    /// <summary>Como a loja trabalha: own (quem tem contagem respeita a contagem) ou on_demand (o fornecedor separa conforme os pedidos).</summary>
+    public string SupplyMode { get; set; } = "own";
     public int Id { get; set; } = 1;
+    /// <summary>Menor compra que a loja aceita, somando só os produtos. 0 = sem mínimo.</summary>
+    public decimal MinOrderValue { get; set; }
+    /// <summary>Até qual regra da casa este banco já recebeu (ver HouseRules); cada uma entra uma vez só.</summary>
+    public int HouseRulesVersion { get; set; }
     public decimal MinOrderForFreeShipping { get; set; } = 150m;
     public decimal StandardDeliveryFee { get; set; } = 15m;
     public decimal AutoDiscountPct { get; set; } = 0m;

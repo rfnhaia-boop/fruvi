@@ -1,5 +1,7 @@
+# Este teste zera pedidos e muda configurações: o endereço é obrigatório e nome de parâmetro errado para tudo.
+[CmdletBinding()]
 param(
-  [string]$Base = 'http://localhost:5080',
+  [Parameter(Mandatory)][ValidatePattern('^http://(localhost|127\.0\.0\.1):\d+$')][string]$Base,
   [string]$AdminEmail = 'rafael@fruvi.com.br',
   [string]$AdminPassword = 'fruvi123',
   [string]$AgentKey = 'Fruvi_Agent_Bridge_DevKey_2026_ChangeInProd!'
@@ -114,11 +116,11 @@ $expectedLine = [math]::Round($eff * 1.9, 2, [MidpointRounding]::AwayFromZero)
 $o1 = Api POST '/api/orders' $cToken @{
   customerName = 'Cliente E2E'; address = 'R. Teste, 1'; couponCode = 'BEMVINDO15'
   deliveryDate = $dl.deliveryDate; deliverySlot = $dl.deliverySlot; zoneId = $dl.zoneId; allowEarlyDelivery = $true
-  items = @(@{ productId = $prod.id; quantity = 3; unitPrice = 0.01; label = '2 kg' })
+  items = @(@{ productId = $prod.id; quantity = [int][math]::Ceiling(160 / $expectedLine); unitPrice = 0.01; label = '2 kg' })  # cupom vale a partir de R$ 150
 }
 $line = @($o1.lineItems)[0]
 Assert-Test '10. Preco calculado no servidor (anti-fraude)' ([decimal]$line.unitPrice -eq [decimal]$expectedLine -and $o1.subtotal -gt 1) "$($prod.id) 2kg: app=0,01 servidor=$($line.unitPrice) (esperado $expectedLine), total=$($o1.total)"
-Assert-Test '11. Cupom de 1a compra aceito no 1o pedido' ($o1.appliedCouponCode -eq 'BEMVINDO15' -or $o1.subtotal -lt 50) "cupom=$($o1.appliedCouponCode), desconto=$($o1.couponDiscount)"
+Assert-Test '11. Cupom de 1a compra aceito no 1o pedido' ($o1.appliedCouponCode -eq 'BEMVINDO15') "cupom=$($o1.appliedCouponCode), desconto=$($o1.couponDiscount)"
 
 $o2 = Api POST '/api/orders' $cToken @{ couponCode = 'BEMVINDO15'; deliveryDate = $dl.deliveryDate; deliverySlot = $dl.deliverySlot; zoneId = $dl.zoneId; items = @(@{ productId = $prod.id; quantity = 10; label = '1 kg' }) }
 Assert-Test '12. Cupom de 1a compra recusado no 2o pedido' ($null -eq $o2.appliedCouponCode -and $o2.couponDiscount -eq 0 -and $o2.id -ne $o1.id) "2o pedido=$($o2.id), couponValid=$($o2.couponValid)"
@@ -172,7 +174,7 @@ $noSlot = ApiCode POST '/api/orders' $cToken @{ items = $item; zoneId = 'c2' }
 $full = Get-Code { Api POST '/api/orders' $cToken @{ items = $item; deliveryDate = $dl.deliveryDate; deliverySlot = $dl.deliverySlot; zoneId = 'c2' } }
 $availNow = Api GET '/api/delivery/availability' $null $null
 $e2eSlot = @(@($availNow.days)[2].slots | Where-Object { $_.id -eq $slotMain })[0]
-Assert-Test '18. Pedido exige janela e respeita a lotacao' ($noSlot -eq 422 -and $full -eq 422 -and $e2eSlot.available -eq 0 -and $e2eSlot.open -eq $false -and $e2eSlot.reason -eq 'lotado') "semJanela=$noSlot, lotada=$full, vagas=$($e2eSlot.available) ($($e2eSlot.reason))"
+Assert-Test '18. Pedido exige janela e respeita a lotacao' ($noSlot -eq 422 -and $full -eq 422 -and -not $e2eSlot.available -and $e2eSlot.open -eq $false -and $e2eSlot.reason -eq 'lotado') "semJanela=$noSlot, lotada=$full, vagas=$($e2eSlot.available) ($($e2eSlot.reason))"
 
 $yesterday = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd'); deliverySlot = $slotMain; zoneId = 'c2' }
 $farDay = ApiCode POST '/api/orders' $cToken @{ items = $item; deliveryDate = (Get-Date).AddDays(10).ToString('yyyy-MM-dd'); deliverySlot = $slotMain; zoneId = 'c2' }

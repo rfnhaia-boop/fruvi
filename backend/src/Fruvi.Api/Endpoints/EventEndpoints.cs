@@ -57,7 +57,7 @@ public static class EventEndpoints
                     AlgorithmId = Clean(e.AlgorithmId, 40),
                     AlgorithmVersion = Clean(e.AlgorithmVersion, 20),
                     Variant = variant,
-                    Query = type is "search" or "search_no_result" ? Clean(e.Query, 80)?.ToLowerInvariant() : null,
+                    Query = type is "search" or "search_no_result" ? Fruvi.Api.Catalog.CatalogService.SafeQuery(Clean(e.Query, 80))?.ToLowerInvariant() : null,
                     ResultCount = e.ResultCount is int rc ? Math.Clamp(rc, 0, 10_000) : null,
                     Value = e.Value is decimal v ? Math.Clamp(v, 0m, 100_000m) : null,
                     Quantity = e.Quantity is int q ? Math.Clamp(q, 0, 1_000) : null,

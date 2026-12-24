@@ -114,6 +114,8 @@ public sealed class AgentsInbox(AgentsBridge bridge)
         if (product is null) return await Fail("failed", "product_not_found", 404);
         // O preço mudou aqui depois da proposta (ou o custo): o que a pessoa viu não vale mais.
         if (BridgeMapping.Cents(product.Price) != prop.CurrentPriceCents || BridgeMapping.Cents(product.Cost) != prop.CostCents) return await Fail("stale", "price_or_cost_changed");
+        // trava de 20%: vale também para o que o agente propõe
+        if (prop.ProposedPriceCents / 100m < Product.LowestPrice(product.Cost)) return await Fail("failed", "below_20_percent");
 
         try
         {
@@ -129,7 +131,7 @@ public sealed class AgentsInbox(AgentsBridge bridge)
 
             db.ChangeReason = "Proposta de preço aprovada";
             product.Price = prop.ProposedPriceCents / 100m;
-            if (product.Cost > 0) product.MarkupPct = Math.Round((product.Price / product.Cost - 1m) * 100m, 2);
+            if (product.Cost > 0) product.MarkupPct = Math.Round((product.Price / product.Cost - 1m) * 100m, 2, MidpointRounding.AwayFromZero);
             var st = await db.BridgeSyncStates.FirstOrDefaultAsync(s => s.ProductId == prop.ProductId);
             if (st is not null) st.OfferVersion = newVersion;
             prop.Status = "applied"; prop.DecidedBy = actor; prop.DecidedAtUtc = DateTime.UtcNow; prop.Detail = "";

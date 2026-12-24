@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="fk-page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Fruvi · Compras</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070709;--panel:#0f0f13;--line:rgba(255,255,255,.08);--mut:#9d9da7;--red:#de231c;--green:#a1cc29;--down:#8fd14f;--up:#ff6b70;--warn:#f5c518}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1100px 500px at 8% -10%,rgba(222,35,28,.13),transparent 60%),var(--bg);color:#f4f4f5;font:14px/1.45 Figtree,-apple-system,'Segoe UI',sans-serif;min-height:100dvh}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 13px;outline:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{border-color:rgba(255,120,120,.65)}
+button{cursor:pointer;font-weight:600;transition:background .15s,transform .12s}
+button:hover{background:rgba(255,255,255,.1)} button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(160deg,#ff4d54,#de231c 60%,#a80c07);border-color:rgba(255,160,160,.4)}
+button.on{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3)}
+button[disabled]{opacity:.4;cursor:default}
+button.sm{padding:5px 10px;border-radius:9px;font-size:12.5px}
+select option{background:#18181b}
+select.act{padding:4px 8px;border-radius:9px;font-size:12.5px;max-width:130px}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100dvh}
+aside{border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100dvh;background:rgba(15,15,19,.7);backdrop-filter:blur(18px)}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em;padding:0 8px 4px}.brand i{font-style:normal;color:var(--warn)}
+aside small{display:block;color:var(--mut);padding:0 8px 16px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{display:flex;justify-content:space-between;gap:8px;text-align:left;background:transparent;border-color:transparent;color:#cfcfd6;font-weight:500}
+nav button.on{background:rgba(255,255,255,.09);color:#fff;border-color:var(--line);box-shadow:inset 3px 0 0 var(--warn)}
+.back{display:block;margin-top:18px;padding:9px 13px;color:var(--mut)}
+main{padding:24px 26px 120px;min-width:0;max-width:1320px;width:100%}
+h1{font-size:23px;letter-spacing:-.02em} h2{font-size:15px;margin:22px 0 10px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.mut{color:var(--mut);font-size:12.5px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:18px;padding:16px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(255,255,255,.09);color:#d4d4da;white-space:nowrap}
+.tag.g{background:rgba(143,209,79,.16);color:#b4e87c}.tag.r{background:rgba(255,80,88,.17);color:#ff9598}.tag.y{background:rgba(245,197,24,.16);color:#ffd95e}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:rgba(15,15,19,.65)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th[data-sort]{cursor:pointer}
+td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.055);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+table.cmp td .tag{white-space:normal;max-width:122px;border-radius:9px;line-height:1.25}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2c2c34;border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+.prod{display:flex;gap:10px;align-items:center;min-width:190px}
+.prod img{width:42px;height:42px;border-radius:11px;object-fit:cover;background:#1b1b20;flex:none}
+.prod b{display:block;font-weight:600}
+input.price{width:80px;text-align:right;padding:6px 8px;border-radius:9px}
+.up{color:var(--up)}.down{color:var(--down)}.same{color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chips button{border-radius:99px;font-weight:500}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:rgba(255,255,255,.03)}
+.stat b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mut)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 26px calc(12px + env(safe-area-inset-bottom));background:rgba(12,12,16,.88);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;z-index:5}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+label.f input,label.f select,label.f textarea{font-size:14px;color:#f4f4f5}
+.wide{grid-column:1/-1}
+textarea{width:100%;min-height:220px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.banner{border:1px solid rgba(245,197,24,.35);background:rgba(245,197,24,.08);border-radius:14px;padding:11px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:700}
+#msg{position:fixed;right:18px;top:16px;z-index:20;max-width:min(420px,90vw);border-radius:14px;padding:12px 16px;background:#2a1315;border:1px solid rgba(255,110,115,.45);display:none}
+#msg.ok{background:#14210f;border-color:rgba(161,204,41,.5)}
+dialog{margin:auto;width:min(440px,92vw);background:#141419;color:#f4f4f5;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+dialog.one-line{width:min(620px,94vw)}
+.cut{margin:12px 0;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:#fff;min-height:54px;display:grid;place-items:center;overflow:hidden}
+.cut img{width:100%;display:block}.cut .mut{color:#555}
+#one input,#one select{width:100%}#one input.fk-switch{width:auto}
+#one .ask{border-color:rgba(245,197,24,.7);background:rgba(245,197,24,.08)}
+.why{margin-bottom:12px}
+#dlgInput{width:100%;margin-top:10px}
+dialog .form{grid-template-columns:repeat(2,minmax(0,1fr))}
+dialog .form input,dialog .form select,#bq,#bt{width:100%}
+.preview{width:100%;max-height:70vh;border:1px solid var(--line);border-radius:14px;object-fit:contain;background:#000}
+svg.chart{width:100%;height:150px;display:block}
+@media (max-width:860px){
+  .cut{overflow-x:auto;justify-items:start}.cut img{width:760px;max-width:none}.cut .mut{justify-self:center}
+  .shell{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start}
+  aside,nav,.form>*,.grid>*{min-width:0}
+  .form,.grid{grid-template-columns:minmax(0,1fr)}
+  input,select,textarea{max-width:100%;min-width:0;font-size:16px}
+  .prod{min-width:0}
+  table.cmp select{width:100%;max-width:100%}
+  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  aside small{display:none}
+  nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  nav button{flex:none}
+  nav button.on{box-shadow:inset 0 -3px 0 var(--warn)}
+  .back{margin:6px 0 0;padding:4px 8px}
+  main{padding:16px 12px 150px}
+  .bar{left:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  table.cmp thead{display:none}
+  table.cmp,table.cmp tbody,table.cmp tr,table.cmp td{display:block;width:100%}
+  table.cmp tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 10px;padding:12px;border-bottom:1px solid var(--line)}
+  table.cmp td{border:0;padding:3px 0;text-align:left;min-width:0;overflow-wrap:anywhere}
+  table.cmp td.full{grid-column:1/-1}
+  table.cmp td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut)}
+}
+</style>
+<link rel="stylesheet" href="/painel-kit.css">
+<script src="/painel-kit.js"></script>
+</head>
+<body>
+<div class="fk-top"><h1>Compras</h1><nav id="nav" class="tabs" aria-label="Partes de Compras"></nav><a class="fk-back" href="/painel">← Painel</a></div>
+<main id="view"><p class="mut">Carregando…</p></main>
+<div id="msg" role="status" popover="manual"></div>
+<dialog id="dlg" class="fk-pop"></dialog>
+<script>
+const token = localStorage.getItem('fruvi_jwt_painel') || localStorage.getItem('fruvi_equipe_jwt');
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: Math.round(v * 100) / 100 === v ? 2 : 4 });
+const num = v => v == null || v === '' ? '' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 4, useGrouping: false });
+const pct = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
+const day = d => d ? d.slice(0, 10).split('-').reverse().join('/') : '—';
+const parse = t => { t = String(t).trim().replace(/r\$\s*/i, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const n = Number(t); return t && n >= 0 ? n : null; };
+const plain = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+const say = (t, ok) => { const m = $('#msg'); clearTimeout(say.t); try { m.hidePopover(); } catch {} m.textContent = t; m.classList.toggle('ok', !!ok); if (!t) return; m.showPopover?.(); say.t = setTimeout(() => { try { m.hidePopover(); } catch {} m.textContent = ''; }, ok ? 3500 : 8000); };
+
+async function api(path, method = 'GET', body) {
+  let res;
+  try { res = await fetch(path, { method, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+  catch { throw new Error('Sem conexão. Nada foi alterado.'); }
+  if (res.status === 401) throw new Error('Entre no painel (ou no app da equipe) e volte aqui.');
+  const data = await res.json().catch(() => null);
+  if (!res.ok) { const e = new Error(data?.error || (res.status === 403 ? 'Sua conta não tem permissão para isto.' : 'Não deu certo. Tente de novo.')); e.status = res.status; throw e; }
+  return data;
+}
+const P = '/api/purchasing';
+
+function ask(title, text, { input, ok = 'Confirmar' } = {}) {
+  return new Promise(resolve => {
+    const d = $('#dlg');
+    d.innerHTML = `<form method="dialog"><h2 style="margin-top:0">${esc(title)}</h2><p class="mut">${esc(text)}</p>${input ? `<input id="dlgInput" placeholder="${esc(input)}" required minlength="3">` : ''}
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button value="no" formnovalidate>Cancelar</button><button class="primary" value="yes">${esc(ok)}</button></div></form>`;
+    d.onclose = () => resolve(d.returnValue === 'yes' ? (input ? $('#dlgInput').value.trim() : true) : null);
+    d.returnValue = ''; d.showModal();
+  });
+}
+
+const SECTIONS = [['lists', 'Tabelas recebidas'], ['import', 'Importar tabela'], ['suppliers', 'Fornecedores'], ['names', 'Nomes aprendidos'], ['analysis', 'Preços e histórico'], ['plans', 'Compras planejadas'], ['pending', 'Pendências']];
+const state = { tab: 'lists', list: null, data: null, filter: 'changes', search: '', sort: 'number', selected: new Set(), supplier: null, product: '' };
+
+function nav() {
+  $('#nav').innerHTML = SECTIONS.map(([id, name]) => `<button data-go="${id}" class="${state.tab === id || (id === 'lists' && state.tab === 'compare') ? 'on' : ''}">${name}</button>`).join('');
+}
+async function go(tab, extra = {}) {
+  Object.assign(state, extra, { tab }); nav();
+  location.hash = tab === 'compare' ? 'tabela=' + state.list : tab === 'analysis' && state.product ? 'produto=' + encodeURIComponent(state.product) : tab;
+  try { await VIEWS[tab](); } catch (e) { $('#view').innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+}
+
+const images = {};
+const photo = p => `<img loading="lazy" alt="" src="${esc(p?.customImageUrl || images[p?.imgKey] || (p?.imgKey ? '/equipe/fotos/' + encodeURIComponent(p.imgKey) + '.webp' : '/icones/fruvi-192.png'))}" onerror="this.onerror=null;this.src='/icones/fruvi-192.png'">`;
+
+// ---------------- tabelas recebidas ----------------
+const STATUS = { draft: ['Aguardando revisão', 'y'], partial: ['Aprovada em parte', 'y'], approved: ['Aprovada', 'g'], cancelled: ['Cancelada', ''] };
+const SOURCE = { text: 'texto', csv: 'CSV', xlsx: 'Excel', manual: 'digitada', image: 'foto', pdf: 'PDF' };
+const VIEWS = {};
+VIEWS.lists = async () => {
+  const lists = await api(P + '/lists');
+  $('#view').innerHTML = `<div class="head"><div><h1>Tabelas recebidas</h1><p class="mut">Aprovar muda o custo. O preço de venda só sobe sozinho se ficar abaixo da trava de 20%.</p></div><button class="primary" data-go="import">+ Importar tabela</button></div>
+  ${lists.length ? `<div class="tablewrap"><table><thead><tr><th>Nº</th><th>Fornecedor</th><th>Data</th><th>Origem</th><th class="n">Linhas</th><th class="n">Aprovadas</th><th>Situação</th><th></th></tr></thead><tbody>
+  ${lists.map(l => `<tr><td>${l.list.id}</td><td>${esc(l.supplier)}</td><td>${day(l.list.tableDate)}</td><td>${SOURCE[l.list.source] || esc(l.list.source)} · ${l.list.scope === 'full' ? 'completa' : 'parcial'}</td><td class="n">${l.lines}</td><td class="n">${l.approved}</td>
+    <td><span class="tag ${STATUS[l.list.status]?.[1]}">${STATUS[l.list.status]?.[0] || esc(l.list.status)}</span></td><td class="n"><button class="sm" data-open="${l.list.id}">Abrir</button></td></tr>`).join('')}
+  </tbody></table></div>` : '<div class="card mut">Nenhuma tabela ainda. Cadastre um fornecedor e importe a primeira.</div>'}`;
+};
+
+// ---------------- importar ----------------
+let mode = 'text';
+VIEWS.import = async () => {
+  const suppliers = (await api(P + '/suppliers')).map(s => s.supplier).filter(s => s.active);
+  if (!suppliers.length) { $('#view').innerHTML = '<h1>Importar tabela</h1><div class="card" style="margin-top:14px">Antes, cadastre o fornecedor. <button class="sm" data-go="suppliers">Cadastrar</button></div>'; return; }
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  $('#view').innerHTML = `<div class="head"><div><h1>Importar tabela</h1><p class="mut">1 Receber · 2 Identificar · 3 Comparar · 4 Aprovar</p></div></div>
+  <form id="imp" class="card"><div class="form">
+    <label class="f">Fornecedor<select name="supplierId">${suppliers.map(s => `<option value="${s.id}">${esc(s.name)}${s.boxLocation ? ' · ' + esc(s.boxLocation) : ''}</option>`).join('')}</select></label>
+    <label class="f">Data da tabela<input type="date" name="tableDate" value="${today}" required></label>
+    <label class="f">Vale até (opcional)<input type="date" name="validUntil"></label>
+    <label class="f">Atualização<select name="scope"><option value="partial">Parcial: só o que mudou</option><option value="full">Completa: a lista inteira</option></select></label>
+  </div>
+  <div class="chips">${[['text', 'Colar texto'], ['file', 'Arquivo (CSV, Excel, PDF, foto)'], ['manual', 'Digitar']].map(([k, n]) => `<button type="button" data-mode="${k}" class="${mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+  <div ${mode !== 'text' ? 'hidden' : ''}><textarea name="text" placeholder="Banana nanica;kg;4,80&#10;Manga Palmer;kg;4,20&#10;&#10;Com caixa: produto;unidade;preço;preço da caixa;quanto vem&#10;Laranja pera;kg;2,75;50,00;20 kg"></textarea></div>
+  <div ${mode !== 'file' ? 'hidden' : ''}><input type="file" name="file" accept=".csv,.txt,.xlsx,.pdf,.png,.jpg,.jpeg,.webp"><p class="mut">Até 7 MB. O original fica guardado em área privada. Foto e PDF escaneado são lidos por OCR quando o servidor tem o leitor; confira sempre.</p></div>
+  <div ${mode !== 'manual' ? 'hidden' : ''}><div id="manual"></div><button type="button" class="sm" data-addrow>+ Linha</button></div>
+  <div class="row between" style="margin-top:14px"><span class="mut">Nada muda no sistema antes de você aprovar.</span><button class="primary">Ler e comparar</button></div></form>`;
+  if (mode === 'manual') for (let i = 0; i < 3; i++) addRow();
+};
+function addRow() {
+  $('#manual').insertAdjacentHTML('beforeend', `<div class="row mrow" style="margin-bottom:8px"><input placeholder="Produto" data-m="name" style="flex:2;min-width:180px">
+    <select data-m="unit">${['kg', 'un', 'maco', 'bandeja', 'pacote', 'saco', 'caixa', 'duzia'].map(u => `<option>${u}</option>`).join('')}</select>
+    <input placeholder="Preço" inputmode="decimal" data-m="price" style="width:100px"><input placeholder="Preço da caixa" inputmode="decimal" data-m="boxPrice" style="width:130px"><input placeholder="Vem (kg/un)" inputmode="decimal" data-m="boxContent" style="width:110px"></div>`);
+}
+const asDataUrl = file => new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = fail; r.readAsDataURL(file); });
+async function doImport(form) {
+  const body = { supplierId: Number(form.supplierId.value), tableDate: form.tableDate.value, validUntil: form.validUntil.value || null, scope: form.scope.value };
+  if (mode === 'text') body.text = form.text.value;
+  else if (mode === 'file') {
+    const file = form.file.files[0];
+    if (!file) throw new Error('Escolha o arquivo.');
+    if (file.size > 7 * 1024 * 1024) throw new Error('Arquivo acima de 7 MB.');
+    body.fileName = file.name; body.dataUrl = await asDataUrl(file);
+  } else body.lines = [...document.querySelectorAll('.mrow')].map(r => { const g = k => r.querySelector(`[data-m=${k}]`).value; return { name: g('name'), unit: g('unit'), price: parse(g('price')), boxPrice: parse(g('boxPrice')), boxContent: parse(g('boxContent')) }; }).filter(l => l.name.trim());
+  const made = await api(P + '/lists', 'POST', body);
+  await openList(made.id);
+}
+
+// ---------------- comparar e aprovar ----------------
+const POLICY_EXTRA = [['pixFeePct', 'Taxa estimada do Pix (%)'], ['cardFeePct', 'Taxa estimada do cartão (%)'], ['cashFeePct', 'Taxa na entrega/maquininha (%)'], ['installmentFeePct', 'Acréscimo por parcela (%)'],
+  ['taxPct', 'Tributos sobre a venda (%)'], ['packagingPerOrder', 'Embalagem por pedido (R$)'], ['logisticsPerOrder', 'Entrega por pedido (R$)'], ['minContributionMarginPct', 'Margem de contribuição mínima (%)'],
+  ['maxDiscountPct', 'Desconto máximo (%)'], ['costIncreaseLimitPct', 'Aumento de custo que pede conferência (%)'], ['operatingDaysPerMonth', 'Dias de operação no mês']];
+const FLAG = { misread: ['Valor em dúvida', 'y'], changed: ['Mudou a embalagem', 'y'], new: ['Produto novo', 'y'], uncertain: ['Qual produto?', 'y'], duplicate: ['Repetido na tabela', 'y'], box_without_content: ['Falta saber quanto vem', 'y'], unit_mismatch: ['Unidade não bate', 'y'], no_price: ['Sem preço', 'y'], stale: ['Há tabela mais nova', 'r'], suspicious: ['Variação grande: confira', 'y'], over_limit: ['Aumento acima do limite', 'r'] };
+const needsReview = r => r.line.status === 'review' || (r.line.status === 'pending' && (!r.approvable || r.flags.includes('suspicious')));
+const changed = r => r.line.status === 'pending' && r.approvable && r.direction !== 'same';
+const FILTERS = {
+  changes: ['Só o que mudou ou pede atenção', r => changed(r) || needsReview(r)], up: ['Aumentos', r => r.direction === 'up'], down: ['Reduções', r => r.direction === 'down'],
+  review: ['Revisar', needsReview], reason: ['Motivo', r => r.reason === state.reason], same: ['Sem mudança', r => r.direction === 'same'], new: ['Novos', r => r.flags.includes('new')], all: ['Todos', () => true]
+};
+async function openList(id, keep) {
+  if (!keep) Object.assign(state, { filter: 'changes', search: '', sort: 'number' });
+  await go('compare', { list: id });
+}
+VIEWS.compare = async () => {
+  const d = state.data = await api(`${P}/lists/${state.list}`);
+  state.selected = new Set(d.rows.filter(r => r.autoSelect).map(r => r.line.id));
+  if (!d.rows.some(FILTERS[state.filter][1])) state.filter = 'all';
+  renderCompare();
+};
+function variation(r) {
+  if (r.netCost == null) return '<span class="same">—</span>';
+  if (r.variationPct == null) return `<span class="same">${r.direction === 'first' ? 'primeira vez' : '—'}</span>`;
+  if (r.direction === 'same') return '<span class="same">● igual</span>';
+  return `<span class="${r.direction}">${r.direction === 'up' ? '▲ subiu' : '▼ caiu'} ${pct(Math.abs(r.variationPct))}</span>`;
+}
+function rowHtml(r) {
+  const l = r.line, open = l.status === 'pending' || l.status === 'review', id = l.id;
+  const tags = r.flags.map(f => `<span class="tag ${FLAG[f]?.[1]}">${FLAG[f]?.[0] || esc(f)}</span>`).join(' ')
+    + (l.status === 'approved' ? ' <span class="tag g">Aprovada</span>' : l.status === 'ignored' ? ' <span class="tag">Ignorada</span>' : l.status === 'kept' ? ' <span class="tag">Mantido o anterior</span>' : l.status === 'review' ? ' <span class="tag y">Em revisão</span>' : '')
+    + (!r.flags.length && open && r.direction !== 'same' ? ' <span class="tag g">Pronta</span>' : '');
+  const link = open && (!r.product || l.match === 'suggested') ? `<select data-link="${id}" style="margin-top:6px;max-width:260px"><option value="">Ligar a um produto…</option>
+      ${r.suggestions?.length ? `<optgroup label="Parecidos (confira)">${r.suggestions.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.unit)}</option>`).join('')}</optgroup>` : ''}
+      <optgroup label="Catálogo">${state.data.products.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.unit)}</option>`).join('')}</optgroup></select>` : '';
+  const content = open && r.flags.includes('box_without_content') ? `<div class="row" style="margin-top:6px"><input class="price" inputmode="decimal" data-content="${id}" placeholder="vem"><select data-contentunit="${id}"><option value="kg">kg</option><option value="un">un</option></select><button class="sm" data-savecontent="${id}">Confirmar</button></div>` : '';
+  return `<tr>
+    <td>${open && r.approvable ? `<input type="checkbox" data-pick="${id}" ${state.selected.has(id) ? 'checked' : ''} aria-label="Selecionar ${esc(l.name)}">` : ''}</td>
+    <td class="full"><div class="prod">${photo(r.product)}<div><b>${esc(r.product?.name || l.name)}</b><span class="mut">${esc(l.rawText)}</span>${link}${content}</div></div></td>
+    <td data-l="Unidade">${esc(r.product?.unit || l.unit || '—')}${r.boxNet != null ? `<div class="mut">caixa ${num(r.boxContent)}: ${money(r.boxNet)}</div>` : ''}</td>
+    <td class="n" data-l="Tabela anterior">${money(r.previousList)}<div class="mut">custo ${money(r.previousCost)}</div></td>
+    <td class="n" data-l="Nova tabela">${open ? `<input class="price" inputmode="decimal" data-price="${id}" value="${num(l.price)}" aria-label="Preço de tabela">` : money(l.price)}<div class="mut">custo ${money(r.netCost)} (−${pct(r.discountPct)})</div></td>
+    <td data-l="Variação">${variation(r)}</td>
+    <td class="n" data-l="Preço atual">${money(r.currentPrice)}</td>
+    <td class="n" data-l="Venda sugerida">${money(r.suggestedPrice)}</td>
+    <td class="n" data-l="Margem no preço atual">${r.marginPct == null ? '—' : `<span class="${r.marginPct < 0 ? 'up' : ''}">${pct(r.marginPct)}</span>`}</td>
+    <td class="full">${tags}${open ? `<div style="margin-top:5px"><select class="act" data-act="${id}" aria-label="Ações para ${esc(l.name)}"><option value="">Ações…</option><option value="edit">Corrigir linha…</option><option value="kept">Manter o custo anterior</option><option value="ignored">Ignorar linha</option>${l.status !== 'review' ? '<option value="review">Revisar depois</option>' : ''}</select></div>` : l.status !== 'approved' ? `<div style="margin-top:5px"><button class="sm" data-status="${id}:pending">Voltar a considerar</button></div>` : ''}</td>
+  </tr>`;
+}
+function visibleRows() {
+  const q = plain(state.search);
+  const rows = state.data.rows.filter(r => FILTERS[state.filter][1](r) && (!q || plain((r.product?.name || '') + ' ' + r.line.name).includes(q)));
+  if (state.sort === 'name') rows.sort((a, b) => (a.product?.name || a.line.name).localeCompare(b.product?.name || b.line.name, 'pt-BR'));
+  if (state.sort === 'variation') rows.sort((a, b) => Math.abs(b.variationPct || 0) - Math.abs(a.variationPct || 0));
+  return rows;
+}
+function renderRows() {
+  $('#rows').innerHTML = visibleRows().map(rowHtml).join('') || '<tr><td class="full" colspan="10"><span class="mut">Nada neste filtro.</span></td></tr>';
+  bar();
+}
+function publishable() { return state.data.rows.filter(r => r.line.status === 'approved' && r.suggestedPrice > 0 && r.product && Math.abs(r.suggestedPrice - r.currentPrice) >= 0.01); }
+function bar() {
+  const d = state.data, pending = d.rows.some(r => r.line.status === 'pending' || r.line.status === 'review'), approved = d.rows.some(r => r.line.status === 'approved');
+  const b = $('.bar'); if (!b) return;
+  b.innerHTML = `<div class="row">${d.list.status !== 'cancelled' && !approved ? '<button data-cancel>Cancelar importação</button>' : ''}${approved ? '<button data-revert>Desfazer aprovação</button>' : ''}<button data-go="lists" title="As correções já ficam salvas">Salvar e sair</button></div>
+    <div class="row">${publishable().length ? `<button data-publish>Usar venda sugerida (${publishable().length})</button>` : ''}${d.list.status !== 'cancelled' && pending ? `<button class="primary" data-approve ${state.selected.size ? '' : 'disabled'}>Aprovar custos (${state.selected.size})</button>` : ''}</div>`;
+}
+const impactList = (title, items) => items?.length ? `<h2>${title} (${items.length})</h2><div class="mut">${items.slice(0, 12).map(i => `${esc(i.campaign ? i.campaign + ': ' : '')}${esc(i.name)} — custo ${money(i.cost)}, venda ${money(i.price)}`).join('<br>')}${items.length > 12 ? '<br>…' : ''}</div>` : '';
+function renderCompare() {
+  const d = state.data, i = d.impact, count = k => d.rows.filter(FILTERS[k][1]).length;
+  const alerts = i.loss.length + i.belowFloor.length + i.campaigns.length + i.coupons.length + i.bulk.length;
+  $('#view').innerHTML = `<div class="head"><div><h1>${esc(d.supplier.name)} · tabela de ${day(d.list.tableDate)}</h1><p class="mut">Nº ${d.list.id} · ${SOURCE[d.list.source]} · ${d.list.scope === 'full' ? 'completa' : 'parcial'} · ${STATUS[d.list.status]?.[0]}</p></div>
+      ${d.hasFile ? '<button data-file>Ver arquivo original</button>' : ''}</div>
+    ${['image', 'pdf'].includes(d.list.source) || d.list.readNote.startsWith('Atenção') ? `<div class="banner">${esc(d.list.readNote)}</div><div id="original"></div>` : ''}
+    <div class="stats"><div class="stat"><b class="up">▲ ${count('up')}</b><span>aumentos</span></div><div class="stat"><b class="down">▼ ${count('down')}</b><span>reduções</span></div>
+      <div class="stat"><b>${count('same')}</b><span>sem mudança</span></div><div class="stat"><b style="color:var(--warn)">${count('review')}</b><span>para revisar</span></div><div class="stat"><b>${d.missing.length}</b><span>ausentes</span></div></div>
+    <details class="card" ${alerts ? 'open' : ''}><summary>Impacto: ${alerts ? `<span class="tag r">${i.loss.length} com prejuízo</span> <span class="tag y">${i.belowFloor.length} abaixo do piso</span>` : '<span class="tag g">nenhum alerta</span>'} <span class="mut">${i.soldBefore} itens já vendidos destes produtos (pedidos não mudam)</span></summary>
+      ${impactList('Passam a dar prejuízo no preço atual', i.loss)}${impactList('Abaixo da margem mínima', i.belowFloor)}${impactList('Campanhas que ficam apertadas', i.campaigns)}${impactList(`Com cupom de até ${pct(i.couponPct)}`, i.coupons)}${impactList('Com o desconto por quantidade', i.bulk)}
+      <p class="mut" style="margin-top:12px">Não calculado: ${i.notCalculated.map(esc).join(' ')}</p></details>
+    <details class="card" id="finimpact" style="margin-top:10px" hidden></details>
+    ${d.missing.length ? `<details class="card" style="margin-top:10px"><summary>Não vieram nesta tabela completa (${d.missing.length})</summary><p class="mut">${d.missing.map(m => esc(m.name)).join(', ')}. Nada foi desativado.</p></details>` : ''}
+    <div class="chips">${Object.entries(FILTERS).filter(([k]) => k !== 'reason').map(([k, [name]]) => `<button class="${state.filter === k ? 'on' : ''}" data-filter="${k}">${name} (${count(k)})</button>`).join('')}</div>
+    ${d.reasons?.length && d.list.status !== 'cancelled' ? `<div class="card why"><div class="row between"><b>Por que ainda faltam ${d.reasons.reduce((n, r) => n + r.count, 0)}</b><div class="row">${boxless(d) ? `<button class="sm" data-skipbox>Não compramos por caixa (${boxless(d)})</button>` : ''}<button class="primary sm" data-check>Conferir uma por uma</button></div></div>
+      <div class="chips" style="margin:10px 0 0">${d.reasons.map(r => `<button class="sm ${state.filter === 'reason' && state.reason === r.code ? 'on' : ''}" data-reason="${r.code}">${esc(r.label)} · ${r.count}</button>`).join('')}</div></div>` : ''}
+    <div class="row" style="margin-bottom:10px"><input id="search" placeholder="Buscar produto" value="${esc(state.search)}" style="flex:1;min-width:180px">
+      <select id="sort"><option value="number">Ordem da tabela</option><option value="name" ${state.sort === 'name' ? 'selected' : ''}>Nome</option><option value="variation" ${state.sort === 'variation' ? 'selected' : ''}>Maior variação</option></select></div>
+    <div class="tablewrap"><table class="cmp"><thead><tr><th><input type="checkbox" id="pickAll" aria-label="Selecionar todas as visíveis"></th><th>Produto</th><th>Unidade</th><th class="n">Anterior</th><th class="n">Nova</th><th>Variação</th><th class="n">Preço atual</th><th class="n">Sugerida</th><th class="n">Margem</th><th>Situação</th></tr></thead><tbody id="rows"></tbody></table></div>
+    ${d.list.status !== 'cancelled' ? `<form id="addline" class="card row" style="margin-top:12px"><b>Faltou um item?</b><input name="name" placeholder="Produto" required style="flex:2;min-width:160px"><select name="unit">${['kg', 'un', 'maco', 'bandeja', 'pacote', 'saco', 'caixa', 'duzia'].map(u => `<option>${u}</option>`).join('')}</select><input name="price" placeholder="Preço" inputmode="decimal" required style="width:110px"><button>Adicionar</button></form>` : ''}
+    <div class="bar"></div>`;
+  renderRows();
+  loadFinanceImpact();
+  if (['image', 'pdf'].includes(d.list.source) && d.hasFile && !d.rows.length) showFile(true);
+}
+// quanto a margem do mês muda com os custos desta tabela (só aparece para quem vê o financeiro)
+async function loadFinanceImpact() {
+  const data = await api('/api/finance/impact?priceList=' + state.data.list.id).catch(() => null);
+  const box = $('#finimpact');
+  if (!box) return;
+  box.hidden = !data?.items.length;
+  if (box.hidden) return;
+  box.innerHTML = `<summary>Resultado do mês com estes custos: <span class="tag ${data.monthly < 0 ? 'r' : 'g'}">${data.monthly >= 0 ? '+' : ''}${money(data.monthly)}</span>
+    <span class="mut">estimativa pelo que vendeu nos últimos 30 dias</span></summary>
+    <div class="mut">${data.items.slice(0, 15).map(i => `${esc(i.name)}: custo ${money(i.before)} → ${money(i.after)} · vendeu ${num(i.units30d)} · ${i.monthly >= 0 ? '+' : ''}${money(i.monthly)}`).join('<br>')}${data.items.length > 15 ? '<br>…' : ''}</div>`;
+}
+const boxless = d => d.rows.filter(r => r.flags.includes('box_without_content') && r.line.price > 0 && ['pending', 'review'].includes(r.line.status)).length;
+
+// uma pendência por vez, com o pedaço da foto do lado do valor
+const crops = {};
+async function crop(id) {
+  if (crops[id] === undefined) {
+    const res = await fetch(`${P}/lists/${state.list}/lines/${id}/image`, { headers: { Authorization: 'Bearer ' + token } }).catch(() => null);
+    crops[id] = res?.ok ? URL.createObjectURL(await res.blob()) : null;
+  }
+  return crops[id];
+}
+const doubts = (l, field) => (l.doubt || '').split(';').filter(x => x.startsWith(field + ':')).flatMap(x => x.slice(field.length + 1).split('|')).filter(Boolean);
+const isOpen = r => r.reason && ['pending', 'review'].includes(r.line.status);
+async function checkOne(id) {
+  const only = state.filter === 'reason' && state.data.rows.some(r => isOpen(r) && r.reason === state.reason) ? state.reason : null;
+  const all = state.data.rows.filter(r => isOpen(r) && (!only || r.reason === only)), at = Math.max(0, all.findIndex(r => r.line.id === id)), r = all[at], dlg = $('#dlg');
+  if (!r) { dlg.close(); say('Nenhuma pendência.', true); return; }
+  const l = r.line, why = state.data.reasons.find(x => x.code === r.reason)?.label || '', weak = l.confidence != null && l.confidence < 60;
+  const options = field => { const o = doubts(l, field); return o.length > 1 ? `<div class="row" style="gap:6px;margin-top:4px">${o.map(v => `<button type="button" class="sm" data-put="${field}" data-value="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''; };
+  const product = r.product?.id || '';
+  dlg.classList.add('one-line');
+  dlg.innerHTML = `<form method="dialog" id="one"><div class="row between"><span class="tag y">${esc(why)}</span><span class="mut">${at + 1} de ${all.length}</span></div>
+    ${l.box ? '<div class="cut"><span class="mut">Abrindo a foto…</span></div>' : `<p class="mut" style="margin:12px 0">${esc(l.rawText)}</p>`}
+    <label class="f">Nome na tabela<input name="name" value="${esc(l.name)}" ${weak ? 'class="ask"' : ''}></label>
+    <label class="f" style="margin-top:10px">Produto na Fruvi<select name="product"><option value="">Escolha…</option>${r.suggestions?.length ? `<optgroup label="Parecidos">${r.suggestions.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.unit)}</option>`).join('')}</optgroup>` : ''}<optgroup label="Catálogo">${state.data.products.map(p => `<option value="${esc(p.id)}" ${p.id === product ? 'selected' : ''}>${esc(p.name)} · ${esc(p.unit)}</option>`).join('')}</optgroup></select></label>
+    ${!product && r.suggestions?.length ? `<div class="row" style="gap:6px;margin-top:6px">${r.suggestions.slice(0, 3).map(p => `<button type="button" class="sm" data-put="product" data-value="${esc(p.id)}">${esc(p.name)} · ${esc(p.unit)}</button>`).join('')}</div>` : ''}
+    <div class="form" style="margin-top:10px">
+      <div><label class="f">Preço de tabela<input name="price" inputmode="decimal" value="${num(l.price)}" ${doubts(l, 'price').length || l.price == null ? 'class="ask"' : ''}></label>${options('price')}</div>
+      <label class="f">Unidade<select name="unit"><option value="">—</option>${UNITS.map(u => `<option ${l.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
+      <div><label class="f">Preço da caixa<input name="boxPrice" inputmode="decimal" value="${num(l.boxPrice)}" placeholder="não tem" ${doubts(l, 'boxPrice').length ? 'class="ask"' : ''}></label>${options('boxPrice')}</div>
+      <label class="f">Vem na caixa<input name="boxContent" inputmode="decimal" value="${l.boxContent ? num(l.boxContent) : ''}" placeholder="${l.boxContent === 0 ? 'não compramos' : 'kg ou un'}" ${r.reason === 'package' && l.boxPrice ? 'class="ask"' : ''}></label>
+      ${r.flags.includes('unit_mismatch') || l.factor ? `<label class="f wide">1 ${esc(l.unit || 'unidade')} da tabela vale quantas de "${esc(r.product?.unit || 'venda')}"?<input name="factor" inputmode="decimal" value="${num(l.factor)}" class="ask"></label>` : ''}</div>
+    ${l.boxPrice && l.boxContent !== 0 ? '<label class="row" style="margin-top:12px;flex-wrap:nowrap"><input type="checkbox" name="skipBox" class="fk-switch"> <span class="mut">Não compramos este por caixa</span></label>' : ''}
+    <div class="row between" style="margin-top:16px"><div class="row"><button type="button" data-one="${all[at - 1]?.line.id || ''}" ${at ? '' : 'disabled'} aria-label="Anterior">‹</button><button type="button" data-one="${all[at + 1]?.line.id || ''}" ${at < all.length - 1 ? '' : 'disabled'} aria-label="Próxima">›</button></div>
+      <div class="row"><button type="button" data-oneskip="${l.id}" data-next="${all[at + 1]?.line.id || ''}">Ignorar</button><button type="button" class="primary" data-oneok="${l.id}" data-next="${all[at + 1]?.line.id || ''}">Confirmar</button></div></div></form>`;
+  dlg.onclose = () => { dlg.classList.remove('one-line'); renderCompare(); };
+  if (!dlg.open) dlg.showModal();
+  if (l.box) crop(l.id).then(src => { const c = dlg.querySelector('.cut'); if (c && $('#one [data-oneok]')?.dataset.oneok == l.id) c.innerHTML = src ? `<img src="${src}" alt="Linha na foto: ${esc(l.rawText)}">` : `<span class="mut">${esc(l.rawText)}</span>`; });
+  for (const near of [all[at + 1], all[at + 2]]) if (near?.line.box) crop(near.line.id);
+}
+async function confirmOne(id, next) {
+  const f = $('#one'), r = state.data.rows.find(x => x.line.id === id), l = r.line, out = {};
+  const price = parse(f.price.value), box = parse(f.boxPrice.value), inside = parse(f.boxContent.value), weak = l.confidence != null && l.confidence < 60;
+  if (!f.product.value) throw new Error('Escolha o produto.');
+  if (!price && !box) throw new Error('Informe o preço.');
+  if (f.name.value.trim() && (weak || f.name.value.trim() !== l.name)) out.name = f.name.value.trim();
+  if (f.product.value !== (r.product?.id || '') || l.match === 'suggested') out.productId = f.product.value;
+  if (price && (price !== l.price || doubts(l, 'price').length || l.doubt?.includes('price:'))) out.price = price;
+  if (box && (box !== l.boxPrice || l.doubt?.includes('boxPrice:'))) out.boxPrice = box;
+  if (!box && (l.boxPrice || l.doubt?.includes('boxPrice:'))) out.noBox = true;
+  if (f.unit.value && f.unit.value !== l.unit) out.unit = f.unit.value;
+  if (inside && inside !== l.boxContent) out.boxContent = inside;
+  if (f.skipBox?.checked) out.skipBox = true;
+  const factor = f.factor && parse(f.factor.value); if (factor && factor !== l.factor) out.factor = factor;
+  if (Object.keys(out).length) await saveOne(id, out);
+  const still = state.data.rows.find(x => x.line.id === id);
+  if (still && isOpen(still)) { say({ package: 'Diga quanto vem na caixa ou marque que não compramos por caixa.', unit: 'Diga quantas unidades de venda saem de uma da tabela.', misread: 'Confira o valor marcado em amarelo.', no_price: 'Falta o preço.' }[still.reason] || 'Ainda falta: ' + (state.data.reasons.find(x => x.code === still.reason)?.label || '').toLowerCase() + '.'); return checkOne(id); }
+  await checkOne(next);
+}
+async function saveOne(id, out) {
+  await api(`${P}/lists/${state.list}/lines/${id}`, 'PATCH', { version: state.data.list.version, ...out });
+  const kept = state.selected; state.data = await api(`${P}/lists/${state.list}`);
+  state.selected = new Set(state.data.rows.filter(r => r.autoSelect || kept.has(r.line.id) && r.approvable).map(r => r.line.id));
+}
+async function showFile(inline) {
+  const res = await fetch(`${P}/lists/${state.list}/file`, { headers: { Authorization: 'Bearer ' + token } });
+  if (!res.ok) throw new Error('Sem permissão para ver o arquivo.');
+  const blob = await res.blob(), url = URL.createObjectURL(blob);
+  if (inline && blob.type.startsWith('image/')) $('#original').innerHTML = `<img class="preview" src="${url}" alt="Arquivo recebido">`;
+  else if (inline && blob.type === 'application/pdf') $('#original').innerHTML = `<iframe class="preview" style="height:70vh" src="${url}"></iframe>`;
+  else { const a = document.createElement('a'); a.href = url; a.download = 'tabela-' + state.list + ({ 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 'application/pdf': '.pdf', 'text/plain': '.txt' }[blob.type] || '.xlsx'); a.click(); }
+}
+async function reload(message) {
+  const d = state.data = await api(`${P}/lists/${state.list}`);
+  state.selected = new Set(d.rows.filter(r => r.autoSelect).map(r => r.line.id));
+  const y = scrollY; renderCompare(); scrollTo(0, y);
+  if (message) say(message, true);
+}
+const changeLine = async (id, change) => { try { await api(`${P}/lists/${state.list}/lines/${id}`, 'PATCH', { version: state.data.list.version, ...change }); await reload(); } catch (e) { say(e.message); if (e.status === 409) await reload(); } };
+
+const UNITS = ['kg', 'g', 'un', 'maco', 'bandeja', 'pacote', 'saco', 'caixa', 'duzia', 'conjunto'];
+async function editLine(id) {
+  const r = state.data.rows.find(x => x.line.id === id), l = r.line, d = $('#dlg');
+  const field = (name, label, value) => `<label class="f">${label}<input name="${name}" inputmode="decimal" value="${num(value)}"></label>`;
+  const change = await new Promise(resolve => {
+    d.innerHTML = `<form method="dialog" id="lineForm"><h2 style="margin-top:0">${esc(l.name)}</h2><p class="mut" style="margin-bottom:10px">${esc(l.rawText)}</p><div class="form">
+      <label class="f">Unidade<select name="unit"><option value="">—</option>${UNITS.map(u => `<option ${l.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
+      ${field('price', 'Preço de tabela', l.price)}${field('boxPrice', 'Preço da caixa fechada', l.boxPrice)}${field('boxContent', 'Vem na caixa (kg/un)', l.boxContent)}
+      ${field('content', 'Cada embalagem tem', l.content)}<label class="f">em<select name="contentUnit">${['kg', 'g', 'un'].map(u => `<option ${l.contentUnit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
+      ${field('discountPct', 'Desconto (%)', l.discountPct ?? r.discountPct)}</div>
+      <label class="row" style="margin-top:12px;flex-wrap:nowrap"><input type="checkbox" name="keepDiscount" class="fk-switch"> <span class="mut">Usar este desconto nas próximas tabelas deste produto</span></label>
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button value="no" formnovalidate>Cancelar</button><button class="primary" value="yes">Salvar</button></div></form>`;
+    d.onclose = () => {
+      if (d.returnValue !== 'yes') return resolve(null);
+      const f = $('#lineForm'), out = {};
+      const keep = f.keepDiscount.checked;
+      if (f.unit.value && f.unit.value !== l.unit) out.unit = f.unit.value;
+      for (const k of ['price', 'boxPrice', 'boxContent', 'content']) { const v = parse(f[k].value); if (v !== null && v !== l[k]) out[k] = v; }
+      if (out.content !== undefined || (l.content && f.contentUnit.value !== l.contentUnit)) { out.content = parse(f.content.value); out.contentUnit = f.contentUnit.value; }
+      const disc = parse(f.discountPct.value);
+      if (disc !== null && (keep || disc !== r.discountPct)) { out.discountPct = disc; out.keepDiscount = keep; }
+      resolve(out);
+    };
+    d.returnValue = ''; d.showModal();
+  });
+  if (change && Object.keys(change).length) await changeLine(id, change);
+}
+
+// ---------------- fornecedores ----------------
+const FIELDS = [['name', 'Nome comercial'], ['legalName', 'Razão social'], ['cnpj', 'CNPJ'], ['code', 'Código interno'], ['contactName', 'Responsável'], ['phone', 'Telefone'], ['whatsApp', 'WhatsApp'], ['email', 'E-mail'], ['address', 'Endereço'], ['boxLocation', 'Box'], ['serviceDays', 'Dias de atendimento'], ['orderCutoff', 'Pedir até (horário)'], ['minOrder', 'Pedido mínimo (R$)', 'n'], ['leadTimeDays', 'Prazo de entrega (dias)', 'n'], ['paymentTerms', 'Pagamento'], ['defaultDiscountPct', 'Desconto sobre a tabela (%)', 'n'], ['separationBy', 'Quem separa', 'who'], ['deliveryBy', 'Quem entrega', 'who'], ['deliveryCost', 'Custo de entrega (R$)', 'n'], ['separationCost', 'Custo de separação (R$)', 'n']];
+VIEWS.suppliers = async () => {
+  const [all, policy] = await Promise.all([api(P + '/suppliers'), api(P + '/policy').catch(() => null)]);
+  state.suppliers = all; state.policy = policy;
+  $('#view').innerHTML = `<div class="head"><div><h1>Fornecedores</h1></div><button class="primary" data-supplier="0">+ Fornecedor</button></div>
+    <dialog class="fk-pop wide" id="dlgSupplier"><div class="fk-poph"><h2 id="editorTitle"></h2><button data-closeeditor aria-label="Fechar">✕</button></div><div id="editor"></div></dialog><div class="fk-list">${all.map(({ supplier: s }) => `<div class="card fk-person"><span class="fk-face">${esc(s.name.trim().slice(0, 1).toUpperCase())}</span><div><b>${esc(s.name)}</b><p class="mut">${esc([s.boxLocation, s.contactName, s.whatsApp || s.phone].filter(Boolean).join(' · ') || 'Sem contato informado')}</p></div><p class="mut">Desconto ${pct(s.defaultDiscountPct)} · entrega ${s.deliveryCost == null ? 'não informada' : money(s.deliveryCost)}</p>
+      <span class="tag ${s.active ? 'g' : ''}">${s.active ? 'Ativo' : 'Desativado'}</span><button class="fk-end" data-supplier="${s.id}">Editar</button></div>`).join('') || '<div class="card mut">Nenhum fornecedor cadastrado.</div>'}</div>
+    ${policy ? `<h2>Política comercial</h2><form id="policy" class="card"><div class="form">
+      <label class="f">Acréscimo sobre a tabela (%)<input name="surchargeOnListPct" inputmode="decimal" value="${num(policy.surchargeOnListPct)}" required></label>
+      <label class="f">Piso: mínimo sobre o custo (%)<small>25% é a trava: 20% da venda</small><input name="floorMarkupPct" inputmode="decimal" value="${num(policy.floorMarkupPct)}" required></label>
+      <label class="f">Taxa de pagamento (%) — vazio = não informada<input name="paymentFeePct" inputmode="decimal" value="${num(policy.paymentFeePct)}"></label>
+      <label class="f">Outro custo por unidade (R$)<input name="otherCostPerUnit" inputmode="decimal" value="${num(policy.otherCostPerUnit)}"></label></div>
+      <h3 style="margin:14px 0 6px">Custos da venda (vazio = não informado, nunca vale zero)</h3><div class="form">
+      ${POLICY_EXTRA.map(([name, label]) => `<label class="f">${label}<input name="${name}" inputmode="decimal" value="${num(policy[name])}"></label>`).join('')}</div>
+      <div class="row between" style="margin-top:12px"><span class="mut">Ex.: tabela R$ 100 → custo R$ 90 (10% de desconto) → venda sugerida R$ ${num(100 * (1 + policy.surchargeOnListPct / 100))}.</span><button class="primary">Salvar política</button></div></form>` : ''}`;
+};
+async function editSupplier(id) {
+  const found = state.suppliers.find(x => x.supplier.id === id), s = found?.supplier || { active: true };
+  const changes = id ? await api(`${P}/suppliers/${id}/changes`).catch(() => []) : [];
+  $('#editor').innerHTML = `<form id="supplier" class="card" data-id="${id}" data-version="${s.version || 0}" style="margin-bottom:14px"><div class="form">
+    ${FIELDS.map(([k, label, type]) => `<label class="f">${label}${type === 'who' ? `<select name="${k}">${[['', 'Não informado'], ['supplier', 'Fornecedor'], ['fruvi', 'Fruvi']].map(([v, t]) => `<option value="${v}" ${s[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : `<input name="${k}" data-type="${type || ''}" ${type === 'n' ? 'inputmode="decimal"' : ''} value="${esc(type === 'n' ? num(s[k]) : s[k] || '')}" ${k === 'name' ? 'required' : ''}>`}</label>`).join('')}
+    <label class="f">Situação<select name="active"><option value="1">Ativo</option><option value="0" ${s.active === false ? 'selected' : ''}>Desativado</option></select></label>
+    <label class="f wide">Observações<input name="notes" value="${esc(s.notes || '')}"></label>${id ? '<label class="f wide">Motivo da mudança<input name="reason"></label>' : ''}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="primary">Salvar</button></div></form>
+    ${id ? `<form id="term" class="card" data-id="${id}" style="margin-bottom:14px"><h2 style="margin-top:0">Condição por período</h2>${found.terms.length ? `<p class="mut">${found.terms.map(t => `${day(t.validFrom)} a ${t.validTo ? day(t.validTo) : 'sem fim'}: desconto ${pct(t.discountPct)}`).join('<br>')}</p>` : '<p class="mut">Sem condição especial: vale o cadastro.</p>'}
+      <div class="row" style="margin-top:10px"><label class="f">De<input type="date" name="validFrom" required></label><label class="f">Até<input type="date" name="validTo"></label><label class="f">Desconto (%)<input name="discountPct" inputmode="decimal" required></label><label class="f">Pedido mínimo (R$)<input name="minOrder" inputmode="decimal"></label><label class="f">Entrega (R$)<input name="deliveryCost" inputmode="decimal"></label><label class="f">Separação (R$)<input name="separationCost" inputmode="decimal"></label><button>Adicionar</button></div></form>
+      <details class="card" style="margin-bottom:14px"><summary>Histórico de alterações (${changes.length})</summary>${changes.map(c => `<p class="mut" style="margin-top:8px">${new Date(c.atUtc + (/Z|\+/.test(c.atUtc) ? '' : 'Z')).toLocaleString('pt-BR')} · ${esc(c.actorName)}${c.reason ? ' · ' + esc(c.reason) : ''}<br>${c.before ? esc(c.before) + ' → ' : ''}${esc(c.after)}</p>`).join('')}</details>` : ''}`;
+  $('#editorTitle').textContent = id ? s.name : 'Novo fornecedor';
+  if (!$('#dlgSupplier').open) $('#dlgSupplier').showModal();
+}
+
+// ---------------- nomes aprendidos ----------------
+VIEWS.names = async () => {
+  const suppliers = (await api(P + '/suppliers')).map(s => s.supplier);
+  if (!suppliers.length) { $('#view').innerHTML = '<h1>Nomes aprendidos</h1><div class="card mut" style="margin-top:14px">Nenhum fornecedor cadastrado.</div>'; return; }
+  state.namesOf = suppliers.some(s => s.id === state.namesOf) ? state.namesOf : suppliers[0].id;
+  state.names = await api(`${P}/suppliers/${state.namesOf}/names`);
+  state.products = state.products || (await api('/api/state/bootstrap')).products;
+  $('#view').innerHTML = `<div class="head"><div><h1>Nomes aprendidos</h1><p class="mut">Como o fornecedor chama cada produto. Desligado, volta a perguntar.</p></div>
+    <div class="fk-ctl"><input id="namesSearch" placeholder="Buscar nome ou produto" aria-label="Buscar nome ou produto" value="${esc(state.namesSearch || '')}"><select id="namesOf" class="sm" aria-label="Fornecedor">${suppliers.map(s => `<option value="${s.id}" ${s.id === state.namesOf ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div></div>
+    <div class="tablewrap"><table class="cmp"><thead><tr><th>Na tabela</th><th>Produto na Fruvi</th><th>Compra</th><th>Caixa</th><th>Tipo</th><th>Confirmado</th><th></th></tr></thead><tbody id="namesRows"></tbody></table></div>`;
+  renderNames();
+};
+const pack = i => (i.content ? `${num(i.content)} ${i.contentUnit}` : i.unit || '—') + (i.factor && i.factor !== 1 ? ` = ${num(i.factor)} de venda` : '');
+function renderNames() {
+  const q = plain(state.namesSearch), rows = state.names.filter(x => !q || plain(x.item.originalName + ' ' + (x.product?.name || '')).includes(q));
+  $('#namesRows').innerHTML = rows.map(({ item: i, product: p }) => `<tr ${i.disabled ? 'style="opacity:.55"' : ''}><td class="full"><b>${esc(i.originalName || i.label)}</b>${i.code ? `<div class="mut">código ${esc(i.code)}</div>` : ''}</td>
+    <td class="full">${p ? `${esc(p.name)} <span class="mut">· ${esc(p.unit)}</span>` : '<span class="tag y">Produto não existe mais</span>'}</td><td data-l="Compra">${esc(pack(i))}</td><td data-l="Caixa">${i.boxContent == null ? '—' : i.boxContent ? 'vem ' + num(i.boxContent) : 'não compramos'}</td>
+    <td data-l="Tipo">${esc([i.variety, i.grade, i.size].filter(Boolean).join(' · ') || '—')}</td><td data-l="Confirmado"><span class="mut">${esc(i.confirmedBy)}<br>${day(i.confirmedAtUtc)} · versão ${i.version}</span></td>
+    <td class="n"><button class="sm" data-name="${i.id}">Corrigir</button> <button class="sm" data-nameoff="${i.id}">${i.disabled ? 'Religar' : 'Desligar'}</button></td></tr>`).join('') || '<tr><td class="full" colspan="7"><span class="mut">Nada aqui ainda. Os nomes entram quando você confirma uma tabela.</span></td></tr>';
+}
+async function editName(id) {
+  const { item: i } = state.names.find(x => x.item.id === id), d = $('#dlg');
+  const chosen = await new Promise(resolve => {
+    d.innerHTML = `<form method="dialog"><h2 style="margin-top:0">${esc(i.originalName || i.label)}</h2><label class="f">Produto na Fruvi<select id="nameProduct">${[...state.products].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(p => `<option value="${esc(p.id)}" ${p.id === i.productId ? 'selected' : ''}>${esc(p.name)} · ${esc(p.unit)}</option>`).join('')}</select></label>
+      <p class="mut" style="margin-top:10px">Vale para as próximas tabelas. Custos já aprovados não mudam.</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button value="no">Cancelar</button><button class="primary" value="yes">Salvar</button></div></form>`;
+    d.onclose = () => resolve(d.returnValue === 'yes' ? $('#nameProduct').value : null);
+    d.returnValue = ''; d.showModal();
+  });
+  if (chosen && chosen !== i.productId) { await api(`${P}/names/${id}`, 'PATCH', { version: i.version, productId: chosen }); await VIEWS.names(); say('Nome corrigido.', true); }
+}
+
+// ---------------- preços e histórico ----------------
+const KIND = { approved: 'Tabela aprovada', manual: 'Editado à mão', purchase: 'Compra efetiva', revert: 'Aprovação desfeita' };
+function chart(entries) {
+  const pts = entries.filter(e => e.kind !== 'purchase');
+  if (pts.length < 2) return '<p class="mut">O gráfico aparece a partir do segundo custo registrado.</p>';
+  const all = entries.map(e => e.cost), lo = Math.min(...all), hi = Math.max(...all), span = hi - lo || 1, W = 600, H = 130;
+  const x = i => 10 + i * (W - 20) / (entries.length - 1), y = c => 12 + (H - 24) * (1 - (c - lo) / span);
+  const line = entries.map((e, i) => e.kind === 'purchase' ? null : `${x(i)},${y(e.cost)}`).filter(Boolean).join(' ');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Histórico de custo"><polyline points="${line}" fill="none" stroke="#f5c518" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    ${entries.map((e, i) => `<circle cx="${x(i)}" cy="${y(e.cost)}" r="4" fill="${e.kind === 'purchase' ? '#8fd14f' : '#f5c518'}"><title>${day(e.date)} ${money(e.cost)} ${KIND[e.kind]}</title></circle>`).join('')}</svg><p class="mut">de ${money(lo)} a ${money(hi)} · amarelo: custo aprovado · verde: compra efetiva</p>`;
+}
+VIEWS.analysis = async () => {
+  const boot = state.products || (state.products = (await api('/api/state/bootstrap')).products);
+  const head = `<div class="head"><div><h1>Preços e histórico</h1></div><select id="pickProduct" class="sm" aria-label="Produto"><option value="">Visão geral</option>${[...boot].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(p => `<option value="${esc(p.id)}" ${p.id === state.product ? 'selected' : ''}>${esc(p.name)} · ${esc(p.unit)}</option>`).join('')}</select></div>`;
+  if (!state.product) {
+    const [a, compare] = await Promise.all([api(P + '/insights'), api(P + '/compare')]);
+    const card = (title, items, render) => `<div class="card" style="order:${items.length ? 0 : 1}"><b>${title}</b>${items.length ? items.slice(0, 8).map(i => `<p class="mut" style="margin-top:6px">${render(i)}</p>`).join('') : '<p class="mut" style="margin-top:6px">Nada.</p>'}</div>`;
+    const move = c => `${esc(c.name)}: ${money(c.before)} → ${money(c.now)} <span class="${c.pct > 0 ? 'up' : 'down'}">${c.pct > 0 ? '▲' : '▼'} ${pct(Math.abs(c.pct))}</span>`;
+    const many = compare.filter(c => c.offers.length > 1);
+    $('#view').innerHTML = head + `<div class="grid">${card('Aumentou hoje', a.increasedToday, move)}${card('Ficou mais barato hoje', a.cheaperToday, move)}${card('Maiores aumentos (30 dias)', a.biggestIncreases, move)}
+      ${card('Fornecedor mais competitivo', a.competitiveSuppliers, s => `${esc(s.supplier)}: mais barato em ${s.cheapestIn} produto(s)`)}
+      ${card('Abaixo do piso', a.belowFloor, p => `${esc(p.name)}: vende ${money(p.price)}, piso ${money(p.floor)}`)}
+      ${card('Preço de venda para revisar', a.priceReview, p => `${esc(p.name)}: ${money(p.price)} → sugerido ${money(p.suggested)}`)}
+      ${card('Quando a caixa compensa', a.boxWorthIt, b => `${esc(b.name)}: a partir de ${b.minDemand} (caixa ${num(b.boxContent)}), economiza até ${money(b.savingPerBox)}`)}</div>
+      ${many.length ? `<h2>Comparação entre fornecedores</h2>${many.map(compareCard).join('')}` : ''}<p class="mut" style="margin-top:14px">${a.notCalculated.map(esc).join('<br>')}</p>`;
+    return;
+  }
+  const product = boot.find(p => p.id === state.product);
+  const [h, compare] = await Promise.all([api(`${P}/products/${encodeURIComponent(state.product)}/history`), api(`${P}/compare?productId=${encodeURIComponent(state.product)}`)]);
+  state.offers = compare[0]?.offers || [];
+  const best = state.offers[0], stat = (label, v, f = money) => `<div class="stat"><b>${f(v)}</b><span>${label}</span></div>`;
+  $('#view').innerHTML = head + `<div class="card"><div class="prod">${photo(product)}<div><b>${esc(product?.name)}</b><span class="mut">${esc(product?.unit)} · custo ${money(product?.cost)} · venda ${money(product?.price)}</span></div></div>
+      <div class="stats">${stat('último custo', h.last)}${stat('anterior', h.previous)}${stat('menor', h.min)}${stat('maior', h.max)}${stat('média 7 dias', h.avg7)}${stat('média 30 dias', h.avg30)}${stat('média 90 dias', h.avg90)}${stat('variação', h.variationPct, pct)}</div>${chart(h.entries)}</div>
+    ${compare[0] ? `<h2>Fornecedores</h2>${compareCard(compare[0])}` : ''}
+    <h2>Caixa ou avulso?</h2><form id="box" class="card"><div class="form">
+      <label class="f">Preciso de (kg/un)<input name="demand" inputmode="decimal" required></label><label class="f">Preço avulso na tabela<input name="loosePrice" inputmode="decimal" value="${num(best?.listPrice)}"></label>
+      <label class="f">Preço da caixa na tabela<input name="boxPrice" inputmode="decimal" value="${best?.boxNet != null ? num(+(best.boxNet / (1 - best.discountPct / 100)).toFixed(4)) : ''}" required></label><label class="f">Vem na caixa<input name="boxContent" inputmode="decimal" value="${num(best?.boxContent)}" required></label>
+      <label class="f">Desconto (%)<input name="discountPct" inputmode="decimal" value="${num(best?.discountPct ?? 0)}"></label><label class="f">Quanto da sobra vai ser usado (%)<input name="useExcessPct" inputmode="decimal" value="0"></label></div>
+      <div class="row between" style="margin-top:12px"><span class="mut">Confirme com o fornecedor se ele fraciona ou junta pedidos.</span><div class="row"><button class="primary">Calcular</button>${best ? '<button type="button" data-plan>Planejar compra</button>' : ''}</div></div><div id="boxResult"></div></form>
+    <h2>Custos registrados</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Tipo</th><th class="n">Custo</th><th>Fornecedor</th><th>Documento</th><th>Quem</th></tr></thead><tbody>${[...h.entries].reverse().map(e => `<tr><td>${day(e.date)}</td><td>${KIND[e.kind] || esc(e.kind)}</td><td class="n">${money(e.cost)}</td><td>${esc(e.supplier)}</td><td>${esc(e.document)}</td><td>${esc(e.by)}<div class="mut">${esc(e.reason)}</div></td></tr>`).join('') || '<tr><td colspan="6" class="mut">Nenhum custo registrado ainda.</td></tr>'}</tbody></table></div>
+    <h2>Cotações (preço de tabela recebido; não é compra)</h2><div class="card mut">${h.quotes.map(q => `${day(q.date)} · ${esc(q.supplier)} · ${money(q.price)} por ${esc(q.unit || 'unidade')} · tabela nº ${q.priceListId}`).join('<br>') || 'Nenhuma.'}</div>`;
+};
+const compareCard = c => `<div class="card" style="margin-bottom:10px"><div class="row between"><b>${esc(c.product)}</b>${c.winner ? `<span class="tag g">Melhor condição: ${esc(c.winner)}</span>` : `<span class="tag">Sem vencedor: ${esc(c.why)}</span>`}</div>
+  <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Fornecedor</th><th class="n">Tabela</th><th class="n">Desconto</th><th class="n">Custo</th><th>Embalagem</th><th class="n">Mínimo</th><th>Entrega / separação</th><th>Atualizado</th></tr></thead><tbody>
+  ${c.offers.map(o => `<tr><td>${esc(o.supplier)}<div class="mut">${esc(o.terms)}</div></td><td class="n">${money(o.listPrice)}</td><td class="n">${pct(o.discountPct)}</td><td class="n">${money(o.netCost)}<div class="mut">por ${esc(o.unit)}</div></td><td>${o.boxNet != null ? `caixa ${num(o.boxContent)}: ${money(o.boxNet)}` : 'avulso'}</td><td class="n">${money(o.minOrder)}</td><td>${o.deliveryCost == null ? 'custo não informado' : money(o.deliveryCost)} / ${o.separationCost == null ? 'não informado' : money(o.separationCost)}</td><td>${day(o.date)}${o.old ? ' <span class="tag y">antiga</span>' : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
+const boxBody = f => ({ demand: parse(f.demand.value), loosePrice: parse(f.loosePrice.value) || null, boxPrice: parse(f.boxPrice.value), boxContent: parse(f.boxContent.value), discountPct: parse(f.discountPct.value) || 0, useExcessPct: parse(f.useExcessPct.value) || 0 });
+
+// ---------------- compras planejadas e pendências ----------------
+VIEWS.plans = async () => {
+  const plans = await api(P + '/plans');
+  $('#view').innerHTML = `<div class="head"><div><h1>Compras planejadas</h1><p class="mut">É um lembrete. Nada é enviado ao fornecedor e o estoque não muda. Para planejar: Preços e histórico → produto.</p></div></div>
+    ${plans.length ? `<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Fornecedor</th><th class="n">Preciso</th><th>Como comprar</th><th class="n">Estimado</th><th>Situação</th><th></th></tr></thead><tbody>${plans.map(({ plan: p, product, supplier }) => `<tr><td>${esc(product)}</td><td>${esc(supplier)}</td><td class="n">${num(p.demand)}</td>
+      <td>${p.boxes ? `${p.boxes} caixa(s) de ${num(p.boxContent)}` : ''}${p.boxes && p.looseQty ? ' + ' : ''}${p.looseQty ? `${num(p.looseQty)} avulso` : ''}</td><td class="n">${money(p.estimated)}</td>
+      <td>${p.status === 'bought' ? `<span class="tag g">Comprado ${money(p.paidTotal)}</span>` : p.status === 'cancelled' ? '<span class="tag">Cancelada</span>' : '<span class="tag y">Planejada</span>'}</td>
+      <td class="n">${p.status === 'planned' ? `<button class="sm" data-bought="${p.id}" data-qty="${num(p.boxes * p.boxContent + p.looseQty)}">Registrar o que paguei</button> <button class="sm" data-dropplan="${p.id}">Cancelar</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card mut">Nenhuma compra planejada.</div>'}`;
+};
+VIEWS.pending = async () => {
+  const d = await api(P + '/pending');
+  const block = (title, items, render) => `<div class="card"><b>${title} <span class="tag ${items.length ? 'y' : 'g'}">${items.length}</span></b><p class="mut" style="margin-top:8px;max-height:420px;overflow:auto;line-height:1.75">${items.map(render).join('<br>') || 'Tudo certo.'}</p></div>`;
+  $('#view').innerHTML = `<div class="head"><h1>Pendências de cadastro</h1></div><div class="grid">
+    ${block('Linhas sem produto', d.unlinkedLines, l => `<a href="#" data-open="${l.priceListId}">${esc(l.name)} · ${money(l.price)} (tabela ${l.priceListId})</a>`)}
+    ${block('Produtos sem custo', d.noCost, p => esc(p.name))}${block('Produtos sem fornecedor', d.noSupplier, p => esc(p.name))}${block('Produtos sem foto', d.noImage, p => esc(p.name))}</div>`;
+};
+
+// ---------------- eventos ----------------
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,[data-open],th[data-sort]');
+  if (!t) return;
+  const d = t.dataset;
+  try {
+    if (d.go) await go(d.go, d.go === 'analysis' ? { product: '' } : {});
+    else if (d.open) { e.preventDefault(); await openList(Number(d.open)); }
+    else if (d.mode) { mode = d.mode; await VIEWS.import(); }
+    else if ('addrow' in d) addRow();
+    else if (d.filter) { state.filter = d.filter; renderCompare(); }
+    else if (d.status) { const [id, status] = d.status.split(':'); await changeLine(Number(id), { status }); }
+    else if (d.savecontent) { const id = d.savecontent; await changeLine(Number(id), { content: parse($(`[data-content="${id}"]`).value), contentUnit: $(`[data-contentunit="${id}"]`).value }); }
+    else if ('file' in d) await showFile(false);
+    else if ('approve' in d) {
+      const n = state.selected.size;
+      if (!await ask(`Aprovar ${n} custo(s)?`, 'O custo dos produtos passa a ser o desta tabela. Preço de venda, estoque e pedidos não mudam.', { ok: 'Aprovar' })) return;
+      t.disabled = true;
+      const r = await api(`${P}/lists/${state.list}/approve`, 'POST', { version: state.data.list.version, lineIds: [...state.selected] });
+      await reload(r.alreadyDone ? 'Essa aprovação já tinha sido feita.' : `${r.applied} custo(s) aprovados.`);
+    } else if ('publish' in d) {
+      const rows = publishable();
+      if (!await ask(`Mudar o preço de ${rows.length} produto(s) na loja?`, rows.slice(0, 6).map(r => `${r.product.name}: ${money(r.currentPrice)} → ${money(r.suggestedPrice)}`).join(' · ') + (rows.length > 6 ? ' · …' : ''), { ok: 'Mudar preços' })) return;
+      t.disabled = true;
+      let done = 0;
+      try { for (const r of rows) { await api('/api/products/' + encodeURIComponent(r.product.id), 'PATCH', { price: r.suggestedPrice, reason: 'custo' }); done++; } }
+      catch (err) { throw new Error(`${done} de ${rows.length} preços mudaram. ${err.message}`); }
+      finally { await reload(); }
+      say(`${done} preço(s) atualizados na loja.`, true);
+    } else if ('cancel' in d) {
+      if (!await ask('Cancelar esta importação?', 'Ela fica no histórico como cancelada e nada muda.', { ok: 'Cancelar importação' })) return;
+      await api(`${P}/lists/${state.list}/cancel`, 'POST', { version: state.data.list.version }); await go('lists');
+    } else if ('revert' in d) {
+      const reason = await ask('Desfazer a aprovação?', 'Os custos voltam aos anteriores, como um novo registro. Quem foi mudado depois fica como está.', { input: 'Motivo', ok: 'Desfazer' });
+      if (!reason) return;
+      const r = await api(`${P}/lists/${state.list}/revert`, 'POST', { version: state.data.list.version, reason });
+      await reload(`${r.reverted} voltaram.${r.skipped.length ? ' Mudados depois (mantidos): ' + r.skipped.join(', ') : ''}`);
+    } else if (d.reason) { state.filter = 'reason'; state.reason = d.reason; renderCompare(); }
+    else if ('check' in d) { const first = (state.filter === 'reason' ? visibleRows() : state.data.rows).find(isOpen); await checkOne(first?.line.id); }
+    else if (d.one) await checkOne(Number(d.one));
+    else if (d.put) { const i = $('#one')[d.put]; i.value = d.value; i.dispatchEvent(new Event('change', { bubbles: true })); }
+    else if (d.oneok) await confirmOne(Number(d.oneok), Number(d.next));
+    else if (d.oneskip) { await saveOne(Number(d.oneskip), { status: 'ignored' }); await checkOne(Number(d.next)); }
+    else if ('skipbox' in d) { if (await ask(`Não compramos por caixa: ${boxless(state.data)} produtos`, 'O preço por quilo ou unidade continua valendo. Nas próximas tabelas isto não é perguntado de novo.')) { await api(`${P}/lists/${state.list}/skip-box`, 'POST', { version: state.data.list.version }); await reload('Pronto. Fica lembrado.'); } }
+    else if (d.name) await editName(Number(d.name));
+    else if (d.nameoff) { const { item } = state.names.find(x => x.item.id === Number(d.nameoff)); await api(`${P}/names/${item.id}`, 'PATCH', { version: item.version, disabled: !item.disabled }); await VIEWS.names(); }
+    else if (d.supplier !== undefined) await editSupplier(Number(d.supplier));
+    else if ('closeeditor' in d) $('#dlgSupplier').close();
+    else if ('plan' in d) {
+      const body = boxBody($('#box'));
+      if (!body.demand) throw new Error('Diga quanto precisa.');
+      await api(P + '/plans', 'POST', { supplierId: state.offers[0].supplierId, productId: state.product, demand: body.demand, useExcessPct: body.useExcessPct });
+      say('Compra planejada.', true);
+    } else if (d.bought) {
+      const d2 = $('#dlg');
+      const answer = await new Promise(resolve => {
+        d2.innerHTML = `<form method="dialog"><h2 style="margin-top:0">O que foi comprado de fato</h2><label class="f">Quantidade<input id="bq" inputmode="decimal" value="${esc(d.qty)}" required></label><label class="f">Total pago (R$)<input id="bt" inputmode="decimal" required></label><div class="row" style="justify-content:flex-end;margin-top:14px"><button value="no" formnovalidate>Cancelar</button><button class="primary" value="yes">Registrar</button></div></form>`;
+        d2.onclose = () => resolve(d2.returnValue === 'yes' ? { quantity: parse($('#bq').value), total: parse($('#bt').value) } : null);
+        d2.returnValue = ''; d2.showModal();
+      });
+      if (answer) { await api(`${P}/plans/${d.bought}/bought`, 'POST', answer); await VIEWS.plans(); say('Compra registrada no histórico.', true); }
+    } else if (d.dropplan) { if (await ask('Cancelar esta compra planejada?', 'Só o planejamento é cancelado.')) { await api(`${P}/plans/${d.dropplan}/cancel`, 'POST'); await VIEWS.plans(); } }
+  } catch (err) { say(err.message); if (err.status === 409 && state.tab === 'compare') await reload(); }
+});
+
+document.addEventListener('change', async e => {
+  const t = e.target, d = t.dataset;
+  if (d.pick) { t.checked ? state.selected.add(Number(d.pick)) : state.selected.delete(Number(d.pick)); bar(); }
+  else if (t.id === 'pickAll') { for (const r of visibleRows()) if (r.approvable && ['pending', 'review'].includes(r.line.status)) t.checked ? state.selected.add(r.line.id) : state.selected.delete(r.line.id); renderRows(); }
+  else if (t.id === 'sort') { state.sort = t.value; renderRows(); }
+  else if (t.id === 'namesOf') { state.namesOf = Number(t.value); await VIEWS.names(); }
+  else if (t.id === 'pickProduct') await go('analysis', { product: t.value });
+  else if (d.price) { const v = parse(t.value); v ? await changeLine(Number(d.price), { price: v }) : say('Preço inválido.'); }
+  else if (d.link && t.value) await changeLine(Number(d.link), { productId: t.value });
+  else if (d.act && t.value === 'edit') { t.value = ''; await editLine(Number(d.act)); }
+  else if (d.act && t.value) await changeLine(Number(d.act), { status: t.value });
+});
+document.addEventListener('input', e => { if (e.target.id === 'search') { state.search = e.target.value; renderRows(); } if (e.target.id === 'namesSearch') { state.namesSearch = e.target.value; renderNames(); } });
+
+document.addEventListener('submit', async e => {
+  const f = e.target;
+  if (f.method === 'dialog') return;
+  e.preventDefault();
+  const button = f.querySelector('button.primary,button:not([type=button])');
+  if (button) button.disabled = true;
+  try {
+    if (f.id === 'imp') await doImport(f);
+    else if (f.id === 'addline') { await api(`${P}/lists/${state.list}/lines?version=${state.data.list.version}`, 'POST', { name: f.name.value, unit: f.unit.value, price: parse(f.price.value) }); await reload('Linha adicionada.'); }
+    else if (f.id === 'supplier') {
+      const id = Number(f.dataset.id), body = {};
+      for (const el of f.elements) {
+        if (!el.name) continue;
+        if (el.name === 'active') body.active = el.value === '1';
+        else if (el.dataset.type === 'n') { if (el.value.trim() && parse(el.value) === null) throw new Error('Número inválido.'); body[el.name] = el.value.trim() ? parse(el.value) : null; }
+        else body[el.name] = el.value.trim();
+      }
+      if (!id) delete body.reason; else body.version = Number(f.dataset.version);
+      await api(id ? `${P}/suppliers/${id}` : `${P}/suppliers`, id ? 'PATCH' : 'POST', body);
+      await VIEWS.suppliers(); say('Fornecedor salvo.', true);
+    } else if (f.id === 'term') {
+      await api(`${P}/suppliers/${f.dataset.id}/terms`, 'POST', { validFrom: f.validFrom.value, validTo: f.validTo.value || null, discountPct: parse(f.discountPct.value), minOrder: parse(f.minOrder.value), deliveryCost: parse(f.deliveryCost.value), separationCost: parse(f.separationCost.value) });
+      await VIEWS.suppliers(); say('Condição salva.', true);
+    } else if (f.id === 'policy') {
+      const body = { version: state.policy.version };
+      for (const name of ['surchargeOnListPct', 'floorMarkupPct', 'paymentFeePct', 'otherCostPerUnit', ...POLICY_EXTRA.map(x => x[0])]) body[name] = f[name].value.trim() ? parse(f[name].value) : null;
+      await api(P + '/policy', 'PATCH', body); await VIEWS.suppliers(); say('Política salva.', true);
+    } else if (f.id === 'box') {
+      const r = await api(P + '/box', 'POST', boxBody(f));
+      $('#boxResult').innerHTML = `<div class="stats">${[['comprando avulso', money(r.looseOnlyCost)], ['só em caixas', money(r.boxOnlyCost)], ['melhor combinação', money(r.total)], ['economia', money(r.saving)], ['sobra', num(r.excess)], ['valor parado na sobra', money(r.excessValue)], ['economia por unidade', pct(r.savingPct)]].map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+        <span class="tag ${r.recommendBox ? 'g' : 'y'}">${r.recommendBox ? `Compre ${r.boxes} caixa(s)${r.looseQty ? ` e ${num(r.looseQty)} avulso` : ''}` : 'Neste volume, a caixa não compensa'}</span>`;
+    }
+  } catch (err) { say(err.message); if (err.status === 409 && state.tab === 'compare') await reload(); }
+  finally { if (button) button.disabled = false; }
+});
+
+(async () => {
+  nav();
+  api('/api/media').then(list => { for (const m of list || []) images[m.key] = '/api/media/' + encodeURIComponent(m.key); }).catch(() => {});
+  const [key, value] = location.hash.slice(1).split('=');
+  if (key === 'tabela') await openList(Number(value));
+  else if (key === 'produto') await go('analysis', { product: decodeURIComponent(value) });
+  else await go(VIEWS[key] ? key : 'lists');
+})();
+</script>
+</body>
+</html>

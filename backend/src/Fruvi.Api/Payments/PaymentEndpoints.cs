@@ -270,6 +270,7 @@ public static class PaymentEndpoints
                 PaymentService.Log(db, o, "manual", "", "manual_paid", o.Total, $"{ctx.User.Identity?.Name}: {reason}");
                 PaymentService.RecordPurchase(db, o);
                 await db.SaveChangesAsync(ct);
+                await Suppliers.SupplierPortal.DevolverAsync(db, o, "pending", ct);
                 return true;
             }, ct);
             if (!marked) return Results.Conflict(new { error = "Esse pedido não está aguardando pagamento.", code = "not_pending" });

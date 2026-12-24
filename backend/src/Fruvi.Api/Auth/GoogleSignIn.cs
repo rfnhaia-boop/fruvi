@@ -81,12 +81,12 @@ public static class GoogleSignIn
             db.EmailLogs.Add(Fruvi.Api.Emails.CustomerEmailWorker.Row(Fruvi.Api.Emails.CustomerEmailWorker.Welcome, user.Id));
             db.UserAddresses.Add(new UserAddress
             {
-                Id = $"addr-{Guid.NewGuid():N}"[..10], UserId = user.Id, Label = "Casa",
+                Id = $"addr-{Guid.NewGuid():N}"[..21], UserId = user.Id, Label = "Casa",
                 Street = "Defina seu endereço de entrega", Complement = "Portaria", Neighborhood = "Jundiaí · SP", IsDefault = true
             });
             db.UserPaymentMethods.Add(new UserPaymentMethod
             {
-                Id = $"pay-{Guid.NewGuid():N}"[..10], UserId = user.Id, Kind = "pix",
+                Id = $"pay-{Guid.NewGuid():N}"[..20], UserId = user.Id, Kind = "pix",
                 Label = "Pix instantâneo", Subtitle = "Aprovação imediata", IsDefault = true
             });
         }

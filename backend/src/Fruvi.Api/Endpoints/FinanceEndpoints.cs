@@ -92,7 +92,7 @@ public static class FinanceEndpoints
         adjustments.MapPost("/", async (NewAdjustmentRequest req, FruviDbContext db, CancellationToken ct) =>
         {
             var note = req.Note?.Trim() ?? "";
-            var amount = Math.Round(req.Amount ?? 0m, 2);
+            var amount = Math.Round(req.Amount ?? 0m, 2, MidpointRounding.AwayFromZero);
             if (req.Kind is null || !Adjustments.Kinds.Contains(req.Kind)) return Results.BadRequest(new { error = "Tipo de ajuste inválido." });
             if (amount <= 0) return Results.BadRequest(new { error = "Informe o valor do ajuste." });
             if (note.Length is < 3 or > 300) return Results.BadRequest(new { error = "Descreva o motivo (de 3 a 300 caracteres)." });

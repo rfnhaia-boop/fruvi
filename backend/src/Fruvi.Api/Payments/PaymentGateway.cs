@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Fruvi.Api.Money;
 using Fruvi.Domain.Entities;
 
 namespace Fruvi.Api.Payments;
@@ -35,8 +36,33 @@ public interface IPaymentGateway
 }
 
 /// <summary>Mercado Pago: Pix pela API de Orders, cartao pelo Checkout Pro (o cartao nunca passa pelo nosso servidor).</summary>
-public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) : IPaymentGateway
+public sealed class MercadoPagoGateway(HttpClient http, IConfiguration config) : IPaymentGateway, IPaymentFinancials
 {
+    /// <summary>Valores da cobrança para a conciliação. A API de Orders não informa tarifa: procura o pagamento ligado a ela.</summary>
+    public async Task<ProviderFinancials?> GetFinancialsAsync(string providerPaymentId, CancellationToken ct)
+    {
+        if (providerPaymentId.Length is 0 or > 40 || !providerPaymentId.All(char.IsAsciiLetterOrDigit)) return null;
+        var id = providerPaymentId;
+        string? orderReference = null;
+        try
+        {
+            if (id.StartsWith("ORD", StringComparison.OrdinalIgnoreCase))
+            {
+                using var order = await SendAsync(HttpMethod.Get, $"https://api.mercadopago.com/v1/orders/{id}", null, null, ct);
+                orderReference = Text(order.RootElement, "external_reference");
+                if (!order.RootElement.TryGetProperty("transactions", out var t) || !t.TryGetProperty("payments", out var list)
+                    || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0) return null;
+                id = Text(list[0], "reference_id") ?? "";
+                if (id.Length is 0 or > 30 || !id.All(char.IsAsciiDigit)) return null;
+            }
+            else if (!id.All(char.IsAsciiDigit)) return null;
+            using var doc = await SendAsync(HttpMethod.Get, $"https://api.mercadopago.com/v1/payments/{id}", null, null, ct);
+            var data = MercadoPagoFinancials.Read(doc.RootElement);
+            return data is null || orderReference is null ? data : data with { ProviderPaymentId = providerPaymentId, ExternalReference = data.ExternalReference is { Length: > 0 } r ? r : orderReference };
+        }
+        catch (PaymentGatewayException ex) when (ex.StatusCode == 404) { return null; }
+    }
+
     private readonly string _token = config["MercadoPago:AccessToken"]?.Trim() ?? string.Empty;
     private readonly string _secret = config["MercadoPago:WebhookSecret"]?.Trim() ?? string.Empty;
 
@@ -261,9 +287,29 @@ public sealed class PaymentGatewayException(string message, int statusCode) : Ex
 }
 
 /// <summary>Gateway de mentira, SO para desenvolvimento/testes: nunca e usado em producao.</summary>
-public sealed class FakePaymentGateway : IPaymentGateway
+public sealed class FakePaymentGateway : IPaymentGateway, IPaymentFinancials
 {
     private readonly Dictionary<string, ProviderPayment> _payments = new();
+    private readonly Dictionary<string, ProviderFinancials?> _financials = new();
+
+    /// <summary>Teste: dita exatamente o que o "banco" vai informar (nulo = não informa nada).</summary>
+    public void SetFinancials(string providerId, ProviderFinancials? data) { lock (_lock) _financials[providerId] = data; }
+
+    /// <summary>Simulação: tarifa de 0,99% no Pix e 4,98% no cartão, liberação prevista em 14 dias.</summary>
+    public Task<ProviderFinancials?> GetFinancialsAsync(string providerPaymentId, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            if (_financials.TryGetValue(providerPaymentId, out var set)) return Task.FromResult(set);
+            if (!_payments.TryGetValue(providerPaymentId, out var p) || p.Status is not ("approved" or "refunded")) return Task.FromResult<ProviderFinancials?>(null);
+            var pix = p.CopyPaste is not null;
+            var fee = Math.Round(p.Amount * (pix ? 0.0099m : 0.0498m), 2);
+            var now = DateTime.UtcNow;
+            return Task.FromResult<ProviderFinancials?>(new ProviderFinancials(providerPaymentId, p.Status, p.ExternalReference, p.Amount, p.Amount - fee,
+                p.Status == "refunded" ? p.Amount : 0m, pix ? "bank_transfer" : "credit_card", pix ? "pix" : "card", 1, now, now, now.AddDays(14), "pending",
+                [new("mercadopago_fee", "collector", fee)]));
+        }
+    }
     private readonly object _lock = new();
     public string Name => "fake";
     public bool IsFake => true;

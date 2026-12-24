@@ -101,13 +101,13 @@ public class PricingEngineTests
     [Fact]
     public void Discounts_never_go_below_cost_plus_minimum_margin()
     {
-        var thin = Costed(11.50m, 10m); // 15% de margem: não há o que descontar
+        var thin = Costed(11.50m, 9.20m); // já nos 20% da venda: não há o que descontar
         var camps = new List<Campaign> { new() { Id = "a", Active = true, DiscountPct = 15m, ProductIdsCsv = "banana-prata" } };
         Assert.Equal(0, thin.MaxOffPct);
         Assert.Equal(11.50m, _engine.ResolveLinePrice(thin, "1 kg", camps).UnitPrice);
         Assert.Equal(230m, _engine.ResolveLinePrice(thin, "20 kg", NoCampaigns).UnitPrice);
 
-        var roomy = Costed(10m, 7m); // piso 8,05: cabe 15%
+        var roomy = Costed(10m, 6.70m); // piso 8,38: cabe 15%
         Assert.Equal(15, roomy.MaxOffPct);
         Assert.Equal(90m, _engine.ResolveLinePrice(roomy, "10 kg", NoCampaigns).UnitPrice);
         Assert.Equal(170m, _engine.ResolveLinePrice(roomy, "20 kg", NoCampaigns).UnitPrice);

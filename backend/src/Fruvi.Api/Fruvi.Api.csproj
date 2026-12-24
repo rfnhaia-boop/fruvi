@@ -10,6 +10,9 @@
 
   <ItemGroup>
     <PackageReference Include="Google.Apis.Auth" Version="1.79.0" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="SkiaSharp" Version="3.116.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.116.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
   </ItemGroup>
 
@@ -17,6 +20,11 @@
     <ProjectReference Include="..\Fruvi.Domain\Fruvi.Domain.csproj" />
     <ProjectReference Include="..\Fruvi.Algorithms\Fruvi.Algorithms.csproj" />
     <ProjectReference Include="..\Fruvi.Infrastructure\Fruvi.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Catalog\images-manifest.json" />
+    <EmbeddedResource Include="Catalog\imagens-esperadas.json" />
   </ItemGroup>
 
 </Project>

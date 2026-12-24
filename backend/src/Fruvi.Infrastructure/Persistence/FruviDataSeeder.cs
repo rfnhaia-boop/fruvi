@@ -220,6 +220,8 @@ public static class FruviDataSeeder
             }
         }
 
+        await HouseRules.ApplyAsync(db, log, ct);
+
         await SeedUsersAsync(db, opts, log, ct);
 
         // Operational tables (Orders & Conversations) intentionally start at ZERO — real sales only!

@@ -1,0 +1,16 @@
+{
+  "id": "/fornecedor/",
+  "name": "Fruvi Fornecedor",
+  "short_name": "Fruvi Fornecedor",
+  "lang": "pt-BR",
+  "start_url": "/fornecedor/",
+  "scope": "/fornecedor/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    { "src": "/icones/fruvi-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icones/fruvi-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

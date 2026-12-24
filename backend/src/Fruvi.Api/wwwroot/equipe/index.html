@@ -212,6 +212,83 @@ h2 button{font-size:14px;color:#ff4d54}
 .porcentos label input{width:90px;text-align:right;font-size:20px;font-weight:700;color:#fff}
 .porcentos label input::placeholder{font-size:16px;color:#8d8a8d}
 #folha .salvar{bottom:calc(-1 * (var(--rodape) + 16px));margin-bottom:calc(-1 * (var(--rodape) + 16px));padding:14px 0 calc(var(--rodape) + 8px);background:linear-gradient(transparent,#1a191b 28%)}
+
+/* pedidos que o fornecedor separa e entrega */
+.fundo{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px}
+.pop{width:100%;border-radius:32px;border:2px solid rgba(255,255,255,.18);background:linear-gradient(180deg,#262427,#161517);padding:22px 20px;display:grid;gap:10px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.pop b{font-size:20px;font-weight:500}
+.pop p{color:#9b9899;font-size:14.5px;line-height:1.45;margin-bottom:4px}
+.barra{display:flex;gap:3px;height:10px;margin-top:14px;border-radius:9px;overflow:hidden;background:#343236}
+.barra i{display:block;height:100%;background:#a1cc29;transition:width .3s}
+.barra i.f{background:#d9d7d9}
+.dinheiro{margin-top:24px}
+.dinheiro .valor{font-size:50px;line-height:1.1}
+.partes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.partes span{font-size:13.5px;color:#b5b2b5;display:block}
+.partes span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:9px;background:#d9d7d9;margin-right:7px}
+.partes div+div span::before{background:#a1cc29}
+.partes b{font-size:21px;font-weight:700}
+.conta .qual{font-size:15px;color:#d9d7d9} .conta .barra{height:12px;margin-top:8px}
+.conta .valor{color:#bfe05a} .conta .valor.menos{color:#ff8a8f} .conta .valor.falta{color:#d9d7d9;font-size:26px;letter-spacing:0;margin:6px 0}
+.conta .partes b{white-space:nowrap;font-size:clamp(17px,5vw,21px)} .conta .partes div:first-child span::before{display:none} .conta .partes div+div span::before{background:#d9d7d9}
+.conta small{display:block;margin-top:12px;font-size:13px;line-height:1.4;color:#9b9899}
+.conta .chips{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin:0 0 16px;padding:0;overflow:visible} .conta .chips button{height:44px;padding:0 4px;font-size:14px}
+.lin{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 0;border-top:1px solid rgba(255,255,255,.08)}
+.lin .m{flex:1;min-width:0}
+.lin .m b{font-size:17px;font-weight:500;display:block}
+.lin .m small{font-size:13.5px;color:#a5a2a5}
+.lin .r{text-align:right}
+.lin .r b{font-size:17px;font-weight:700;display:block}
+.lin .r small{font-size:13px;color:#a5a2a5}
+.lin small.c0{color:#ff8a8f}
+.lin small.c1{color:#ffd069}
+.lin small.c2,.lin small.c3{color:#8cc8ff}
+.lin small.c4{color:#6ee79a}
+.lin .m small,.lin .m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chama{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:22px;padding:16px;border-radius:24px;border:2px solid rgba(255,208,105,.55);background:#211e17}
+.chama b{display:block;font-size:17px;font-weight:500}
+.chama .m{flex:1}
+.via{display:block;width:100%;text-align:left;margin-top:18px;padding:16px 18px;border-radius:26px;border:2px solid rgba(255,255,255,.13);background:#1a191b}
+.via b{font-size:19px;font-weight:500}
+.quad{flex:none;width:64px;height:64px;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px}
+.quad img{width:100%;height:100%;object-fit:cover;min-height:0}
+.quad.q3 img:first-child{grid-row:span 2}
+.quad.q2 img{grid-row:span 2}
+.quad.q1{display:block}
+.stat{margin-top:16px}
+.stat b{display:block;font-size:22px;font-weight:500;letter-spacing:-.3px;line-height:1.2}
+.stat span{display:block;color:#b5b2b5;font-size:14.5px;margin-top:4px}
+.tempo{margin-top:20px;list-style:none}
+.tempo li{position:relative;display:flex;justify-content:space-between;gap:12px;padding:0 0 20px 36px;font-size:16px;color:#87848a;min-height:44px}
+.tempo li:last-child{padding-bottom:0;min-height:24px}
+.tempo li::before{content:'';position:absolute;left:4px;top:3px;width:16px;height:16px;border-radius:99px;border:2.5px solid #4a474c;background:#121212;z-index:1}
+.tempo li::after{content:'';position:absolute;left:11px;top:18px;bottom:-4px;width:2.5px;background:#343236}
+.tempo li:last-child::after{display:none}
+.tempo .f{color:#fff}
+.tempo .f::before{background:#a1cc29;border-color:#a1cc29}
+.tempo .f.liga::after{background:#a1cc29}
+.tempo .a{color:#fff;font-weight:500}
+.tempo .a::before{border-color:#fff}
+.tempo time{color:#b5b2b5;font-weight:400;font-size:15px}
+.par{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+.par i{width:36px;height:36px;border-radius:99px;flex:none;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;background:#2a282c;color:#d9d7d9}
+.par.ok i{background:#a1cc29;color:#121212}
+.par.vez1 i{background:#fff;color:#121212}
+.par .m{flex:1;min-width:0;min-height:44px;text-align:left}
+.par .m b{display:block;font-size:17px;font-weight:500}
+.par .m span{display:block;font-size:13.5px;color:#a5a2a5}
+.par.ok .m b{color:#a5a2a5}
+.par time{font-size:14.5px;color:#b5b2b5}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;font-size:15.5px;color:#c9c6c9}
+.tot b{font-size:17px;color:#fff;font-weight:700}
+.tot.g{border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:14px}
+.tot.g b{font-size:24px}
+.cx{border-radius:24px;border:2px solid rgba(255,255,255,.11);background:linear-gradient(180deg,#201f21,#171618);padding:16px;margin-top:14px}
+.cx.alerta{border-color:rgba(255,208,105,.5)}
+.volta{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;min-height:44px;color:#d3d1d3;font-size:15px}
+.fundo{z-index:8}.pop{max-width:420px;max-height:100%;overflow-y:auto}
+.item img{width:46px;height:46px;border-radius:14px;object-fit:cover;flex:none}
+.item .oque small.cz{color:#9b9899}
 </style>
 </head>
 <body>
@@ -223,6 +300,7 @@ h2 button{font-size:14px;color:#ff4d54}
 </div>
 <input id="camera" type="file" accept="image/*" hidden>
 
+<script src="/fornecedor/cena.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const brl = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -246,6 +324,7 @@ let D = null;                 // tudo que o servidor mandou
 let clientes = null;          // carrega quando precisa (telefone para o WhatsApp)
 let midias = {};              // fotos enviadas pela equipe, por chave
 let online = true;
+let filaSeparacao = Promise.resolve(); // um salvamento por vez: atrasado, ele chegava depois do "concluir" e devolvia o pedido para a separação
 
 async function api(path, method = 'GET', body, outro) {
   const acesso = outro || token;
@@ -288,13 +367,30 @@ const pedirMotivo = motivos => new Promise((ok, cancela) => {
   $('#folha').after(c);
 });
 
+// vendeu, pagou e ficou: a conta vem pronta do servidor; quem não pode ver custo não recebe
+const PERIODOS = [['today', 'Hoje'], ['7d', '7 dias'], ['month', 'Este mês'], ['all', 'Tudo']];
+let conta = null, periodo = 'today';
+const buscarConta = async () => { const qual = periodo, r = await api('/api/finance/overview?range=' + qual).catch(() => null); if (qual === periodo) conta = r?.simple || null; };
+function cartaoConta() {
+  if (!conta) return '';
+  const { sold, paid, kept, orders, pendingOrders, pendingValue } = conta, parte = kept > 0 ? Math.min(100, kept / Math.max(.01, paid + kept) * 100) : 0;
+  return `<div class="card conta" id="conta"><div class="chips" role="group" aria-label="Período da conta">${PERIODOS.map(([id, nome]) => `<button data-conta="${id}" class="${periodo === id ? 'on' : ''}" aria-pressed="${periodo === id}">${nome}</button>`).join('')}</div>
+    <span class="qual">Fica com a gente</span><div class="valor ${kept === null ? 'falta' : kept < 0 ? 'menos' : ''}">${kept === null ? 'falta o custo' : (kept < 0 ? '− ' : '') + brl(Math.abs(kept))}</div>
+    ${orders && paid !== null ? `<div class="barra"><i class="f" style="width:${100 - parte}%"></i><i style="width:${parte}%"></i></div>` : ''}
+    <div class="partes"><div><span>A gente vendeu</span><b>${brl(sold)}</b></div><div><span>A gente pagou</span><b>${paid === null ? '—' : brl(paid)}</b></div></div>
+    <small>${pendingOrders ? `<span style="color:#ffd069">Falta o custo de ${plural(pendingOrders, 'venda', 'vendas')} (${brl(pendingValue)}). ${paid === null ? 'Sem ele, não dá para saber quanto fica.' : 'Não entra no que pagou nem no que fica.'}</span><br>` : ''}Antes de taxas, impostos e despesas.</small></div>`;
+}
+
 async function carregar() {
-  const [estado, lista, pedem] = await Promise.all([api('/api/state/bootstrap'), api('/api/media').catch(() => []), api('/api/team/requests').catch(() => null)]);
+  const [estado, lista, pedem, entregas] = await Promise.all([api('/api/state/bootstrap'), api('/api/media').catch(() => []), api('/api/team/requests').catch(() => null), api('/api/team/fornecedor').catch(() => null)]);
   if (estado.viewer !== 'admin') { sair(); throw new Error('Essa conta não é da equipe.'); }
   midias = Object.fromEntries((Array.isArray(lista) ? lista : []).map(m => [m.key, '/api/media/' + encodeURIComponent(m.key)]));
   D = estado;
+  const antes = JSON.stringify(conta); buscarConta().then(() => { if (D && ed.aba === 'hoje' && antes !== JSON.stringify(conta) && !ocupado()) desenhar(); }); // a tela não espera por ela
   acessos = pedem || { owner: false, requests: [] };
+  forn = entregas;
 }
+let forn = null; // pedidos com o fornecedor: custo, saídas e itens em falta
 let acessos = { owner: false, requests: [] }; // quem está pedindo para entrar (só o dono recebe)
 
 // toque no aviso do celular: abre direto no assunto
@@ -315,7 +411,7 @@ async function sairDeVez() {
 
 function sair() {
   token = ''; D = null; clientes = null;
-  localStorage.removeItem('fruvi_equipe_jwt');
+  localStorage.removeItem('fruvi_equipe_jwt'); conta = null;
   fechar(); telaEntrar();
 }
 
@@ -334,6 +430,9 @@ const quando = p => {
 };
 
 const vale = p => p.stage !== -3 && (p.paymentStatus === 'paid' || p.paymentStatus === 'none');
+// a mesma regra do Financeiro (FinanceReader.IsSale): na entrega só vale depois de aceito, e o dia é o do pagamento ou do aceite
+const vendido = p => p.stage !== -3 && !(p.paymentStatus === 'refunded' && p.releasedAtUtc && p.stage < 2) && !['pending', 'expired', 'cancelled'].includes(p.paymentStatus) && !(p.paymentMethod === 'none' && p.stage === -2 && p.paymentStatus !== 'paid');
+const diaVenda = p => dia(p.paidAtUtc || p.acceptedAtUtc || p.deliveredAtUtc || p.createdAtUtc);
 const esperandoPix = p => p.paymentStatus === 'pending' && p.stage === -2;
 const GRUPOS = { novo: [-2], separar: [-1, 0, 1], rota: [2], entregue: [3] };
 const doGrupo = g => D.orders.filter(p => GRUPOS[g].includes(p.stage));
@@ -342,12 +441,15 @@ const pagamento = p => p.paymentStatus === 'paid' ? (p.paymentMethod === 'card' 
   : p.paymentStatus === 'pending' ? 'Esperando o cliente pagar' : p.paymentStatus === 'refunded' ? 'Dinheiro devolvido'
   : p.paymentStatus === 'expired' ? 'Pagamento venceu' : 'Paga na entrega';
 
+const avisoDe = p => p.availableUntilUtc && Date.parse(p.availableUntilUtc.replace(/Z?$/, 'Z')) < Date.now() ? '' : ({ unavailable: 'Indisponível', consult: 'Sob consulta', limited: 'Limitado' })[p.availability] || '';
 const emKg = p => p.saleMode === 'kg';
 const un = p => emKg(p) ? 'kg' : 'un';
+// sob demanda o fornecedor separa conforme os pedidos: a contagem não conta
+const contado = p => p.trackStock && (p.supplyMode || D.config?.supplyMode) !== 'on_demand';
 const quanto = p => p.trackStock ? p.stockMilli / 1000 : null;
-const esgotado = p => p.trackStock && p.stockMilli <= 0;
-const acabando = p => p.active && p.trackStock && p.stockMilli <= POUCO * 1000;
-const estado = p => !p.active ? '<span class="tag">pausado</span>' : !p.trackStock ? '<span class="tag">sem contagem</span>'
+const esgotado = p => contado(p) && p.stockMilli <= 0;
+const acabando = p => p.active && contado(p) && p.stockMilli <= POUCO * 1000;
+const estado = p => !p.active ? '<span class="tag">pausado</span>' : avisoDe(p) ? `<span class="tag ${avisoDe(p) === 'Indisponível' ? 'r' : 'a'}">${avisoDe(p)}</span>` : p.trackStock && !contado(p) ? '<span class="tag v">sob demanda</span>' : !p.trackStock ? '<span class="tag">sem contagem</span>'
   : esgotado(p) ? '<span class="tag r">esgotado</span>' : `<span class="tag ${acabando(p) ? 'a' : 'v'}">${qtd(quanto(p))} ${un(p)}</span>`;
 const foto = p => p.customImageUrl || midias[p.imgKey] || `/equipe/fotos/${encodeURIComponent(p.imgKey || p.id)}.webp`;
 const img = (p, extra = '') => `<img class="foto" ${extra} src="${esc(foto(p))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/equipe/icones/equipe-192.png'">`;
@@ -380,7 +482,7 @@ const TELAS = {
   hoje() {
     const agora = new Date();
     const dias = [...Array(7)].map((_, i) => new Date(agora - (6 - i) * 864e5));
-    const porDia = dias.map(d => D.orders.filter(p => vale(p) && dia(p.createdAtUtc) === fusoDia.format(d)));
+    const porDia = dias.map(d => D.orders.filter(p => vendido(p) && diaVenda(p) === fusoDia.format(d)));
     const soma = lista => lista.reduce((s, p) => s + p.total, 0);
     const hoje = porDia[6], maior = Math.max(1, ...porDia.map(soma));
     const novos = doGrupo('novo').filter(p => !esperandoPix(p)).length;
@@ -390,7 +492,9 @@ const TELAS = {
       <div class="heroi"><div class="linha"><span class="mut">Vendido hoje</span><span class="tag" style="background:rgba(0,0,0,.25);color:#fff">${online ? '● loja no ar' : 'sem conexão'}</span></div>
         <div class="valor">${brl(soma(hoje))}</div><div class="mut">${hoje.length ? `${plural(hoje.length, 'pedido', 'pedidos')} · média ${brl(soma(hoje) / hoje.length)}` : 'nenhum pedido ainda'}</div>
         <div class="barras">${porDia.map((l, i) => `<div><b style="height:${Math.max(3, soma(l) / maior * 52)}px"></b>${i === 6 ? 'hoje' : dias[i].toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).slice(0, 3)}</div>`).join('')}</div></div>
+      ${cartaoConta()}
       ${acessos.requests.length ? opcao('data-sub="acessos"', 'user', acessos.requests.length === 1 ? `${esc(acessos.requests[0].name)} quer acesso` : `${acessos.requests.length} pessoas querem acesso`, 'toque para decidir', ic('right'), '') : ''}
+      ${avisoFornecedor()}
       <div class="grade">
         ${bloco('data-ir="novo"', 'bag', 'Pedidos', `${doGrupo('separar').length} para separar`, novos ? `<span class="tag r">${plural(novos, 'novo', 'novos')}</span>` : '')}
         ${bloco('data-rapida', 'tag', 'Mudar preços', 'preço e quantidade')}
@@ -430,6 +534,7 @@ const TELAS = {
   mais() {
     if (ed.sub === 'promos') return telaPromos();
     if (ed.sub === 'entrega') return telaEntrega();
+    if (FORNECEDOR[ed.sub]) return FORNECEDOR[ed.sub]();
     if (ed.sub === 'msgs') {
       const lista = [...D.conversations].sort((a, b) => (b.messages.at(-1)?.createdAtUtc || '').localeCompare(a.messages.at(-1)?.createdAtUtc || ''));
       return voltar('Mensagens') + (lista.length ? lista.map(c => opcao(`data-conversa="${esc(c.id)}"`, 'chat', esc(c.customerName), esc((c.messages.at(-1)?.text || '').slice(0, 34)), c.unread ? '<span class="tag r">nova</span>' : ic('right'))).join('') : '<div class="vazio">Nenhuma mensagem ainda.</div>');
@@ -455,6 +560,7 @@ const TELAS = {
       ${opcao('data-sub="msgs"', 'chat', 'Mensagens', 'Responder clientes', naoLidas() ? `<span class="tag r">${naoLidas()}</span>` : ic('right'))}
       ${opcao('data-sub="promos"', 'gift', 'Promoções e cupons', 'Ligar, desligar, criar')}
       ${opcao('data-sub="entrega"', 'truck', 'Entrega', 'Taxa, frete grátis e horários')}
+      ${forn && (forn.ligado || forn.pode.acesso) ? opcao('data-sub="fornecedor"', 'truck', 'Fornecedor', forn.ligado ? 'Quem separa e entrega os pedidos' : 'Liberar o app de quem separa e entrega') : ''}
       ${opcao('data-sub="clientes"', 'user', 'Clientes', 'Quem compra e quanto')}
       ${acessos.owner ? opcao('data-sub="acessos"', 'shield', 'Pedidos de acesso', acessos.requests.length ? 'Tem gente esperando você' : 'Quem quer usar este app', acessos.requests.length ? `<span class="tag r">${acessos.requests.length}</span>` : ic('right')) : ''}
       ${opcao('data-novo', 'camera', 'Produto novo', 'Foto pela câmera do celular')}
@@ -464,6 +570,196 @@ const TELAS = {
       ${opcao('data-sair', 'logout', 'Sair', 'Desconectar este celular')}`;
   },
 };
+
+// ---------------- pedidos com o fornecedor ----------------
+let fPassado = null; // um dia anterior escolhido: vem do servidor só quando pedem
+const fPedido = id => forn?.pedidos.find(x => x.id === id) || fPassado?.pedidos.find(x => x.id === id);
+const fOrdem = id => D.orders.find(x => x.id === id) || fPassado?.ordens.find(x => x.id === id);
+const fFaltas = () => [...(forn?.faltas || []), ...(fPassado?.faltas || [])];
+const fHoje = () => fusoDia.format(new Date());
+const fSoma = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const fNome = ymd => ymd === fHoje() ? 'Hoje' : ymd === fSoma(fHoje(), 1) ? 'Amanhã' : ymd === fSoma(fHoje(), -1) ? 'Ontem' : new Date(ymd + 'T12:00:00Z').toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '').replace(/^./, c => c.toUpperCase());
+// dia da entrega: o marcado, ou hoje se atrasou ou já foi entregue hoje
+const fDia = p => p.stage === 3 || !(p.deliveryDate > fHoje()) ? fHoje() : p.deliveryDate;
+// a semana do fornecedor fecha no sábado à meia-noite (domingo a sábado)
+const semanaDe = ymd => fSoma(ymd, -new Date(ymd + 'T12:00:00Z').getUTCDay());
+const deAte = de => `${dataCurta(de)} a ${dataCurta(fSoma(de, 6))}`;
+const fEtapa = p => ({ '-2': 0, '-1': 1, 0: 1, 1: 2, 2: 3, 3: 4 })[p.stage];
+const tiradoDe = p => new Set(fFaltas().filter(f => f.pedido === p.id && f.situacao === 'removed').map(f => f.item));
+const devolvido = p => fFaltas().filter(f => f.pedido === p.id && f.situacao === 'removed').reduce((s, f) => s + f.valor, 0);
+const comFornecedor = () => D.orders.filter(p => forn.pedidos.some(x => x.id === p.id) && vale(p));
+const abertas = () => (forn?.faltas || []).filter(f => f.situacao === 'open' && fEtapa(D.orders.find(p => p.id === f.pedido) || {}) === 1);
+const hm = iso => iso ? hora(iso).replace(':', 'h').replace(/^0/, '') : '';
+const fBarra = (a, b) => `<span class="barra"><i style="width:${b ? a / b * 100 : 0}%"></i></span>`;
+const fVoltar = (sub, t) => `<button class="volta" data-forn="ir" data-para="${sub}">${ic('back')} ${t}</button>`;
+const fItens = p => p.lineItems.filter(i => !tiradoDe(p).has(i.id));
+const fFoto = i => img(D.products.find(x => x.id === i.productId) || { id: i.productId }).replace('class="foto"', '');
+const fQuad = p => { const l = fItens(p).slice(0, 4); return `<span class="quad q${l.length}">${l.map(fFoto).join('')}</span>`; };
+const naRuaDe = v => v.pedidos.map(id => D.orders.find(p => p.id === id)).filter(p => p?.stage === 2);
+const antesDe = p => { const v = forn.saidas.find(s => s.pedidos.includes(p.id)); return v ? v.pedidos.slice(0, v.pedidos.indexOf(p.id)).filter(id => D.orders.find(x => x.id === id)?.stage === 2).length : 0; };
+const nomeCurto = p => esc(String(p.customerName).split(' ')[0]);
+
+const chamada = f => `<button class="chama" data-forn="pedido" data-id="${esc(f.pedido)}"><span class="m"><b>Falta ${esc(f.nome)}</b><span class="mut">Pedido de ${nomeCurto(D.orders.find(p => p.id === f.pedido))}. Decida para ele seguir.</span></span>${ic('right')}</button>`;
+// na tela Hoje: item em falta pede decisão; sem falta, um resumo de uma linha
+function avisoFornecedor() {
+  if (!forn?.ligado) return '';
+  const l = comFornecedor(), n = e => l.filter(p => fEtapa(p) === e).length;
+  const resumo = [[0, 'esperando aceitar'], [1, 'separando'], [2, 'prontos'], [3, 'na rua']].filter(([e]) => n(e)).map(([e, t]) => `${n(e)} ${t}`).join(' · ');
+  return abertas().map(chamada).join('') + opcao('data-sub="fornecedor"', 'truck', 'Fornecedor', resumo || 'nenhum pedido em andamento');
+}
+const fSaida = v => {
+  const falta = naRuaDe(v), n = v.pedidos.length;
+  return `<button class="via" data-forn="saida" data-id="${v.id}"><span class="linha"><b>Saída ${v.numero}</b><span class="mut">${n - falta.length} de ${n} ${n === 1 ? 'entregue' : 'entregues'}</span></span>${fBarra(n - falta.length, n)}<span class="linha" style="margin-top:12px"><span class="mut">${falta.length ? 'Próxima: ' + nomeCurto(falta[0]) : 'Tudo entregue'}</span>${ic('right', 20)}</span></button>`;
+};
+const fSituacao = p => { const l = fItens(p); return ['Novo', `Separando, ${l.filter(i => i.picked).length} de ${l.length}`, 'Pronto para sair', 'A caminho' + (antesDe(p) ? `, ${antesDe(p)} antes` : ''), 'Entregue às ' + hm(p.deliveredAtUtc)][fEtapa(p)]; };
+
+const FORNECEDOR = {
+  fornecedor() {
+    const hoje = fHoje(), todos = comFornecedor(), dias = [...new Set(todos.map(fDia))].sort();
+    if (ed.fDia >= hoje && !dias.includes(ed.fDia)) ed.fDia = '';
+    const velho = ed.fDia && ed.fDia < hoje, l = velho ? (fPassado?.ordens || []) : ed.fDia ? todos.filter(p => fDia(p) === ed.fDia) : todos;
+    const vendidos = ed.fDia ? l : l.filter(p => dia(p.createdAtUtc) === hoje);
+    const titulo = !ed.fDia ? 'Vendido hoje' : velho ? 'Entregue ' + (fNome(ed.fDia) === 'Ontem' ? 'ontem' : 'em ' + fNome(ed.fDia).toLowerCase()) : 'Entregas de ' + fNome(ed.fDia).toLowerCase();
+    const escolheDia = `<div class="chips" role="group" aria-label="Dia da entrega" style="margin:12px 0 16px"><button class="${ed.fDia ? '' : 'on'}" data-forn="dia" data-id="">Todos os dias</button>${dias.map(d => `<button class="${ed.fDia === d ? 'on' : ''}" data-forn="dia" data-id="${d}">${fNome(d)} · ${todos.filter(p => fDia(p) === d).length}</button>`).join('')}<button class="${velho ? 'on' : ''}" data-forn="anteriores">${velho ? fNome(ed.fDia) : 'Dias anteriores'}</button></div>`;
+    const venda = vendidos.reduce((s, p) => s + p.total - devolvido(p), 0), custo = vendidos.reduce((s, p) => s + (fPedido(p.id).custo || 0), 0);
+    const semCusto = vendidos.reduce((s, p) => s + fPedido(p.id).semCusto, 0), f = ed.fEtapa ?? -1;
+    if (!forn.ligado) return voltar('Fornecedor') + '<div class="vazio">Nenhum fornecedor usa o app ainda.</div>' + fAjustes();
+    return voltar('Fornecedor') + escolheDia + `<div class="dinheiro"><span class="linha"><span class="mut">${titulo}</span>${ed.fDia ? `<span class="mut">${plural(l.length, 'pedido', 'pedidos')}</span>` : ''}</span><div class="valor">${brl(venda)}</div>${forn.custos ? `<div class="barra"><i class="f" style="width:${venda ? Math.min(100, custo / venda * 100) : 0}%"></i><i style="flex:1"></i></div><div class="partes"><div><span>Fornecedor</span><b>${brl(custo)}</b></div><div><span>Fruvi, antes das taxas</span><b>${brl(venda - custo)}</b></div></div>${semCusto ? `<p class="mut" style="margin-top:12px;color:#ffd069">${plural(semCusto, 'item', 'itens')} sem custo ainda. A parte do fornecedor vai aumentar.</p>` : ''}` : ''}</div>
+      ${velho ? '' : abertas().map(chamada).join('') + forn.saidas.filter(v => naRuaDe(v).length).map(fSaida).join('')}
+      <h2>Pedidos</h2>${velho ? '' : `<div class="chips" style="margin:-4px 0 8px">${[[-1, 'Todos'], [0, 'Novos'], [1, 'Separando'], [2, 'Prontos'], [3, 'Na rua'], [4, 'Entregues']].map(([k, n]) => `<button class="${f === k ? 'on' : ''}" data-forn="filtro" data-id="${k}">${n} ${k < 0 ? l.length : l.filter(p => fEtapa(p) === k).length}</button>`).join('')}</div>`}
+      ${l.filter(p => velho || f < 0 || fEtapa(p) === f).sort((a, b) => fEtapa(a) - fEtapa(b) || a.createdAtUtc.localeCompare(b.createdAtUtc)).map(p => `<button class="lin" data-forn="pedido" data-id="${esc(p.id)}">${fQuad(p)}<span class="m"><b>${esc(p.customerName)}</b><small class="c${fEtapa(p)}">${fSituacao(p)}</small></span><span class="r"><b>${brl(p.total - devolvido(p))}</b>${forn.custos ? `<small>${fPedido(p.id).semCusto ? 'falta custo' : 'custo ' + brl(fPedido(p.id).custo)}</small>` : ''}</span></button>`).join('') || '<div class="vazio">Nenhum pedido aqui.</div>'}
+      ${fAjustes()}`;
+  },
+
+  fpedido() {
+    const p = fOrdem(ed.fId), f = p && fPedido(p.id);
+    if (!f) return fVoltar('fornecedor', 'Fornecedor') + '<div class="vazio">Esse pedido não está mais com o fornecedor.</div>';
+    const e = fEtapa(p), l = fItens(p), dev = devolvido(p), pago = p.paymentStatus === 'paid', falta = forn.faltas.filter(x => x.pedido === p.id && x.situacao === 'open' && e === 1);
+    const titulo = [['Pedido novo', 'Esperando o fornecedor aceitar'], [`Separando, ${l.filter(i => i.picked).length} de ${l.length}`, 'Entrega ' + quando(p).toLowerCase()], ['Pronto para sair', 'Separado às ' + hm(p.separatedAtUtc)],
+      ['A caminho de ' + String(p.customerName).split(' ')[0], (antesDe(p) ? plural(antesDe(p), 'entrega antes', 'entregas antes') + ' · ' : '') + 'saiu às ' + hm(p.outForDeliveryAtUtc)],
+      ['Entregue', 'Às ' + hm(p.deliveredAtUtc) + (p.receivedBy === 'vizinho' ? ' · ao vizinho, ' + p.receivedWhere : '')]][e];
+    const horas = [p.createdAtUtc, p.acceptedAtUtc, p.separatedAtUtc, p.outForDeliveryAtUtc, p.deliveredAtUtc];
+    return fVoltar('fornecedor', 'Fornecedor') + `<div class="linha"><h1>${esc(p.customerName)}</h1><span class="mut">#${esc(p.id)}</span></div>${cena(e)}<div class="stat"><b>${esc(titulo[0])}</b><span>${esc(titulo[1])}</span></div>
+      ${falta.map(x => `<div class="cx alerta"><b style="font-size:17px;font-weight:500">Falta ${esc(x.nome)}</b><p class="mut" style="margin:4px 0 12px">Fornecedor avisou: ${esc(x.motivo.toLowerCase())}.</p>${forn.pode.decidir ? `<button class="vidro" data-forn="decidir" data-id="${x.id}">Decidir</button>` : ''}</div>`).join('')}
+      <ol class="tempo">${['Pedido recebido', 'Fornecedor aceitou', 'Separado', 'Saiu para entrega', 'Entregue'].map((n, i) => `<li class="${i <= e ? 'f' + (i < e ? ' liga' : '') : i === e + 1 ? 'a' : ''}"><span>${n}</span><time>${i <= e ? hm(horas[i]) : ''}</time></li>`).join('')}</ol>
+      <div class="cx" style="margin-top:24px"><div class="tot"><span>Produtos</span><b>${brl(p.total - p.deliveryFee)}</b></div><div class="tot"><span>Entrega</span><b>${p.deliveryFee ? brl(p.deliveryFee) : 'Grátis'}</b></div>${dev ? `<div class="tot"><span>Item em falta</span><b>− ${brl(dev)}</b></div>` : ''}<div class="tot g"><span>${dev ? 'Fica valendo' : pago ? 'Cliente pagou' : 'Cliente paga na entrega'}</span><b>${brl(p.total - dev)}</b></div></div>
+      ${forn.custos ? `<div class="cx"><div class="tot"><span>Para o fornecedor</span><b>${brl(f.custo)}</b></div><div class="tot g"><span>Fica com a Fruvi</span><b style="color:#a1cc29">${brl(p.total - dev - f.custo)}</b></div><p class="mut">${f.semCusto ? `${plural(f.semCusto, 'item', 'itens')} sem custo ainda. ` : ''}Antes de taxa de pagamento, embalagem e custo da entrega.</p></div>` : ''}
+      <h2>Itens</h2>${p.lineItems.map(i => `<div class="item">${fFoto(i)}<span class="oque" style="flex:1">${esc(i.productName)}<small class="cz">${tiradoDe(p).has(i.id) ? 'em falta, saiu do pedido' : (i.quantity > 1 ? i.quantity + '× ' : '') + esc(i.label) + (e === 1 && i.picked ? ' · <span style="color:#a1cc29">separado</span>' : '')}</small></span><b class="qtd">${brl(i.unitPrice * i.quantity)}</b></div>`).join('')}
+      ${D.orders.includes(p) ? `<button class="vidro" data-forn="ficha" data-id="${esc(p.id)}" style="margin-top:18px">${ic('chat', 19)} Falar com o cliente ou mexer no pedido</button>` : ''}`;
+  },
+
+  fsaida() {
+    const v = forn?.saidas.find(s => s.id === ed.fId);
+    if (!v) return fVoltar('fornecedor', 'Fornecedor') + '<div class="vazio">Essa saída já terminou.</div>';
+    const falta = naRuaDe(v), n = v.pedidos.length, k = n - falta.length, x = falta[0];
+    return fVoltar('fornecedor', 'Fornecedor') + `<div class="linha"><h1>Saída ${v.numero}</h1><span class="mut">Saiu às ${hm(v.saiuEm)}</span></div>${cena(x ? 3 : 4, 23 + 35 * k / n)}<div class="stat"><b>${x ? 'A caminho de ' + nomeCurto(x) : 'Tudo entregue'}</b><span>${k} de ${n} ${n === 1 ? 'entregue' : 'entregues'}</span></div><div style="margin-top:12px">${fBarra(k, n)}</div>
+      <h2>Paradas</h2>${v.pedidos.map(id => D.orders.find(p => p.id === id)).filter(Boolean).map((p, i) => `<div class="par ${p.stage === 3 ? 'ok' : p === x ? 'vez1' : ''}"><i>${p.stage === 3 ? ic('check', 18, 3.4) : i + 1}</i><button class="m" data-forn="pedido" data-id="${esc(p.id)}"><b>${esc(p.customerName)}</b><span>${p.receivedBy === 'vizinho' ? 'Com o vizinho, ' + esc(p.receivedWhere) : plural(fItens(p).length, 'item', 'itens')}</span></button>${p.stage === 3 ? `<time>${hm(p.deliveredAtUtc)}</time>` : p === x ? '<span class="mut">agora</span>' : ''}</div>`).join('')}`;
+  },
+
+  fcontas() {
+    const s = forn.fornecedores.find(x => x.id === ed.fId), c = ed.fContas;
+    const topo = fVoltar('fornecedor', 'Fornecedor') + `<h1>Contas</h1><p class="mut" style="margin-top:4px">${esc(s?.nome)}</p>`;
+    if (!c) return topo + '<div class="vazio">Carregando…</div>';
+    const semCusto = c.dias.reduce((t, d) => t + d.semCusto, 0);
+    const semanas = [...new Set(c.dias.map(d => semanaDe(d.dia)))].map(de => { const l = c.dias.filter(d => semanaDe(d.dia) === de), s = k => l.reduce((t, d) => t + d[k], 0); return { de, pedidos: s('pedidos'), valor: s('valor'), aberto: s('aberto'), semCusto: s('semCusto') }; });
+    return topo + `<div class="dinheiro"><span class="mut">A pagar para o fornecedor</span><div class="valor">${brl(c.aberto)}</div></div>
+      ${semCusto ? `<p class="mut" style="color:#ffd069;margin-top:10px">${plural(semCusto, 'item', 'itens')} sem custo confirmado. Esses pedidos ficam em aberto até o custo entrar no financeiro.</p>` : ''}
+      <h2>Por semana</h2>${semanas.map(d => { const aberto = d.aberto || d.semCusto; return `<${aberto && forn.pode.acertar ? `button data-forn="pagar" data-id="${d.de}"` : 'div'} class="item"><span class="oque" style="flex:1">${d.de === semanaDe(fHoje()) ? 'Esta semana' : deAte(d.de)}<small class="cz">${d.de === semanaDe(fHoje()) ? deAte(d.de) + ' · ' : ''}${plural(d.pedidos, 'pedido', 'pedidos')}</small></span><b class="qtd">${brl(d.valor)}</b><span class="tag ${aberto ? 'a' : 'v'}">${aberto ? 'Em aberto' : 'Pago'}</span></${aberto && forn.pode.acertar ? 'button' : 'div'}>`; }).join('') || '<div class="vazio">Nenhuma entrega ainda.</div>'}
+      ${c.aberto && forn.pode.acertar ? '<p class="mut" style="margin-top:14px">Toque na semana que você já pagou. A semana fecha no sábado, à meia-noite.</p>' : ''}`;
+  },
+
+  facesso() {
+    const s = forn.fornecedores.find(x => x.id === ed.fId), l = ed.fAcesso;
+    return fVoltar('fornecedor', 'Fornecedor') + `<h1>Acesso ao app</h1><p class="mut" style="margin-top:4px">${esc(s?.nome)}</p>
+      <div class="cx"><p class="mut" style="line-height:1.55">1. A pessoa cria uma conta na loja, com o e-mail dela.<br>2. Você libera esse e-mail aqui.<br>3. Ela abre o endereço abaixo no celular e entra.</p><button class="vidro" data-forn="copiar" style="margin-top:14px">Copiar o endereço do app</button></div>
+      ${!l ? '<div class="vazio">Carregando…</div>' : `${l.map(m => `<div class="item"><span class="oque" style="flex:1;overflow-wrap:anywhere">${esc(m.name)}<small class="cz">${esc(m.email)}</small></span><button class="tag r" style="min-height:44px;padding:0 16px" data-forn="desligar" data-id="${esc(m.userId)}">Desligar</button></div>`).join('')}
+      <label class="campo" style="margin-top:18px">E-mail da conta<input id="fEmail" type="email" autocomplete="off" autocapitalize="none" placeholder="nome@exemplo.com"></label><button class="cta" data-forn="liberar" style="margin-top:12px">Liberar acesso</button>
+      <p class="mut" style="margin-top:14px;line-height:1.5">Quem entra vê só o custo e o que precisa para separar e entregar. Não vê preço de venda, lucro nem os outros clientes.</p>`}`;
+  }
+};
+const fAjustes = () => {
+  const usa = forn.fornecedores.filter(s => s.acesso), mostra = usa.length ? usa : forn.fornecedores;
+  const nome = s => forn.fornecedores.length > 1 ? esc(s.nome) : '';
+  return `${forn.pode.receber && usa.length ? '<h2>Contas</h2>' + usa.map(s => opcao(`data-forn="contas" data-id="${s.id}"`, 'tag', 'Quanto pagar', nome(s) || 'Por semana, com o que já foi pago')).join('') : ''}
+    ${forn.pode.acesso ? (forn.fornecedores.length ? '<h2>Acesso ao app</h2>' + (usa.length ? forn.fornecedores : mostra).map(s => opcao(`data-forn="acesso" data-id="${s.id}"`, 'user', s.acesso ? 'Quem usa o app' : 'Liberar o app', nome(s) || 'Pelo e-mail da pessoa')).join('') : '<div class="card mut">Cadastre o fornecedor em Compras, no painel completo.</div>') : ''}`;
+};
+
+// janela no meio da tela, como no resto da casa
+function janela(html) {
+  $('.fundo')?.remove();
+  if (!html) return;
+  const f = document.createElement('div');
+  f.className = 'fundo';
+  f.innerHTML = `<div class="pop" role="dialog" aria-modal="true">${html}<button class="mut" style="min-height:44px" data-fecha>Cancelar</button></div>`;
+  f.onclick = e => {
+    if (e.target === f || e.target.closest('[data-fecha]')) return janela();
+    const b = e.target.closest('[data-forn]');
+    if (b) toqueFornecedor(b, b.dataset);
+  };
+  $('#app').append(f);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') janela(); });
+
+function toqueFornecedor(el, d) {
+  const irPara = (sub, id) => { ed.fId = id; ir('mais', sub); };
+  const rota = `/api/purchasing/suppliers/${ed.fId}/access`;
+  const acessoAtual = () => api(rota).then(r => { ed.fAcesso = r; desenhar(); });
+  ({
+    ir() { ir('mais', d.para); },
+    filtro() { ed.fEtapa = +d.id; desenhar(); },
+    dia() {
+      ed.fDia = d.id; ed.fEtapa = -1; janela();
+      const mostra = () => { desenhar(); $('#tela .chips .on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); };
+      if (!d.id || d.id >= fHoje()) return mostra();
+      api('/api/team/fornecedor?dia=' + d.id).then(r => { fPassado = r; mostra(); }).catch(e => { ed.fDia = ''; desenhar(); avisar(e.message); });
+    },
+    anteriores() {
+      janela(`<b>Dias anteriores</b>${forn.dias.length ? forn.dias.map(x => `<button class="vidro" data-forn="dia" data-id="${x.dia}" style="justify-content:space-between;padding:0 20px"><span>${fNome(x.dia)}</span><span class="mut">${plural(x.pedidos, 'entrega', 'entregas')}</span></button>`).join('') : '<p>Nenhuma entrega em outro dia ainda.</p>'}`);
+    },
+    pedido() { irPara('fpedido', d.id); },
+    saida() { irPara('fsaida', +d.id); },
+    ficha() { folhaPedido(D.orders.find(p => p.id === d.id)); },
+    contas() { ed.fContas = null; irPara('fcontas', +d.id); api(`/api/team/fornecedor/${d.id}/receber`).then(r => { ed.fContas = r; desenhar(); }).catch(e => avisar(e.message)); },
+    acesso() { ed.fAcesso = null; irPara('facesso', +d.id); api(`/api/purchasing/suppliers/${d.id}/access`).then(r => { ed.fAcesso = r; desenhar(); }).catch(e => avisar(e.message)); },
+    decidir() {
+      const f = forn.faltas.find(x => x.id === +d.id), p = D.orders.find(x => x.id === f.pedido), pago = p.paymentStatus === 'paid';
+      janela(`<b>Falta ${esc(f.nome)}</b><p>${pago ? `Ao tirar, fica anotada uma devolução de ${brl(f.valor)} para o cliente. O dinheiro não volta sozinho: você devolve pelo financeiro.` : `Ao tirar, o cliente paga ${brl(f.valor)} a menos na entrega.`} Avise o cliente antes. Para trocar por outro produto, use o painel, em Pedidos, Abastecimento.</p>${f.qtd > 1 ? `<button class="vidro" id="fMenos">Mandar ${f.tem || f.qtd - 1} de ${f.qtd}</button>` : ''}<button class="cta" id="fTirar">${pago ? 'Tirar e devolver' : 'Tirar do pedido'} ${brl(f.valor)}</button><button class="vidro" id="fManter">Manter no pedido</button>`);
+      const decide = (acao, texto) => e => fazer(e.currentTarget, async () => {
+        try { await api('/api/team/faltas/' + f.id, 'POST', { acao }); }
+        finally { janela(); await carregar(); desenhar(); }
+        avisar(texto);
+      });
+      if ($('#fMenos')) $('#fMenos').onclick = e => fazer(e.currentTarget, async () => {
+        try { await api(`/api/team/faltas/${f.id}/diminuir`, 'POST', { quantity: f.tem || f.qtd - 1 }); }
+        finally { janela(); fechar(); await carregar(); desenhar(); }
+        avisar('Quantidade ajustada ✓');
+      });
+      $('#fTirar').onclick = decide('tirar', `${f.nome} saiu do pedido ✓`);
+      $('#fManter').onclick = decide('manter', 'O fornecedor vai separar o item ✓');
+    },
+    pagar() {
+      const fim = [fSoma(d.id, 6), fHoje()].sort()[0]; // semana que ainda não acabou: paga até hoje
+      const abertos = ed.fContas.dias.filter(x => x.dia <= fim && x.aberto), total = abertos.reduce((s, x) => s + x.aberto, 0), antigas = abertos.some(x => x.dia < d.id);
+      janela(`<b>Já pagou até ${dataCurta(fim)}?</b><p>Semana de ${deAte(d.id)}${antigas ? ', mais as anteriores em aberto' : ''}. Total de ${brl(total)}. Aqui só fica anotado: nenhum dinheiro sai por este app.</p><button class="cta" id="fPago">Marcar como pago</button>`);
+      $('#fPago').onclick = e => fazer(e.currentTarget, async () => {
+        const r = await api(`/api/team/fornecedor/${ed.fId}/acertar`, 'POST', { ate: fim });
+        ed.fContas = await api(`/api/team/fornecedor/${ed.fId}/receber`);
+        janela(); desenhar(); avisar(`${plural(r.pedidos, 'pedido pago', 'pedidos pagos')}, ${brl(r.valor)} ✓`);
+      });
+    },
+    copiar() { const t = location.origin + '/fornecedor/'; (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => avisar('Endereço copiado ✓')).catch(() => avisar(t)); },
+    liberar() {
+      const email = $('#fEmail').value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(email)) return avisar('Escreva o e-mail da conta.');
+      fazer(el, async () => { await api(rota, 'POST', { email }); await carregar(); await acessoAtual(); avisar('Acesso liberado ✓'); });
+    },
+    desligar() {
+      const m = ed.fAcesso.find(x => x.userId === d.id);
+      janela(`<b>Desligar ${esc(m.name)}?</b><p>O app para de abrir na hora. Os pedidos continuam com a equipe da Fruvi.</p><button class="cta" id="fDesliga">Desligar acesso</button>`);
+      $('#fDesliga').onclick = e => fazer(e.currentTarget, async () => { await api(`${rota}/${encodeURIComponent(m.userId)}`, 'DELETE'); janela(); await carregar(); await acessoAtual(); avisar('Acesso desligado ✓'); });
+    }
+  })[d.forn]?.();
+}
 
 function telaPromos() {
   const linha = (attr, icone, titulo, texto, on) => `<button class="card opcao" ${attr}>${orb(icone, on ? '' : 'cinza')}<span class="nome"><b>${esc(titulo)}</b><span class="mut">${esc(texto)}</span></span><div class="chave ${on ? 'on' : ''}"></div></button>`;
@@ -826,7 +1122,7 @@ function folhaProduto(p) {
   abrir(`<div class="linha" style="justify-content:flex-start">${img(p, 'id="fimg" style="width:96px;height:96px"')}<span class="nome"><b style="font-size:21px">${esc(p.name)}</b><button class="tag" id="trocar" style="padding:9px 14px">Trocar foto</button></span></div>
     ${blocoPreco(r, un(p))}
     <div class="mut rotulo">Quantidade em estoque (${un(p)})</div>${passos('q', passoQ, r.stock === null ? '' : qtd(r.stock), 'placeholder="sem contagem"')}
-    <div class="mut" style="text-align:center;margin-top:9px">${p.trackStock ? 'Baixa sozinha a cada venda. No zero, sai da loja.' : 'Coloque quanto tem para ela baixar sozinha.'}</div>
+    <div class="mut" style="text-align:center;margin-top:9px">${p.trackStock && !contado(p) ? 'A loja está sob demanda: esta contagem não tira o produto da venda.' : p.trackStock ? 'Baixa sozinha a cada venda. No zero, sai da loja.' : 'Coloque quanto tem para ela baixar sozinha.'}</div>
     ${p.trackStock ? '<button class="mut" id="parar" style="display:block;margin:8px auto 0;text-decoration:underline">Parar de contar este produto</button>' : ''}
     <div class="linha" style="margin:20px 0 22px"><div><b style="font-size:16.5px;font-weight:500">À venda no app</b><div class="mut">Desligue para esconder da loja</div></div><button class="chave ${r.active ? 'on' : ''}" id="fa" aria-label="À venda no app"></button></div>
     <div class="salvar"><button class="cta" id="fs">Salvar</button></div>`);
@@ -926,19 +1222,24 @@ const oi = nome => `Oi, ${String(nome).split(' ')[0]}! Aqui é da Fruvi.`;
 function folhaPedido(p) {
   const separando = p.stage === -1 || p.stage === 0;
   const marcados = new Set(p.lineItems.filter(i => i.picked).map(i => i.id));
+  const tirado = i => tiradoDe(p).has(i.id); // em falta no fornecedor: não segura a separação
   const novo = p.stage === -2, aguarda = p.paymentStatus === 'pending';
+  const faltaDe = i => (forn?.faltas || []).find(f => f.item === i.id && f.situacao === 'open'), propostaDe = i => (forn?.trocas || []).find(t => t.lineId === i.id && t.status === 'proposed');
+  const trocaDe = i => (forn?.trocas || []).find(t => t.lineId === i.id && t.status === 'applied');
   const passo = { '-3': 0, '-2': 1, '-1': 2, 0: 2, 1: 3, 2: 4, 3: 5 }[p.stage];
   const acao = aguarda ? '' : novo ? 'Aceitar pedido' : separando ? 'Separado, pronto para sair' : p.stage === 1 ? 'Saiu para entrega' : p.stage === 2 ? (p.neighborOk ? 'Entregue ao cliente' : 'Marcar como entregue') : '';
   const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.address.split('·')[0] + ', Jundiaí SP');
   abrir(`<div class="linha"><b style="font-size:22px;font-weight:500">${esc(p.customerName)}</b><span class="tag ${ETAPA[p.stage][1]}">${ETAPA[p.stage][0]}</span></div>
     <div class="trilha">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= passo ? 'on' : ''}"></i>`).join('')}</div>
     <div class="mut" style="margin:8px 0 12px">#${esc(p.id)} · pedido às ${hora(p.createdAtUtc)}<br>Entrega: ${esc(quando(p))}<br>${esc(p.address)}${p.neighborOk ? '<br><span style="color:#a1cc29">Pode deixar com o vizinho se o cliente não estiver</span>' : ''}${p.stage === 3 ? `<br><b style="color:#a1cc29">${p.receivedBy === 'vizinho' ? 'Entregue ao vizinho · ' + esc(p.receivedWhere || 'casa não anotada') : 'Entregue ao cliente'}</b>${p.deliveredAtUtc ? ' · ' + dataCurta(fusoDia.format(new Date(p.deliveredAtUtc))) + ' às ' + hora(p.deliveredAtUtc) : ''}` : ''}${p.note ? `<br><span style="color:#ffd069">“${esc(p.note)}”</span>` : ''}${p.rejectReason ? `<br>Motivo da recusa: ${esc(p.rejectReason)}` : ''}</div>
-    ${p.lineItems.map(i => `<button class="item ${separando && marcados.has(i.id) ? 'ok' : ''}" ${separando ? `data-item="${i.id}"` : ''}>${separando ? `<i class="marca">${ic('check', 17, 3)}</i>` : ''}<span class="oque" style="flex:1">${esc(i.productName)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span><b class="qtd">${i.quantity > 1 ? i.quantity + '× ' : ''}${esc(i.label)}</b></button>`).join('')}
+    ${p.lineItems.filter(faltaDe).map(i => { const f = faltaDe(i), t = propostaDe(i); return `<div class="cx alerta" style="margin-bottom:12px"><b style="font-size:17px;font-weight:500">Falta ${esc(f.nome)}</b><p class="mut" style="margin:4px 0 12px">${t ? `Esperando o cliente responder: ${t.to.quantity} × ${esc(t.to.name)} no lugar.` : esc(f.motivo) + (f.tem ? `, tem ${f.tem}` : '') + '.'}</p>${!forn.pode.decidir ? '' : t ? `<div class="grade" style="margin:0;gap:10px"><button class="vidro" data-resposta="${t.id}" data-ok="">Não quis</button><button class="vidro" data-resposta="${t.id}" data-ok="1">Aceitou</button></div>` : `<button class="vidro" data-forn="decidir" data-id="${f.id}">Decidir</button>`}</div>`; }).join('')}
+    ${p.lineItems.map(i => tirado(i) ? `<div class="item"><span class="oque mut" style="flex:1">${esc(i.productName)}<small>em falta, saiu do pedido</small></span></div>` : `<button class="item ${separando && marcados.has(i.id) ? 'ok' : ''}" ${separando ? `data-item="${i.id}"` : ''}>${separando ? `<i class="marca">${ic('check', 17, 3)}</i>` : ''}<span class="oque" style="flex:1">${esc(trocaDe(i)?.to.name || i.productName)}${trocaDe(i) ? `<small>${trocaDe(i).kind === 'reduce' ? `vão ${trocaDe(i).to.quantity} de ${trocaDe(i).from.quantity}` : `no lugar de ${esc(i.productName)}`}</small>` : i.note ? `<small>${esc(i.note)}</small>` : ''}</span><b class="qtd">${i.quantity > 1 ? i.quantity + '× ' : ''}${esc(i.label)}</b></button>`).join('')}
     <div class="item" style="font-size:20px"><b>Total</b><b>${brl(p.total)}</b></div><div class="mut" style="margin-bottom:18px">${pagamento(p)}</div>
     <div style="display:grid;gap:10px">
       ${acao ? `<button class="cta" id="avanca">${acao}</button>` : ''}
       ${p.stage === 2 && p.neighborOk ? '<button class="vidro" id="vizinho">Entregue ao vizinho</button>' : ''}
       <div class="grade" style="margin:0;gap:10px"><a class="vidro" href="${esc(mapa)}" target="_blank" rel="noopener">${ic('pin', 19)} Mapa</a><a class="vidro" id="zap" target="_blank" rel="noopener">${ic('chat', 19)} WhatsApp</a></div>
+      ${separando && !aguarda && p.lineItems.some(i => !tirado(i) && !faltaDe(i)) ? '<button class="vidro" id="faltou">Faltou um item</button>' : ''}
       ${p.stage === -2 ? '<button class="vidro" id="recusa">Recusar pedido</button>' : ''}
       ${p.stage >= -1 && p.stage <= 2 ? '<button class="vidro" id="cancela">Cancelar pedido</button>' : ''}</div>`);
 
@@ -948,23 +1249,47 @@ function folhaPedido(p) {
     if (link) zap.href = link; else zap.onclick = () => avisar('Esse cliente não deixou telefone.');
   }).catch(() => { zap.onclick = () => avisar('Não consegui buscar o telefone.'); });
 
+  let naFila = false;
   $('#folha').querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
     const id = Number(b.dataset.item);
     marcados.has(id) ? marcados.delete(id) : marcados.add(id);
     b.classList.toggle('ok', marcados.has(id));
     // guarda o progresso: se sair da tela (ou outro celular abrir), continua de onde parou
-    api(`/api/orders/${encodeURIComponent(p.id)}/separation`, 'POST', { pickedItemIds: [...marcados], complete: false })
+    if (naFila) return;
+    naFila = true;
+    filaSeparacao = filaSeparacao
+      .then(() => { naFila = false; return api(`/api/orders/${encodeURIComponent(p.id)}/separation`, 'POST', { pickedItemIds: [...marcados], complete: false }); })
       .then(r => { p.stage = r.stage; p.lineItems.forEach(i => i.picked = marcados.has(i.id)); })
       .catch(e => avisar(e.message));
   });
 
   const concluir = async texto => { fechar(); await carregar(); desenhar(); avisar(texto + ' ✓'); };
+  // item em falta: a equipe avisa aqui e decide em seguida
+  const reabrir = async texto => { janela(); await carregar(); desenhar(); const novo = D.orders.find(x => x.id === p.id); novo ? folhaPedido(novo) : fechar(); avisar(texto + ' ✓'); };
+  $('#folha').querySelectorAll('[data-resposta]').forEach(b => b.onclick = e => fazer(e.currentTarget, async () => {
+    await api(`/api/team/changes/${b.dataset.resposta}/answer`, 'POST', { accept: !!b.dataset.ok, channel: 'whatsapp', note: '' });
+    await reabrir(b.dataset.ok ? 'Troca feita' : 'Fica sem a troca');
+  }));
+  if ($('#faltou')) $('#faltou').onclick = () => {
+    janela(`<b>O que faltou?</b>${p.lineItems.filter(i => !tirado(i) && !faltaDe(i)).map(i => `<button class="vidro" data-qual="${i.id}">${i.quantity > 1 ? i.quantity + '× ' : ''}${esc(i.productName)}</button>`).join('')}`);
+    document.querySelectorAll('[data-qual]').forEach(b => b.onclick = () => {
+      const i = p.lineItems.find(x => x.id === +b.dataset.qual);
+      janela(`<b>${esc(i.productName)}</b>${['Acabou', ...(i.quantity > 1 ? ['Tem menos que o pedido'] : []), 'Não está bom'].map(m => `<button class="vidro" data-porque="${m}">${m}</button>`).join('')}`);
+      const avisa = (motivo, tem) => e => fazer(e.currentTarget, async () => { await api(caminhoTime('shortages'), 'POST', { lineId: i.id, reason: motivo, available: tem }); await reabrir('Falta registrada'); });
+      document.querySelectorAll('[data-porque]').forEach(x => x.onclick = x.dataset.porque.startsWith('Tem menos') ? () => {
+        janela(`<b>Quantos dá para mandar?</b><p>O pedido é de ${i.quantity}.</p>${Array.from({ length: Math.min(i.quantity - 1, 12) }, (_, n) => `<button class="vidro" data-tem="${n + 1}">${n + 1}</button>`).join('')}`);
+        document.querySelectorAll('[data-tem]').forEach(t => t.onclick = avisa('Tem menos que o pedido', +t.dataset.tem));
+      } : avisa(x.dataset.porque, null));
+    });
+  };
+  const caminhoTime = acaoApi => `/api/team/orders/${encodeURIComponent(p.id)}/${acaoApi}`;
   const caminho = acaoApi => `/api/orders/${encodeURIComponent(p.id)}/${acaoApi}`;
   if (acao) $('#avanca').onclick = e => fazer(e.currentTarget, async botao => {
     if (novo) { await api(caminho('accept'), 'POST'); return concluir('Pedido aceito'); }
     if (separando) {
-      const falta = p.lineItems.filter(i => !marcados.has(i.id)).length;
+      const falta = p.lineItems.filter(i => !marcados.has(i.id) && !tirado(i)).length;
       if (falta) return avisar(`Falta marcar ${plural(falta, 'item', 'itens')}.`);
+      await filaSeparacao;
       await api(caminho('separation'), 'POST', { pickedItemIds: [...marcados], complete: true });
       return concluir('Separação concluída');
     }
@@ -1063,7 +1388,7 @@ async function alternarAvisos() {
 }
 
 // ---------------- toques ----------------
-const ATRIBUTOS = ['aba', 'sub', 'ir', 'pedido', 'prod', 'filtro', 'dia', 'cat', 'lote', 'salvar', 'acabando', 'rapida', 'novo', 'campanha', 'cupom', 'novo-cupom', 'horario', 'ent', 'conversa', 'responder', 'cliente', 'avisos', 'completo', 'sair', 'atualizar', 'testar', 'aprovar', 'recusar'];
+const ATRIBUTOS = ['forn', 'aba', 'sub', 'ir', 'pedido', 'prod', 'filtro', 'dia', 'cat', 'conta', 'lote', 'salvar', 'acabando', 'rapida', 'novo', 'campanha', 'cupom', 'novo-cupom', 'horario', 'ent', 'conversa', 'responder', 'cliente', 'avisos', 'completo', 'sair', 'atualizar', 'testar', 'aprovar', 'recusar'];
 
 async function responder() {
   const campo = $('#resposta'), texto = campo.value.trim(); if (!texto) return;
@@ -1097,7 +1422,8 @@ $('#tela').addEventListener('click', e => {
   const el = e.target.closest(ATRIBUTOS.map(a => `[data-${a}]`).join(','));
   if (!el || !D) return;
   const d = el.dataset;
-  if (d.aba) ir(d.aba);
+  if (d.forn) toqueFornecedor(el, d);
+  else if (d.aba) ir(d.aba);
   else if (d.sub) {
     ir('mais', d.sub);
     if (d.sub === 'clientes') carregarClientes().then(desenhar).catch(x => avisar(x.message));
@@ -1108,6 +1434,7 @@ $('#tela').addEventListener('click', e => {
   else if (d.prod) folhaProduto(D.products.find(p => p.id === d.prod));
   else if (d.filtro) { ed.filtro = d.filtro; ed.dia = ''; desenhar(); }
   else if ('dia' in d) { ed.dia = d.dia; desenhar(); }
+  else if (d.conta) { periodo = d.conta; document.querySelectorAll('[data-conta]').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); buscarConta().then(() => { if (ed.aba === 'hoje' && !ocupado()) desenhar(); }); }
   else if (d.cat) { ed.cat = d.cat; desenhar(); }
   else if ('lote' in d) { ed.lote = !ed.lote; ed.mud = {}; desenhar(); }
   else if ('rapida' in d) { ed.cat = 'todas'; ed.busca = ''; ed.mud = {}; ir('precos'); ed.lote = true; desenhar(); }
@@ -1192,7 +1519,7 @@ $('#tela').addEventListener('input', e => {
 
 // ---------------- começar e manter em dia ----------------
 // não redesenha por cima de quem está digitando ou com uma janela aberta
-const ocupado = () => $('#folha').classList.contains('on') || ed.lote || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '');
+const ocupado = () => $('#folha').classList.contains('on') || !!$('.fundo') || ed.lote || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '');
 async function atualizar() {
   if (!token || !D || document.hidden || ocupado()) return;
   try { await carregar(); online = true; } catch (e) { if (e.rede) online = false; else return; }

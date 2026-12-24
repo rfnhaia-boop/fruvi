@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="fk-page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; }
   body { background: #0b0b0d; color: #f4f4f5; font: 14px/1.5 -apple-system, "SF Pro Text", "Segoe UI", sans-serif; padding: 24px 16px 60px; }
-  main { max-width: 760px; margin: 0 auto; }
+  main { max-width: 1060px; margin: 0 auto; }
   header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
   h1 { font-size: 22px; letter-spacing: -.02em; }
   a { color: #a1a1aa; text-decoration: none; }
@@ -36,16 +36,21 @@
   .perms label, .check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
   label.field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px; font-size: 12.5px; color: #a1a1aa; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel-kit.css">
+<script src="/painel-kit.js"></script>
 </head>
 <body>
+<div class="fk-top"><h1>Equipe & Regras</h1>
+  <nav class="tabs" aria-label="Partes da gestão"><button data-tab="team" class="on">Equipe</button><button data-tab="rules">Regras da loja</button><button data-tab="audit">Auditoria</button></nav>
+  <a class="fk-back" href="/painel">← Painel</a></div>
 <main>
-  <header><h1>Gestão</h1><span><a href="/financeiro/">Financeiro</a> · <a href="/painel">← Voltar ao painel</a></span></header>
-  <div class="tabs"><button data-tab="team" class="on">Equipe</button><button data-tab="rules">Regras da loja</button><button data-tab="audit">Auditoria</button></div>
-  <div id="msg" role="status"></div>
+  <div id="msg" role="status" popover="manual"></div>
   <div id="list"></div>
+  <dialog class="fk-pop wide" id="dlg"></dialog>
 </main>
 <script>
-const PERMS = { 'orders.view': 'Ver pedidos', 'orders.operate': 'Aceitar, separar e entregar', 'orders.cancel': 'Recusar e cancelar pedidos', 'products.view': 'Ver produtos', 'products.edit': 'Criar e editar produtos', 'costs.view': 'Ver custo e margem', 'prices.edit': 'Mudar preços e custos', 'stock.edit': 'Estoque e disponibilidade', 'campaigns.edit': 'Campanhas', 'coupons.edit': 'Cupons', 'media.edit': 'Fotos', 'delivery.edit': 'Áreas e horários de entrega', 'finance.view': 'Ver financeiro', 'finance.manage': 'Registrar pagamentos e estornos', 'customers.view': 'Ver clientes', 'chat.reply': 'Responder clientes', 'config.edit': 'Configurações da loja', 'agents.manage': 'Ravi e integrações', 'audit.view': 'Ver auditoria', 'team.manage': 'Equipe e permissões' };
+const PERMS = { 'catalog.view': 'Ver catálogo e fotos', 'catalog.publish': 'Publicar produtos novos', 'categories.edit': 'Mudar categorias', 'images.approve': 'Aprovar fotos', 'products.archive': 'Arquivar produtos', 'suppliers.view': 'Ver fornecedores', 'suppliers.edit': 'Cadastrar fornecedores', 'pricelists.import': 'Importar tabelas e ligar produtos', 'costs.approve': 'Aprovar custos', 'documents.view': 'Ver arquivos recebidos', 'pricing.view': 'Ver inteligência de preço e concorrentes', 'pricing.approve': 'Aprovar preços sugeridos', 'pricing.rules': 'Mudar regras de preço e mercado', 'pricing.exceptions': 'Autorizar preço abaixo do mínimo', 'research.view': 'Ver pesquisas de mercado', 'research.request': 'Pedir pesquisas', 'research.import': 'Enviar resultados de pesquisa', 'research.approve': 'Aceitar preços pesquisados', 'orders.view': 'Ver pedidos', 'orders.operate': 'Aceitar, separar e entregar', 'orders.cancel': 'Recusar e cancelar pedidos', 'products.view': 'Ver produtos', 'products.edit': 'Criar e editar produtos', 'costs.view': 'Ver custo e margem', 'prices.edit': 'Mudar preços e custos', 'stock.edit': 'Estoque e disponibilidade', 'campaigns.edit': 'Campanhas', 'coupons.edit': 'Cupons', 'media.edit': 'Fotos', 'delivery.edit': 'Áreas e horários de entrega', 'finance.view': 'Ver financeiro', 'finance.manage': 'Registrar pagamentos e estornos', 'customers.view': 'Ver clientes', 'chat.reply': 'Responder clientes', 'config.edit': 'Configurações da loja', 'agents.manage': 'Ravi e integrações', 'audit.view': 'Ver auditoria', 'team.manage': 'Equipe e permissões' };
 const ROLES = { owner: 'Proprietário', administrator: 'Administrador', commercial: 'Comercial', operation: 'Operação', finance: 'Financeiro', support: 'Atendimento' };
 const token = localStorage.getItem('fruvi_jwt_painel');
 const $ = s => document.querySelector(s);
@@ -62,40 +67,82 @@ async function api(path, method = 'GET', body) {
   if (!res.ok) throw new Error(data?.error || (res.status === 403 ? 'Sua conta não tem permissão para isto.' : 'Não deu certo. Tente de novo.'));
   return data;
 }
-const say = (t, ok) => { $('#msg').textContent = t; $('#msg').classList.toggle('ok', !!ok); };
+const say = (t, ok) => { const m = $('#msg'); clearTimeout(say.t); try { m.hidePopover(); } catch {} m.textContent = t; m.classList.toggle('ok', !!ok); if (!t) return; m.showPopover?.(); say.t = setTimeout(() => { try { m.hidePopover(); } catch {} m.textContent = ''; }, ok ? 3500 : 8000); };
 
 const checks = have => `<div class="perms">${team.permissions.map(p => `<label><input type="checkbox" name="perm" value="${p}" ${have.includes(p) ? 'checked' : ''}>${esc(PERMS[p] || p)}</label>`).join('')}</div>`;
 
+// ---------- auditoria em português ----------
+const OP = { criar: 'criou', alterar: 'mudou', apagar: 'apagou', excluir: 'apagou' };
+const ENTITY = { Order: 'Pedido', Product: 'Produto', Campaign: 'Campanha', Coupon: 'Cupom', DeliverySlot: 'Horário de entrega', PriceList: 'Tabela do fornecedor', PriceRecommendation: 'Sugestão de preço', ResearchFinding: 'Achado da pesquisa', ResearchRequest: 'Pesquisa de mercado', ResearchImport: 'Resultado de pesquisa', MarketReference: 'Preço de mercado', PaymentLog: 'Pagamento', Supplier: 'Fornecedor', SupplierItem: 'Item do fornecedor', AppConfigSetting: 'Regras da loja', CommercialPolicy: 'Política comercial', StaffMember: 'Acesso da equipe', Expense: 'Despesa', UserProfile: 'Conta', DeliveryZone: 'Área de entrega', PlannedPurchase: 'Compra planejada', FinancialIssue: 'Pendência', FinancialAdjustment: 'Ajuste financeiro', DeliveryCalendar: 'Calendário de entrega', DeliveryException: 'Dia especial', Storefront: 'Vitrine', AlgorithmWeightConfig: 'Sugestões da loja', SupplierTerm: 'Condição do fornecedor', SupplierUser: 'Acesso do fornecedor', SupplierOrder: 'Pedido ao fornecedor', SupplierTrip: 'Viagem do fornecedor', SupplierShortage: 'Falta do fornecedor', RadarDecision: 'Decisão do radar', PricingRule: 'Regra de preço', ProductProfile: 'Ficha do produto', CatalogImage: 'Foto', CatalogCategory: 'Categoria', OrderCostEntry: 'Custo do pedido', OrderFinancialSnapshot: 'Conta do pedido', PaymentFinancialRecord: 'Recebimento', FinancialEvent: 'Evento financeiro', ReturnDetail: 'Devolução', ResearchTemplate: 'Modelo de pesquisa', ResearchSettings: 'Ajustes da pesquisa', SupplyCheck: 'Conferência de disponibilidade', SupplyRequest: 'Pedido de disponibilidade', OrderChange: 'Mudança no pedido' };
+const FIELD = { PaymentStatus: 'pagamento', ReservationStatus: 'reserva', Stage: 'etapa', Status: 'situação', Active: 'ativo', Price: 'preço', AppliedPrice: 'preço aplicado', ProposedPrice: 'preço sugerido', Cost: 'custo', BoxCost: 'custo da caixa', Supplier: 'fornecedor', Capacity: 'vagas', ProductIdsCsv: 'produtos', DecisionNote: 'motivo', Amount: 'valor', Event: 'evento', NormalPrice: 'preço', PromoPrice: 'promoção', Establishment: 'mercado', ProductId: 'produto', ValidUntil: 'vale até', TableDate: 'data', Scope: 'tipo', FileName: 'arquivo', DefaultDiscountPct: 'desconto', DiscountPct: 'desconto', MinOrder: 'mínimo', MinOrderValue: 'pedido mínimo', MinOrderForFreeShipping: 'frete grátis a partir de', StandardDeliveryFee: 'frete', FloorMarkupPct: 'piso sobre o custo', SurchargeOnListPct: 'acréscimo na tabela', GlobalMarkupPct: 'margem padrão', MarkupPct: 'margem', Name: 'nome', Unit: 'unidade', Role: 'função', City: 'cidade', Responsible: 'responsável', ExpiresAtUtc: 'vence', Value: 'valor', Type: 'tipo', Total: 'total', DeliveryWindow: 'horário', MaxOpenCashOrders: 'pedidos sem aceite', CashAcceptHours: 'horas para aceitar', Stock: 'estoque', Label: 'nome', Permissions: 'permissões', PermissionsCsv: 'permissões' };
+const WORD = { open: 'em aberto', True: 'sim', False: 'não', pending: 'pendente', paid: 'pago', confirmed: 'confirmado', pending_payment: 'aguardando pagamento', cancelled: 'cancelado', expired: 'vencido', applied: 'aplicado', accepted: 'aceito', approved: 'aprovado', draft: 'rascunho', partial: 'parcial', full: 'completa', ready: 'pronta', exported: 'enviada', imported: 'recebida', rejected: 'recusado', invalidated: 'vencida', delivered: 'entregue', shipping: 'frete grátis', pct: 'porcentagem', fixed: 'valor fixo', owner: 'Proprietário', administrator: 'Administrador', commercial: 'Comercial', operation: 'Operação', finance: 'Financeiro', support: 'Atendimento' };
+const word = v => {
+  if (WORD[v]) return WORD[v];
+  let m = /^(\d\d)\/(\d\d)\/(\d{4})/.exec(v); if (m) return `${m[2]}/${m[1]}/${m[3]}`;
+  if (/^-?\d+\.\d+$/.test(v)) return v.replace('.', ',');
+  return v.includes(',') && !v.includes(' ') ? v.split(',').length + ' itens' : v;
+};
+const pairs = t => Object.fromEntries(String(t || '').split('; ').map(x => { const i = x.indexOf('='); return i > 0 ? [x.slice(0, i), x.slice(i + 1)] : null; }).filter(Boolean));
+function changes(a) {
+  const x = pairs(a.before), y = pairs(a.after), keys = Object.keys(a.after ? y : x).filter(k => FIELD[k] && (x[k] || y[k]));
+  if (!keys.length) return a.before || a.after ? '<span class="muted">detalhe técnico guardado</span>' : '';
+  return keys.slice(0, 5).map(k => `<span class="fk-diff">${FIELD[k]} ${x[k] ? `<s>${esc(word(x[k]))}</s> → ` : ''}<b>${esc(word(y[k] || '')) || 'vazio'}</b></span>`).join('') + (keys.length > 5 ? `<span class="muted">+${keys.length - 5}</span>` : '');
+}
+let audit = [], only = '';
+const isId = v => /^(-|novo: )/.test(v) || /^rq_/.test(v);
+function drawAudit() {
+  const kinds = [...new Set(audit.map(a => a.entity))].sort((a, b) => (ENTITY[a] || a).localeCompare(ENTITY[b] || b, 'pt-BR')), rows = audit.filter(a => !only || a.entity === only);
+  $('#list').innerHTML = `<div class="fk-head"><div><h2>Auditoria</h2><p class="muted">Quem mudou o quê. As últimas ${audit.length} ações.</p></div><div class="fk-ctl"><select id="auditKind" class="sm" aria-label="Mostrar"><option value="">Tudo</option>${kinds.map(k => `<option value="${esc(k)}" ${only === k ? 'selected' : ''}>${esc(ENTITY[k] || k)}</option>`).join('')}</select></div></div>` +
+    (rows.length ? `<div class="tablewrap"><table class="fk-audit"><thead><tr><th>Quando</th><th>Quem</th><th>O que</th><th>Mudança</th></tr></thead><tbody>${rows.map(a => `<tr><td class="muted">${when(a.atUtc)}</td><td>${esc(a.actorName || 'Sistema')}</td>
+      <td>${OP[a.operation] || esc(a.operation)} <b>${esc(ENTITY[a.entity] || a.entity)}</b>${isId(a.entityId) ? '' : ` <span class="muted">${esc(a.entityId)}</span>`}${a.result === 'ok' ? '' : ` <span class="tag">${esc(a.result)}</span>`}</td>
+      <td>${changes(a)}${a.reason ? `<div class="muted">motivo: ${esc(a.reason)}</div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card muted">Nenhuma ação registrada ainda.</div>');
+}
+
+const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+function openMember(id) {
+  const m = team.members.find(x => x.userId === id), d = $('#dlg');
+  d.innerHTML = `<div class="fk-poph"><div><h2>${esc(m.name)}</h2><p class="muted">${esc(m.email)}</p></div><button data-shut aria-label="Fechar">✕</button></div>
+    <form data-member="${esc(m.userId)}" data-active="${m.active}">
+      <label class="field">Função<select name="role">${Object.keys(team.roles).map(r => `<option value="${r}" ${r === m.role ? 'selected' : ''}>${ROLES[r] || r}</option>`).join('')}</select></label>
+      <label class="check"><input type="checkbox" name="active" class="fk-switch" ${m.active ? 'checked' : ''}>Acesso ligado</label>
+      ${checks(m.permissions)}
+      <label class="field">Motivo da mudança<input name="reason" required minlength="3"></label><button class="primary">Salvar</button></form>`;
+  d.showModal();
+}
+
 async function load() {
-  $('#list').innerHTML = '';
   try {
     if (tab === 'team') {
       team = await api('/api/staff/members');
-      $('#list').innerHTML = team.members.map(m => `<div class="card">
-        <div class="row"><div><strong>${esc(m.name)}</strong><div class="muted">${esc(m.email)}</div></div><span class="tag ${m.active ? 'ok' : ''}">${m.active ? esc(ROLES[m.role] || m.role) : 'Desativado'}</span></div>
-        ${m.protectedOwner ? '<div class="muted">Responsável pela loja: sempre com acesso completo.</div>' : `<form data-member="${esc(m.userId)}" data-active="${m.active}">
-          <select name="role">${Object.keys(team.roles).map(r => `<option value="${r}" ${r === m.role ? 'selected' : ''}>${ROLES[r] || r}</option>`).join('')}</select>
-          <label class="check"><input type="checkbox" name="active" ${m.active ? 'checked' : ''}>Acesso ligado</label>
-          ${checks(m.permissions)}
-          <input name="reason" placeholder="Motivo da mudança" required minlength="3"><button class="primary">Salvar</button></form>`}
-      </div>`).join('') + '<div class="card muted">Para chamar alguém novo: a pessoa pede acesso pelo app da equipe e você aprova. Ela entra como Operação.</div>';
+      $('#list').innerHTML = `<div class="fk-head"><div><h2>Equipe</h2><p class="muted">Para chamar alguém novo: a pessoa pede acesso pelo app da equipe e você aprova. Ela entra como Operação.</p></div></div>
+        <div class="fk-list">${team.members.map(m => `<div class="card fk-person"><span class="fk-face">${esc(initials(m.name))}</span><div><strong>${esc(m.name)}</strong><div class="muted">${esc(m.email)}</div></div>
+          <span class="muted">${m.protectedOwner ? 'acesso completo' : `${m.permissions.length} de ${team.permissions.length} permissões`}</span>
+          <span class="tag ${m.active ? 'ok' : ''}">${m.active ? esc(ROLES[m.role] || m.role) : 'Desativado'}</span>
+          ${m.protectedOwner ? '<span class="muted fk-end">responsável pela loja</span>' : `<button class="fk-end" data-open="${esc(m.userId)}">Editar</button>`}</div>`).join('')}</div>`;
     } else if (tab === 'rules') {
       const cfg = (await api('/api/state/bootstrap')).config;
-      $('#list').innerHTML = `<div class="card"><strong>Pedido para pagar na entrega</strong><form id="rules">
-        <label class="field">Quantos pedidos sem aceite por cliente<input name="max" type="number" min="1" max="20" value="${cfg.maxOpenCashOrders || 3}" required></label>
-        <label class="field">Horas para a equipe aceitar (0 = sem prazo)<input name="hours" type="number" min="0" max="72" value="${cfg.cashAcceptHours || 0}" required></label>
-        <button class="primary">Salvar</button></form>
-        <div class="muted">Com prazo ligado, o pedido não aceito é cancelado sozinho e a vaga e o estoque voltam.</div></div>`;
-    } else {
-      const rows = await api('/api/audit?take=200');
-      $('#list').innerHTML = rows.map(a => `<div class="card"><div class="row"><strong>${esc(a.operation)} · ${esc(a.entity)} ${esc(a.entityId)}</strong><span class="tag ${a.result === 'ok' ? 'ok' : ''}">${esc(a.result)}</span></div>
-        <div class="muted">${when(a.atUtc)} · ${esc(a.actorName)}${a.reason ? ' · motivo: ' + esc(a.reason) : ''}</div>
-        ${a.before ? `<div class="muted">antes: ${esc(a.before)}</div>` : ''}${a.after ? `<div class="muted">depois: ${esc(a.after)}</div>` : ''}</div>`).join('') || '<div class="card muted">Nenhuma ação registrada ainda.</div>';
-    }
-  } catch (e) { say(e.message); }
+      $('#list').innerHTML = `<form id="rules"><div class="fk-head"><div><h2>Regras da loja</h2><p class="muted">Valem na hora, na loja e no app da equipe.</p></div><div class="fk-ctl"><button class="primary">Salvar</button></div></div>
+        <div class="kpis two">
+          <div class="kpi"><h3>Valor do pedido</h3>
+            <label class="field">Pedido mínimo (R$, 0 = sem mínimo)<input name="minOrder" type="number" min="0" max="1000" step="1" value="${cfg.minOrderValue || 0}" required></label>
+            <label class="field">Entrega grátis a partir de (R$)<input name="freeFrom" type="number" min="1" max="2000" step="1" value="${cfg.minOrderForFreeShipping || 0}" required></label>
+            <label class="field">Entrega abaixo disso (R$)<input name="fee" type="number" min="0" max="200" step="0.5" value="${cfg.standardDeliveryFee ?? 0}" required></label></div>
+          <div class="kpi"><h3>Pedido para pagar na entrega</h3>
+            <label class="field">Quantos pedidos sem aceite por cliente<input name="max" type="number" min="1" max="20" value="${cfg.maxOpenCashOrders || 3}" required></label>
+            <label class="field">Horas para a equipe aceitar (0 = sem prazo)<input name="hours" type="number" min="0" max="72" value="${cfg.cashAcceptHours || 0}" required></label>
+            <p class="muted">Com prazo, o pedido não aceito é cancelado sozinho e a vaga e o estoque voltam.</p></div>
+        </div></form>
+        <div class="fk-note"><b>Trava de 20%</b><span>Nenhum produto é gravado com preço que deixe menos de 20% da venda com a gente. Se o custo sobe, o preço sobe junto. Vale também com cupom e promoção.</span></div>`;
+    } else { audit = await api('/api/audit?take=200'); drawAudit(); }
+  } catch (e) { $('#list').innerHTML = `<div class="card">${esc(e.message)}</div>`; }
 }
 
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.open) openMember(b.dataset.open); else if (b.hasAttribute('data-shut')) b.closest('dialog').close();
+});
 document.addEventListener('change', ev => {
+  if (ev.target.id === 'auditKind') { only = ev.target.value; drawAudit(); return; }
   const s = ev.target.closest('form[data-member] select[name=role]');
   if (s) s.form.querySelectorAll('[name=perm]').forEach(c => c.checked = team.roles[s.value].includes(c.value));
 });
@@ -104,23 +151,26 @@ document.addEventListener('submit', async ev => {
   const f = ev.target, data = new FormData(f);
   say('');
   try {
-    f.querySelector('button').disabled = true;
+    f.querySelector('button.primary').disabled = true;
     if (f.dataset.member) {
       const active = data.has('active');
-      if (!active && f.dataset.active === 'true' && !confirm('Desligar o acesso desta pessoa? Ela sai na hora de todos os aparelhos.')) return;
+      if (!active && f.dataset.active === 'true' && !await FruviKit.ask('Desligar o acesso', 'A pessoa sai na hora de todos os aparelhos.', 'Desligar')) return;
       await api('/api/staff/members/' + encodeURIComponent(f.dataset.member), 'PUT', { role: data.get('role'), permissions: data.getAll('perm'), active, reason: data.get('reason') });
-    } else await api('/api/config', 'PUT', { maxOpenCashOrders: Number(data.get('max')), cashAcceptHours: Number(data.get('hours')) });
+    } else await api('/api/config', 'PUT', { maxOpenCashOrders: Number(data.get('max')), cashAcceptHours: Number(data.get('hours')), minOrderValue: Number(data.get('minOrder')), minOrderForFreeShipping: Number(data.get('freeFrom')), standardDeliveryFee: Number(data.get('fee')) });
+    if ($('#dlg').open) $('#dlg').close();
     await load();
     say('Salvo.', true);
   } catch (e) { say(e.message); }
-  finally { const b = f.querySelector('button'); if (b) b.disabled = false; }
+  finally { const b = f.querySelector('button.primary'); if (b) b.disabled = false; }
 });
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   tab = b.dataset.tab; say('');
   document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  history.replaceState(null, '', '#' + tab);
   load();
 });
-load();
+const first = document.querySelector(`[data-tab="${location.hash.slice(1).replace(/\W/g, '')}"]`);
+if (first) first.click(); else load();
 </script>
 </body>
 </html>

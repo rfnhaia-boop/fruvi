@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="fk-page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,78 +8,399 @@
 <style>
   * { box-sizing: border-box; margin: 0; }
   body { background: #0b0b0d; color: #f4f4f5; font: 14px/1.5 -apple-system, "SF Pro Text", "Segoe UI", sans-serif; padding: 24px 16px 60px; }
-  main { max-width: 760px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  main { max-width: 1060px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
   h1 { font-size: 22px; letter-spacing: -.02em; }
+  h2 { font-size: 15px; margin: 18px 0 8px; }
   a { color: #a1a1aa; text-decoration: none; }
   .card { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
-  .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
   .muted { color: #a1a1aa; font-size: 12.5px; }
-  .tag { font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: rgba(226,32,37,.18); color: #ff8a8d; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: rgba(226,32,37,.18); color: #ff8a8d; white-space: nowrap; }
   .tag.ok { background: rgba(161,204,41,.16); color: #c4e65a; }
-  button, input, select { font: inherit; color: inherit; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); padding: 9px 12px; }
+  .tag.warn { background: rgba(245,158,11,.16); color: #fbbf24; }
+  .tag.dim { background: rgba(255,255,255,.09); color: #d4d4d8; }
+  button, input, select { font: inherit; color: inherit; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); padding: 9px 12px; max-width: 100%; }
   button { cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .5; }
   button.primary { background: #e22025; border-color: #e22025; color: #fff; }
-  button.on { background: rgba(255,255,255,.14); }
+  button.on { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.28); }
   select option { background: #18181b; }
+  input[type=date], input[type=month] { color-scheme: dark; }
   form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  form input { flex: 1; min-width: 180px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  form input { flex: 1; min-width: 160px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+  .tabs button { white-space: nowrap; flex: none; }
   .log { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px; }
   #msg { min-height: 22px; color: #ffb4b6; margin-bottom: 8px; }
   #msg.ok { color: #c4e65a; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .kpi { text-align: left; border-radius: 16px; padding: 14px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); font-weight: 400; min-width: 0; }
+  .kpi.on { border-color: rgba(255,255,255,.35); }
+  .kpi b { display: block; font-size: 21px; letter-spacing: -.02em; margin: 3px 0; overflow-wrap: anywhere; }
+  .kpi.bad b { color: #ff8a8d; }
+  .kpi.on.bad b { color: #b3261e; }
+  .kpi.on .muted { color: #55555c !important; }
+  .kpi.on .tag { background: #2b2b31 !important; color: #fff !important; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
+  td:nth-child(2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td:nth-child(3) { text-align: right; width: 96px; padding-left: 8px; }
+  tr.total td { font-weight: 700; }
+  .line { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .line > span:first-child { min-width: 0; }
+  .line button { padding: 4px 10px; font-size: 12.5px; }
+  .neg { color: #ff8a8d; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 60px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi { padding: 11px; }
+    .kpi b { font-size: 17px; }
+    td:nth-child(3) { width: 80px; }
+    form input, form select, form button { flex: 1 1 100%; min-width: 0; }
+    .wtab thead { display: none; } .wtab tr { display: block; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .wtab td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; width: auto !important; text-align: right !important; } .wtab td:first-child { display: block; text-align: left !important; }
+    .wtab td[data-l]::before { content: attr(data-l); color: #a1a1aa; text-align: left; }
+    .wfilters > * { flex: 1 1 100% !important; }
+  }
+  .wtab { overflow-x: auto; margin-bottom: 18px; } .wtab th, .wtab td { padding: 10px 14px; vertical-align: top; } .wtab th, .wtab td:nth-child(2) { text-align: left; } .wtab th { font-size: 12.5px; } .wtab .n { text-align: right !important; font-variant-numeric: tabular-nums; }
+  @media (min-width: 561px) { .wtab td:nth-child(3) { width: auto; } .wfilters { justify-content: flex-start; gap: 10px; } }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel-kit.css">
+<script src="/painel-kit.js"></script>
 </head>
 <body>
+<div class="fk-top"><h1>Financeiro</h1>
+  <nav class="tabs" aria-label="Partes do Financeiro">
+    <button data-view="resultado" class="on">Resultado</button>
+    <button data-view="peso">Peso vendido</button>
+    <button data-view="pendencias">Pendências</button>
+    <button data-view="custos">Sem custo</button>
+    <button data-view="conciliacao">Conciliação</button>
+    <button data-view="devolucoes">Devoluções</button>
+    <button data-view="despesas">Despesas</button>
+  </nav>
+  <a class="fk-back" href="/painel">← Painel</a></div>
 <main>
-  <header><h1>Pendências financeiras</h1><span><a href="/gestao/">Gestão</a> · <a href="/painel">← Voltar ao painel</a></span></header>
-  <p class="muted" style="margin-bottom:14px">Aqui só fica o registro do que a equipe decidiu. Nenhum estorno é feito por esta tela.</p>
-  <div class="tabs"><button data-tab="open" class="on">Abertas</button><button data-tab="resolved">Resolvidas</button></div>
-  <div id="msg" role="status"></div>
-  <div id="list"></div>
-  <div class="card">
-    <strong>Ajuste parcial de um pedido</strong>
-    <div class="muted">Falta de item, diferença de peso, troca ou devolução. Não devolve dinheiro: só registra o valor.</div>
-    <form id="find"><input name="orderId" placeholder="Pedido (FRV-...)" required><button>Abrir</button></form>
-    <div id="adj"></div>
-  </div>
-  <div class="card">
-    <strong>Registrar pendência</strong>
-    <form id="new">
-      <input name="orderId" placeholder="Pedido (FRV-...)" required>
-      <select name="kind"></select>
-      <input name="amount" inputmode="decimal" placeholder="Valor (vazio = total)">
-      <input name="note" placeholder="O que aconteceu" required minlength="3">
-      <button class="primary">Registrar</button>
-    </form>
-  </div>
+  <div id="msg" role="status" popover="manual"></div>
+
+  <section id="v-resultado">
+    <div class="fk-head">
+      <div><h2>Resultado</h2><p class="muted" id="rangeText"></p></div>
+      <div class="fk-ctl">
+        <select id="basis" class="sm" aria-label="Data usada"><option value="sale">Pela data da venda</option><option value="delivery">Pela data da entrega</option></select>
+        <div class="tabs" id="ranges">
+          <button data-range="today">Hoje</button><button data-range="yesterday">Ontem</button><button data-range="7d">7 dias</button>
+          <button data-range="30d" class="on">30 dias</button><button data-range="month">Mês</button><button data-range="custom">Datas</button>
+        </div>
+      </div>
+    </div>
+    <form id="custom" class="fk-dates" hidden><label class="muted">De <input type="date" name="from" required></label><label class="muted">Até <input type="date" name="to" required></label><button>Ver</button></form>
+    <div class="kpis big" id="kpisMain"></div>
+    <div class="kpis five" id="kpis"></div>
+    <div class="cols">
+      <div class="card"><h2>Demonstrativo do período</h2><table id="statement"></table><p class="muted" id="statementBase" style="margin-top:8px"></p><p class="muted">Resultado operacional gerencial: não é lucro líquido contábil.</p></div>
+      <div class="stack">
+        <div class="card"><h2>Fechado e aproximado</h2><div id="trust"></div></div>
+        <div class="card"><h2>Despesas do período</h2><div id="expenseBox"></div></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="card"><h2>Dinheiro que entrou e saiu</h2><div id="cashBox"></div></div>
+      <div class="card"><h2>Taxa por forma de pagamento</h2><div id="modes"></div></div>
+    </div>
+    <div class="card">
+      <div class="row"><h2>Perguntas rápidas</h2><form id="openOrder" class="fk-find1"><input name="orderId" placeholder="Pedido (FRV-...)" aria-label="Número do pedido" required><button>Abrir pedido</button></form></div>
+      <div id="answers"></div>
+    </div>
+  </section>
+
+  <section id="v-peso" hidden>
+    <div class="fk-head"><div><h2>Peso vendido</h2><p class="muted" id="wText"></p></div><div class="fk-ctl"><button id="wCsv">Baixar planilha</button>
+    <div class="tabs" id="wRanges">
+      <button data-wrange="7d">7 dias</button><button data-wrange="30d" class="on">30 dias</button><button data-wrange="month">Mês</button><button data-wrange="custom">Datas</button>
+    </div></div></div>
+    <form id="wCustom" class="fk-dates" hidden><label class="muted">De <input type="date" name="from" required></label><label class="muted">Até <input type="date" name="to" required></label><button>Ver</button></form>
+    <div class="row wfilters" style="margin-bottom:14px">
+      <select id="wBasis" aria-label="Data usada"><option value="sale">Pela data da venda</option><option value="delivery">Pela data da entrega</option></select>
+      <select id="wCategory" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+      <select id="wProduct" aria-label="Produto"><option value="">Todos os produtos</option></select>
+    </div>
+    <div class="kpis" id="wTotals"></div>
+    <div id="wBody"></div>
+  </section>
+
+  <section id="v-pendencias" hidden>
+    <div class="fk-head"><div><h2>Pendências</h2><p class="muted">Só o registro do que a equipe decidiu. Nenhum estorno é feito por esta tela.</p></div>
+      <div class="fk-ctl"><div class="tabs"><button data-tab="open" class="on">Abertas</button><button data-tab="resolved">Resolvidas</button></div><button data-pop="dlgAdj">Ajustar um pedido</button><button class="primary" data-pop="dlgIssue">+ Pendência</button></div></div>
+    <div id="refundReviews" class="fk-list"></div>
+    <div id="list" class="fk-list"></div>
+    <dialog class="fk-pop" id="dlgAdj">
+      <div class="fk-poph"><h2>Ajuste parcial de um pedido</h2><button data-shut aria-label="Fechar">✕</button></div>
+      <div class="muted">Falta de item, diferença de peso, troca ou devolução. Não devolve dinheiro: só registra o valor.</div>
+      <form id="find"><input name="orderId" placeholder="Pedido (FRV-...)" required><button>Abrir</button></form>
+      <div id="adj"></div>
+    </dialog>
+    <dialog class="fk-pop" id="dlgIssue">
+      <div class="fk-poph"><h2>Registrar pendência</h2><button data-shut aria-label="Fechar">✕</button></div>
+      <form id="new">
+        <label class="muted">Pedido (FRV-...)<input name="orderId" required></label>
+        <label class="muted">O que é<select name="kind"></select></label>
+        <label class="muted">Valor (vazio = total)<input name="amount" inputmode="decimal"></label>
+        <label class="muted">O que aconteceu<input name="note" required minlength="3"></label>
+        <button class="primary">Registrar</button>
+      </form>
+    </dialog>
+  </section>
+
+  <section id="v-custos" hidden>
+    <div class="fk-head"><div><h2>Vendas sem custo</h2><p class="muted">Vendas que ficam fora do resultado porque ninguém sabe quanto custaram. A sugestão é o custo que valia no dia da venda, nunca o de hoje.</p></div></div>
+    <div id="costs" class="fk-list"></div>
+  </section>
+
+  <section id="v-conciliacao" hidden>
+    <div class="fk-head"><div><h2>Conciliação</h2><p class="muted" id="provider"></p></div><div class="fk-ctl"><button id="sync">Atualizar agora</button></div></div>
+    <div id="payments" class="fk-list"></div>
+  </section>
+
+  <section id="v-devolucoes" hidden>
+    <div class="fk-head"><div><h2>Devoluções</h2><p class="muted">O pedido do cliente e o que voltou para a loja.</p></div><div class="fk-ctl"><button class="primary" data-pop="dlgReturn">+ Devolução</button></div></div>
+    <dialog class="fk-pop" id="dlgReturn">
+      <div class="fk-poph"><h2>Nova devolução</h2><button data-shut aria-label="Fechar">✕</button></div>
+      <div class="muted">Registra o pedido do cliente. O estorno em si é feito fora daqui.</div>
+      <form id="newReturn">
+        <label class="muted">Pedido (FRV-...)<input name="orderId" required></label>
+        <label class="muted">Valor<input name="amount" inputmode="decimal" required></label>
+        <label class="muted">Motivo<input name="note" required minlength="3"></label>
+        <button class="primary">Registrar</button>
+      </form>
+    </dialog>
+    <div id="returns" class="fk-list"></div>
+  </section>
+
+  <section id="v-despesas" hidden>
+    <div class="fk-head"><div><h2>Despesas</h2><p id="monthTotal" class="muted"></p></div>
+      <div class="fk-ctl"><div class="tabs fk-month"><button data-month="-1" aria-label="Mês anterior">‹</button><b id="monthName"></b><button data-month="1" aria-label="Próximo mês">›</button></div><input type="month" id="month" hidden><button class="primary" id="newExpense">+ Despesa</button></div></div>
+    <div id="expenses" class="fk-list"></div>
+    <dialog class="fk-pop" id="dlgExpense">
+      <div class="fk-poph"><h2 id="expenseTitle">Nova despesa</h2><button data-shut aria-label="Fechar">✕</button></div>
+      <form id="expense">
+        <label class="muted">Descrição<input name="description" required minlength="2"></label>
+        <label class="muted">Tipo<select name="category"></select></label>
+        <label class="muted">Valor<input name="amount" inputmode="decimal" required></label>
+        <label class="muted">Mês <input type="month" name="competence" required></label>
+        <label class="muted">Vence <input type="date" name="dueDate"></label>
+        <label class="muted">Pago em <input type="date" name="paidDate"></label>
+        <label class="muted">Repete<select name="recurrence"><option value="none">Uma vez</option><option value="monthly">Todo mês</option></select></label>
+        <label class="muted">Responsável<input name="responsible"></label>
+        <label class="muted">Observação<input name="note"></label>
+        <label class="muted" hidden>Motivo da mudança<input name="reason"></label>
+        <label class="muted" style="display:flex;gap:8px;align-items:center;flex:1 1 100%"><input type="checkbox" name="inOrders" class="fk-switch">Já entra no custo de cada pedido (não contar de novo)</label>
+        <button class="primary" id="saveExpense">Lançar</button>
+      </form>
+    </dialog>
+  </section>
+  <dialog class="fk-pop wide" id="dlgDetail"><div id="detail"></div></dialog>
+  <dialog class="fk-pop wide" id="dlgOrder"><div id="order"></div></dialog>
 </main>
 <script>
 const KINDS = { late_payment: 'Pago depois do vencimento', duplicate_payment: 'Pagamento duplicado', cancelled_paid: 'Pedido cancelado e pago', amount_mismatch: 'Valor diferente', refund_requested: 'Estorno solicitado', refund_partial: 'Estorno parcial', refund_done: 'Estorno concluído', under_review: 'Pagamento em análise' };
+const ADJ = { unavailable: 'Produto indisponível', weight: 'Diferença de peso', missing: 'Quantidade faltante', substitution: 'Substituição', return: 'Devolução', commercial: 'Ajuste comercial' };
+const ADJ_STATUS = { pending: 'a devolver', settled: 'devolvido', void: 'anulado' };
+const TERMS = { PaymentStatus: 'Pagamento', PaymentMethod: 'Forma de pagamento', ReservationStatus: 'Reserva', Stage: 'Etapa', DeliveryWindow: 'Horário', ArchivedAtUtc: 'Arquivado', Total: 'Total', pending_payment: 'aguardando pagamento', pending: 'pendente', paid: 'pago', expired: 'vencido', cancelled: 'cancelado', confirmed: 'confirmado', reserved: 'reservado', released: 'liberado', Novo: 'Novo', Recusado: 'Recusado', card: 'cartão', none: 'na entrega' };
+const STATUS = { confirmed: ['ok', 'Confirmado'], estimated: ['dim', 'Estimado'], partial: ['warn', 'Parcial'], pending: ['', 'Pendente'] };
+const PAY_STATUS = { pending: ['warn', 'Aguardando'], confirmed: ['ok', 'Confirmado'], review: ['', 'Conferir'], unavailable: ['warn', 'Sem tarifa'] };
+const RETURN_STATE = { requested: ['warn', 'Solicitada'], pending: ['', 'Pendente'], done: ['ok', 'Realizada'], rejected: ['dim', 'Rejeitada'] };
+const GOODS = { pending_assessment: 'Avaliar mercadoria', recovered: 'Mercadoria recuperada', lost: 'Perda', discarded: 'Descartada', none: 'Não voltou' };
+const CATEGORY = { servidor: 'Servidor', ia: 'IA', assinaturas: 'Assinaturas', marketing: 'Marketing', funcionarios: 'Funcionários', pro_labore: 'Pró-labore', contabilidade: 'Contabilidade', impostos: 'Impostos', embalagens: 'Embalagens', transporte: 'Transporte', manutencao: 'Manutenção', outros: 'Outros' };
+const METHOD = { pix: 'Pix', card: 'Cartão', none: 'Na entrega' };
+
 const token = localStorage.getItem('fruvi_jwt_painel');
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const money = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const pct = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
 const when = v => v ? new Date(/Z|\+/.test(v) ? v : v + 'Z').toLocaleString('pt-BR') : '';
-let tab = 'open';
-const ADJ = { unavailable: 'Produto indisponível', weight: 'Diferença de peso', missing: 'Quantidade faltante', substitution: 'Substituição', return: 'Devolução', commercial: 'Ajuste comercial' };
-const ADJ_STATUS = { pending: 'a devolver', settled: 'devolvido', void: 'anulado' };
-let adjOrder = '', adjKey = '';
-const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
-const TERMS = { PaymentStatus: 'Pagamento', PaymentMethod: 'Forma de pagamento', ReservationStatus: 'Reserva', Stage: 'Etapa', DeliveryWindow: 'Horário', ArchivedAtUtc: 'Arquivado', Total: 'Total', pending_payment: 'aguardando pagamento', pending: 'pendente', paid: 'pago', expired: 'vencido', cancelled: 'cancelado', confirmed: 'confirmado', reserved: 'reservado', released: 'liberado', Novo: 'Novo', Recusado: 'Recusado', card: 'cartão', none: 'na entrega' };
+const day = v => v ? v.split('-').reverse().join('/') : '';
+const tag = (map, key) => { const [c, label] = map[key] || ['dim', key]; return `<span class="tag ${c}">${esc(label)}</span>`; };
 const readable = s => String(s ?? '').replace(/[A-Za-z_]+/g, w => Object.hasOwn(TERMS, w) ? TERMS[w] : w);
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+const decimal = text => { const t = String(text ?? '').trim(); if (!t) return null; const n = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t); if (!Number.isFinite(n) || n < 0) throw new Error('Valor inválido.'); return n; };
 
 async function api(path, method = 'GET', body) {
   let res;
   try { res = await fetch(path, { method, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
   catch { throw new Error('Sem conexão. Nada foi alterado.'); }
-  if (res.status === 401 || res.status === 403) throw new Error('Entre no painel com a conta da equipe e volte aqui.');
-  const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.error || 'Não deu certo. Tente de novo.');
+  if (res.status === 401) throw new Error('Entre no painel com a conta da equipe e volte aqui.');
+  if (res.status === 403) throw new Error('Sua conta não tem permissão para isso.');
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) { const err = new Error(data?.error || 'Não deu certo. Tente de novo.'); err.code = data?.code; throw err; }
   return data;
 }
-const say = (t, ok) => { $('#msg').textContent = t; $('#msg').classList.toggle('ok', !!ok); };
+const say = (t, ok) => { const m = $('#msg'); clearTimeout(say.t); try { m.hidePopover(); } catch {} m.textContent = t; m.classList.toggle('ok', !!ok); if (!t) return; m.showPopover?.(); say.t = setTimeout(() => { try { m.hidePopover(); } catch {} m.textContent = ''; }, ok ? 3500 : 8000); };
 
+// ---------- resultado ----------
+let range = '30d', overview = null, breakeven = null, openKpi = '';
+const query = () => {
+  let q = `range=${range}&basis=${$('#basis').value}`;
+  if (range === 'custom') { const f = $('#custom'); q += `&from=${f.from.value}&to=${f.to.value}`; }
+  return q;
+};
+
+async function loadResult() {
+  if (range === 'custom' && !($('#custom').from.value && $('#custom').to.value)) return;
+  const [o, b, a, m] = await Promise.all([api('/api/finance/overview?' + query()), api('/api/finance/breakeven'), api('/api/finance/answers'), api('/api/finance/payment-modes')]);
+  overview = o; breakeven = b;
+  $('#rangeText').textContent = `${o.range.label} · ${day(o.range.from)} a ${day(o.range.to)} · ${o.orders} pedido(s)`;
+  drawKpis(); drawStatement(); drawTrust(); drawExpenses(); drawModes(m); drawCash();
+  $('#answers').innerHTML = a.map(x => `<div class="line"><span><strong>${esc(x.question)}</strong><br><span class="muted">${esc(x.text)}</span></span><span>${tag(STATUS, x.status)}</span></div>`).join('');
+}
+
+function kpiList() {
+  const o = overview, s = o.statement, p = breakeven.projection, fees = o.gatewayFees;
+  const amount = (key, label, a) => ({ key, label, value: money(a.value), status: a.status, bad: a.value < 0 });
+  return [
+    { key: 'revenue', label: 'Faturamento', value: money(o.revenue), note: 'com entrega, já com descontos' },
+    amount('cogs', 'CMV (custo do vendido)', s.cogs),
+    amount('grossResult', 'Resultado bruto', s.grossResult),
+    amount('contribution', 'Margem de contribuição', s.contribution),
+    { ...amount('cancelled', 'Perdas em cancelados', s.cancelledLosses), bad: s.cancelledLosses.value > 0 },
+    amount('fixedExpenses', 'Despesas fixas', s.fixedExpenses),
+    amount('operatingResult', 'Resultado operacional', s.operatingResult),
+    { key: 'fees', label: 'Taxas de pagamento', value: fees.unknownOrders && !fees.confirmedOrders && !fees.estimatedOrders ? '—' : money(fees.confirmed + fees.estimated), note: `${money(fees.confirmed)} confirmadas · ${money(fees.estimated)} estimadas${fees.unknownOrders ? ` · ${fees.unknownOrders} sem taxa` : ''}` },
+    { key: 'ticket', label: 'Ticket médio', value: money(o.averageTicket), note: `${o.orders} pedido(s)` },
+    { key: 'loss', label: 'Pedidos com prejuízo', value: o.lossOrders.length, bad: o.lossOrders.length > 0, note: 'entre os que têm custo' },
+    { key: 'pending', label: 'Sem custo registrado', value: o.coverage.pendingCost, bad: o.coverage.pendingCost > 0, note: 'ficam fora do resultado' },
+    { key: 'top', label: 'Produto que mais rende', value: o.topProducts[0]?.name || '—', note: o.topProducts[0] ? money(o.topProducts[0].contribution) : 'sem dados' },
+    { key: 'breakeven', label: 'Ponto de equilíbrio', value: p.requiredRevenue == null ? '—' : money(p.requiredRevenue), note: p.requiredRevenue == null ? p.reason : 'faturamento por mês' },
+    { key: 'coverage', label: 'Cobertura dos dados', value: o.coverage.total ? pct(o.coverage.revenuePct) : '—', note: `${o.coverage.orders} de ${o.coverage.total} pedido(s) com custo` }
+  ];
+}
+
+function drawKpis() {
+  const main = ['revenue', 'cogs', 'contribution', 'operatingResult'], all = kpiList();
+  const cell = k => `<button class="kpi ${k.bad ? 'bad' : ''} ${openKpi === k.key ? 'on' : ''}" data-kpi="${k.key}">
+    <span class="muted">${esc(k.label)}</span><b>${esc(k.value)}</b>${k.status ? tag(STATUS, k.status) : `<span class="muted">${esc(k.note || '')}</span>`}</button>`;
+  $('#kpisMain').innerHTML = main.map(key => cell(all.find(k => k.key === key))).join('');
+  $('#kpis').innerHTML = all.filter(k => !main.includes(k.key)).map(cell).join('');
+  drawDetail();
+}
+
+const orderLines = (rows, empty) => rows.length ? rows.map(r => `<div class="line"><span><strong>${esc(r.id)}</strong> · ${day(r.day)} · ${esc(r.customer)}<br>
+  <span class="muted">${money(r.total)} · ${esc(METHOD[r.method] || r.method)}${r.missing?.length ? ' · falta: ' + esc(r.missing.join(', ')) : ''}</span></span>
+  <span style="text-align:right"><span class="${r.contribution.value < 0 ? 'neg' : ''}">${money(r.contribution.value)}</span><br><button data-order="${esc(r.id)}">Abrir</button></span></div>`).join('') : `<div class="muted">${empty}</div>`;
+const productLines = (rows, empty) => rows.length ? rows.map(p => `<div class="line"><span>${esc(p.name)}<br><span class="muted">vendeu ${money(p.revenue)}${p.partial ? ' · conta parcial' : ''}</span></span><span class="${p.contribution < 0 ? 'neg' : ''}">${money(p.contribution)}</span></div>`).join('') : `<div class="muted">${empty}</div>`;
+
+const pop = id => { const d = $('#' + id); if (!d.open) d.showModal(); };
+async function drawDetail() {
+  const box = $('#detail');
+  if (!openKpi) { $('#dlgDetail').close(); box.innerHTML = ''; return; }
+  const o = overview, label = kpiList().find(k => k.key === openKpi)?.label || '';
+  let html = '';
+  if (openKpi === 'loss') html = orderLines(o.lossOrders, 'Nenhum pedido com prejuízo no período.');
+  else if (openKpi === 'pending') html = orderLines(o.pendingCostOrders, 'Todos os pedidos do período têm custo.');
+  else if (openKpi === 'top') html = productLines(o.topProducts, 'Sem venda com custo conhecido.') + (o.losingProducts.length ? '<h2>Dando prejuízo</h2>' + productLines(o.losingProducts, '') : '');
+  else if (openKpi === 'cancelled') html = o.cancelled.items.length ? o.cancelled.items.map(l => `<div class="line"><span><strong>${esc(l.orderId)}</strong> · ${day(l.day)} · ${esc(l.customer)}<br>
+    <span class="muted">${money(l.total)} · ${esc(l.reason)}<br>taxa cobrada ${l.fee.value == null ? 'ainda sem confirmação' : money(l.feeCharged)}${l.feeRecovered ? ` · voltou ${money(l.feeRecovered)}` : ''}${l.extras ? ` · outros gastos ${money(l.extras)}` : ''}</span></span>
+    <span style="text-align:right">${money(l.loss.value)}<br>${tag(STATUS, l.loss.status)}<br><button data-order="${esc(l.orderId)}">Abrir</button></span></div>`).join('') : '<div class="muted">Nenhum cancelamento custou dinheiro no período.</div>';
+  else if (openKpi === 'breakeven') {
+    const b = breakeven, p = b.projection;
+    html = `<div class="line"><span>Despesas fixas do mês</span><span>${money(b.fixedMonthly)}</span></div>
+      <div class="line"><span>Margem já feita no mês</span><span>${money(b.contributionMonthToDate)}</span></div>
+      <div class="line"><span>Falta para cobrir as despesas</span><span>${money(p.remaining)}</span></div>
+      <div class="line"><span>Pedidos por mês</span><span>${p.ordersPerMonth ?? '—'}</span></div>
+      <div class="line"><span>Pedidos por dia ${b.operatingDays ? `(${b.operatingDays} dias)` : ''}</span><span>${p.ordersPerDay ?? '—'}</span></div>
+      <div class="line"><span>Margem média por pedido</span><span>${money(p.averageContribution)}</span></div>
+      <p class="muted" style="margin-top:8px">Base: ${day(b.sample.from)} a ${day(b.sample.to)}, ${b.sample.orders} pedido(s) com custo${b.sample.partial ? `, ${b.sample.partial} com conta parcial` : ''}. ${esc(p.reason || '')}</p>
+      ${b.evolution.length ? '<h2>Margem acumulada no mês</h2>' + b.evolution.map(e => `<div class="line"><span>${day(e.day)}</span><span>${money(e.contribution)}</span></div>`).join('') : ''}
+      <p class="muted" style="margin-top:8px">Dias de operação e taxas se ajustam em <a href="/compras/">Compras → política</a>.</p>`;
+  } else if (openKpi === 'coverage') {
+    html = o.coverage.missing.length ? o.coverage.missing.map(m => `<div class="line"><span>Falta ${esc(m.what)}</span><span>${m.orders} pedido(s)</span></div>`).join('') : '<div class="muted">Nada faltando no período.</div>';
+  } else {
+    const rows = await api('/api/finance/orders?' + query());
+    html = orderLines(rows, 'Nenhum pedido no período.');
+  }
+  box.innerHTML = `<div class="fk-poph"><h2>${esc(label)}</h2><button data-shut aria-label="Fechar">✕</button></div>${html}`;
+  pop('dlgDetail');
+}
+
+function drawStatement() {
+  const s = overview.statement, c = overview.coverage;
+  $('#statementBase').textContent = c.pendingCost ? `Considera só os ${c.orders} de ${c.total} pedido(s) com custo registrado.` : '';
+  const line = (label, a, total) => `<tr class="${total ? 'total' : ''}"><td>${label}</td><td class="${a.value < 0 ? 'neg' : ''}">${money(a.value)}</td><td>${tag(STATUS, a.status)}</td></tr>`;
+  $('#statement').innerHTML = line('Faturamento bruto', s.gross, true) + line('(−) Descontos', s.discounts) + line('(−) Devoluções', s.returns) + line('(−) Tributos', s.taxes) +
+    line('Receita líquida gerencial', s.netRevenue, true) + line('(−) CMV', s.cogs) + line('Resultado bruto', s.grossResult, true) +
+    line('(−) Taxas de pagamento', s.paymentFees) + line('(−) Embalagens', s.packaging) + line('(−) Logística', s.logistics) + line('(−) Outros custos', s.otherVariable) +
+    line('Margem de contribuição', s.contribution, true) + line('(−) Perdas em pedidos cancelados', s.cancelledLosses) + line('(−) Despesas fixas (parte do período)', s.fixedExpenses) + line('Resultado operacional gerencial', s.operatingResult, true);
+}
+
+function drawTrust() {
+  const c = overview.coverage, line = (label, value, note) => `<div class="line"><span>${label}${note ? `<br><span class="muted">${note}</span>` : ''}</span><span style="text-align:right">${value}</span></div>`;
+  const group = (label, g) => line(label, money(g.contribution), `${g.orders} pedido(s) · ${money(g.revenue)} vendidos`);
+  $('#trust').innerHTML = line('Vendido no período', money(c.revenueTotal)) + line('Com custo conhecido', `${money(c.revenueKnown)}${c.total ? ' · ' + pct(c.revenuePct) : ''}`) +
+    line('Sem custo conhecido', `<span class="${c.revenueUnknown ? 'neg' : ''}">${money(c.revenueUnknown)}</span>${c.revenueUnknown ? '<br><button data-view="custos">Resolver</button>' : ''}`, c.revenueUnknown ? 'Não entra em nenhum resultado abaixo.' : '') +
+    group('Margem confirmada', c.confirmed) + group('Margem estimada', c.estimated) + group('Margem com informação faltando', c.partial);
+}
+
+function drawExpenses() {
+  const e = overview.expenses, line = (label, value, note) => `<div class="line"><span>${label}<br><span class="muted">${note}</span></span><span>${money(value)}</span></div>`;
+  $('#expenseBox').innerHTML = line('Mês completo', e.fullMonths, 'valor cheio dos meses do período') + line('Parte do período', e.prorated, 'só os dias escolhidos; é a que entra no resultado') +
+    line('Pagas', e.paid, 'saíram do caixa nestes dias, seja de que mês for') + line('A pagar', e.planned, 'vencem nestes dias e ainda não foram pagas') +
+    (e.overdue ? line('Vencidas', e.overdue, 'já passaram da data') : '') + (e.inOrders ? line('Já no custo dos pedidos', e.inOrders, 'fora das linhas de cima para não contar duas vezes') : '');
+}
+
+function drawModes(m) {
+  const rate = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
+  $('#modes').innerHTML = `<table><tr><td class="muted">Forma</td><td class="muted">Informada</td><td class="muted">Aconteceu</td></tr>${m.modes.map(x => `<tr><td>${esc(x.label)}${x.offered ? '' : '<br><span class="muted">a loja ainda não parcela</span>'}</td><td>${rate(x.planned)}</td><td>${rate(x.real)}${x.orders ? `<br><span class="muted">${x.orders} pedido(s)</span>` : ''}</td></tr>`).join('')}
+    <tr class="total"><td>Média ponderada</td><td></td><td>${m.enough ? rate(m.weighted) : '—'}</td></tr></table>
+    <p class="muted" style="margin-top:8px">${m.enough ? `Média de ${m.orders} pedidos dos últimos 90 dias.` : `A média aparece a partir de ${m.minSample} pedidos com taxa conhecida (hoje: ${m.orders}).`} Taxa informada se ajusta em <a href="/compras/">Compras → política</a>.</p>`;
+}
+
+function drawCash() {
+  const c = overview.cash;
+  const line = (label, value) => `<div class="line"><span>${label}</span><span>${value}</span></div>`;
+  $('#cashBox').innerHTML = line('Recebido no período', money(c.received)) + line('Devolvido no período', money(c.returned)) + line('Despesas pagas no período', money(c.expensesPaid)) + (c.expensesPlanned ? line('Despesas ainda a pagar no período', money(c.expensesPlanned)) : '') +
+    line('<strong>Saldo do período</strong>', `<strong class="${c.balance < 0 ? 'neg' : ''}">${money(c.balance)}</strong>`) +
+    line('A receber do provedor (líquido conhecido)', money(c.toReceive.net)) +
+    (c.toReceive.withoutNet ? line(`Cobranças sem líquido informado (${c.toReceive.withoutNet})`, money(c.toReceive.grossWithoutNet) + ' bruto') : '') +
+    (c.cashToConfirm?.orders ? line(`Pago na entrega, falta confirmar (${c.cashToConfirm.orders})`, money(c.cashToConfirm.amount)) : '') +
+    line('A devolver a clientes', money(c.toReturn)) +
+    (c.refundsToCheck ? line('Devoluções para conferir', `${c.refundsToCheck} <button data-view="pendencias">Ver</button>`) : '') +
+    (overview.returnsProjected ? line('Devoluções previstas', money(overview.returnsProjected)) : '') +
+    '<p class="muted" style="margin-top:8px">Não é o saldo do banco: não inclui compras de mercadoria nem tarifas.</p>';
+}
+
+const ORIGIN = { gateway: 'provedor', manual: 'equipe', cancel: 'cancelamento' };
+const refundEntries = list => list.map(e => `<div class="line"><span>${esc(e.label)}<br><span class="muted">${esc(ORIGIN[e.source] || e.source)} · ${when(e.atUtc)}</span></span><span>${money(e.amount)}</span></div>`).join('');
+
+async function loadOrder(id) {
+  const o = await api('/api/finance/orders/' + encodeURIComponent(id));
+  const r = o.result;
+  const line = (label, a) => `<div class="line"><span>${label}</span><span>${money(a.value)} ${tag(STATUS, a.status)}</span></div>`;
+  $('#order').innerHTML = `<div data-open="${esc(o.id)}">
+    <div class="fk-poph"><h2>${esc(o.id)} · ${money(o.total)} · ${esc(METHOD[o.method] || o.method)}</h2><button data-shut aria-label="Fechar">✕</button></div>
+    <div class="muted">Criado ${when(o.createdAt)}${o.paidAt ? ' · pago ' + when(o.paidAt) : ''}${o.deliveredAt ? ' · entregue ' + when(o.deliveredAt) : ''}${o.settledAt ? ' · liberado ' + when(o.settledAt) : o.releaseExpectedAt ? ' · previsão de liberação ' + when(o.releaseExpectedAt) : ''}${o.sale ? '' : o.undone ? ' · desfeito: não conta como venda' : ' · ainda não conta como venda'}</div>
+    <h2>Produtos</h2>
+    ${o.items.map(i => `<div class="line"><span>${i.quantity}× ${esc(i.productName)} <span class="muted">${esc(i.label)}</span><br>
+      <span class="muted">venda ${money(i.revenue)} · custo ${money(i.cost)}${i.confirmedUnitCost != null ? ` (confirmado ${money(i.confirmedUnitCost)}/un)` : i.expectedUnitCost != null ? ` (previsto ${money(i.expectedUnitCost)}/un)` : ' · não registrado'}${i.supplier ? ' · ' + esc(i.supplier) : ''}</span>
+      <details class="fk-more"><summary>Confirmar custo</summary><form data-cost="${i.lineId}"><input name="unitCost" inputmode="decimal" placeholder="Custo real por unidade" required><input name="note" placeholder="De onde veio (nota, box)" required minlength="3"><button>Confirmar</button></form></details></span>
+      <span style="text-align:right" class="${i.contribution < 0 ? 'neg' : ''}">${money(i.contribution)}<br>${tag(STATUS, i.status)}</span></div>`).join('')}
+    <h2>Resultado do pedido</h2>
+    ${line('Faturamento bruto', r.grossRevenue)}${line('(−) Descontos', r.discounts)}${line('(−) Devoluções', r.returns)}${line('(−) Tributos', r.taxes)}${line('(−) CMV', r.cogs)}
+    ${line('Resultado bruto', r.grossResult)}${line('(−) Taxa do pagamento', r.paymentFee)}${line('(−) Embalagem', r.packaging)}${line('(−) Logística', r.logistics)}${line('(−) Outros', r.otherVariable)}
+    ${line('<strong>Margem de contribuição</strong>', r.contribution)}
+    ${o.feeRecovered ? `<p class="muted" style="margin-top:8px">A taxa era ${money((r.paymentFee.value ?? 0) + o.feeRecovered)} e ${money(o.feeRecovered)} voltaram.</p>` : ''}
+    ${o.refund ? `<h2>De onde vieram as devoluções</h2>${refundEntries(o.refund.entries)}${o.refund.matched ? '<p class="muted" style="margin-top:8px">O registro da equipe e o estorno do provedor são o mesmo dinheiro: contou uma vez.</p>' : ''}` : ''}
+    ${r.missing.length ? `<p class="muted" style="margin-top:8px">Falta informar: ${esc(r.missing.join(', '))}.</p>` : ''}
+    <form id="extras"><input name="tax" inputmode="decimal" placeholder="Tributo real"><input name="packaging" inputmode="decimal" placeholder="Embalagem real"><input name="logistics" inputmode="decimal" placeholder="Entrega real"><input name="other" inputmode="decimal" placeholder="Outros"><input name="note" placeholder="Motivo" required minlength="3"><button>Salvar valores reais</button></form>
+  </div>`;
+  pop('dlgOrder');
+}
+
+// ---------- pendências ----------
+let tab = 'open', adjOrder = '', adjKey = '';
 async function loadAdj() {
   const d = await api('/api/finance/adjustments?orderId=' + encodeURIComponent(adjOrder));
   const s = d.summary; adjKey = newKey();
@@ -94,24 +415,205 @@ async function loadAdj() {
       : `<div class="muted">${s.received > 0 ? 'Nada mais a ajustar neste pedido.' : 'Este pedido ainda não teve dinheiro recebido.'}</div>`}</div>`;
 }
 
-async function load() {
-  try {
-    const items = await api('/api/finance/issues?status=' + tab);
-    $('#list').innerHTML = items.length ? items.map(i => `
-      <div class="card">
-        <div class="row"><strong>${esc(i.orderId)} · ${money(i.amount)}</strong><span class="tag ${i.status === 'resolved' ? 'ok' : ''}">${esc(KINDS[i.kind] || i.kind)}</span></div>
-        <div class="muted">${esc(i.note)} · aberta em ${when(i.createdAtUtc)}</div>
-        ${i.status === 'resolved'
-          ? `<div class="muted">Resolvida por ${esc(i.resolvedBy)} em ${when(i.resolvedAtUtc)}: ${esc(i.resolution)}</div>`
-          : `<form data-resolve="${i.id}"><input name="resolution" placeholder="Como foi resolvido" required minlength="5"><button>Marcar resolvida</button></form>`}
-        <form data-history="${esc(i.orderId)}"><button>Ver histórico do pedido</button></form>
-      </div>`).join('') : '<div class="card muted">Nada por aqui.</div>';
-  } catch (e) { say(e.message); }
+async function loadIssues() {
+  const [items, reviews] = await Promise.all([api('/api/finance/issues?status=' + tab), tab === 'open' ? api('/api/finance/refund-reviews').catch(() => []) : []]);
+  $('#refundReviews').innerHTML = reviews.map(r => `<div class="card">
+    <div class="row"><strong>${esc(r.orderId)} · ${esc(r.customer)}</strong><span class="tag warn">Conferir devolução</span></div>
+    <div class="muted">${r.pendingMatch ? 'O provedor já estornou o mesmo valor que está marcado como "a devolver".' : `Os registros não batem. Voltou pelo menos ${money(r.total)} e pode ter voltado até ${money(r.possible)}.`}</div>
+    ${refundEntries(r.entries)}
+    <form data-decide="${esc(r.orderId)}"><input name="note" placeholder="Onde conferiu (extrato, provedor)" required minlength="3"><button value="same">É o mesmo dinheiro</button><button value="apart">São dois</button></form></div>`).join('');
+  $('#list').innerHTML = items.length ? items.map(i => `
+    <div class="card">
+      <div class="row"><strong>${esc(i.orderId)} · ${money(i.amount)}</strong><span class="tag ${i.status === 'resolved' ? 'ok' : ''}">${esc(KINDS[i.kind] || i.kind)}</span></div>
+      <div class="muted">${esc(i.note)} · aberta em ${when(i.createdAtUtc)}</div>
+      ${i.status === 'resolved'
+        ? `<div class="muted">Resolvida por ${esc(i.resolvedBy)} em ${when(i.resolvedAtUtc)}: ${esc(i.resolution)}</div>`
+        : `<form data-resolve="${i.id}"><input name="resolution" placeholder="Como foi resolvido" required minlength="5"><button>Marcar resolvida</button></form>`}
+      <form data-history="${esc(i.orderId)}"><button>Ver histórico do pedido</button></form>
+    </div>`).join('') : '<div class="card muted">Nada por aqui.</div>';
 }
+
+// ---------- vendas sem custo ----------
+const EVIDENCE = { approved: 'tabela aprovada', manual: 'custo informado', revert: 'custo restaurado', purchase: 'compra' };
+const NO_EVIDENCE = { no_history: 'nenhum custo registrado antes da venda', too_old: 'o último custo tem mais de 30 dias', closed_box: 'caixa fechada: precisa do documento' };
+let pendingCosts = [];
+async function loadCosts() {
+  const d = await api('/api/finance/pending-costs');
+  pendingCosts = d.items;
+  if (!d.items.length) { $('#costs').innerHTML = '<div class="card muted">Todas as vendas têm custo.</div>'; return; }
+  $('#costs').innerHTML = `<div class="card"><div class="row"><strong>${d.orders} pedido(s) · ${money(d.revenue)}</strong><span class="muted">${d.withEvidence} de ${d.lines} com custo do dia</span></div>
+    ${d.withEvidence ? '<form id="batchCosts"><input name="note" placeholder="Como conferiu" required minlength="3" maxlength="120"><button class="primary">Usar o custo do dia nos marcados</button></form>' : ''}</div>` +
+    d.items.map(l => `<div class="card">
+      <div class="row"><label style="display:flex;gap:10px;align-items:center">${l.evidence ? `<input type="checkbox" class="fk-switch" data-line="${l.lineId}" aria-label="Marcar ${esc(l.product)}">` : ''}<span><strong>${l.quantity}× ${esc(l.product)}</strong> <span class="muted">${esc(l.label)}</span></span></label><span>${money(l.revenue)}</span></div>
+      <div class="muted">${esc(l.orderId)} · ${day(l.day)} · ${esc(l.customer)}</div>
+      <div class="muted">${l.evidence ? `Custo do dia: ${money(l.evidence.unitCost)} · ${EVIDENCE[l.evidence.kind] || ''} de ${day(l.evidence.date)}` : `Sem prova: ${NO_EVIDENCE[l.reason] || ''}`}</div>
+      <form data-costdoc="${l.lineId}"><input name="unitCost" inputmode="decimal" placeholder="Custo por ${esc(l.costUnit || 'unidade')}" required><input name="document" placeholder="Nota ou comprovante" required minlength="5" maxlength="120"><button>Confirmar</button></form></div>`).join('');
+}
+
+// ---------- conciliação ----------
+async function loadPayments() {
+  const d = await api('/api/finance/payments');
+  $('#provider').innerHTML = d.simulated ? '<span class="tag warn">Provedor de teste (valores simulados)</span>' : `Provedor: ${esc(d.provider)} · tarifas reais ainda em validação`;
+  $('#payments').innerHTML = d.items.length ? d.items.map(p => `<div class="card">
+    <div class="row"><strong>${esc(p.orderId)} · ${money(p.grossAmount)}</strong>${tag(PAY_STATUS, p.status)}</div>
+    <div class="muted">${esc(METHOD[p.method] || p.method)}${p.installments > 1 ? ' em ' + p.installments + 'x' : ''} · cobrança ${esc(p.providerPaymentId)}${p.source === 'manual' ? ' · informado à mão' : p.source === 'simulated' ? ' · simulado' : ''}</div>
+    <div class="fk-facts"><span>Taxa <b>${money(p.feeAmount)}</b></span><span>Líquido <b>${money(p.netAmount)}</b></span>${p.refundedAmount > 0 ? `<span>Estornado <b>${money(p.refundedAmount)}</b></span>` : ''}<span>Liberação <b>${p.releaseStatus === 'released' ? 'liberado em ' + when(p.settledAtUtc) : p.releaseExpectedAtUtc ? 'previsto para ' + when(p.releaseExpectedAtUtc) : 'sem informação'}</b></span></div>
+    ${p.components.length ? `<div class="muted">${p.components.map(c => `${esc(c.providerType)}: ${money(c.amount)} (${c.payer === 'collector' ? 'nossa' : 'do cliente'})`).join(' · ')}</div>` : ''}
+    ${p.reviewNote ? `<div class="muted">${esc(p.reviewNote)}</div>` : ''}
+    ${p.status !== 'confirmed' ? `<details class="fk-more"><summary>Informar à mão</summary><form data-pay="${p.id}"><input name="fee" inputmode="decimal" placeholder="Taxa conferida" aria-label="Taxa conferida" required><input name="net" inputmode="decimal" placeholder="Líquido (opcional)" aria-label="Líquido"><input name="note" placeholder="Onde conferiu" aria-label="Onde conferiu" required minlength="3"><label class="check"><input type="checkbox" name="released" class="fk-switch">Já liberado</label><button>Salvar</button></form></details>` : ''}
+  </div>`).join('') : '<div class="card muted">Nenhum pagamento online para conciliar.</div>';
+}
+
+// ---------- devoluções ----------
+let returnKey = newKey();
+async function loadReturns() {
+  const rows = await api('/api/finance/returns');
+  $('#returns').innerHTML = rows.length ? rows.map(r => `<div class="card">
+    <div class="row"><strong>${esc(r.orderId)} · ${money(r.amount)}</strong>${tag(RETURN_STATE, r.state)}</div>
+    <div class="muted">${esc(r.note)} · ${esc(r.createdBy)} em ${when(r.createdAtUtc)} · ${esc(GOODS[r.goodsState])}${r.recoveredValue ? ' ' + money(r.recoveredValue) : ''}${r.lossValue ? ' · perda ' + money(r.lossValue) : ''}${r.feeRecovered ? ' · tarifa devolvida ' + money(r.feeRecovered) : ''}</div>
+    ${r.state !== 'rejected' ? `<details class="fk-more"><summary>Atualizar</summary><form data-return="${r.id}">
+      ${r.state === 'requested' || r.state === 'pending' ? `<input name="note" placeholder="O que aconteceu (obrigatório para mudar a situação)">` : ''}
+      <select name="goodsState">${Object.entries(GOODS).map(([k, v]) => `<option value="${k}" ${r.goodsState === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <input name="recoveredValue" inputmode="decimal" placeholder="Valor recuperado (custo)"><input name="lossValue" inputmode="decimal" placeholder="Valor perdido"><input name="feeRecovered" inputmode="decimal" placeholder="Tarifa devolvida">
+      <button value="">Salvar</button>
+      ${r.state === 'requested' ? '<button value="pending">Aceitar (a devolver)</button>' : ''}
+      ${r.state !== 'done' ? '<button value="done">Dinheiro devolvido</button><button value="rejected">Rejeitar</button>' : ''}
+    </form></details>` : ''}
+  </div>`).join('') : '<div class="card muted">Nenhuma devolução registrada.</div>';
+}
+
+// ---------- despesas ----------
+let expenses = [], editing = null;
+async function loadExpenses() {
+  const month = $('#month').value, [yy, mm] = month.split('-');
+  $('#monthName').textContent = new Date(yy, mm - 1, 1).toLocaleString('pt-BR', { month: 'long' }) + ' ' + yy;
+  const d = await api('/api/finance/expenses?month=' + month);
+  expenses = d.items;
+  const form = $('#expense');
+  if (!form.category.options.length) form.category.innerHTML = d.categories.map(c => `<option value="${c}">${esc(CATEGORY[c] || c)}</option>`).join('');
+  if (!form.competence.value) form.competence.value = month;
+  const valid = d.items.filter(x => x.status !== 'cancelled');
+  $('#monthTotal').textContent = `${money(valid.reduce((a, x) => a + x.amount, 0))} no mês · ${money(valid.filter(x => x.status === 'open').reduce((a, x) => a + x.amount, 0))} em aberto`;
+  $('#expenses').innerHTML = d.items.length ? d.items.map(x => `<div class="card"><div class="row">
+    <div><strong>${esc(x.description)}</strong><div class="muted">${esc(CATEGORY[x.category] || x.category)}${x.recurrence === 'monthly' ? ' · todo mês' : ''}${x.dueDate ? ' · vence ' + day(x.dueDate) : ''}${x.paidDate ? ' · paga ' + day(x.paidDate) : ''}${x.inOrders ? ' · já no custo dos pedidos' : ''}${x.responsible ? ' · ' + esc(x.responsible) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div>
+    <div class="fk-ctl"><strong>${money(x.amount)}</strong><span class="tag ${x.status === 'paid' ? 'ok' : x.status === 'open' ? 'warn' : 'dim'}">${x.status === 'paid' ? 'Paga' : x.status === 'open' ? 'Em aberto' : 'Cancelada'}</span><button type="button" data-edit="${x.id}">Editar</button><button type="button" data-log="${x.id}">Histórico</button></div>
+  </div></div>`).join('') : '<div class="card muted">Nenhuma despesa neste mês.</div>';
+}
+
+function startEdit(x) {
+  editing = x;
+  const f = $('#expense');
+  pop('dlgExpense');
+  $('#expenseTitle').textContent = x ? 'Editar despesa' : 'Nova despesa';
+  $('#saveExpense').textContent = x ? 'Salvar' : 'Lançar';
+  f.reason.parentElement.hidden = !x; f.reason.required = !!x;
+  f.competence.disabled = !!x;
+  if (!x) { f.reset(); f.competence.value = $('#month').value; return; }
+  for (const name of ['description', 'category', 'recurrence', 'responsible', 'note']) f[name].value = x[name] ?? '';
+  f.amount.value = String(x.amount).replace('.', ',');
+  f.competence.value = x.competence.slice(0, 7);
+  f.dueDate.value = x.dueDate || ''; f.paidDate.value = x.paidDate || '';
+  f.inOrders.checked = x.inOrders; f.reason.value = '';
+  let cancel = $('#cancelExpense');
+  if (!cancel) { cancel = Object.assign(document.createElement('button'), { id: 'cancelExpense', textContent: 'Cancelar esta despesa', value: 'cancelled' }); f.appendChild(cancel); }
+}
+
+// ---------- peso e quantidades vendidas ----------
+let wRange = '30d', wData = null;
+const qty = (n, measure) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: measure === 'kg' ? 2 : 1 }) + (measure === 'kg' ? ' kg' : '');
+const ONE = { kg: 'quilo', un: 'unidade', bandeja: 'bandeja', maco: 'maço', caixa: 'caixa', pacote: 'pacote', saco: 'saco', duzia: 'dúzia', conjunto: 'embalagem' };
+const wQuery = () => {
+  let q = `range=${wRange}&basis=${$('#wBasis').value}`;
+  if (wRange === 'custom') { const f = $('#wCustom'); q += `&from=${f.from.value}&to=${f.to.value}`; }
+  if ($('#wCategory').value) q += '&category=' + encodeURIComponent($('#wCategory').value);
+  if ($('#wProduct').value) q += '&product=' + encodeURIComponent($('#wProduct').value);
+  return q;
+};
+const wTable = (title, head, rows) => rows.length ? `<h2>${title}</h2><div class="tablewrap wtab"><table><thead><tr>${head.map((h, i) => `<th${i > 1 ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '';
+async function loadWeight() {
+  if (wRange === 'custom' && !($('#wCustom').from.value && $('#wCustom').to.value)) return;
+  const d = wData = await api('/api/finance/weight?' + wQuery());
+  const cat = $('#wCategory'), prod = $('#wProduct');
+  if (!cat.value) cat.innerHTML = '<option value="">Todas as categorias</option>' + d.categoryOptions.filter(c => c.key).map(c => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
+  if (!prod.value) { const seen = new Map(d.products.map(p => [p.id, p.name])); prod.innerHTML = '<option value="">Todos os produtos</option>' + [...seen].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')).map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join(''); }
+  $('#wText').innerHTML = `${day(d.from)} a ${day(d.to)} · ${d.orders} pedido(s)${d.looseReturns ? ` · ${money(d.looseReturns)} em devoluções sem produto informado, fora destas contas` : ''}${d.estimatedLines ? ` · ${d.estimatedLines} item(ns) de pedidos antigos com a porção do cadastro atual` : ''}`;
+  $('#wCsv').disabled = !d.products.length;
+  $('#wTotals').innerHTML = d.totals.map(t => `<div class="kpi"><span class="muted">${esc(t.label)}</span><b>${qty(t.quantity, t.measure)}</b>
+    <span class="muted">${money(t.perUnit)} por ${ONE[t.measure] || 'unidade'}</span><span class="muted">${t.contributionPerUnit == null ? 'contribuição sem custo' : `sobra ${money(t.contributionPerUnit)} por ${ONE[t.measure] || 'unidade'}`}</span>${t.packKg ? `<span class="muted">${qty(t.packKg, 'kg')} escritos na embalagem</span>` : ''}</div>`).join('') || '<div class="card">Nenhuma venda neste período.</div>';
+  const cells = t => `<td class="n" data-l="Quantidade">${qty(t.quantity, t.measure)}</td><td class="n" data-l="Faturamento">${money(t.revenue)}</td><td class="n" data-l="Por medida">${money(t.perUnit)}</td><td class="n ${t.contribution < 0 ? 'neg' : ''}" data-l="Contribuição">${money(t.contribution)}</td><td class="n" data-l="Contribuição por medida">${money(t.contributionPerUnit)}${t.contribution != null && t.knownQuantity < t.quantity ? `<br><span class="muted">sobre ${qty(t.knownQuantity, t.measure)}</span>` : ''}</td>`;
+  const head = first => [first, 'Medida', 'Quantidade', 'Faturamento', 'Por medida', 'Contribuição', 'Por medida'];
+  const slices = list => list.flatMap(s => s.totals.map(t => `<tr><td><strong>${esc(s.label)}</strong></td><td data-l="Medida">${esc(t.label)}</td>${cells(t)}</tr>`));
+  $('#wBody').innerHTML = wTable('Por produto', head('Produto'), d.products.map(p => `<tr><td><strong>${esc(p.name)}</strong><br><span class="muted">${esc(p.category)}</span></td><td data-l="Medida">${esc(p.total.label)}</td>${cells(p.total)}</tr>`))
+    + wTable('Por categoria', head('Categoria'), slices(d.categories)) + wTable({ day: 'Por dia', week: 'Por semana (começa na segunda)', month: 'Por mês' }[d.step], head('Período'), slices(d.periods));
+}
+['wBasis', 'wCategory', 'wProduct'].forEach(id => $('#' + id).addEventListener('change', () => { if (id === 'wCategory') $('#wProduct').value = ''; loadWeight().catch(e => say(e.message)); }));
+$('#wCustom').addEventListener('submit', ev => { ev.preventDefault(); loadWeight().catch(e => say(e.message)); });
+async function weightCsv() {
+  const res = await fetch('/api/finance/weight.csv?' + wQuery(), { cache: 'no-store', headers: { Authorization: 'Bearer ' + token } });
+  if (!res.ok) throw new Error('Não consegui montar a planilha.');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = `peso-vendido-${wData.from}-a-${wData.to}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// ---------- navegação e envio ----------
+const loaders = { resultado: loadResult, peso: loadWeight, pendencias: loadIssues, custos: loadCosts, conciliacao: loadPayments, devolucoes: loadReturns, despesas: loadExpenses };
+let view = 'resultado';
+const refresh = async () => { try { await loaders[view](); } catch (e) { say(e.message); } };
+function show(name) {
+  view = loaders[name] ? name : 'resultado';
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  Object.keys(loaders).forEach(k => $('#v-' + k).hidden = k !== view);
+  say(''); refresh();
+}
+
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  try {
+    if (b.dataset.view) { location.hash = b.dataset.view; }
+    else if (b.dataset.range) {
+      range = b.dataset.range;
+      document.querySelectorAll('[data-range]').forEach(x => x.classList.toggle('on', x === b));
+      $('#custom').hidden = range !== 'custom';
+      await loadResult();
+    }
+    else if (b.dataset.wrange) {
+      wRange = b.dataset.wrange;
+      document.querySelectorAll('[data-wrange]').forEach(x => x.classList.toggle('on', x === b));
+      $('#wCustom').hidden = wRange !== 'custom';
+      await loadWeight();
+    }
+    else if (b.id === 'wCsv') await weightCsv();
+    else if (b.dataset.kpi !== undefined) { openKpi = openKpi === b.dataset.kpi ? '' : b.dataset.kpi; drawKpis(); }
+    else if (b.dataset.order) await loadOrder(b.dataset.order);
+    else if (b.hasAttribute('data-shut')) b.closest('dialog').close();
+    else if (b.dataset.pop) pop(b.dataset.pop);
+    else if (b.id === 'newExpense') { $('#cancelExpense')?.remove(); startEdit(null); }
+    else if (b.dataset.month) {
+      const [y, m] = $('#month').value.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + Number(b.dataset.month), 1));
+      $('#month').value = d.toISOString().slice(0, 7); await loadExpenses();
+    }
+    else if (b.dataset.tab) {
+      tab = b.dataset.tab;
+      document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+      await loadIssues();
+    }
+    else if (b.id === 'sync') {
+      b.disabled = true; say('Consultando o provedor…', true);
+      try { const r = await api('/api/finance/payments/sync', 'POST'); say(`${r.checkedRecords} cobrança(s) conferida(s).`, true); await loadPayments(); }
+      finally { b.disabled = false; }
+    }
+    else if (b.dataset.edit) startEdit(expenses.find(x => x.id === Number(b.dataset.edit)));
+    else if (b.dataset.log) {
+      const rows = await api(`/api/finance/expenses/${b.dataset.log}/history`);
+      const card = b.closest('.card');
+      card.querySelector('.log')?.remove();
+      card.insertAdjacentHTML('beforeend', `<div class="log muted">${rows.map(h => `<div>${when(h.atUtc)} · ${esc(h.by)} · ${esc(h.reason)}${h.before ? '<br>antes: ' + esc(h.before) : ''}<br>depois: ${esc(h.after)}</div>`).join('')}</div>`);
+    }
+  } catch (e) { say(e.message); }
+});
 
 document.addEventListener('submit', async ev => {
   ev.preventDefault();
-  const f = ev.target, data = Object.fromEntries(new FormData(f));
+  const f = ev.target, data = Object.fromEntries(new FormData(f)), button = ev.submitter;
   say('');
   try {
     if (f.dataset.history) {
@@ -120,34 +622,98 @@ document.addEventListener('submit', async ev => {
       f.insertAdjacentHTML('afterend', `<div class="log muted">${rows.map(h => `<div>${when(h.atUtc)} · ${esc(h.actor)} · ${esc(readable(h.detail))}${h.reason ? ' · motivo: ' + esc(h.reason) : ''}</div>`).join('') || 'Sem registros.'}</div>`);
       return;
     }
+    if (f.id === 'custom') { await loadResult(); return; }
+    if (f.id === 'openOrder') { await loadOrder(data.orderId.trim().toUpperCase()); return; }
     if (f.id === 'find') { adjOrder = data.orderId.trim().toUpperCase(); await loadAdj(); return; }
-    if (f.id === 'cash') { await api('/api/finance/adjustments/cash-received?orderId=' + encodeURIComponent(adjOrder), 'POST'); await loadAdj(); return; }
-    f.querySelector('button').disabled = true;
-    if (f.dataset.close) await api(`/api/finance/adjustments/${f.dataset.close}/${ev.submitter.value}`, 'POST', data);
+    if (button) button.disabled = true;
+
+    if (f.id === 'cash') { await api('/api/finance/adjustments/cash-received?orderId=' + encodeURIComponent(adjOrder), 'POST'); await loadAdj(); }
+    else if (f.dataset.close) { await api(`/api/finance/adjustments/${f.dataset.close}/${button.value}`, 'POST', data); await loadAdj(); }
     else if (f.id === 'addAdj') {
-      const amount = Number(data.amount.replace(',', '.'));
+      const amount = decimal(data.amount);
       if (!(amount > 0)) throw new Error('Valor inválido.');
       await api('/api/finance/adjustments', 'POST', { ...data, orderId: adjOrder, amount, requestKey: adjKey });
+      await loadAdj();
     }
-    else if (f.dataset.resolve) await api(`/api/finance/issues/${f.dataset.resolve}/resolve`, 'POST', data);
-    else {
-      const amount = data.amount.trim() ? Number(data.amount.replace(',', '.')) : null;
-      if (amount !== null && !(amount > 0)) throw new Error('Valor inválido.');
+    else if (f.dataset.resolve) { await api(`/api/finance/issues/${f.dataset.resolve}/resolve`, 'POST', data); await loadIssues(); }
+    else if (f.id === 'new') {
+      const amount = decimal(data.amount);
+      if (amount === 0) throw new Error('Valor inválido.');
       await api('/api/finance/issues', 'POST', { ...data, orderId: data.orderId.trim().toUpperCase(), amount });
-      f.reset();
+      f.reset(); $('#dlgIssue').close(); await loadIssues();
+    }
+    else if (f.dataset.cost) {
+      const id = f.closest('[data-open]').dataset.open;
+      await api(`/api/finance/orders/${encodeURIComponent(id)}/cost`, 'POST', { lineId: Number(f.dataset.cost), unitCost: decimal(data.unitCost), note: data.note });
+      await loadResult(); await loadOrder(id);
+    }
+    else if (f.id === 'extras') {
+      const id = f.closest('[data-open]').dataset.open, body = { note: data.note };
+      // só vai o que foi preenchido: campo vazio não apaga o que já estava
+      for (const name of ['tax', 'packaging', 'logistics', 'other']) if (data[name]?.trim()) body[name] = decimal(data[name]);
+      await api(`/api/finance/orders/${encodeURIComponent(id)}/costs`, 'PATCH', body);
+      await loadResult(); await loadOrder(id);
+    }
+    else if (f.dataset.decide) { await api(`/api/finance/orders/${encodeURIComponent(f.dataset.decide)}/refund-decision`, 'POST', { same: button.value === 'same', note: data.note }); await loadIssues(); }
+    else if (f.id === 'batchCosts') {
+      const chosen = [...document.querySelectorAll('[data-line]:checked')].map(x => pendingCosts.find(l => l.lineId === Number(x.dataset.line)));
+      if (!chosen.length) throw new Error('Marque pelo menos um item.');
+      await api('/api/finance/pending-costs/resolve', 'POST', { note: data.note, items: chosen.map(l => ({ orderId: l.orderId, lineId: l.lineId, historyId: l.evidence.historyId })) });
+      await loadCosts();
+    }
+    else if (f.dataset.costdoc) {
+      const l = pendingCosts.find(x => x.lineId === Number(f.dataset.costdoc));
+      await api('/api/finance/pending-costs/resolve', 'POST', { note: 'conferido no documento', items: [{ orderId: l.orderId, lineId: l.lineId, unitCost: decimal(data.unitCost), document: data.document }] });
+      await loadCosts();
+    }
+    else if (f.dataset.pay) {
+      await api(`/api/finance/payments/${f.dataset.pay}/confirm`, 'POST', { fee: decimal(data.fee), net: decimal(data.net), released: !!data.released, note: data.note });
+      await loadPayments();
+    }
+    else if (f.id === 'newReturn') {
+      await api('/api/finance/returns', 'POST', { orderId: data.orderId, amount: decimal(data.amount), note: data.note, requestKey: returnKey });
+      returnKey = newKey(); f.reset(); $('#dlgReturn').close(); await loadReturns();
+    }
+    else if (f.dataset.return) {
+      const body = { goodsState: data.goodsState, note: data.note || null };
+      if (button.value) body.state = button.value;
+      for (const name of ['recoveredValue', 'lossValue', 'feeRecovered']) if (data[name]?.trim()) body[name] = decimal(data[name]);
+      await api(`/api/finance/returns/${f.dataset.return}`, 'PATCH', body);
+      await loadReturns();
+    }
+    else if (f.id === 'expense') {
+      const body = {
+        description: data.description, category: data.category, amount: decimal(data.amount), competence: f.competence.value,
+        dueDate: data.dueDate, paidDate: data.paidDate, recurrence: data.recurrence, responsible: data.responsible, note: data.note, inOrders: !!data.inOrders
+      };
+      if (editing) {
+        await api(`/api/finance/expenses/${editing.id}`, 'PATCH', { ...body, reason: data.reason, version: editing.version, status: button?.value === 'cancelled' ? 'cancelled' : null });
+        $('#cancelExpense')?.remove(); editing = null; $('#dlgExpense').close();
+      } else {
+        try { await api('/api/finance/expenses', 'POST', body); }
+        catch (e) {
+          if (e.code !== 'duplicate' || !await FruviKit.ask('Despesa repetida', 'Já existe uma despesa igual neste mês. Lançar mesmo assim?', 'Lançar')) throw e;
+          await api('/api/finance/expenses', 'POST', { ...body, allowDuplicate: true });
+        }
+        $('#dlgExpense').close();
+      }
+      await loadExpenses();
     }
     say('Registrado.', true);
-    if (f.dataset.close || f.id === 'addAdj') await loadAdj(); else await load();
   } catch (e) { say(e.message); }
-  finally { const b = f.querySelector('button'); if (b) b.disabled = false; }
+  finally { if (button) button.disabled = false; }
 });
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-  tab = b.dataset.tab;
-  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
-  load();
-});
+
+$('#basis').onchange = refresh;
+$('#dlgDetail').addEventListener('close', () => { if (openKpi) { openKpi = ''; drawKpis(); } });
+$('#month').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()).slice(0, 7);
 $('[name=kind]').innerHTML = Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-load();
+window.addEventListener('hashchange', () => show(location.hash.slice(1).split('=')[0]));
+(async () => {
+  const [name, value] = location.hash.slice(1).split('=');
+  if (name === 'pedido' && value) { show('resultado'); try { await loadOrder(decodeURIComponent(value)); } catch (e) { say(e.message); } }
+  else show(name);
+})();
 </script>
 </body>
 </html>

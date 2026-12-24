@@ -12,13 +12,23 @@ public static class Permissions
         StockEdit = "stock.edit", CampaignsEdit = "campaigns.edit", CouponsEdit = "coupons.edit", MediaEdit = "media.edit",
         DeliveryEdit = "delivery.edit", FinanceView = "finance.view", FinanceManage = "finance.manage",
         CustomersView = "customers.view", ChatReply = "chat.reply", ConfigEdit = "config.edit",
-        AgentsManage = "agents.manage", AuditView = "audit.view", TeamManage = "team.manage";
+        AgentsManage = "agents.manage", AuditView = "audit.view", TeamManage = "team.manage",
+        SuppliersView = "suppliers.view", SuppliersEdit = "suppliers.edit", PriceListsImport = "pricelists.import",
+        CostsApprove = "costs.approve", DocumentsView = "documents.view",
+        PricingView = "pricing.view", PricingApprove = "pricing.approve", PricingRules = "pricing.rules", PricingExceptions = "pricing.exceptions",
+        CatalogView = "catalog.view", CatalogPublish = "catalog.publish", CategoriesEdit = "categories.edit",
+        ImagesApprove = "images.approve", ProductsArchive = "products.archive",
+        ResearchView = "research.view", ResearchRequest = "research.request", ResearchImport = "research.import", ResearchApprove = "research.approve";
 
     public static readonly string[] All =
     [
         OrdersView, OrdersOperate, OrdersCancel, ProductsView, ProductsEdit, CostsView, PricesEdit, StockEdit,
         CampaignsEdit, CouponsEdit, MediaEdit, DeliveryEdit, FinanceView, FinanceManage, CustomersView, ChatReply,
-        ConfigEdit, AgentsManage, AuditView, TeamManage
+        ConfigEdit, AgentsManage, AuditView, TeamManage,
+        SuppliersView, SuppliersEdit, PriceListsImport, CostsApprove, DocumentsView,
+        PricingView, PricingApprove, PricingRules, PricingExceptions,
+        CatalogView, CatalogPublish, CategoriesEdit, ImagesApprove, ProductsArchive,
+        ResearchView, ResearchRequest, ResearchImport, ResearchApprove
     ];
 
     public const string Owner = "owner", Administrator = "administrator", Commercial = "commercial",
@@ -28,9 +38,13 @@ public static class Permissions
     {
         [Owner] = All,
         [Administrator] = All.Where(p => p != TeamManage).ToArray(),
-        [Commercial] = [ProductsView, ProductsEdit, CostsView, PricesEdit, CampaignsEdit, CouponsEdit, MediaEdit],
-        [Operation] = [OrdersView, OrdersOperate, OrdersCancel, ProductsView, StockEdit, DeliveryEdit, CustomersView, ChatReply],
-        [Finance] = [OrdersView, FinanceView, FinanceManage, CostsView, ProductsView, AuditView],
+        [Commercial] = [ProductsView, ProductsEdit, CostsView, PricesEdit, CampaignsEdit, CouponsEdit, MediaEdit,
+            SuppliersView, SuppliersEdit, PriceListsImport, CostsApprove, DocumentsView,
+            PricingView, PricingApprove, PricingRules,
+            CatalogView, CatalogPublish, CategoriesEdit, ImagesApprove, ProductsArchive,
+            ResearchView, ResearchRequest, ResearchImport, ResearchApprove],
+        [Operation] = [OrdersView, OrdersOperate, OrdersCancel, ProductsView, CatalogView, StockEdit, DeliveryEdit, CustomersView, ChatReply],
+        [Finance] = [OrdersView, FinanceView, FinanceManage, CostsView, ProductsView, CatalogView, AuditView, SuppliersView, DocumentsView, PricingView, ResearchView],
         [Support] = [OrdersView, CustomersView, ChatReply]
     };
 

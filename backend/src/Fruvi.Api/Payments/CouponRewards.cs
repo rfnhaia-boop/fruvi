@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Fruvi.Api.Payments;
 
 /// <summary>
-/// Carteira de cupons do cliente: ninguém começa com cupom, cada um é ganho, é só de quem ganhou,
-/// vale uma vez e nenhum passa de 15%. O código sai da pessoa + motivo, então nunca é dado duas vezes.
+/// Carteira de cupons do cliente: cada um é ganho, é só de quem ganhou, vale uma vez e nenhum passa de 15%.
+/// O valor mínimo segue a regra da casa (HouseRules): 10% a partir de R$ 250, até 15% a partir de R$ 400. O código sai da pessoa + motivo, então nunca é dado duas vezes.
 /// </summary>
 public static class CouponRewards
 {
@@ -36,9 +36,9 @@ public static class CouponRewards
             var coupon = new Coupon
             {
                 Code = code, UserId = userId, Type = type, Value = value, MinOrder = min,
-                Label = type == "shipping" ? "Frete Grátis" : $"{Math.Round(value * 100m)}% OFF",
+                Label = type == "shipping" ? "Frete Grátis" : $"{(value >= 0.15m ? "Até " : "")}{Math.Round(value * 100m)}% OFF",
                 Description = description,
-                Conditions = min > 0 ? $"Pedidos acima de R$ {min:0}" : "Sem valor mínimo",
+                Conditions = min > 0 ? $"Pedidos a partir de R$ {min:0}" : "Sem valor mínimo",
                 Expires = $"Até {until.AddHours(-3):dd/MM}",
                 ExpiresAtUtc = until, CreatedAtUtc = now, UpdatedAtUtc = now
             };
@@ -47,15 +47,12 @@ public static class CouponRewards
             granted.Add(coupon);
         }
 
-        Give("FRETE", "welcome", "shipping", 0m, 80m, 30, "Presente de boas-vindas");
-        if (delivered >= 1) Give("VALE10", "first", "pct", 0.10m, 0m, 7, "Pela sua primeira compra");
-        if (delivered >= 3) Give("FRETE", "third", "shipping", 0m, 80m, 15, "Três compras com a gente");
+        // sem cupom de frete: abaixo de R$ 150 a entrega é cobrada, acima ela já é grátis para todos
+        if (delivered >= 1) Give("VALE10", "first", "pct", 0.10m, 250m, 7, "Pela sua primeira compra");
 
-        // Parado: conta da última compra (ou de quando entrou). Um cupom por período parado.
-        var since = orders.Count > 0 ? orders.Max(o => o.CreatedAtUtc) : mine.Min(c => c.CreatedAtUtc);
-        var waiting = orders.Any(o => o.Stage != OrderStage.Entregue);
-        if (!waiting && now - since >= TimeSpan.FromDays(QuietDays))
-            Give("VOLTA15", $"quiet|{since:yyyyMMddHHmm}", "pct", 0.15m, 0m, 7, "Saudade de você");
+        // Parado há dez dias desde a última compra: um cupom por período. Quem nunca comprou já tem o da primeira compra.
+        if (orders.Count > 0 && orders.All(o => o.Stage == OrderStage.Entregue) && orders.Max(o => o.CreatedAtUtc) is var last && now - last >= TimeSpan.FromDays(QuietDays))
+            Give("VOLTA15", $"quiet|{last:yyyyMMddHHmm}", "pct", 0.15m, 400m, 7, "Saudade de você");
 
         if (granted.Count > 0)
         {
@@ -70,11 +67,34 @@ public static class CouponRewards
         return granted;
     }
 
-    /// <summary>Cupons que esta pessoa pode usar agora: os abertos da loja e os dela (dentro do prazo e sem uso).</summary>
-    public static async Task<List<Coupon>> AvailableAsync(FruviDbContext db, string userId, DateTime now, CancellationToken ct)
+    /// <summary>
+    /// Data escrita no campo "Validade" ("Até 25/12", "31/01/2027") vira prazo de verdade: vale até o fim daquele dia, no horário de Brasília.
+    /// Texto sem data ("Até domingo", "Tempo limitado") continua só um selo.
+    /// </summary>
+    public static DateTime? DeadlineUtc(string? text, DateOnly today)
+    {
+        var iso = System.Text.RegularExpressions.Regex.Match(text ?? "", @"\b(\d{4})-(\d{1,2})-(\d{1,2})\b");
+        var br = System.Text.RegularExpressions.Regex.Match(text ?? "", @"(?<!\d)(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?(?![\d/])");
+        int year, month, day;
+        if (iso.Success) (year, month, day) = (int.Parse(iso.Groups[1].Value), int.Parse(iso.Groups[2].Value), int.Parse(iso.Groups[3].Value));
+        else if (br.Success)
+        {
+            (day, month) = (int.Parse(br.Groups[1].Value), int.Parse(br.Groups[2].Value));
+            year = br.Groups[3].Success ? int.Parse(br.Groups[3].Value) + (br.Groups[3].Length == 2 ? 2000 : 0) : today.Year;
+        }
+        else return null;
+        if (year is < 2000 or > 2100 || month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month)) return null;
+        var date = new DateOnly(year, month, day);
+        // "até 05/01" escrito em dezembro é o janeiro que vem
+        if (br.Success && !iso.Success && !br.Groups[3].Success && date < today.AddDays(-60)) date = date.AddYears(1);
+        return DateTime.SpecifyKind(date.AddDays(1).ToDateTime(new TimeOnly(3, 0)), DateTimeKind.Utc);
+    }
+
+    /// <summary>Cupons que esta pessoa pode usar agora: os abertos da loja e os dela (dentro do prazo e sem uso). O painel pede também os vencidos.</summary>
+    public static async Task<List<Coupon>> AvailableAsync(FruviDbContext db, string userId, DateTime now, CancellationToken ct, bool includeExpired = false)
     {
         var list = await db.Coupons.AsNoTracking()
-            .Where(c => c.UserId == null || (userId != "" && c.UserId == userId))
+            .Where(c => (c.UserId == null && (includeExpired || c.ExpiresAtUtc == null || c.ExpiresAtUtc > now)) || (userId != "" && c.UserId == userId))
             .ToListAsync(ct);
         if (userId.Length == 0) return list;
 

@@ -78,7 +78,7 @@ public static class AgentEndpoints
                     p.Cost,
                     p.MarkupPct,
                     p.Price,
-                    p.Stock,
+                    Stock = p.TrackStock && !p.OnDemand ? p.Stock : (int?)null, // sem contagem não há número para informar
                     p.Active,
                     p.IsSeasonalPeak
                 })
@@ -102,7 +102,7 @@ public static class AgentEndpoints
                 .ToListAsync(ct);
 
             var activeCoupons = await db.Coupons.AsNoTracking()
-                .Where(c => c.Active && c.UserId == null)
+                .Where(c => c.Active && c.UserId == null && (c.ExpiresAtUtc == null || c.ExpiresAtUtc > DateTime.UtcNow))
                 .Select(c => new { c.Code, c.Type, c.Value, c.MinOrder })
                 .ToListAsync(ct);
 

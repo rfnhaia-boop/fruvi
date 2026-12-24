@@ -9,6 +9,11 @@ public interface IMediaStorageService
     Task<MediaAsset> SaveImageAsync(string key, string fileName, string contentType, Stream content, string group = "frutas", string? label = null, CancellationToken ct = default);
     Task<(Stream Stream, string ContentType)?> OpenImageAsync(string key, CancellationToken ct = default);
     Task<IReadOnlyList<MediaAsset>> ListAssetsAsync(CancellationToken ct = default);
+    /// <summary>Versão reduzida de uma imagem enviada; nulo se não foi gerada.</summary>
+    Task<(Stream Stream, string ContentType)?> OpenVariantAsync(string key, int width, CancellationToken ct = default);
+    Task SaveVariantAsync(string key, int width, byte[] webp, CancellationToken ct = default);
+    /// <summary>Guarda o arquivo como chegou. Fica numa pasta que nenhuma rota serve.</summary>
+    Task SaveOriginalAsync(string key, string extension, byte[] bytes, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -77,6 +82,28 @@ public sealed class MediaStorageService(FruviDbContext db, string mediaRootPath)
             return null;
 
         return (File.OpenRead(fullPath), asset.ContentType);
+    }
+
+    private static string Safe(string key) => string.Concat(key.Where(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_'));
+
+    public Task<(Stream Stream, string ContentType)?> OpenVariantAsync(string key, int width, CancellationToken ct = default)
+    {
+        var path = Path.Combine(Path.GetFullPath(mediaRootPath), $"{Safe(key)}.w{width}.webp");
+        (Stream, string)? found = Safe(key).Length > 0 && File.Exists(path) ? (File.OpenRead(path), "image/webp") : null;
+        return Task.FromResult(found);
+    }
+
+    public Task SaveVariantAsync(string key, int width, byte[] webp, CancellationToken ct = default)
+    {
+        Directory.CreateDirectory(mediaRootPath);
+        return File.WriteAllBytesAsync(Path.Combine(Path.GetFullPath(mediaRootPath), $"{Safe(key)}.w{width}.webp"), webp, ct);
+    }
+
+    public Task SaveOriginalAsync(string key, string extension, byte[] bytes, CancellationToken ct = default)
+    {
+        var folder = Path.Combine(Path.GetFullPath(mediaRootPath), "originals");
+        Directory.CreateDirectory(folder);
+        return File.WriteAllBytesAsync(Path.Combine(folder, $"{Safe(key)}.{Safe(extension)}"), bytes, ct);
     }
 
     public async Task<IReadOnlyList<MediaAsset>> ListAssetsAsync(CancellationToken ct = default)

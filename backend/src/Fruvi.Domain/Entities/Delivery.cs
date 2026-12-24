@@ -26,3 +26,38 @@ public sealed class DeliverySlot
     public bool Active { get; set; } = true;
     public int SortOrder { get; set; }
 }
+
+/// <summary>Quando a Fruvi entrega, em geral. Uma linha só.</summary>
+public sealed class DeliveryCalendar
+{
+    public int Id { get; set; } = 1;
+    /// <summary>Dias da semana atendidos: 0 = domingo ... 6 = sábado.</summary>
+    public string Weekdays { get; set; } = "1,2,3,4,5,6";
+    /// <summary>Quantos dias de entrega o cliente pode escolher.</summary>
+    public int DaysAhead { get; set; } = 5;
+    /// <summary>Antecedência mínima em dias corridos: 1 = a partir de amanhã.</summary>
+    public int MinLeadDays { get; set; } = 1;
+    /// <summary>Horário limite, em minutos desde a meia-noite, no último dia em que ainda dá para pedir. Vazio = vale só o corte de cada horário.</summary>
+    public int? OrderUntilMinutes { get; set; }
+    public int Version { get; set; } = 1;
+    public string UpdatedBy { get; set; } = string.Empty;
+    public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Um dia que foge da regra: feriado, bloqueio, abertura extra ou horário especial.</summary>
+public sealed class DeliveryException
+{
+    public int Id { get; set; }
+    /// <summary>yyyy-MM-dd. Um registro por dia.</summary>
+    public string Date { get; set; } = string.Empty;
+    /// <summary>closed = não entrega; open = entrega, com os horários listados (ou todos).</summary>
+    public string Kind { get; set; } = "closed";
+    public string Name { get; set; } = string.Empty;
+    /// <summary>Horários do dia e vagas de cada um: "manha=10,almoco=5". Vazio = os horários normais.</summary>
+    public string Slots { get; set; } = string.Empty;
+    /// <summary>Último momento para pedir para este dia, em horário de Brasília (yyyy-MM-ddTHH:mm). Vazio = regra normal.</summary>
+    public string OrderUntil { get; set; } = string.Empty;
+    public int Version { get; set; } = 1;
+    public string UpdatedBy { get; set; } = string.Empty;
+    public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+}

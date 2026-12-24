@@ -29,3 +29,7 @@ flyer/
 # variáveis de homologação
 .env.*
 !.env.example
+
+# anotações internas e restos de execução
+docs/
+__pycache__/

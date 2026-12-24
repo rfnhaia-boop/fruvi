@@ -57,7 +57,11 @@ public sealed record CartItemInput(
     decimal UnitPrice,
     string? Variant = null,
     // Menor valor que esta unidade pode custar depois de cupom/desconto (0 = sem trava).
-    decimal FloorPrice = 0m
+    decimal FloorPrice = 0m,
+    // Dados que só o servidor preenche, para saber se o cupom vale para esta linha.
+    string? Category = null,
+    bool OnPromo = false,
+    bool OnBulk = false
 );
 
 public sealed record CartEvaluationRequest(
@@ -66,7 +70,9 @@ public sealed record CartEvaluationRequest(
     AppConfigSetting AppConfig,
     IReadOnlyCollection<Coupon> AvailableCoupons,
     // Quantos pedidos o cliente já fez. null = desconhecido (prévia anônima).
-    int? CustomerPriorOrders = null
+    int? CustomerPriorOrders = null,
+    // Motivo já conferido no banco para o cupom não valer (limite, data). null = pode.
+    string? CouponBlock = null
 );
 
 /// <summary>
@@ -80,7 +86,8 @@ public sealed record LinePriceResult(
     decimal PortionMultiplier,
     string Label,
     bool LabelRecognized,
-    decimal FloorPrice = 0m
+    decimal FloorPrice = 0m,
+    decimal BulkPct = 0m
 );
 
 public sealed record CartEvaluationResult(

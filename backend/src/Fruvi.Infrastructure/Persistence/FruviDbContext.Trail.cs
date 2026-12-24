@@ -30,8 +30,12 @@ public partial class FruviDbContext
     private void Trail()
     {
         if (!AllowOrderDeletion && ChangeTracker.Entries().Any(e => e.State == EntityState.Deleted
-                && e.Entity is Order or OrderLineItem or PaymentLog or OrderHistory or FinancialIssue or FinancialAdjustment))
+                && e.Entity is Order or OrderLineItem or PaymentLog or OrderHistory or FinancialIssue or FinancialAdjustment
+                    or OrderFinancialSnapshot or OrderCostEntry or PaymentFinancialRecord or ReturnDetail or Expense or ExpenseRevision or FinancialEvent or CouponUse or OrderChange))
             throw new InvalidOperationException("Registros comerciais não são apagados: cancele ou arquive o pedido.");
+
+        if (ChangeTracker.Entries<FinancialEvent>().Any(e => e.State == EntityState.Modified))
+            throw new InvalidOperationException("Fato financeiro não se altera: registre outro.");
 
         foreach (var e in ChangeTracker.Entries<Order>().Where(e => e.State is EntityState.Added or EntityState.Modified).ToList())
         {
@@ -54,15 +58,31 @@ public partial class FruviDbContext
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        PlainText();
+        CouponTrail();
+        SupplyStamp();
         Trail();
+        CostTrail();
+        PriceLock();
+        PriceTrail();
+        ImageTrail();
+        ResearchTrail();
         Audit();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        PlainText();
+        await CouponTrailAsync(cancellationToken);
+        await SupplyStampAsync(cancellationToken);
         Trail();
+        CostTrail();
+        PriceLock();
+        PriceTrail();
+        ImageTrail();
+        ResearchTrail();
         Audit();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 }

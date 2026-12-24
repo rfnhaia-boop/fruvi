@@ -38,9 +38,11 @@ public static class Adjustments
         // cancelado ou pago fora do prazo já promete devolver o que sobrou: nada mais a ajustar
         var fullRefund = issues.Any(i => i.Kind == "cancelled_paid" || (i.Kind == "late_payment" && i.Status == "open"));
         // um pedido de estorno já resolvido não conta: pode ter sido negado, e o que foi devolvido entra como parcial ou total
-        var registered = issues.Where(i => i.Kind is "refund_partial" or "refund_done" || (i.Kind == "refund_requested" && i.Status == "open")).Sum(i => i.Amount);
+        var requested = issues.Where(i => i.Kind == "refund_requested" && i.Status == "open").Sum(i => i.Amount);
+        // na dúvida entre "é o mesmo dinheiro" e "são dois", o limite usa o maior: nunca libera devolver a mais
+        var back = (await Money.RefundReader.OneAsync(db, order.Id, ct)).Result.Possible;
         var received = await ReceivedAsync(db, order, ct);
-        var available = fullRefund ? 0m : Math.Max(0m, received - pending - settled - registered);
+        var available = fullRefund ? 0m : Math.Max(0m, received - pending - requested - back);
         var cashToConfirm = order.PaymentMethod == "none" && order.PaymentStatus != "paid" && order.Stage == OrderStage.Entregue
             && !await CashConfirmedAsync(db, order.Id, ct);
         return new(received, pending, settled, available, cashToConfirm);
@@ -64,9 +66,8 @@ public static class Adjustments
         {
             i.Status = "resolved"; i.Resolution = note; i.ResolvedBy = db.Actor; i.ResolvedAtUtc = DateTime.UtcNow;
         }
-        var returned = adjustments.Where(a => a.Status == "settled").Sum(a => a.Amount)
-            + issues.Where(i => i.Kind is "refund_partial" or "refund_done").Sum(i => i.Amount);
-        return Math.Max(0m, order.Total - returned);
+        // o que o provedor já estornou também desconta, mesmo sem ninguém ter registrado à mão
+        return Math.Max(0m, order.Total - (await Money.RefundReader.OneAsync(db, order.Id, ct)).Result.Total);
     }
 
     /// <summary>Confirma o dinheiro de um pedido "pagar na entrega" já entregue. Repetir não muda nada.</summary>
@@ -81,6 +82,8 @@ public static class Adjustments
             PaymentService.Log(db, order, "manual", "", CashEvent, order.Total, db.Actor);
             db.ChangeReason = "dinheiro conferido";
             await db.SaveChangesAsync(ct);
+            // item em falta que saiu do pedido não foi cobrado do cliente
+            await Suppliers.SupplierPortal.DevolverAsync(db, order, "settled", ct);
             return (true, null);
         }, ct);
 

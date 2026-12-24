@@ -107,6 +107,7 @@ public static class PaymentService
                     if (late) await Finance.OpenAsync(db, order, "late_payment", p.Amount, p.ProviderId, "Pago depois de vencido ou cancelado: a vaga já foi liberada.", ct);
                     else RecordPurchase(db, order);
                     await db.SaveChangesAsync(ct);
+                    if (!late) await Suppliers.SupplierPortal.DevolverAsync(db, order, "pending", ct);
                     notify = "paid";
                     return late ? "paid_late" : "paid";
                 case "refunded":
@@ -114,9 +115,17 @@ public static class PaymentService
                     order.PaymentStatus = "refunded";
                     Log(db, order, gw.Name, p.ProviderId, "refunded", p.Amount);
                     await Finance.OpenAsync(db, order, "refund_done", p.Amount, p.ProviderId, "O provedor informou estorno.", ct);
+                    await Money.FinancialEvents.RefundAsync(db, order.Id, p.ProviderId, p.Amount, gw.IsFake ? "simulated" : "provider", ct);
+                    // a tarifa pode voltar junto: confere de novo mesmo que já estivesse tudo liberado
+                    foreach (var record in await db.PaymentFinancialRecords.Where(r => r.ProviderPaymentId == p.ProviderId && r.OrderId == order.Id && r.Source != "manual").ToListAsync(ct))
+                        (record.NextAttemptAtUtc, record.Attempts, record.Version) = (DateTime.UtcNow, 0, record.Version + 1);
                     if (order.Stage < OrderStage.EmRota && order.Stage != OrderStage.Recusado)
                     {
+                        // sem isto o pedido devolvido continuava em "Novos", pronto para alguém separar
                         freed = await Reservations.ReleaseAsync(db, order, ct);
+                        order.Stage = OrderStage.Recusado;
+                        order.RejectReason = "Pagamento devolvido.";
+                        order.RejectedAtUtc = DateTime.UtcNow;
                         db.ChangeReason = "pagamento estornado";
                     }
                     await db.SaveChangesAsync(ct);

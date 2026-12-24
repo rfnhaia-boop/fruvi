@@ -28,10 +28,12 @@ public static class ProductEdit
             {
                 if (change.Cost is { } cost) prod.Cost = Math.Max(0m, cost);
                 if (change.MarkupPct is { } markup) prod.MarkupPct = Math.Max(0m, markup);
-                prod.Price = change.Price is > 0m ? Math.Round(change.Price.Value, 2) : pricing.CalculateRetailPrice(prod.Cost, prod.MarkupPct);
+                prod.Price = change.Price is > 0m ? Math.Round(change.Price.Value, 2, MidpointRounding.AwayFromZero) : pricing.CalculateRetailPrice(prod.Cost, prod.MarkupPct);
+                prod.MarkupPct = Fruvi.Algorithms.Pricing.PricingGuard.StoredMarkup(prod.Price, prod.Cost, prod.MarkupPct);
             }
             if (change.Quantity is { } quantity) StockControl.Set(prod, quantity);
             if (change.Active is { } active) prod.Active = active;
+            if (change.Active == true) await CatalogService.ClearStateAsync(db, id, ct);
             prod.UpdatedAtUtc = DateTime.UtcNow;
             db.ChangeReason = reasonLabel;
             await db.SaveChangesAsync(ct);

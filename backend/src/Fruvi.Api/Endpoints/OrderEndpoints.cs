@@ -8,7 +8,9 @@ using Fruvi.Algorithms.Services;
 using Fruvi.Api.Auth;
 using Fruvi.Api.Catalog;
 using Fruvi.Api.Hubs;
+using Fruvi.Api.Money;
 using Fruvi.Api.Payments;
+using Fruvi.Api.Suppliers;
 using Fruvi.Domain.Entities;
 using Fruvi.Domain.Enums;
 using Fruvi.Infrastructure.Persistence;
@@ -164,6 +166,8 @@ public static class OrderEndpoints
             var items = (req.Items ?? []).Where(i => !string.IsNullOrWhiteSpace(i.ProductId)).ToList();
             if (items.Count == 0) return Results.BadRequest(new { error = "O pedido precisa conter pelo menos um item." });
             if (items.Count > MaxItemsPerOrder) return Results.BadRequest(new { error = $"Máximo de {MaxItemsPerOrder} itens por pedido." });
+            // recusa em vez de trocar o número: o pedido registra exatamente o que a pessoa pediu
+            if (items.Any(i => i.Quantity is < 1 or > MaxQtyPerItem)) return Results.BadRequest(new { error = $"Cada item vai de 1 a {MaxQtyPerItem} por pedido.", code = "quantity" });
 
             var userId = ctx.GetFruviUserId();
             var user = await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
@@ -187,9 +191,13 @@ public static class OrderEndpoints
             // preço e disponibilidade são lidos dentro da trava, junto com o resto do pedido
             var products = await db.Products.AsNoTracking().Where(p => productIds.Contains(p.Id)).ToListAsync(ct);
             var byId = products.ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
-            var missing = productIds.Where(id => !byId.TryGetValue(id, out var p) || !p.Active).ToList();
+            var missing = productIds.Where(id => !byId.TryGetValue(id, out var p) || !p.Active || Supply.StateOf(p, DateTime.UtcNow) == Supply.Unavailable).ToList();
             if (missing.Count > 0)
                 return Results.BadRequest(new { error = "Alguns itens não estão mais disponíveis. Atualize a sacola.", unavailable = missing });
+            // sob consulta: nada é reservado nem cobrado antes de a equipe confirmar com o fornecedor
+            var consult = byId.Values.Where(p => Supply.StateOf(p, DateTime.UtcNow) == Supply.Consult).ToList();
+            if (consult.Count > 0)
+                return Results.BadRequest(new { error = $"{string.Join(", ", consult.Select(p => p.Name))}: fale com a gente antes de comprar, para confirmar se tem.", code = "consult", unavailable = consult.Select(p => p.Id) });
             var campaigns = await db.Campaigns.AsNoTracking().Where(c => c.Active).ToListAsync(ct);
 
             // Pagamento na entrega: segura a vaga, por isso há um teto de pedidos ainda não aceitos.
@@ -224,11 +232,12 @@ public static class OrderEndpoints
             var priorOrders = await FirstPurchase.PriorAsync(db, userId, ct);
             campaigns = FirstPurchase.For(campaigns, priorOrders);
 
+            await Fruvi.Api.Pricing.ContributionFloors.ApplyAsync(db, byId.Values, ct);
             // Preço oficial por linha (catálogo + campanha + porção), nunca o que o app mandou.
             var priced = items.Select(i =>
             {
                 var prod = byId[i.ProductId.Trim()];
-                var qty = Math.Clamp(i.Quantity, 1, MaxQtyPerItem);
+                var qty = i.Quantity;
                 var line = pricing.ResolveLinePrice(prod, i.Label, campaigns);
                 if (!line.LabelRecognized)
                     log.LogWarning("Porção não reconhecida '{Label}' para {ProductId}; cobrado como {Unit}.", i.Label, prod.Id, prod.Unit);
@@ -237,13 +246,18 @@ public static class OrderEndpoints
                 return (Prod: prod, Qty: qty, Line: line, Note: Truncate(i.Note, 300));
             }).ToList();
 
+            var cart = priced.Select(p => new CartItemInput(p.Prod.Id, p.Qty, p.Line.UnitPrice, p.Line.Label, p.Line.FloorPrice, p.Prod.Category, p.Line.PromoPct > 0, p.Line.BulkPct > 0)).ToList();
             var eval = pricing.EvaluateCart(new CartEvaluationRequest(
-                priced.Select(p => new CartItemInput(p.Prod.Id, p.Qty, p.Line.UnitPrice, p.Line.Label, p.Line.FloorPrice)).ToList(),
+                cart,
                 req.CouponCode,
                 cfg,
                 coupons,
-                priorOrders
+                priorOrders,
+                await CouponUsage.BlockAsync(db, coupons, req.CouponCode, userId, DateTime.UtcNow, ct)
             ));
+
+            if (eval.Subtotal < cfg.MinOrderValue)
+                return Results.UnprocessableEntity(new { error = $"O pedido mínimo é R$ {cfg.MinOrderValue:0.00}. Faltam R$ {cfg.MinOrderValue - eval.Subtotal:0.00}.", code = "min_order", minimum = cfg.MinOrderValue });
 
             if (req.ExpectedTotal is decimal seen && eval.FinalTotal > seen + 0.01m)
                 return Results.Conflict(new
@@ -279,7 +293,8 @@ public static class OrderEndpoints
                 Subtotal = eval.Subtotal,
                 Discount = eval.AutoDiscount,
                 CouponDiscount = eval.CouponDiscount,
-                AppliedCouponCode = eval.AppliedCouponCode,
+                // cupom que não mudou nada no valor não é gasto
+                AppliedCouponCode = eval.CouponDiscount > 0 || eval.FreeShipping && !eval.MetaUnlocked ? eval.AppliedCouponCode : null,
                 DeliveryFee = eval.DeliveryFee,
                 Total = eval.FinalTotal,
                 Note = Truncate(req.Note, 500) ?? string.Empty,
@@ -306,10 +321,25 @@ public static class OrderEndpoints
                 return Results.BadRequest(new { error = message, unavailable = new[] { shortOf.Id } });
             }
 
+            if (await Supply.TakeAsync(db, byId, order.LineItems.ToList(), ct) is { } scarce)
+            {
+                await StockControl.ReturnAsync(db, order.LineItems.ToList(), ct); // o que já tinha saído da contagem volta
+                var message = scarce.AvailableMilli > 0 ? $"Hoje restam só {Supply.Amount(scarce.AvailableMilli, scarce)} de {scarce.Name}. Ajuste a sacola." : $"{scarce.Name} acabou por hoje. Tire da sacola para continuar.";
+                return Results.BadRequest(new { error = message, unavailable = new[] { scarce.Id } });
+            }
+
             db.Orders.Add(order);
             // Compra so conta para os algoritmos quando o pedido vale: sem cobranca online agora, com cobranca online ao confirmar o pagamento.
             if (!onlinePay) PaymentService.RecordPurchase(db, order);
 
+            await db.SaveChangesAsync(ct);
+            // o custo do dia entra na mesma transação: ou grava o pedido com o retrato, ou não grava nada
+            // o cupom entra só na conta dos itens em que ele valeu
+            var used = eval.CouponValid ? coupons.FirstOrDefault(c => c.Code.Equals(eval.AppliedCouponCode, StringComparison.OrdinalIgnoreCase)) : null;
+            var eligible = used is null ? null : order.LineItems.Where((_, i) => FruviPricingEngine.Eligible(used, cart[i])).ToHashSet();
+            await OrderCostRecorder.RecordAsync(db, order, byId, pricing, ct, eligible is null ? null : eligible.Contains);
+            await db.SaveChangesAsync(ct);
+            await SupplierPortal.AssignAsync(db, order.Id, ct);
             await db.SaveChangesAsync(ct);
             created = order;
             evaluated = eval;
@@ -397,6 +427,7 @@ public static class OrderEndpoints
             if (ord is null) return Results.NotFound();
             if (ord.Stage != OrderStage.Novo)
                 return Results.Conflict(new { error = "Esse pedido já foi tratado.", code = "wrong_stage", stage = (int)ord.Stage });
+            if (Undone(ord) is { } undone) return undone;
             if (ord.PaymentStatus == "pending")
                 return Results.Conflict(new { error = "Aguardando o pagamento do cliente.", code = "payment_pending" });
             ord.Stage = OrderStage.Agendado;
@@ -421,32 +452,46 @@ public static class OrderEndpoints
         // Separação em lote: a tela fica local e manda tudo de uma vez. complete=false só salva o progresso.
         group.MapPost("/{id}/separation", async (string id, SeparationRequest req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
-            var ord = await db.Orders.Include(o => o.LineItems).FirstOrDefaultAsync(o => o.Id == id, ct);
-            if (ord is null) return Results.NotFound();
-            if (ord.Stage == OrderStage.Novo)
-                return Results.Conflict(new { error = "Aceite o pedido antes de separar.", code = "wrong_stage", stage = (int)ord.Stage });
-            if (ord.Stage is OrderStage.Recusado or OrderStage.EmRota or OrderStage.Entregue)
-                return Results.Conflict(new { error = "Esse pedido não está mais em separação.", code = "wrong_stage", stage = (int)ord.Stage });
-
-            var picked = (req.PickedItemIds ?? []).ToHashSet();
-            var unknown = picked.Where(pid => ord.LineItems.All(i => i.Id != pid)).ToList();
-            if (unknown.Count > 0) return Results.BadRequest(new { error = "Itens que não pertencem ao pedido.", unknown });
-
-            foreach (var item in ord.LineItems) item.Picked = picked.Contains(item.Id);
-            var missing = ord.LineItems.Where(i => !i.Picked).Select(i => i.Id).ToList();
-            if (req.Complete == true)
+            // mesma trava da resposta do cliente a uma troca: um dos dois vale inteiro, nunca pela metade
+            Order? ord = null;
+            var refused = await OrderTransaction.RunAsync<IResult?>(db, OrderTransaction.For(id), async () =>
             {
-                if (missing.Count > 0) return Results.BadRequest(new { error = "Ainda faltam itens para concluir a separação.", missing });
-                ord.Stage = OrderStage.Conferencia;
-                ord.SeparatedAtUtc = DateTime.UtcNow;
-            }
-            else
-            {
-                ord.Stage = OrderStage.Separacao;
-                ord.SeparatedAtUtc = null;
-            }
-            ord.AcceptedAtUtc ??= DateTime.UtcNow;
-            await db.SaveChangesAsync(ct);
+                ord = await db.Orders.Include(o => o.LineItems).FirstOrDefaultAsync(o => o.Id == id, ct);
+                if (ord is null) return Results.NotFound();
+                if (ord.Stage == OrderStage.Novo)
+                    return Results.Conflict(new { error = "Aceite o pedido antes de separar.", code = "wrong_stage", stage = (int)ord.Stage });
+                if (ord.Stage is OrderStage.Recusado or OrderStage.EmRota or OrderStage.Entregue)
+                    return Results.Conflict(new { error = "Esse pedido não está mais em separação.", code = "wrong_stage", stage = (int)ord.Stage });
+                if (Undone(ord) is { } undone) return undone;
+
+                var picked = (req.PickedItemIds ?? []).ToHashSet();
+                var unknown = picked.Where(pid => ord.LineItems.All(i => i.Id != pid)).ToList();
+                if (unknown.Count > 0) return Results.BadRequest(new { error = "Itens que não pertencem ao pedido.", unknown });
+
+                foreach (var item in ord.LineItems) item.Picked = picked.Contains(item.Id);
+                // item em falta que a Fruvi tirou do pedido não segura a separação
+                var removed = await db.SupplierShortages.AsNoTracking().Where(f => f.OrderId == id && f.Status == "removed").Select(f => f.OrderLineItemId).ToListAsync(ct);
+                var missing = ord.LineItems.Where(i => !i.Picked && !removed.Contains(i.Id)).Select(i => i.Id).ToList();
+                if (req.Complete == true)
+                {
+                    if (missing.Count > 0) return Results.BadRequest(new { error = "Ainda faltam itens para concluir a separação.", missing });
+                    ord.Stage = OrderStage.Conferencia;
+                    ord.SeparatedAtUtc = DateTime.UtcNow;
+                    // a equipe achou o item: o aviso de falta do fornecedor perde o sentido
+                    foreach (var f in await db.SupplierShortages.Where(f => f.OrderId == id && f.Status == "open").ToListAsync(ct))
+                        (f.Status, f.DecidedAtUtc, f.DecidedBy) = ("kept", DateTime.UtcNow, db.Actor);
+                    await OrderChanges.DropPendingAsync(db, [id], ct);
+                }
+                else
+                {
+                    ord.Stage = OrderStage.Separacao;
+                    ord.SeparatedAtUtc = null;
+                }
+                ord.AcceptedAtUtc ??= DateTime.UtcNow;
+                await db.SaveChangesAsync(ct);
+                return null;
+            }, ct);
+            if (refused is not null || ord is null) return refused ?? Results.NotFound();
             await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
             return Results.Ok(new { ord.Id, stage = (int)ord.Stage, picked = ord.LineItems.Count(i => i.Picked), total = ord.LineItems.Count, ord.SeparatedAtUtc });
         }).RequirePermission(Permissions.OrdersOperate).RequireAuthorization("AdminOnly");
@@ -457,6 +502,7 @@ public static class OrderEndpoints
             if (ord is null) return Results.NotFound();
             if (ord.Stage != OrderStage.Conferencia)
                 return Results.Conflict(new { error = "Conclua a separação antes de sair para entrega.", code = "wrong_stage", stage = (int)ord.Stage });
+            if (Undone(ord) is { } undone) return undone;
             var blocked = CheckDispatchAllowed(ord, req?.ConfirmEarly == true);
             if (blocked is not null) return blocked;
             if (req?.ConfirmEarly == true && !ord.AllowEarlyDelivery && IsBeforePromised(ord))
@@ -479,16 +525,8 @@ public static class OrderEndpoints
             if (ord is null) return Results.NotFound();
             if (ord.Stage != OrderStage.EmRota)
                 return Results.Conflict(new { error = "O pedido precisa estar em rota para ser marcado como entregue.", code = "wrong_stage", stage = (int)ord.Stage });
-            if (string.Equals(req?.ReceivedBy, "vizinho", StringComparison.OrdinalIgnoreCase))
-            {
-                if (!ord.NeighborOk)
-                    return Results.Conflict(new { error = "O cliente não autorizou deixar com o vizinho.", code = "neighbor_not_allowed" });
-                var where = Truncate(req?.Where, 80);
-                if (string.IsNullOrWhiteSpace(where))
-                    return Results.BadRequest(new { error = "Anote qual casa ou apto do vizinho recebeu.", code = "neighbor_where" });
-                ord.ReceivedBy = "vizinho";
-                ord.ReceivedWhere = where!;
-            }
+            if (string.Equals(req?.ReceivedBy, "vizinho", StringComparison.OrdinalIgnoreCase) && SetNeighbor(ord, req?.Where) is { } refused)
+                return refused.Code == "neighbor_where" ? Results.BadRequest(new { error = refused.Error, code = refused.Code }) : Results.Conflict(new { error = refused.Error, code = refused.Code });
             MarkDelivered(ord);
             await db.SaveChangesAsync(ct);
             await hub.PrivateChangedAsync(ord.UserId, new { area = "orders", id = ord.Id, stage = (int)ord.Stage }, ct);
@@ -706,6 +744,10 @@ public static class OrderEndpoints
         => DateTime.TryParseExact(o.DeliveryDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
                System.Globalization.DateTimeStyles.None, out var promised) && BrazilNow().Date < promised.Date;
 
+    /// <summary>A vaga já foi liberada (dinheiro devolvido ou pedido vencido): ninguém separa nem entrega.</summary>
+    private static IResult? Undone(Order o) => o.ReleasedAtUtc is null ? null
+        : Results.Conflict(new { error = "Esse pedido foi cancelado e o pagamento devolvido. Não separe nem entregue.", code = "order_undone", stage = (int)o.Stage });
+
     // Saída antes do dia prometido só com a permissão do cliente (ou confirmação explícita do admin).
     private static IResult? CheckDispatchAllowed(Order o, bool confirmEarly)
     {
@@ -719,14 +761,28 @@ public static class OrderEndpoints
         return null;
     }
 
-    private static void MarkDispatched(Order o)
+    /// <summary>Já é o dia combinado, ou o cliente topa receber antes.</summary>
+    internal static bool CanLeaveNow(Order o) => o.AllowEarlyDelivery || !IsBeforePromised(o);
+
+    /// <summary>Anota o vizinho que recebeu. Nulo = deu certo.</summary>
+    internal static (string Error, string Code)? SetNeighbor(Order o, string? text)
+    {
+        if (!o.NeighborOk) return ("O cliente não autorizou deixar com o vizinho.", "neighbor_not_allowed");
+        var where = Truncate(text, 80);
+        if (string.IsNullOrWhiteSpace(where)) return ("Anote qual casa ou apto do vizinho recebeu.", "neighbor_where");
+        o.ReceivedBy = "vizinho";
+        o.ReceivedWhere = where;
+        return null;
+    }
+
+    internal static void MarkDispatched(Order o)
     {
         o.EarlyDispatch = IsBeforePromised(o);
         o.Stage = OrderStage.EmRota;
         o.OutForDeliveryAtUtc ??= DateTime.UtcNow;
     }
 
-    private static void MarkDelivered(Order o)
+    internal static void MarkDelivered(Order o)
     {
         o.Stage = OrderStage.Entregue;
         o.DeliveredAtUtc ??= DateTime.UtcNow;

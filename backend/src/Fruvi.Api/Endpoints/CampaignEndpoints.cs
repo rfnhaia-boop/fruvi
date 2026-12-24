@@ -1,3 +1,4 @@
+using Fruvi.Api.Auth;
 using Fruvi.Api.Team;
 using Fruvi.Domain.Security;
 using Fruvi.Api.Hubs;
@@ -35,8 +36,9 @@ public static class CampaignEndpoints
         var group = app.MapGroup("/api/campaigns").WithTags("Campaigns");
         var admin = app.MapGroup("/api/campaigns").WithTags("Campaigns").RequireAuthorization("AdminOnly");
 
-        group.MapGet("/", async (FruviDbContext db, CancellationToken ct) =>
-            Results.Ok(await db.Campaigns.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync(ct)));
+        // campanha desligada (a que ainda vai sair) só a equipe vê
+        group.MapGet("/", async (HttpContext ctx, FruviDbContext db, CancellationToken ct) =>
+            Results.Ok(await db.Campaigns.AsNoTracking().Where(c => ctx.IsFruviAdmin() || c.Active).OrderBy(c => c.SortOrder).ToListAsync(ct)));
 
         admin.MapPost("/", async (
             UpsertCampaignRequest req,

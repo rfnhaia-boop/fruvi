@@ -27,7 +27,7 @@ public sealed class Phase03BTests : IDisposable
     private async Task<SqliteFruviDbContext> Fresh()
     {
         var db = new SqliteFruviDbContext(Options);
-        await db.Database.MigrateAsync();
+        await TestDb.PrepareAsync(db);
         return db;
     }
 

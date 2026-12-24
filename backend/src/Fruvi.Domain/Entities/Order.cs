@@ -95,6 +95,19 @@ public sealed class OrderLineItem
     public bool Picked { get; set; }
     /// <summary>Quanto este item tirou do estoque (milésimos), para devolver se o pedido cair.</summary>
     public int StockMilli { get; set; }
+    /// <summary>Quanto usou da quantidade limitada do fornecedor, e de qual aviso.</summary>
+    public int LimitMilli { get; set; }
+    public int LimitSeq { get; set; }
+    // o que vai no lugar, depois de autorizado (OrderChange guarda a história). O item comprado acima não muda.
+    public string? ChangedProductId { get; set; }
+    public string? ChangedName { get; set; }
+    public string? ChangedLabel { get; set; }
+    public int? ChangedQuantity { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore] public string NowProductId => ChangedProductId ?? ProductId;
+    [System.Text.Json.Serialization.JsonIgnore] public string NowName => ChangedName ?? ProductName;
+    [System.Text.Json.Serialization.JsonIgnore] public string NowLabel => ChangedLabel ?? Label;
+    [System.Text.Json.Serialization.JsonIgnore] public int NowQuantity => ChangedQuantity ?? Quantity;
 }
 
 public sealed class OrderReview

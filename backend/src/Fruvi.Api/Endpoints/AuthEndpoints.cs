@@ -214,7 +214,7 @@ public static class AuthEndpoints
             db.EmailLogs.Add(Fruvi.Api.Emails.CustomerEmailWorker.Row(Fruvi.Api.Emails.CustomerEmailWorker.Welcome, user.Id));
             db.UserAddresses.Add(new UserAddress
             {
-                Id = $"addr-{Guid.NewGuid():N}"[..10],
+                Id = $"addr-{Guid.NewGuid():N}"[..21],
                 UserId = user.Id,
                 Label = "Casa",
                 Street = "Defina seu endereço de entrega",
@@ -224,7 +224,7 @@ public static class AuthEndpoints
             });
             db.UserPaymentMethods.Add(new UserPaymentMethod
             {
-                Id = $"pay-{Guid.NewGuid():N}"[..10],
+                Id = $"pay-{Guid.NewGuid():N}"[..20],
                 UserId = user.Id,
                 Kind = "pix",
                 Label = "Pix instantâneo",

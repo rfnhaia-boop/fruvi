@@ -41,7 +41,7 @@ public partial class FruviDbContext(DbContextOptions options) : DbContext(option
         modelBuilder.Entity<Product>(e =>
         {
             e.HasKey(x => x.Id);
-            e.Property(x => x.Cost).HasPrecision(10, 2);
+            e.Property(x => x.Cost).HasPrecision(12, 4); // custo líquido guarda 4 casas
             e.Property(x => x.MarkupPct).HasPrecision(6, 2);
             e.Property(x => x.BoxCost).HasPrecision(10, 2);
             e.Property(x => x.Price).HasPrecision(10, 2);
@@ -149,6 +149,7 @@ public partial class FruviDbContext(DbContextOptions options) : DbContext(option
         {
             e.HasKey(x => x.Id);
             e.Property(x => x.MinOrderForFreeShipping).HasPrecision(10, 2);
+            e.Property(x => x.MinOrderValue).HasPrecision(10, 2);
             e.Property(x => x.StandardDeliveryFee).HasPrecision(10, 2);
             e.Property(x => x.AutoDiscountPct).HasPrecision(6, 2);
             e.Property(x => x.GlobalMarkupPct).HasPrecision(6, 2);
@@ -185,5 +186,16 @@ public partial class FruviDbContext(DbContextOptions options) : DbContext(option
             e.Property(x => x.DistanceKm).HasPrecision(6, 2);
         });
         modelBuilder.Entity<DeliverySlot>(e => e.HasKey(x => x.Id));
+        PurchasingModel(modelBuilder);
+        FinanceModel(modelBuilder);
+        CouponModel(modelBuilder);
+        StoreModel(modelBuilder);
+        SupplyModel(modelBuilder);
+        PricingModel(modelBuilder);
+        IntelligenceModel(modelBuilder);
+        CatalogModel(modelBuilder);
+        SupplierPortalModel(modelBuilder);
+        ResearchModel(modelBuilder);
+        SafeReading(modelBuilder); // por último: precisa ver todas as tabelas e chaves
     }
 }

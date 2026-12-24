@@ -6,6 +6,7 @@ using Fruvi.Algorithms.Services;
 using Fruvi.Api.Auth;
 using Fruvi.Api.Hubs;
 using Fruvi.Domain.Entities;
+using Fruvi.Domain.Enums;
 using Fruvi.Infrastructure.Persistence;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +39,7 @@ public static class BootstrapEndpoints
             HttpContext ctx,
             FruviDbContext db,
             IRecommendationEngine recEngine,
+            Microsoft.Extensions.Caching.Memory.IMemoryCache cache,
             CancellationToken ct) =>
         {
             var isAdmin = ctx.IsFruviAdmin();
@@ -46,9 +48,10 @@ public static class BootstrapEndpoints
 
             var products = await db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct);
             await CouponRewards.GrantAsync(db, userId, DateTime.UtcNow, ct);
-            var coupons = (await CouponRewards.AvailableAsync(db, userId, DateTime.UtcNow, ct))
+            var coupons = (await CouponRewards.AvailableAsync(db, userId, DateTime.UtcNow, ct, isAdmin))
                 .Where(c => isAdmin || c.Active).OrderByDescending(c => c.UpdatedAtUtc).ToList();
-            var campaigns = await db.Campaigns.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync(ct);
+            object couponList = isAdmin ? coupons : await CouponUsage.ForStoreAsync(db, coupons, userId, DateTime.UtcNow, ct);
+            var campaigns = await db.Campaigns.AsNoTracking().Where(c => isAdmin || c.Active).OrderBy(c => c.SortOrder).ToListAsync(ct);
             var config = await db.AppConfigSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct) ?? new AppConfigSetting();
             var zonesQuery = db.DeliveryZones.AsNoTracking().AsQueryable();
             var slotsQuery = db.DeliverySlots.AsNoTracking().AsQueryable();
@@ -81,7 +84,15 @@ public static class BootstrapEndpoints
                 var ordersQuery = db.Orders.AsNoTracking().Include(o => o.LineItems).Include(o => o.Review).AsQueryable();
                 if (seesOrders) ordersQuery = ordersQuery.Where(o => o.ArchivedAtUtc == null);
                 if (!seesOrders) ordersQuery = ordersQuery.Where(o => o.UserId == userId);
-                orders = await ordersQuery.OrderByDescending(o => o.CreatedAtUtc).Take(seesOrders ? 300 : 50).ToListAsync(ct);
+                if (seesOrders)
+                {
+                    // os 300 mais novos, mais tudo que ainda está aberto e o que foi vendido na semana: pedido aberto nunca some da fila
+                    var week = DateTime.UtcNow.AddDays(-8);
+                    var newest = DateTime.SpecifyKind(await ordersQuery.OrderByDescending(o => o.CreatedAtUtc).Skip(299).Select(o => o.CreatedAtUtc).FirstOrDefaultAsync(ct), DateTimeKind.Utc);
+                    ordersQuery = ordersQuery.Where(o => o.CreatedAtUtc >= newest || o.CreatedAtUtc >= week || o.PaidAtUtc >= week || o.AcceptedAtUtc >= week
+                        || (o.ReleasedAtUtc == null && o.Stage != OrderStage.Recusado && o.Stage != OrderStage.Entregue));
+                }
+                orders = await ordersQuery.OrderByDescending(o => o.CreatedAtUtc).Take(seesOrders ? 5000 : 50).ToListAsync(ct);
                 myOrders = orders.Where(o => o.UserId == userId).ToList();
                 // quem ja comprou nao ve (nem paga) o preco de primeira compra; a equipe ve tudo
                 if (!isAdmin) campaigns = FirstPurchase.For(campaigns, await FirstPurchase.PriorAsync(db, userId, ct));
@@ -111,14 +122,30 @@ public static class BootstrapEndpoints
                 Limit: 12
             ));
 
+            if (!isAdmin) await Fruvi.Api.Pricing.ContributionFloors.ApplyAsync(db, products, ct);
+            // produto que ainda não foi publicado não sai do painel, nem escondido nos dados
+            if (!isAdmin)
+            {
+                var unpublished = await db.ProductProfiles.AsNoTracking().Where(p => Fruvi.Algorithms.Catalog.CatalogQuality.BeforePublication.Contains(p.State)).Select(p => p.ProductId).ToListAsync(ct);
+                products.RemoveAll(p => !p.Active && unpublished.Contains(p.Id));
+            }
+            // para a busca da loja: só apelidos, variedade e subcategoria — nada de fornecedor
+            var searchTerms = (await db.ProductProfiles.AsNoTracking().Select(p => new { p.ProductId, p.Aliases, p.Variety, p.Subcategory }).ToListAsync(ct))
+                .ToDictionary(p => p.ProductId, p => string.Join(';', new[] { p.Aliases, p.Variety, p.Subcategory }.Where(x => x.Length > 0)));
+            var categories = (await Fruvi.Api.Catalog.CatalogService.CategoriesAsync(db, ct))
+                .Select(c => new { c.Key, c.Name, c.ImageKey, c.Icon, c.Order, c.Visible, c.Featured, c.ParentKey });
+            var discountCap = Fruvi.Api.Catalog.PublicProduct.DiscountCaps(campaigns, coupons, config.AutoDiscountPct);
+            var shelves = await Fruvi.Api.Catalog.Shelves.ForStoreAsync(db, cache, products, ct);
             return Results.Ok(new
             {
                 engine = "Fruvi .NET 8 · Operação Real",
                 viewer = userId.Length == 0 ? "anonymous" : (isAdmin ? "admin" : "customer"),
                 // Custo e margem só para o admin; o cliente vê preço de venda.
-                products = !isAdmin ? products.Select(ToPublicProduct).ToList() : (object)(ctx.Can(Permissions.CostsView) ? products : PublicViews.HideCosts(products)),
-                coupons,
+                products = !isAdmin ? products.Select(p => Fruvi.Api.Catalog.PublicProduct.View(p, discountCap(p.Id, p.Price), searchTerms.GetValueOrDefault(p.Id))).ToList() : (object)(ctx.Can(Permissions.CostsView) ? products : PublicViews.HideCosts(products)),
+                coupons = couponList,
                 campaigns,
+                shelves,
+                categories,
                 orders,
                 profile,
                 addresses,
@@ -127,6 +154,7 @@ public static class BootstrapEndpoints
                 config = isAdmin ? (object)config : new
                 {
                     config.MinOrderForFreeShipping,
+                    config.MinOrderValue,
                     config.StandardDeliveryFee,
                     config.AutoDiscountPct,
                     config.GeoHubName,
@@ -137,7 +165,8 @@ public static class BootstrapEndpoints
                     config.QuizJson
                 },
                 deliveryZones = zones,
-                deliverySlots = slots,
+                // vagas e corte de cada horário são da operação; o cliente vê só se está aberto
+                deliverySlots = isAdmin ? slots : (object)slots.Select(s => new { s.Id, s.Label, s.Name, s.StartHour, s.Active, s.SortOrder }),
                 conversations,
                 algorithmWeights = ctx.Can(Permissions.ConfigEdit) ? weights : null,
                 recommendations = PublicViews.Recommendations(recommendations, ctx.Can(Permissions.CostsView))
@@ -165,6 +194,7 @@ public static class BootstrapEndpoints
             db.OrderReviews.RemoveRange(db.OrderReviews);
             db.OrderLineItems.RemoveRange(db.OrderLineItems);
             db.Orders.RemoveRange(db.Orders);
+            db.SupplierTrips.RemoveRange(db.SupplierTrips);
             db.ChatMessages.RemoveRange(db.ChatMessages);
             db.Conversations.RemoveRange(db.Conversations);
             db.InteractionEvents.RemoveRange(db.InteractionEvents);
@@ -177,27 +207,6 @@ public static class BootstrapEndpoints
     }
 
     public sealed record ResetRequest(string? Confirm);
-
-    private static object ToPublicProduct(Product p) => new
-    {
-        p.Id,
-        p.Category,
-        p.Name,
-        p.ImgKey,
-        p.CustomImageUrl,
-        p.Unit,
-        p.SaleMode,
-        p.Price,
-        p.Badge,
-        p.Note,
-        Active = p.Active && !Fruvi.Api.Catalog.StockControl.SoldOut(p), // acabou: some da loja
-        p.Stock,
-        p.Description,
-        p.IsSeasonalPeak,
-        p.RefPrice,
-        p.MaxOffPct,
-        p.UpdatedAtUtc
-    };
 
     private static object ToConversationDto(Conversation c, string exposedId) => new
     {

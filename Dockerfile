@@ -17,8 +17,9 @@ RUN dotnet publish backend/src/Fruvi.Api/Fruvi.Api.csproj -c Release -o /app/pub
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
 
+# tesseract + poppler: leitura local (sem serviço externo) de tabelas de fornecedor em foto ou PDF escaneado
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
+    && apt-get install -y --no-install-recommends curl tesseract-ocr tesseract-ocr-por poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 ENV ASPNETCORE_URLS=http://+:8080 \

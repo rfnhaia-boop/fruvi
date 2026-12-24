@@ -1,0 +1,12 @@
+[
+  {"label":"Manga Keitt","productIds":["manga-keitt"],"keep":["Manga Palmer","Manga Tommy"],"note":""},
+  {"label":"Alface roxa","productIds":[],"keep":["Alface crespa"],"note":"apresentação a confirmar com o fornecedor"},
+  {"label":"Alface lisa","productIds":[],"keep":["Alface crespa"],"note":"apresentação a confirmar com o fornecedor"},
+  {"label":"Alface mimosa","productIds":[],"keep":["Alface crespa"],"note":"apresentação a confirmar com o fornecedor"},
+  {"label":"Alho roxo tipo 6","productIds":[],"keep":["Alho tipo 7"],"note":"apresentação a confirmar com o fornecedor"},
+  {"label":"Coco verde com 10 unidades","productIds":["coco-verde"],"keep":[],"note":""},
+  {"label":"Kiwi verde bandeja de 500 g","productIds":["kiwi-verde"],"keep":[],"note":""},
+  {"label":"Laranja pera Rio saco de 5 kg","productIds":[],"keep":["Laranja de 4 kg"],"note":"o catálogo tem o saco de 4 kg; o de 5 kg precisa ser confirmado"},
+  {"label":"Mandioca descascada a vácuo","productIds":["mandioca-descascada"],"keep":[],"note":""},
+  {"label":"Tomate para molho","productIds":["tomate-italiano"],"keep":[],"note":"hoje é o Tomate Italiano, que o fornecedor chama de Tomate Molho"}
+]

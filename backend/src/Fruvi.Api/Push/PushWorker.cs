@@ -14,7 +14,7 @@ namespace Fruvi.Api.Push;
 /// </summary>
 public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IConfiguration config, ILogger<PushWorker> log) : BackgroundService
 {
-    public const string Welcome = "welcome", Confirmed = "confirmed", OnTheWay = "route", Delivered = "delivered", Team = "team", Promo = "promo", Message = "msg", Access = "ask", Gift = "coupon";
+    public const string Welcome = "welcome", Confirmed = "confirmed", OnTheWay = "route", Delivered = "delivered", Team = "team", Promo = "promo", Message = "msg", Access = "ask", Gift = "coupon", Supplier = "supplier";
     private DateTime nextGrant;
 
     /// <summary>Mensagens descontraídas. Sem promessa de preço, estoque ou prazo.</summary>
@@ -87,7 +87,37 @@ public sealed class PushWorker(IServiceScopeFactory scopes, IPushSender push, IC
 
             sent += await DeliverAsync(db, devices, Build(kind, order, user?.Name), ct);
         }
-        return sent + await SendMessagesAsync(db, now, ct) + await SendAccessAsync(db, now, ct);
+        return sent + await SendSuppliersAsync(db, now, ct) + await SendMessagesAsync(db, now, ct) + await SendAccessAsync(db, now, ct);
+    }
+
+    /// <summary>Pedido novo apita no celular do fornecedor. Vários de uma vez viram um aviso só, sem nome nem valor.</summary>
+    private async Task<int> SendSuppliersAsync(FruviDbContext db, DateTime now, CancellationToken ct)
+    {
+        var day = now.AddHours(-24);
+        var waiting = await (from s in db.SupplierOrders.AsNoTracking()
+                             join o in db.Orders.AsNoTracking() on s.OrderId equals o.Id
+                             where o.Stage == OrderStage.Novo && o.ReleasedAtUtc == null && o.ArchivedAtUtc == null
+                                 && ((o.PaymentStatus == "paid" && o.PaidAtUtc > day) || (o.PaymentStatus == "none" && o.CreatedAtUtc > day))
+                             select new { s.OrderId, s.SupplierId }).ToListAsync(ct);
+        var ids = waiting.Select(w => $"{Supplier}:{w.OrderId}").ToList();
+        var known = (await db.PushLogs.AsNoTracking().Where(l => ids.Contains(l.Id)).Select(l => l.Id).ToListAsync(ct)).ToHashSet();
+        var sent = 0;
+        foreach (var group in waiting.Where(w => !known.Contains($"{Supplier}:{w.OrderId}")).GroupBy(w => w.SupplierId))
+        {
+            foreach (var w in group) db.PushLogs.Add(new PushLog { Id = $"{Supplier}:{w.OrderId}", Kind = Supplier, CreatedAtUtc = now });
+            await db.SaveChangesAsync(ct);
+            var devices = await db.SupplierDevices.Where(d => db.SupplierUsers.Any(u => u.UserId == d.UserId && u.SupplierId == group.Key && u.Active)).ToListAsync(ct);
+            var count = group.Count();
+            var message = new PushMessage(count == 1 ? "Pedido novo" : $"{count} pedidos novos", "Toque para ver e aceitar.", "/fornecedor/", "fornecedor-novos");
+            foreach (var d in devices)
+            {
+                var result = await push.SendAsync(new PushDevice { Id = d.Id, UserId = d.UserId, Endpoint = d.Endpoint, P256dh = d.P256dh, Auth = d.Auth }, message, ct);
+                if (result == PushResult.Sent) sent++;
+                else if (result == PushResult.Gone) db.SupplierDevices.Remove(d);
+            }
+            await db.SaveChangesAsync(ct);
+        }
+        return sent;
     }
 
     /// <summary>Mensagem de cliente apita para a equipe. A mesma conversa troca o aviso em vez de empilhar.</summary>

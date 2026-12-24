@@ -21,6 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Data\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Fruvi.Algorithms\Fruvi.Algorithms.csproj" />
     <ProjectReference Include="..\..\src\Fruvi.Domain\Fruvi.Domain.csproj" />
     <ProjectReference Include="..\..\src\Fruvi.Api\Fruvi.Api.csproj" />

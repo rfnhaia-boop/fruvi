@@ -26,6 +26,9 @@ if (!isDev)
     var jwtSecret = builder.Configuration["Auth:JwtSecret"];
     if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < JwtTokenService.MinSecretLength || jwtSecret.StartsWith("TROQUE", StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException($"Defina JWT_SECRET (Auth:JwtSecret) com no mínimo {JwtTokenService.MinSecretLength} caracteres aleatórios antes de subir em produção.");
+    // sem o endereço do Postgres a loja subiria com um banco novo e vazio dentro do contêiner, e os pedidos sumiriam no próximo deploy
+    if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Postgres")) && !builder.Configuration.GetValue("Storage:AllowSqlite", false))
+        throw new InvalidOperationException("Defina ConnectionStrings__Postgres antes de subir em produção.");
 }
 
 // Atrás de nginx/Caddy: usa o IP real do cliente (rate limit) e o https original. Só ligue se a API NÃO estiver exposta direto.
@@ -85,6 +88,9 @@ builder.Services.AddRateLimiter(opt =>
     // Global per-IP limiter: 240 req/min
     opt.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpCtx =>
     {
+        // foto, página e estilo não contam: quem divide a internet (wi-fi, 4G) ficava sem as fotos da loja
+        if (!httpCtx.Request.Path.StartsWithSegments("/api") && !httpCtx.Request.Path.StartsWithSegments("/hubs"))
+            return RateLimitPartition.GetNoLimiter("arquivos");
         var ip = httpCtx.Connection.RemoteIpAddress?.ToString() ?? "local";
         return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
         {
@@ -139,6 +145,8 @@ builder.Services.AddRateLimiter(opt =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
+    // áreas diferentes têm modelos com o mesmo nome (ex.: Change): o nome completo evita a colisão
+    c.CustomSchemaIds(t => (t.FullName ?? t.Name).Replace('+', '.'));
     c.SwaggerDoc("v1", new()
     {
         Title = "Fruvi OS & App API (.NET 8)",
@@ -191,9 +199,12 @@ builder.Services.AddSingleton<IPaymentGateway>(sp =>
     return !mp.IsConfigured && sp.GetRequiredService<IHostEnvironment>().IsDevelopment() ? sp.GetRequiredService<FakePaymentGateway>() : mp;
 });
 builder.Services.AddHostedService<PendingPaymentSweeper>();
+builder.Services.AddHostedService<Fruvi.Api.Money.FinancialSyncSweeper>();
 builder.Services.AddHostedService<Fruvi.Api.Emails.CustomerEmailWorker>();
 builder.Services.AddSingleton<Fruvi.Api.Push.IPushSender, Fruvi.Api.Push.WebPushSender>();
 builder.Services.AddHostedService<Fruvi.Api.Push.PushWorker>();
+builder.Services.AddSingleton<Fruvi.Api.Research.ResearchSignal>();
+builder.Services.AddHostedService<Fruvi.Api.Research.ResearchWorker>();
 builder.Services.AddAuthentication(JwtAuthHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, JwtAuthHandler>(JwtAuthHandler.SchemeName, _ => { });
 builder.Services.AddAuthorization(opt =>
@@ -269,6 +280,13 @@ app.UseExceptionHandler(errApp =>
     errApp.Run(async ctx =>
     {
         var ex = ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
+        // chamada incompleta é erro de quem chamou, não do servidor
+        if (ex is BadHttpRequestException bad)
+        {
+            ctx.Response.StatusCode = bad.StatusCode;
+            await ctx.Response.WriteAsJsonAsync(new { error = "Faltou informação nessa chamada.", requestId = ctx.TraceIdentifier });
+            return;
+        }
         var logger = ctx.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Fruvi.GlobalException");
         logger.LogError(ex, "Unhandled exception on {Method} {Path} (RequestId={RequestId})",
             ctx.Request.Method, ctx.Request.Path, ctx.TraceIdentifier);
@@ -365,7 +383,7 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx =>
     {
         // o sw.js e o manifest também sempre conferem versão nova
-        var isHtml = ctx.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase) || ctx.File.Name == "sw.js" || ctx.File.Name.EndsWith(".webmanifest", StringComparison.Ordinal);
+        var isHtml = ctx.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase) || ctx.File.Name == "sw.js" || ctx.File.Name is "painel-inteligencia.js" or "painel-precos.js" or "painel-pesquisa.js" or "painel-catalogo.js" or "painel-loja.js" or "painel-kit.js" or "painel-kit.css" or "cena.js" || ctx.File.Name.EndsWith(".webmanifest", StringComparison.Ordinal);
         ctx.Context.Response.Headers.CacheControl = isHtml ? "no-cache" : "public, max-age=86400";
     }
 });
@@ -393,6 +411,9 @@ app.MapCatalogEndpoints();
 app.MapCampaignEndpoints();
 app.MapCouponEndpoints();
 app.MapDeliveryEndpoints();
+app.MapStoreSetupEndpoints();
+app.MapSupplyEndpoints();
+app.MapDemandEndpoints();
 app.MapGeoEndpoints();
 app.MapPushEndpoints();
 app.MapTeamEndpoints();
@@ -402,7 +423,14 @@ app.MapAlgorithmEndpoints();
 app.MapEventEndpoints();
 app.MapBridgeEndpoints();
 app.MapFinanceEndpoints();
+app.MapFinanceReportEndpoints();
+app.MapPricingEndpoints();
+app.MapIntelligenceEndpoints();
+app.MapResearchEndpoints();
+app.MapCatalogAdminEndpoints();
 app.MapStaffEndpoints();
+app.MapPurchasingEndpoints();
+app.MapSupplierPortalEndpoints();
 app.MapPaymentEndpoints();
 app.MapMediaEndpoints();
 

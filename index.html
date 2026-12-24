@@ -153,6 +153,7 @@
     .phone-scroll { scrollbar-width: none; }
 
     /* ===== LIQUID GLASS SYSTEM (Estável 60fps · Zero GPU tile tearing / zero piscada) ===== */
+    .os-glass.overflow-x-auto { overflow-x: auto; }
     .os-glass {
       position: relative;
       overflow: hidden;
@@ -1766,6 +1767,10 @@
     #osSidebar { width: 216px; }
     /* grades de cards: colunas automáticas conforme a largura (responsivo) */
     #osWorkspace .grid > * { min-width: 0; }
+    body:not([data-emb]) #osEmbed, #osWorkspace.hidden + #osEmbed, body[data-emb] #osWorkspace { display: none; }
+    @media (max-width: 767px) { #fvGateEmail, #fvGatePass, #osProdSearchInput, #precoBusca, #fcBusca, #osWorkspace input[placeholder^="Buscar"] { font-size: 16px !important; } } /* iPhone dá zoom em campo menor que 16px */
+    #osEmbed iframe { display: block; width: 100%; height: 100%; border: 0; color-scheme: normal; background: transparent; }
+    body[data-emb-pop] #osEmbed iframe { position: fixed; inset: 0; z-index: 90; width: 100vw; height: 100vh; }
     #osWorkspace .os-auto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; }
     @media (max-width: 1366px) {
       #osSidebar { width: 196px; }
@@ -2052,18 +2057,18 @@
 
     <!-- TOP COMMAND BAR -->
     <header class="shrink-0 h-[56px] px-4 border-b border-white/[0.10] flex items-center justify-between gap-3" style="background:linear-gradient(180deg, rgba(22,22,27,0.94) 0%, rgba(13,13,17,0.96) 100%); box-shadow:inset 0 -1px 0 rgba(255,255,255,0.05);">
-      <div class="flex items-center min-w-0">
-        <img id="osBrandMark" alt="Fruvi" class="h-[24px] w-auto block" />
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="osBrandMark" alt="Fruvi" class="h-[24px] w-auto block object-contain shrink-0" />
       </div>
 
       <!-- View Mode Switcher -->
-      <div id="viewModePills" class="lg-seg shrink-0"></div>
+      <div id="viewModePills" class="lg-seg shrink min-w-0 overflow-x-auto no-scrollbar md:shrink-0"></div>
 
       <!-- Quick App Theme + Intro Replay -->
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="runEntryExperience()" class="lg-btn-glass lg-btn-sm">↻ Intro</button>
+        <button onclick="runEntryExperience()" class="lg-btn-glass lg-btn-sm max-md:hidden">↻ Intro</button>
         <button onclick="fvPainelSair()" class="lg-btn-glass lg-btn-sm">Sair</button>
-        <div class="flex items-center gap-1.5 lg-track rounded-full px-2 py-1" id="externalSwatches"></div>
+        <div class="flex items-center gap-1.5 lg-track rounded-full px-2 py-1 max-md:hidden" id="externalSwatches"></div>
       </div>
     </header>
 
@@ -2091,6 +2096,7 @@
 
       <!-- CENTER: DASHBOARD WORKSPACE -->
       <section id="osWorkspace" class="@container flex-1 min-w-0 overflow-y-auto thin-scroll p-6 lg:p-7 space-y-6 relative"></section>
+      <section id="osEmbed" class="flex-1 min-w-0"></section>
 
       <!-- SLIDE-OVER STUDIO DRAWER (CREATE / EDIT PRODUCT OR CAMPAIGN) -->
       <div id="osDrawerRoot" class="hidden fixed inset-0 z-[85]"></div>
@@ -2379,7 +2385,7 @@
       const diasCurto = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
       const diasLongo = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
       const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      // Entrega de segunda a sábado e nunca no mesmo dia: próximos 5 dias de entrega a partir de amanhã.
+      // Só o ponto de partida: os dias de verdade vêm do calendário do servidor (ddApplyDays).
       const ids = ['amanha', 'depois', 'dia3', 'dia4', 'dia5'];
       const base = new Date();
       const tomorrow = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1);
@@ -2401,6 +2407,30 @@
       }
       return out;
     })();
+    // Dias que a Fruvi abriu no calendário. O dia escolhido continua escolhido, mesmo que a lista ande.
+    function ddApplyDays(data) {
+      const chosen = (DELIVERY_DAYS.find(d => d.id === state.orderDayId) || {}).iso;
+      state.deliveryAvail = data;
+      if (!data.days.length) return;
+      const curto = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], longo = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'], ids = ['amanha', 'depois'];
+      const next = new Date(); next.setDate(next.getDate() + 1);
+      const tomorrow = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+      DELIVERY_DAYS.splice(0, DELIVERY_DAYS.length, ...data.days.map((x, i) => {
+        const wd = new Date(x.date + 'T12:00').getDay(), isTomorrow = x.date === tomorrow;
+        return {
+          id: ids[i] || `dia${i + 1}`, iso: x.date, date: `${x.date.slice(8, 10)} ${meses[Number(x.date.slice(5, 7)) - 1]}`,
+          short: isTomorrow ? 'Amanhã' : curto[wd], label: isTomorrow ? `Amanhã (${longo[wd]})` : longo[wd]
+        };
+      }));
+      state.orderDayId = (DELIVERY_DAYS.find(d => d.iso === chosen) || DELIVERY_DAYS[0]).id;
+    }
+    // horário que não existe no dia escolhido não fica marcado
+    function ddFitSlot() {
+      const list = ddCheckoutSlots();
+      if (state.orderSlot && list.length && !list.some(x => x.label === state.orderSlot && x.open !== false)) state.orderSlot = '';
+    }
+    const ddWeekText = () => (state.deliveryAvail && state.deliveryAvail.week) || 'de segunda a sábado';
     const DELIVERY_SLOTS = ['07h–09h', '11h–13h', '17h–19h'];
     const DELIVERY_SLOT_LABEL = { '07h–09h': 'Manhã', '11h–13h': 'Almoço', '17h–19h': 'Fim de tarde' };
     // Seletores de dia e horário (mesmos na cesta e no pagamento)
@@ -2456,7 +2486,7 @@
       osNewCondoName: '',
       osGlobalMarkupPct: 100,
       osDrawer: null, // { type: 'product'|'campaign', id: null|string }
-      osFormProd: { name: '', unit: '500g', cost: '', markupPct: '', price: '', stock: '28', cat: 'dia-a-dia', note: 'Safra nova', imgKey: 'banana', description: 'Fruta selecionada à mão na madrugada.' },
+      osFormProd: { name: '', unit: '500g', cost: '', markupPct: '', price: '', stock: '28', cat: 'dia-a-dia', note: 'Safra nova', imgKey: 'banana', description: '' },
       osFormCamp: { eyebrow: 'NOVA SAFRA', title: 'Semana das Vermelhas', sub: 'Morango graúdo e uva sem semente no ponto exato', cta: 'Explorar seleção', tone: 'dark', imgKey: 'morango', onclick: "scrollToRec('vermelhas')" },
       osNewCoupon: { code: '', label: '', type: 'fixed', value: '15' },
       osActiveChatId: 'conv-1',
@@ -2512,7 +2542,7 @@
       products: [
         { id: 'banana-prata', cat: 'dia-a-dia', name: 'Banana Prata', imgKey: 'banana', img: IMG.banana, unit: '1 kg', sale: 'kg', price: 9.35, badge: '15%', note: 'Doce · Firme', active: true, stock: 48, description: 'Doce na medida e firme, sem desmanchar. Boa para o lanche, a vitamina e o pré-treino.' },
         { id: 'manga-palmer', cat: 'tropicais', name: 'Manga Palmer', imgKey: 'manga', img: IMG['manga'], unit: '1 kg', sale: 'kg', premium: true, price: 7.65, badge: '15%', note: 'Zero fiapos', active: true, stock: 34, description: 'Polpa dourada, muito doce e sem fiapos. Corta em cubos fácil, direto da casca.' },
-        { id: 'morango-organico', cat: 'vermelhas', name: 'Morango Graúdo', imgKey: 'morango', img: IMG['morango'], unit: 'Bandeja 300g', sale: 'un', premium: true, price: 14.96, badge: '15%', note: 'Colhido 04h', active: true, stock: 29, description: 'Graúdo, vermelho e perfumado. Perfeito puro, com iogurte ou na cobertura da sobremesa.' },
+        { id: 'morango-organico', cat: 'vermelhas', name: 'Morango Graúdo', imgKey: 'morango', img: IMG['morango'], unit: 'Bandeja 300g', sale: 'un', premium: true, price: 14.96, badge: '15%', note: 'Firme e vermelho', active: true, stock: 29, description: 'Graúdo, vermelho e perfumado. Perfeito puro, com iogurte ou na cobertura da sobremesa.' },
         { id: 'laranja-pera', cat: 'citricas', name: 'Laranja Pera', imgKey: 'laranja', img: IMG['laranja'], unit: '1 kg', sale: 'kg', price: 4.68, badge: '15%', note: 'Muito caldo', active: true, stock: 52, description: 'Casca fina e muito suco. A laranja certa para o suco da manhã e para chupar gelada.' },
         { id: 'uva-vitoria', cat: 'dia-a-dia', name: 'Uva Vitória', imgKey: 'uva', img: IMG['uva'], unit: 'Bandeja 500g', sale: 'un', price: 15.30, badge: '15%', note: 'Sem semente', active: true, stock: 38, description: 'Roxa, sem semente e crocante. Lanche prático para levar na bolsa ou deixar na geladeira.' },
         { id: 'maca-gala', cat: 'dia-a-dia', name: 'Maçã Gala', imgKey: 'maca', img: IMG['maca'], unit: '1 kg', sale: 'kg', price: 8.50, badge: '15%', note: 'Crocante', active: true, stock: 44, description: 'Vermelha, crocante e suculenta, com doce suave. A fruta mais prática para o dia a dia.' },
@@ -2637,7 +2667,7 @@
 
       // Cupons vêm do servidor: cada cliente só vê os que ganhou
       coupons: [],
-      osFormCoupon: { origCode: null, code: '', type: 'fixed', value: '15', minOrder: '60', desc: '', conditions: '', expires: 'Até domingo', active: true },
+      osFormCoupon: { origCode: null, code: '', type: 'fixed', value: '15', minOrder: '150', desc: '', conditions: '', expires: 'Até domingo', active: true },
 
       // Live Quiz Config (Editable from Dashboard -> Feeds App Quiz & Recommendation Engine!)
       quizConfig: {
@@ -2964,11 +2994,11 @@
           {
             label: 'Mesa de Domingo', protocolTitle: 'Mesa Completa da Família',
             protocolTip: 'Combine frutas tropicais e vermelhas para uma mesa abundante e colorida.',
-            metrics: [{ k: 'Serve', v: 'Família' }, { k: 'Variedade', v: '5 frutas' }, { k: 'Colheita', v: 'Hoje 04h' }],
+            metrics: [{ k: 'Serve', v: 'Família' }, { k: 'Variedade', v: '5 frutas' }, { k: 'Seleção', v: 'Uma a uma' }],
             kitName: 'Kit Mesa de Domingo', kitIds: ['manga-palmer', 'morango-organico', 'uva-vitoria', 'abacaxi-perola'],
             sections: [
-              { step: '01', timing: 'Mesa', title: 'Fatiadas & Coloridas', sub: 'Colheita escolhida hoje às 04h', items: [{ prodId: 'manga-palmer', reason: 'Polpa dourada sem fiapos' }, { prodId: 'abacaxi-perola', reason: 'Doce e refrescante' }, { prodId: 'uva-vitoria', reason: 'Sem semente e crocante' }] },
-              { step: '02', timing: 'Destaque', title: 'Frutas Vermelhas', sub: 'Toque especial na mesa', items: [{ prodId: 'morango-organico', reason: 'Colhido na madrugada' }] }
+              { step: '01', timing: 'Mesa', title: 'Fatiadas & Coloridas', sub: 'Para cortar e servir', items: [{ prodId: 'manga-palmer', reason: 'Polpa dourada sem fiapos' }, { prodId: 'abacaxi-perola', reason: 'Doce e refrescante' }, { prodId: 'uva-vitoria', reason: 'Sem semente e crocante' }] },
+              { step: '02', timing: 'Destaque', title: 'Frutas Vermelhas', sub: 'Toque especial na mesa', items: [{ prodId: 'morango-organico', reason: 'Vermelho e perfumado' }] }
             ]
           }
         ]
@@ -2988,7 +3018,7 @@
     const PRODUCT_SPECS = {
       'banana-prata': [{ k: 'Benefício', v: 'Potássio alto' }, { k: 'Uso ideal', v: 'Pré-treino leve' }, { k: 'Seleção', v: 'Zero machucado' }],
       'manga-palmer': [{ k: 'Textura', v: 'Sem fiapos' }, { k: 'Sabor', v: 'Polpa bem doce' }, { k: 'Origem', v: 'Padrão export' }],
-      'morango-organico': [{ k: 'Colheita', v: 'Madrugada 04h' }, { k: 'Foco', v: 'Antioxidante' }, { k: 'Embalagem', v: 'Refrigerada' }],
+      'morango-organico': [{ k: 'Seleção', v: 'Firme e vermelho' }, { k: 'Foco', v: 'Antioxidante' }, { k: 'Embalagem', v: 'Refrigerada' }],
       'laranja-pera': [{ k: 'Rendimento', v: 'Muito caldo' }, { k: 'Vitamina', v: 'Vitamina C pura' }, { k: 'Seleção', v: 'Casca fina' }],
       'uva-vitoria': [{ k: 'Textura', v: 'Sem semente' }, { k: 'Crocância', v: 'Firme e doce' }, { k: 'Uso', v: 'Lanche prático' }],
       'maca-gala': [{ k: 'Textura', v: 'Crocante real' }, { k: 'Sabor', v: 'Doce equilibrado' }, { k: 'Seleção', v: 'Pele lisa' }],
@@ -2999,7 +3029,8 @@
     // CORE HELPERS
     // ===========================
     const getPalette = () => PALETTES.find(p => p.id === state.paletteId) || PALETTES[0];
-    const formatBRL = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+    const brlFormat = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatBRL = v => 'R$ ' + brlFormat.format(Number(v || 0));
     const getActiveProducts = () => state.products.filter(p => p.active);
     const getProd = id => state.products.find(p => p.id === id);
 
@@ -3059,6 +3090,17 @@
     }
     window.addEventListener('resize', () => { fitPhoneToViewport(); syncNavIndicator(); });
 
+    // O cupom vale para este item? Mesma regra do servidor.
+    function ddCouponFits(c, prod, item) {
+      const has = (list, v) => Array.isArray(list) && list.includes(v);
+      const id = prod ? prod.id : item.prodId;
+      if (has(c.excludedIds, id)) return false;
+      const v = String(item.variant || '').split('·')[0].trim(), kg = v.match(/^(\d{1,2})\s*kg/);
+      if (c.excludePromo && prod && v.toLowerCase() !== 'caixa fechada' && ddGetProductPromo(prod).campaign) return false;
+      if (c.excludeBulk && prod && prod.unit === '1 kg' && kg && Number(kg[1]) >= 5) return false;
+      return !(c.categories?.length || c.productIds?.length) || has(c.categories, prod && prod.cat) || has(c.productIds, id);
+    }
+
     function getCartStats() {
       const minOrder = Number(state.appConfig.minOrder) || 100;
       const baseFee = Number(state.appConfig.deliveryFee ?? 10);
@@ -3066,12 +3108,16 @@
       // A sacola sempre mostra o preço que o servidor vai cobrar, venha o item de onde vier
       osSyncAllCartPromoPrices();
       let count = 0, subtotal = 0, itemDiscount = 0, room = 0;
+      const coupon = state.appliedCoupon ? state.coupons.find(c => c.code === state.appliedCoupon && c.active) : null;
+      let couponPart = 0, couponRoom = 0, couponAll = true;
       state.cart.forEach(item => {
         count += item.qty;
         const lineSub = item.unitPrice * item.qty;
         subtotal += lineSub;
         const prod = getProd(item.prodId);
-        room += prod ? Math.max(0, item.unitPrice - ddFloor(prod, ddNominalQty(prod, item.variant))) * item.qty : lineSub;
+        const lineRoom = prod ? ddCouponRoom(prod, item) * item.qty : lineSub;
+        room += lineRoom;
+        if (coupon && ddCouponFits(coupon, prod, item)) { couponPart += lineSub; couponRoom += lineRoom; } else couponAll = false;
         if (prod) {
           let lineSave = 0;
           const promo = typeof ddGetProductPromo === 'function' ? ddGetProductPromo(prod) : { pct: 0, basePrice: prod.price, finalPrice: prod.price };
@@ -3099,25 +3145,32 @@
         }
       });
       itemDiscount = Math.round(itemDiscount * 100) / 100;
+      subtotal = ddCents(subtotal); // soma de centavos sem sobra binária: o mínimo do frete não falha por 0,0000001
       const unlocked = subtotal >= minOrder;
       const missing = Math.max(0, minOrder - subtotal);
       const pct = Math.min(100, Math.round((subtotal / minOrder) * 100));
-      room = Math.round(room * 100) / 100;
-      const discount = unlocked ? Math.min(room, Math.round(subtotal * rate * 100) / 100) : 0;
-      const coupon = state.appliedCoupon ? state.coupons.find(c => c.code === state.appliedCoupon && c.active) : null;
+      room = Math.max(0, Math.round(room * 100) / 100);
+      const discount = unlocked ? Math.min(room, ddCents(subtotal * rate)) : 0;
       let couponDiscount = 0;
       // Abaixo do mínimo o cupom fica guardado mas não vale (o servidor cobra assim)
       const couponMissing = coupon ? Math.max(0, Math.round(((Number(coupon.minOrder) || 0) - subtotal) * 100) / 100) : 0;
-      if (coupon && !couponMissing) {
-        if (coupon.type === 'fixed') couponDiscount = Math.min(subtotal - discount, coupon.value);
-        else if (coupon.type === 'pct') couponDiscount = (subtotal - discount) * coupon.value;
+      // cupom que não vale para nenhum item da sacola também fica só guardado
+      const couponOut = !!coupon && !couponMissing && count > 0 && !(couponPart > 0);
+      if (coupon && !couponMissing && !couponOut) {
+        const part = ddCents(couponPart);
+        const base = couponAll ? subtotal - discount : Math.max(0, ddCents(part - discount * part / subtotal));
+        if (coupon.type === 'fixed') couponDiscount = Math.min(base, coupon.value);
+        else if (coupon.type === 'pct') couponDiscount = ddCents(base * coupon.value);
+        if (coupon.maxDiscount > 0) couponDiscount = Math.min(couponDiscount, coupon.maxDiscount);
+        if (!couponAll) couponDiscount = Math.min(couponDiscount, Math.max(0, ddCents(couponRoom)));
       }
-      couponDiscount = Math.round(Math.max(0, Math.min(couponDiscount, room - discount)) * 100) / 100;
-      const freeShipping = unlocked || (coupon && !couponMissing && coupon.type === 'shipping');
+      couponDiscount = ddCents(Math.max(0, Math.min(couponDiscount, room - discount)));
+      const freeShipping = unlocked || (coupon && !couponMissing && !couponOut && coupon.type === 'shipping');
       const shippingSaved = (subtotal > 0 && freeShipping) ? baseFee : 0;
       const totalSaved = Math.round((itemDiscount + discount + shippingSaved + couponDiscount) * 100) / 100;
       const total = Math.max(0, subtotal - discount - couponDiscount);
-      return { count, subtotal, itemDiscount, unlocked, missing, pct, discount, coupon, couponDiscount, couponMissing, freeShipping, baseFee, shippingSaved, totalSaved, total, minOrder, discountPct: Math.round(rate * 100) };
+      const minBuy = Number(state.appConfig.minBuy) || 0, minBuyMissing = count > 0 ? Math.max(0, ddCents(minBuy - subtotal)) : 0;
+      return { count, subtotal, minBuy, minBuyMissing, itemDiscount, unlocked, missing, pct, discount, coupon, couponDiscount, couponMissing, couponOut, freeShipping, baseFee, shippingSaved, totalSaved, total, minOrder, discountPct: Math.round(rate * 100) };
     }
 
     function applyPaletteCSS() {
@@ -3224,7 +3277,7 @@
         const data = api ? await api.req('/api/bridge/inbox') : null;
         state.inbox = { ...(state.inbox || {}), data: fvSafe(data) || (state.inbox && state.inbox.data) || null, error: !data, loading: false, at: Date.now() };
       } catch { state.inbox = { ...(state.inbox || {}), loading: false, error: true, at: Date.now() }; }
-      if (state.osTab === 'inbox' && !(document.activeElement && /^(inbPrice|inbNote|inbProd)$/.test(document.activeElement.id))) renderDashboard();
+      if (state.osTab === 'inbox' && !(document.activeElement && (/^(inbPrice|inbNote|inbProd)$/.test(document.activeElement.id) || document.activeElement.closest('#osPriceBox')))) renderDashboard();
     }
     async function fruviInboxCall(path, body, okMsg) {
       const api = window.FruviApi;
@@ -3277,8 +3330,34 @@
       if (state.osTab === 'learning') renderDashboard();
     }
     function fruviLearningDays(d) { state.learning = { ...(state.learning || {}), days: d, loading: false, at: 0 }; renderDashboard(); }
+    // Financeiro, Compras e Equipe são páginas próprias, mostradas dentro da moldura do painel (no celular abrem direto)
+    const OS_EMB = { finance: '/financeiro/', compras: '/compras/', gestao: '/gestao/' };
+    let osEmbHash = '', osEmbTab = '';
+    function osOpenEmb(tab, hash) { osEmbHash = hash ? '#' + String(hash).replace(/^#/, '') : ''; osCloseDrawer(); setOsTab(tab); }
+    // devolve true quando a aba é uma dessas páginas
+    function osEmbDraw() {
+      const box = document.getElementById('osEmbed'), on = !!OS_EMB[state.osTab];
+      if (!box) return on;
+      document.body.toggleAttribute('data-emb', on);
+      if (!on) { if (osEmbTab) { osEmbTab = ''; box.textContent = ''; osEmbPop(false); } return false; }
+      if (osEmbTab === state.osTab) return true;
+      osEmbTab = state.osTab;
+      const f = document.createElement('iframe');
+      f.title = OS_TABS.find(t => t.id === state.osTab).label; f.src = OS_EMB[state.osTab] + osEmbHash; osEmbHash = '';
+      box.replaceChildren(f);
+      return true;
+    }
+    // janela aberta lá dentro: a moldura cobre a tela toda, para a janela ficar no centro como nas outras abas
+    function osEmbPop(open) { document.body.toggleAttribute('data-emb-pop', open); }
+    document.addEventListener('click', e => {
+      const a = e.target.closest?.('a[href]'), m = a && /^\/(financeiro|compras|gestao)\/(#.*)?$/.exec(a.getAttribute('href'));
+      if (!m || innerWidth < 1024 || e.ctrlKey || e.metaKey) return;
+      e.preventDefault(); osOpenEmb({ financeiro: 'finance' }[m[1]] || m[1], m[2]);
+    });
+
     function setOsTab(tab) {
-      if (tab === 'finance') { location.href = '/financeiro/'; return; }
+      if (OS_EMB[tab] && innerWidth < 1024) { location.href = OS_EMB[tab] + osEmbHash; osEmbHash = ''; return; }
+      if (OS_EMB[tab]) osEmbTab = ''; // clicar de novo recarrega
       state.osTab = tab;
       if (state.osView === 'app') setOsView('split');
       renderDashboard();
@@ -3312,14 +3391,20 @@
       renderStudio();
     }
 
+    // Trava de 20%: menor preço para este custo (mesma conta do servidor, que confere de novo ao gravar)
+    function osLowestPrice(cost) { return cost > 0 ? Math.ceil(Math.round(cost * 125 * 1e4) / 1e4) / 100 : 0; }
     function calcSaleFromCost(cost, pct) {
-      return Math.max(0.50, Math.round(cost * (1 + pct / 100) * 100) / 100);
+      return Math.max(0.50, osLowestPrice(cost), Math.round(cost * (1 + pct / 100) * 100) / 100);
     }
 
     function calcMarkupFromPrice(cost, price) {
-      if (!cost || cost <= 0) return state.osGlobalMarkupPct || 100;
-      return Math.max(0, Math.round(((price - cost) / cost) * 100));
+      if (!cost || cost <= 0) return null;
+      return Math.round(((price - cost) / cost) * 1000) / 10;
     }
+    /** Acréscimo sobre o custo que o preço atual representa de verdade (não é margem). */
+    const osMarkupOf = p => calcMarkupFromPrice(p.cost, p.price);
+    const osAvgMarkup = list => { const known = list.map(osMarkupOf).filter(v => v !== null); return known.length ? Math.round(known.reduce((a, b) => a + b, 0) / known.length) : null; };
+    const osGrossMargin = (cost, price) => cost > 0 && price > 0 ? Math.round((price - cost) / price * 1000) / 10 : null;
 
     function syncCartPricesForProd(pr) {
       if (!pr) return;
@@ -3332,13 +3417,13 @@
       const list = state.products;
       if (!list.length) return;
       const avgCost = list.reduce((s, p) => s + (p.cost || 0), 0) / list.length;
-      const avgPct = Math.round(list.reduce((s, p) => s + (p.markupPct ?? 100), 0) / list.length);
+      const avgPct = osAvgMarkup(list);
       const avgProfit = list.reduce((s, p) => s + Math.max(0, p.price - (p.cost || 0)), 0) / list.length;
       const cEl = document.getElementById('kpiAvgCost');
       const mEl = document.getElementById('kpiAvgMarkup');
       const pEl = document.getElementById('kpiAvgProfit');
       if (cEl) cEl.textContent = formatBRL(avgCost);
-      if (mEl) mEl.textContent = `+${avgPct}%`;
+      if (mEl) mEl.textContent = avgPct === null ? '—' : `+${avgPct}%`;
       if (pEl) pEl.textContent = `+${formatBRL(avgProfit)}`;
     }
 
@@ -3357,13 +3442,12 @@
       const targetPct = OS_MARKUP_OPTIONS.includes(want) ? want : 70;
       state.osGlobalMarkupPct = targetPct;
       state.products.forEach(pr => {
-        const baseCost = pr.cost || Math.round((pr.price / 1.7) * 100) / 100;
-        pr.cost = baseCost;
+        if (!(pr.cost > 0)) return;
         pr.markupPct = targetPct;
-        pr.price = calcSaleFromCost(baseCost, targetPct);
+        pr.price = calcSaleFromCost(pr.cost, targetPct);
         syncCartPricesForProd(pr);
       });
-      showOsToast(`Margem +${targetPct}% aplicada: todos os preços do app atualizados.`);
+      showOsToast(`Acréscimo de +${targetPct}% sobre o custo aplicado nos produtos com custo.`);
       renderStudio();
       osPlayGlassSheen([document.getElementById('lgMarginCard'), document.getElementById('lgPriceTableCard')], 90);
     }
@@ -3372,7 +3456,7 @@
       const pr = getProd(id);
       const cost = parseFloat(String(rawVal).replace(',', '.'));
       if (!pr || isNaN(cost) || cost <= 0) return;
-      pr.cost = Math.round(cost * 100) / 100;
+      pr.cost = Math.round(cost * 10000) / 10000;
       const pct = pr.markupPct ?? state.osGlobalMarkupPct ?? 100;
       pr.price = calcSaleFromCost(pr.cost, pct);
       syncCartPricesForProd(pr);
@@ -3389,9 +3473,8 @@
       const pct = parseFloat(String(rawVal).replace(',', '.'));
       if (!pr || isNaN(pct) || pct < 0) return;
       pr.markupPct = Math.round(pct);
-      const baseCost = pr.cost || Math.round((pr.price / 1.7) * 100) / 100;
-      pr.cost = baseCost;
-      pr.price = calcSaleFromCost(baseCost, pr.markupPct);
+      if (!(pr.cost > 0)) return;
+      pr.price = calcSaleFromCost(pr.cost, pr.markupPct);
       syncCartPricesForProd(pr);
       const priceEl = document.getElementById(`cardPrice_${id}`);
       const profitEl = document.getElementById(`cardProfit_${id}`);
@@ -3420,6 +3503,12 @@
       showOsToast(`Preço de ${pr.name} → ${formatBRL(pr.price)}`);
     }
 
+    function osProfitReadout(cost, price) {
+      if (!(cost > 0)) return 'Sem custo cadastrado: informe o custo para ver o lucro.';
+      const up = calcMarkupFromPrice(cost, price), margin = osGrossMargin(cost, price);
+      const num = v => v === null ? '—' : v.toLocaleString('pt-BR') + '%';
+      return `Custo ${formatBRL(cost)} + <span class="text-emerald-400 font-bold">${num(up)}</span> = <span class="text-white font-black">${formatBRL(price)}</span> · Lucro <span class="font-bold" style="color:#A1CC29;">${formatBRL(price - cost)}</span> · Margem bruta <span class="text-white font-bold">${num(margin)}</span>`;
+    }
     function osDrawerPricingInput(field, rawVal) {
       const f = state.osFormProd;
       f[field] = rawVal;
@@ -3457,13 +3546,14 @@
       if (prodId) {
         const pr = getProd(prodId);
         if (!pr) return;
-        const costVal = pr.cost || Math.round((pr.price / 1.7) * 100) / 100;
-        const markupVal = pr.markupPct ?? calcMarkupFromPrice(costVal, pr.price);
+        const costVal = Number(pr.cost) || 0;
+        const markupVal = osMarkupOf(pr) ?? '';
+        delete osCostHist[prodId];
         state.osDrawer = { type: 'product', id: prodId };
         state.osFormProd = {
-          name: pr.name, unit: pr.unit, sale: ddSale(pr), cost: costVal.toFixed(2), markupPct: String(markupVal),
-          price: pr.price.toFixed(2), stock: String(pr.stock ?? 24), cat: pr.cat,
-          note: pr.note || '', imgKey: pr.imgKey || '', description: pr.description || '',
+          name: pr.name, unit: pr.unit, sale: ddSale(pr), cost: costVal ? costVal.toFixed(4).replace(/0{1,2}$/, '') : '', markupPct: String(markupVal),
+          price: pr.price.toFixed(2), stock: String(pr.stock ?? 0), cat: pr.cat,
+          note: pr.note || '', imgKey: ddMediaKey(pr.img) || pr.imgKey || '', description: pr.description || '',
           boxCost: pr.boxCost > 0 ? pr.boxCost.toFixed(2) : '', supplier: pr.supplier || ''
         };
       } else {
@@ -3474,7 +3564,7 @@
           name: '', unit: '1 kg', sale: 'kg', cost: defCost.toFixed(2), markupPct: String(defPct),
           price: calcSaleFromCost(defCost, defPct).toFixed(2), stock: '25', cat: 'dia-a-dia',
           note: 'Safra nova', imgKey: prefillImgKey || 'banana',
-          description: 'Fruta selecionada à mão na madrugada no ponto ideal.', boxCost: '', supplier: ''
+          description: '', boxCost: '', supplier: ''
         };
       }
       renderOsDrawer();
@@ -3657,13 +3747,14 @@
       const rawCost = parseFloat(String(f.cost).replace(',', '.'));
       const rawPct = parseFloat(String(f.markupPct).replace(',', '.'));
       let price = parseFloat(String(f.price).replace(',', '.'));
-      const markupPct = isNaN(rawPct) ? (state.osGlobalMarkupPct || 100) : Math.max(0, Math.round(rawPct));
+      const markupPct = isNaN(rawPct) ? (state.osGlobalMarkupPct || 100) : Math.max(0, Math.round(rawPct * 100) / 100);
       if ((isNaN(price) || price <= 0) && !isNaN(rawCost) && rawCost > 0) {
         price = calcSaleFromCost(rawCost, markupPct);
       }
       if (!name || isNaN(price) || price <= 0) { showOsToast('Informe nome e valor de custo válidos'); return; }
       const finalPrice = Math.round(price * 100) / 100;
-      const finalCost = (!isNaN(rawCost) && rawCost > 0) ? Math.round(rawCost * 100) / 100 : Math.round((finalPrice / (1 + markupPct / 100)) * 100) / 100;
+      const finalCost = (!isNaN(rawCost) && rawCost > 0) ? Math.round(rawCost * 10000) / 10000 : 0; // sem custo continua sem custo
+      if (finalPrice < osLowestPrice(finalCost)) { showOsToast(`Com esse custo, o menor preço é ${formatBRL(osLowestPrice(finalCost))} para ficar 20% com a gente`); return; }
       const stock = Math.max(0, parseInt(f.stock, 10) || 0);
       const rawBox = parseFloat(String(f.boxCost || '').replace(',', '.'));
       const boxCost = (!isNaN(rawBox) && rawBox > 0) ? Math.round(rawBox * 100) / 100 : null;
@@ -3678,7 +3769,7 @@
           pr.badge = f.cat === 'exoticas' ? 'Rara' : (state.appConfig.discountPct > 0 ? `${state.appConfig.discountPct}%` : '');
           syncCartPricesForProd(pr);
         }
-        showOsToast(`${name} atualizado (${formatBRL(finalCost)} + ${markupPct}% → ${formatBRL(finalPrice)})!`);
+        showOsToast(finalCost ? `${name} atualizado (custo ${formatBRL(finalCost)} → ${formatBRL(finalPrice)})!` : `${name} atualizado (${formatBRL(finalPrice)}, sem custo)!`);
       } else {
         const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(10 + Math.random() * 89);
         state.products.unshift({
@@ -3687,9 +3778,9 @@
           cost: finalCost, markupPct, price: finalPrice, boxCost, supplier: '',
           badge: f.cat === 'exoticas' ? 'Rara' : 'Novo',
           note: f.note || 'Safra nova', active: true, stock,
-          description: f.description || 'Fruta selecionada à mão na madrugada.'
+          description: f.description || ''
         });
-        showOsToast(`${name} publicado (${formatBRL(finalCost)} + ${markupPct}% → ${formatBRL(finalPrice)})!`);
+        showOsToast(finalCost ? `${name} publicado (custo ${formatBRL(finalCost)} → ${formatBRL(finalPrice)})!` : `${name} publicado (${formatBRL(finalPrice)}, sem custo)!`);
       }
       state.osDrawer = null;
       renderStudio();
@@ -3705,7 +3796,7 @@
       const payload = {
         eyebrow: (c.eyebrow || 'CAMPANHA FRUVI').toUpperCase(),
         title: c.title.trim(),
-        sub: (c.sub || '').trim() || (discountPct > 0 ? `${discountPct}% OFF exclusivo no app Fruvi` : 'Seleção especial colhida hoje'),
+        sub: (c.sub || '').trim() || (discountPct > 0 ? `${discountPct}% OFF exclusivo no app Fruvi` : 'Seleção especial Fruvi'),
         cta: (c.cta || '').trim() || (productIds.length ? 'Ver seleção' : 'Explorar agora'),
         tone: c.tone || 'dark',
         imgKey: c.imgKey || 'campPrimeira',
@@ -3774,6 +3865,61 @@
       renderStudio();
     }
 
+    const osCsv = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+    // data do servidor no formato do campo de data e hora, no horário de Brasília
+    const osLocalStamp = v => { if (!v) return ''; const d = new Date(/Z|\+/.test(v) ? v : v + 'Z'); return isNaN(d) ? '' : new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 16); };
+    const OS_COUPON_RULES = ['maxUses', 'maxPerCustomer', 'maxPerPeriod', 'period', 'maxDiscount', 'startsAt', 'endsAt', 'categories', 'productIds', 'excludedIds', 'excludePromo', 'excludeBulk', 'returnRule', 'firstOrderOnly'];
+    const osCouponRules = c => Object.fromEntries(OS_COUPON_RULES.map(k => [k, Array.isArray(c[k]) ? [...c[k]] : c[k] ?? (k.endsWith('s') && /categories|Ids/.test(k) ? [] : k === 'period' ? 'day' : '')]));
+    let osCouponUsage = {}, osCouponUsageAt = 0;
+    function osLoadCouponUsage() {
+      if (!window.FruviApi?.connected || Date.now() - osCouponUsageAt < 20000) return;
+      osCouponUsageAt = Date.now();
+      osFinGet('/api/coupons/usage').then(list => {
+        osCouponUsage = Object.fromEntries(list.map(u => [u.code, u]));
+        list.forEach(u => { const el = document.getElementById('osCupUso-' + u.code); if (el) el.innerHTML = osCouponUsageHtml(u.code); });
+      }).catch(() => {});
+    }
+    function osCouponUsageHtml(code) {
+      const u = osCouponUsage[code];
+      if (!u) return '';
+      if (!u.consumed && !u.reserved && !u.released && !u.cancelled) return `<div class="text-[12px] text-zinc-400">Ninguém usou ainda${u.remaining == null ? '' : ` · restam ${u.remaining}`}</div>`;
+      const cell = (l, v) => `<div class="min-w-0"><div class="text-[10.5px] text-zinc-500">${l}</div><div class="text-[13px] font-semibold text-white tabular-nums truncate">${v}</div></div>`;
+      return `<div class="grid grid-cols-3 @2xl:grid-cols-4 gap-x-3 gap-y-2">
+        ${cell('Usados', u.consumed)}${cell('Reservados', u.reserved)}${cell('Restam', u.remaining == null ? 'sem limite' : u.remaining)}${cell('Clientes', u.customers)}
+        ${cell('Desconto dado', formatBRL(u.discount))}${cell('Vendas com ele', formatBRL(u.revenue))}${u.contribution == null ? '' : cell('Margem dos pedidos', formatBRL(u.contribution))}${u.released + u.cancelled ? cell('Devolvidos', u.released + u.cancelled) : ''}
+      </div>`;
+    }
+    function osCouponPick(list, id, on) {
+      const f = state.osFormCoupon, cur = new Set(f[list] || []);
+      on ? cur.add(id) : cur.delete(id);
+      f[list] = [...cur];
+      if (on && list !== 'categories') { const other = list === 'productIds' ? 'excludedIds' : 'productIds'; f[other] = (f[other] || []).filter(x => x !== id); }
+      renderOsDrawer();
+    }
+    function osCouponRulesHtml(f) {
+      const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const label = t => `<label class="text-[11.5px] font-medium text-zinc-400 block mb-1.5">${t}</label>`;
+      const num = (k, t, step = 1) => `<div>${label(t)}<input type="number" min="0" step="${step}" value="${esc(f[k])}" oninput="state.osFormCoupon.${k}=this.value" placeholder="sem limite" class="os-input w-full py-1.5 text-[15px] font-semibold tabular-nums" aria-label="${t}" /></div>`;
+      const at = (k, t) => `<div>${label(t)}<input type="datetime-local" value="${esc(f[k])}" onchange="state.osFormCoupon.${k}=this.value" class="os-input w-full py-1.5 text-[13px]" style="color-scheme:dark" aria-label="${t}" /></div>`;
+      const sw = (k, t) => `<div class="flex items-center justify-between gap-3 py-1"><span class="text-[12.5px] text-zinc-200">${t}</span><button type="button" onclick="state.osFormCoupon.${k}=!state.osFormCoupon.${k}; renderOsDrawer();" class="os-switch ${(k.startsWith('exclude') ? !f[k] : f[k]) ? 'on' : 'off'}" aria-label="${t}"></button></div>`;
+      const prods = [...state.products].sort((a, b) => a.name.localeCompare(b.name));
+      const picker = (k, t) => `<div>${label(t)}<select onchange="if(this.value) osCouponPick('${k}', this.value, true)" class="fk-in" aria-label="${t}"><option value="">Escolher produto</option>${prods.filter(p => !(f[k] || []).includes(p.id)).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
+        ${(f[k] || []).length ? `<div class="flex flex-wrap gap-1.5 mt-2">${f[k].map(id => `<button type="button" onclick="osCouponPick('${k}', '${esc(id)}', false)" class="lg-btn-glass lg-btn-sm">${esc(getProd(id)?.name || id)} ✕</button>`).join('')}</div>` : ''}</div>`;
+      const cats = state.categories?.length ? state.categories.map(c => [c.key, c.name]) : [...new Set(state.products.map(p => p.cat))].map(c => [c, c]);
+      return `<details ${f.rulesOpen ? 'open' : ''} ontoggle="state.osFormCoupon.rulesOpen=this.open" class="rounded-[18px] bg-white/[0.03] border border-white/[0.1] px-4 py-3">
+        <summary class="cursor-pointer text-[13px] font-semibold text-white">Limites e regras</summary>
+        <div class="space-y-4 pt-4">
+          <div class="grid grid-cols-2 gap-4">${num('maxUses', 'Usos no total')}${num('maxPerCustomer', 'Usos por cliente')}${num('maxPerPeriod', 'Usos por período')}
+            <div>${label('Período')}<select onchange="state.osFormCoupon.period=this.value" class="fk-in" aria-label="Período">${[['day', 'Por dia'], ['week', 'Por semana'], ['month', 'Por mês']].map(([k, l]) => `<option value="${k}" ${f.period === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+            ${f.type === 'shipping' ? '' : num('maxDiscount', 'Desconto máximo (R$)', 0.5)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${at('startsAt', 'Começa em')}${at('endsAt', 'Termina em')}</div>
+          <div>${sw('firstOrderOnly', 'Só na primeira compra')}${sw('excludePromo', 'Vale para item em promoção')}${sw('excludeBulk', 'Vale para item com desconto por peso')}</div>
+          <div>${label('Só nestas categorias (nenhuma = todas)')}<div class="flex flex-wrap gap-1.5">${cats.map(([k, l]) => { const on = (f.categories || []).includes(k); return `<button type="button" aria-pressed="${on}" onclick="osCouponPick('categories', '${esc(k)}', ${!on})" class="${on ? 'lg-btn-primary' : 'lg-btn-glass'} lg-btn-sm">${esc(l)}</button>`; }).join('')}</div></div>
+          ${picker('productIds', 'Só nestes produtos')}${picker('excludedIds', 'Menos nestes produtos')}
+          <div>${label('Quando o uso volta para o cliente')}<select onchange="state.osFormCoupon.returnRule=this.value" class="fk-in" aria-label="Quando o uso volta">${[['', 'Se o pedido for cancelado'], ['refund', 'Se for cancelado ou estornado por inteiro'], ['never', 'Nunca']].map(([k, l]) => `<option value="${k}" ${f.returnRule === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+            <div class="text-[11px] text-zinc-500 mt-1.5">Pix vencido sem pagar sempre devolve o uso.</div></div>
+        </div></details>`;
+    }
     function osCouponFromForm(f) {
       const type = f.type || 'fixed';
       const rawVal = parseFloat(String(f.value || '0').replace(',', '.')) || 0;
@@ -3791,7 +3937,8 @@
         desc: (f.desc || '').trim() || (type === 'shipping' ? 'Entrega refrigerada grátis' : 'Desconto especial Fruvi'),
         conditions: (f.conditions || '').trim() || (minOrder > 0 ? `Pedidos acima de R$ ${minOrder} · Válido em toda a feira` : 'Sem valor mínimo · Entrega das 08h às 13h'),
         expires: (f.expires || '').trim() || 'Tempo limitado',
-        active: f.active !== false
+        active: f.active !== false,
+        ...osCouponRules(f), maxDiscount: Number(String(f.maxDiscount || 0).replace(',', '.')) || 0
       };
     }
 
@@ -3807,7 +3954,8 @@
           desc: existing.desc || '',
           conditions: existing.conditions || '',
           expires: existing.expires || 'Tempo limitado',
-          active: existing.active !== false
+          active: existing.active !== false,
+          ...osCouponRules(existing)
         };
       } else {
         state.osFormCoupon = {
@@ -3815,11 +3963,12 @@
           code: 'SAFRA15',
           type: 'fixed',
           value: '15',
-          minOrder: '60',
+          minOrder: '150',
           desc: 'Desconto exclusivo da safra',
           conditions: 'Pedidos acima de R$ 60 · Válido em toda a feira',
           expires: 'Até domingo',
-          active: true
+          active: true,
+          ...osCouponRules({})
         };
       }
       state.osDrawer = { type: 'coupon', id: existing ? existing.code : null };
@@ -3915,7 +4064,7 @@
           <span id="ptSale_${p.id}" class="text-[14px] font-semibold tabular-nums" style="color:#A1CC29;">${formatBRL(p.price)}</span><span class="text-[11px] text-zinc-400">${ddPer(p)}</span>
         </td>
         <td class="py-2.5 px-3 whitespace-nowrap">
-          <span id="ptProfit_${p.id}" class="inline-flex items-center h-[26px] px-2.5 rounded-full text-[12px] font-medium tabular-nums border border-white/10 bg-white/[0.045] text-zinc-200">+${formatBRL(profit)}</span>
+          <span id="ptProfit_${p.id}" class="inline-flex items-center h-[26px] px-2.5 rounded-full text-[12px] font-medium tabular-nums border border-white/10 bg-white/[0.045] text-zinc-200">${cost ? '+' + formatBRL(profit) : '—'}</span>
         </td>
         <td class="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">
           <div class="inline-flex items-center justify-end gap-2.5">
@@ -3967,7 +4116,7 @@
     function osTableCost(id, raw) {
       const pr = getProd(id); const c = osNum(raw);
       if (!pr || isNaN(c) || c <= 0) return;
-      pr.cost = Math.round(c * 100) / 100;
+      pr.cost = Math.round(c * 10000) / 10000;
       pr.price = calcSaleFromCost(pr.cost, pr.markupPct ?? state.osGlobalMarkupPct ?? 100);
       syncCartPricesForProd(pr);
       const el = document.getElementById('ptSale_' + id);
@@ -3991,7 +4140,7 @@
       const noPhotoCount = all.filter(p => !p.img).length;
       const avgCost = all.length ? all.reduce((s, p) => s + (p.cost || 0), 0) / all.length : 0;
       const avgProfit = all.length ? all.reduce((s, p) => s + Math.max(0, (p.price || 0) - (p.cost || 0)), 0) / all.length : 0;
-      const viewToggle = `<div class="lg-seg">${[['tabela', 'Tabela de preços'], ['vitrine', 'Vitrine']].map(([k, l]) => `<button onclick="osSetProdView('${k}')" class="lg-seg-btn ${(state.osProdView || 'tabela') === k ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+      const viewToggle = osViewToggle();
       const filterDefs = [
         ['todos', 'Todos', all.length],
         ['app', 'No app', activeCount],
@@ -4020,7 +4169,7 @@
           <div id="lgMarginCard" class="os-glass rounded-[22px] px-5 py-4 flex flex-wrap items-center justify-between gap-4">
             <div class="space-y-2">
               <div>
-                <div class="text-[14px] font-semibold text-white">Margem sobre o custo</div>
+                <div class="text-[14px] font-semibold text-white">Acréscimo sobre o custo</div>
                 <div class="text-xs text-zinc-400 mt-0.5">Aplica em todos os produtos. O app atualiza na hora.</div>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
@@ -4168,7 +4317,7 @@
         renderDashboard();
       } else {
         state.authProviders = Object.assign({}, state.authProviders || {}, { googleEnabled: !!val, googleClientId: val });
-        showToast('Salvo localmente (conecte em http://localhost:5080 para gravar no PostgreSQL)');
+        showToast('Sem conexão: não foi gravado na loja');
         renderDashboard();
       }
     }
@@ -4606,17 +4755,30 @@
       const price = parseFloat(String(f.price).replace(',', '.')) || 0;
       const pct = parseFloat(String(f.markupPct).replace(',', '.')) || 0;
       const profit = Math.max(0, price - cost);
-      if (nEl) nEl.textContent = f.note || 'Safra hoje';
+      if (nEl) nEl.textContent = f.note || 'Sem nota';
       if (tEl) tEl.textContent = f.name || 'Nome da fruta';
       if (mEl) mEl.innerHTML = `${f.sale === 'un' ? 'Por unidade' : 'Por kg'} · <span class="text-emerald-400 font-bold tabular-nums">${formatBRL(price)}${f.sale === 'un' ? '/un' : '/kg'}</span>`;
-      if (pEl) pEl.innerHTML = `Custo ${formatBRL(cost)} + <span class="text-emerald-400 font-bold">${Math.round(pct)}%</span> = <span class="text-white font-black">${formatBRL(price)}</span> · Lucro <span class="text-emerald-400 font-bold">+${formatBRL(profit)}</span>`;
+      if (pEl) pEl.innerHTML = osProfitReadout(cost, price);
     }
 
     // Modalidades do dashboard = DD_MOMENTS (as mesmas do app)
+    // o que foi mudado em cada modalidade vai junto da configuração da loja e volta aqui ao abrir
+    function ddMomentsSnapshot() { return Object.fromEntries(DD_MOMENTS.filter(m => m.edited).map(m => [m.id, { title: m.title, sub: m.sub, imgKey: m.imgKey, ids: m.ids }])); }
+    function ddApplyMoments(saved) {
+      const texto = v => String(v).replace(/[<>"`]/g, '').slice(0, 160);
+      DD_MOMENTS.forEach(m => {
+        const s = saved && saved[m.id]; if (!s) return;
+        if (typeof s.title === 'string' && s.title.trim()) m.title = texto(s.title);
+        if (typeof s.sub === 'string') m.sub = texto(s.sub);
+        if (typeof s.imgKey === 'string' && /^[\w-]{1,80}$/.test(s.imgKey)) m.imgKey = s.imgKey;
+        if (Array.isArray(s.ids)) { const ids = s.ids.filter(x => typeof x === 'string' && /^[\w-]{1,80}$/.test(x)); if (ids.length) m.ids = ids; }
+        m.edited = true;
+      });
+    }
     function osUpdateDDMoment(id, field, val) {
       const m = DD_MOMENTS.find(x => x.id === id);
       if (!m) return;
-      m[field] = val;
+      m[field] = val; m.edited = true;
       if (field === 'imgKey') { renderStudio(); return; }
       renderAppOnly();
     }
@@ -4628,6 +4790,7 @@
         if (m.ids.length <= 1) { showOsToast('Mantenha pelo menos 1 item na seleção'); return; }
         m.ids.splice(i, 1);
       } else m.ids.push(prodId);
+      m.edited = true;
       renderStudio();
     }
 
@@ -4809,18 +4972,26 @@
 
 
     function getProductSpecs(prod) {
-      return PRODUCT_SPECS[prod.id] || [{ k: 'Maturação', v: 'No seu ponto' }, { k: 'Colheita', v: 'Hoje 04h' }, { k: 'Curadoria', v: prod.note || 'Seleção Fruvi' }];
+      return PRODUCT_SPECS[prod.id] || [{ k: 'Maturação', v: 'No seu ponto' }, { k: 'Seleção', v: 'Uma a uma' }, { k: 'Curadoria', v: prod.note || 'Seleção Fruvi' }];
     }
 
     // Venda por quilo (kg) ou por unidade (un), conforme a tabela do fornecedor
     function ddSale(p) { return p && (p.sale || (/kg/i.test(p.unit || '') ? 'kg' : 'un')) === 'kg' ? 'kg' : 'un'; }
     function ddPer(p) { return ddSale(p) === 'kg' ? '/kg' : '/un'; }
     function ddSaleText(p) { return ddSale(p) === 'kg' ? 'Vendido por kg' : (p.unit && p.unit !== '1 un' ? `Vendido por unidade · ${p.unit}` : 'Vendido por unidade'); }
-    // Trava de desconto: o servidor manda até quanto % cada item aguenta (custo + margem mínima)
+    // Trava de desconto: o servidor manda até quanto % cada item aguenta (pelo menos 20% da venda ficam)
     function ddMaxOff(p) { return Math.min(100, Math.max(0, Number(p && p.maxOffPct != null ? p.maxOffPct : 100))); }
     // meio centavo sobe, igual ao servidor (o JavaScript sozinho às vezes desce)
     const ddCents = v => Math.round(v * 100 + 1e-6) / 100;
     function ddFloor(p, qty) { return ddCents(Number(p.price || 0) * qty * (1 - ddMaxOff(p) / 100)); }
+    // item que nem no preço cheio deixa a margem mínima segura um pouco do cupom dos outros
+    function ddHold(p, qty) { return p.holdPct > 0 ? ddCents(Number(p.price || 0) * qty * p.holdPct / 100) : 0; }
+    // Quanto a linha cede para o cupom (mesma conta do servidor): até 25% do preço cheio; pedido por peso para em 15% ou na promoção, se maior
+    function ddCouponRoom(p, item) {
+      const q = ddNominalQty(p, item.variant), promo = ddGetProductPromo(p);
+      const cap = Math.min(ddMaxOff(p), 25, ddSale(p) === 'kg' && p.unit === '1 kg' && q >= DD_KG_MIN ? Math.max(DD_KG_CAP, promo.campaign ? Number(promo.campaign.discountPct) || 0 : 0) : 100);
+      return item.unitPrice - Math.min(item.unitPrice, ddCents(Number(p.price || 0) * q * (1 - cap / 100))) - ddHold(p, q);
+    }
     // Desconto por peso (mesma conta do servidor): 5 kg = 5%, 10 kg = 10%, 15 kg = 15%.
     // Promoção + peso param em 15% sobre o preço cheio; promoção maior que isso continua valendo.
     const DD_KG_TIERS = [5, 10, 15], DD_KG_CAP = 15;
@@ -4835,7 +5006,7 @@
     function ddNominalQty(prod, label) {
       const v = String(label || '').split('·')[0].trim();
       const kg = v.match(/^(\d+) kg/);
-      if (kg && Number(kg[1]) >= DD_KG_MIN) return Number(kg[1]);
+      if (kg && prod.unit === '1 kg' && Number(kg[1]) >= DD_KG_MIN) return Number(kg[1]); // só o produto de 1 kg tem pedido por peso
       if (v.startsWith('500g') || (prod.unit === '2 kg' && v === '1 kg')) return 0.55;
       if ((prod.unit === '1 kg' && v === '2 kg') || v === '4 kg' || v === '2 un' || v.startsWith('2×')) return 2;
       return 1;
@@ -4855,7 +5026,7 @@
         }
       });
       if (bestPct > 0) {
-        const finalPrice = Math.max(0.5, ddFloor(p, 1), ddCents(base * (1 - bestPct / 100)));
+        const finalPrice = Math.min(base, Math.max(0.5, ddFloor(p, 1), ddCents(base * (1 - bestPct / 100))));
         const campPct = base > 0 ? Math.round((1 - finalPrice / base) * 100) : 0;
         if (campPct > 0) return { pct: campPct, basePrice: base, finalPrice, savedUnit: Math.round((base - finalPrice) * 100) / 100, campaign: bestCamp };
       }
@@ -5110,7 +5281,16 @@
         </div>`;
     }
 
+    // sob consulta: a pessoa pergunta no chat e só compra depois que a equipe confirmar
+    const ddConsult = id => !!getProd(id)?.consult;
+    function ddAskAbout(id) {
+      const p = getProd(id);
+      if (!p) return;
+      state.appChatDraft = `Oi! Vocês têm ${p.name}?`;
+      openAppChatModal();
+    }
     function addCartEntry(prodId, variant, unitPrice, qty) {
+      if (ddConsult(prodId)) { if (!ddSilentAdd) showToast(`${getProd(prodId).name}: confirme com a gente antes`); return; }
       FruviCollect.ev('add_to_cart', prodId, { surface: ({ busca: 'search', sacola: 'cart', home: 'home' })[state.tab] || 'product', quantity: qty, value: unitPrice });
       const ex = state.cart.find(c => c.prodId === prodId && c.variant === variant);
       if (ex) ex.qty += qty;
@@ -5174,6 +5354,7 @@
       const q = ddCartQty(pr.id);
       const sm = size === 'sm';
       const h = sm ? 27 : 30, ic = sm ? 13 : 15;
+      if (pr.consult && !q) return `<button onclick="event.stopPropagation(); ddAskAbout('${pr.id}')" aria-label="${pr.name}: sob consulta, perguntar se tem" title="Sob consulta" class="dd-hit ${sm ? 'absolute right-1.5 bottom-1.5' : ''} shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" style="width:${h}px;height:${h}px;background:#2B2929;border:1px solid rgba(251,190,36,.55);color:#FBBE24;">${ddi('chat', ic, 2.2)}</button>`;
       if (sm && !q) return `<button onclick="event.stopPropagation(); ddFlyToCart(this); ddStepQty('${pr.id}', 1)" aria-label="Adicionar ${pr.name} à sacola" class="dd-add dd-hit absolute right-1.5 bottom-1.5 shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform">${ddi('plus', ic, 2.6)}</button>`;
       if (sm) return `<div onclick="event.stopPropagation()" class="dd-step-sm absolute right-1 bottom-1 flex items-center justify-between">
         <button onclick="event.stopPropagation(); ddStepQty('${pr.id}', -1)" aria-label="Tirar 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90 ${q === 1 ? 'dd-step-trash' : ''}" style="width:23px;">${q === 1 ? ddi('trash', 11, 2.2) : ddi('minus', 12, 2.6)}</button>
@@ -5192,6 +5373,7 @@
     function addQuickProduct(prodId) {
       const prod = getProd(prodId);
       if (!prod) return;
+      if (prod.consult) return ddAskAbout(prodId);
       const before = getCartStats().unlocked;
       addCartEntry(prod.id, prod.unit, ddEffectivePrice(prod), 1);
       if (!before && getCartStats().unlocked) showToast(ddMetaMsg());
@@ -5243,7 +5425,7 @@
       const before = getCartStats().unlocked;
       tab.kitIds.forEach(id => {
         const prod = getProd(id);
-        if (!prod) return;
+        if (!prod || prod.consult) return;
         const ripObj = RIPENESS_LEVELS.find(r => r.id === (state.selectedRipeness[prod.id] || 'hoje')) || RIPENESS_LEVELS[0];
         const variant = `${prod.unit} · ${ripObj.short}`;
         const ex = state.cart.find(c => c.prodId === prod.id && c.variant === variant);
@@ -5258,11 +5440,17 @@
       const code = (rawCode || state.couponInput || '').trim().toUpperCase();
       if (!code) { showToast('Digite um cupom válido'); return; }
       const found = state.coupons.find(c => c.code === code && c.active);
-      if (!found) { showToast('Cupom inválido ou inativo'); return; }
+      if (!found) {
+        // o servidor sabe o motivo (acabou, ainda não começou, já usado)
+        const items = state.cart.map(i => ({ productId: i.prodId, quantity: i.qty, unitPrice: i.unitPrice, variant: i.variant }));
+        if (window.FruviApi?.connected) FruviApi.req('/api/coupons/evaluate', { method: 'POST', body: JSON.stringify({ items, couponCode: code }) }).then(r => showToast((r && r.couponMessage) || 'Cupom inválido ou inativo'));
+        else showToast('Cupom inválido ou inativo');
+        return;
+      }
       state.appliedCoupon = found.code;
       state.couponInput = found.code;
-      const falta = getCartStats().couponMissing;
-      showToast(falta > 0 ? `Cupom ${found.code} guardado: faltam ${formatBRL(falta)}` : `Cupom ${found.code} aplicado!`);
+      const { couponMissing: falta, couponOut } = getCartStats();
+      showToast(couponOut ? `Cupom ${found.code} guardado: não vale para os itens de agora` : falta > 0 ? `Cupom ${found.code} guardado: faltam ${formatBRL(falta)}` : `Cupom ${found.code} aplicado!`);
       renderStudio();
     }
     function removeCoupon() { state.appliedCoupon = null; state.couponInput = ''; showToast('Cupom removido'); renderStudio(); }
@@ -5460,7 +5648,7 @@
       let added = 0;
       list.forEach(it => {
         const pr = getProd(it.prodId);
-        if (!pr) return;
+        if (!pr || pr.consult) return;
         const qty = it.qty || 1;
         const ex = state.cart.find(c => c.prodId === pr.id && c.variant === pr.unit);
         if (ex) ex.qty += qty;
@@ -5492,17 +5680,24 @@
     function reorderHistory(id) {
       const o = state.orderHistory.find(x => x.id === id);
       if (!o) return;
+      let faltou = 0;
       o.items.forEach(it => {
         const pr = getProd(it.prodId);
-        if (!pr) return;
-        const ex = state.cart.find(c => c.prodId === pr.id && c.variant === pr.unit);
+        if (!pr || !pr.active || pr.consult || pr.stock === 0) { faltou++; return; }
+        // mesma porção de antes ("2 kg", "500g · Maduro"); se ela não existe mais, vai a unidade do produto
+        const nome = String(it.label || '').split(' · ')[0], kg = nome.match(/^(\d+) kg/);
+        const variant = nome === pr.unit || getProductPortions(pr).some(x => x.label === nome) || (kg && Number(kg[1]) >= DD_KG_MIN && pr.unit === '1 kg') ? it.label : pr.unit;
+        const ex = state.cart.find(c => c.prodId === pr.id && c.variant === variant);
         if (ex) ex.qty += it.qty;
-        else state.cart.push({ prodId: pr.id, variant: pr.unit, unitPrice: pr.price, qty: it.qty });
+        else state.cart.push({ prodId: pr.id, variant, unitPrice: ddEffectivePrice(pr), qty: it.qty });
       });
+      osSyncAllCartPromoPrices(); // preço de hoje, com a promoção de hoje
+      if (faltou === o.items.length) { showToast('Esses produtos não estão à venda agora'); return; }
       state.tab = 'sacola';
-      showToast(`Itens do #${o.id} na Sacola!`);
+      showToast(faltou ? `Itens na Sacola. ${faltou === 1 ? '1 produto não está' : `${faltou} produtos não estão`} à venda agora` : `Itens do #${o.id} na Sacola!`);
       renderStudio();
     }
+
 
     // Quiz Flow inside Mobile App (Synced with Dashboard!)
     function openQuizModal() { state.quizModalOpen = true; state.quizStep = 0; renderQuizModal(); }
@@ -5819,7 +6014,7 @@
       vermelhas: ['melancia', 'maca-gala', 'maca-fuji', 'ameixa-rubi-mel'],
       citricas: ['abacaxi-perola', 'maracuja', 'kiwi-verde', 'morango-organico']
     };
-    const ddInCat = (p, cat) => p.cat === cat || (DD_ALSO[cat] || []).includes(p.id);
+    const ddInCat = (p, cat) => p.cat === cat || DD_PARENT[p.cat] === cat || (DD_ALSO[cat] || []).includes(p.id);
     // tomate: só Legumes e Frutas (é onde as pessoas procuram)
     const ddAlsoFruit = p => /^tomate-/.test(p.id);
     const ddAZ = list => list.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
@@ -5834,6 +6029,67 @@
       { id: 'raizes', label: 'Raízes', imgKey: 'catRaizes', fn: "ddOpenList('cat','raizes','Raízes')" },
       { id: 'temperos', label: 'Temperos', imgKey: 'catTemperos', fn: "ddOpenList('cat','temperos','Temperos')" }
     ];
+    // nome, ordem, foto e visibilidade vêm da gestão de categorias; sem mudança lá, fica igual ao desenho original
+    const DD_PARENT = {};
+    const DD_CATS_BASE = DD_CATS.slice(), DD_FEIRA_BASE = DD_FEIRA.slice();
+    const ddPlain = t => String(t || '').replace(/['"<>\\&`]/g, '');
+    function ddApplyCats(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      state.categories = list;
+      const by = new Map(list.map(c => [c.key, c]));
+      list.forEach(c => { if (c.parentKey) DD_PARENT[c.key] = c.parentKey; else delete DD_PARENT[c.key]; });
+      const photo = (c, fallback) => {
+        const key = c.imageKey || fallback;
+        if (key && !IMG[key]) IMG[key] = '/api/media/' + encodeURIComponent(key) + '?w=600';
+        return key;
+      };
+      const show = base => base.filter(b => by.get(b.id)?.visible !== false).map(b => {
+        const c = by.get(b.id);
+        return c ? { ...b, label: ddPlain(c.name) || b.label, imgKey: b.fn ? photo(c, b.imgKey) : b.imgKey } : b;
+      });
+      DD_CATS.splice(0, DD_CATS.length, ...show(DD_CATS_BASE));
+      const known = new Set(DD_FEIRA_BASE.map(b => b.id));
+      const extra = list.filter(c => c.featured && c.visible && !known.has(c.key) && c.key !== 'cestas' && /^[a-z0-9-]+$/.test(c.key))
+        .map(c => ({ id: c.key, label: ddPlain(c.name), imgKey: photo(c, 'catFrutas') }));
+      const type = id => id === 'frutas' ? "'frutas',null" : ['citricas', 'tropicais', 'vermelhas', 'dia-a-dia'].includes(id) ? `'frutas','${id}'` : `'cat','${id}'`;
+      DD_FEIRA.splice(0, DD_FEIRA.length, ...show(DD_FEIRA_BASE).concat(extra).map(c => ({ ...c, fn: `ddOpenList(${type(c.id)},'${c.label}')` }))
+        .sort((a, b) => (by.get(a.id)?.order ?? 99) - (by.get(b.id)?.order ?? 99)));
+    }
+    // foto enviada pela equipe: o cliente baixa a versão leve; o painel guarda o endereço original
+    const ddMediaKey = src => { const m = /\/api\/media\/([^?]+)/.exec(String(src || '')); return m ? decodeURIComponent(m[1]) : ''; };
+    const ddMediaSrc = (url, viewer) => window.FRUVI_PAINEL || viewer === 'admin' ? url : url + '?w=1200';
+    // horário de colheita não é comprovado: não vai para o cliente
+    const ddClaim = t => window.FRUVI_PAINEL ? String(t || '') : String(t || '')
+      .replace(/colhid[oa]s?(\s+hoje)?(\s+[àa]s)?\s*\d{1,2}\s*h(\d{2})?/gi, 'No ponto certo').replace(/colhid[oa]s? (de|na) madrugada/gi, 'no ponto certo');
+    // busca: mesmas regras do servidor (CatalogText.cs)
+    const DD_ABBR = { bdj: 'bandeja', band: 'bandeja', cx: 'caixa', pct: 'pacote', sc: 'saco', dz: 'duzia', und: 'unidade', un: 'unidade', mc: 'maco', kgs: 'kg', quilo: 'kg', kilo: 'kg', gr: 'g' };
+    const DD_FILLER = ['de', 'da', 'do', 'a', 'o', 'e', 'com', 'sem'];
+    const ddSingular = w => w.length <= 3 ? w : /(oes|aes)$/.test(w) ? w.slice(0, -3) + 'ao' : /ais$/.test(w) ? w.slice(0, -2) + 'l'
+      : /(res|zes)$/.test(w) ? w.slice(0, -2) : /ns$/.test(w) ? w.slice(0, -2) + 'm' : /s$/.test(w) ? w.slice(0, -1) : w;
+    const ddWords = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(w => DD_ABBR[w] || ddSingular(w));
+    function ddOneEdit(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0, j = 0, n = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++n > 1) return false;
+        if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+      }
+      return n + (a.length - i) + (b.length - j) <= 1;
+    }
+    function ddSearchScore(words, p) {
+      const name = ddWords(p.name), alias = ddWords(p.terms);
+      const cat = (state.categories || []).find(c => c.key === p.cat);
+      const other = ddWords([p.cat, cat?.name, p.note, DD_FRUIT_CATS.includes(p.cat) ? 'frutas' : ''].join(' '));
+      let total = 0;
+      for (const w of words) {
+        const best = name.includes(w) ? 100 : name.some(n => n.startsWith(w)) ? 80 : alias.some(n => n.startsWith(w)) ? 70 : other.some(n => n.startsWith(w)) ? 40
+          : w.length >= 5 && name.concat(alias).some(n => ddOneEdit(w, n)) ? 30 : 0;
+        if (!best) return 0;
+        total += best;
+      }
+      return total / words.length + (name.join(' ') === words.join(' ') ? 20 : 0);
+    }
     // "Seleções para cada rotina" (no lugar do banner rotativo)
     // Seleções por rotina com 3 sub-seleções visuais (ex.: Pré-treino, Pós-treino, Diário)
     // half = itens de quilo que entram com 500g (tempero/forte, ninguém leva 1 kg)
@@ -6118,19 +6374,33 @@
         </button>`;
     }
     // Banner "Ofertas da semana" (abaixo de Mais vendidos)
-    // Vitrines da home: cada produto aparece em UMA só (Mais vendidos, Linha premium, Ofertas da semana)
+    // Vitrines da home: a lista e o nome vêm do servidor (ddApplyShelves). Estas são a escolha da equipe, para quando não há conexão.
+    // "Mais vendidos" só aparece com esse nome quando saiu das vendas de verdade.
+    const DD_SHELF = { best: 'Seleção da Fruvi' };
     const DD_BESTSELLERS = ['banana-prata', 'tomate-italiano', 'laranja-pera', 'batata-comum', 'cebola-nacional-cx-3', 'alface-crespa', 'maca-gala', 'cenoura', 'limao', 'alho-extra-tipo-7'];
-    const DD_OFFERS = ['abacaxi-perola', 'mamao-formosa', 'melancia', 'chuchu', 'abobrinha-italiana', 'repolho-verde'];
+    function ddApplyShelves(s) {
+      DD_SHELF.best = s.best.title;
+      DD_BESTSELLERS.splice(0, DD_BESTSELLERS.length, ...s.best.ids);
+      DD_PREMIUM_ORDER.splice(0, DD_PREMIUM_ORDER.length, ...s.premium.ids);
+    }
+    // oferta é só o que tem campanha valendo e preço menor agora
+    function ddOfferProducts() {
+      return getActiveProducts().map(p => ({ p, promo: ddGetProductPromo(p) })).filter(x => x.promo.campaign && x.promo.pct > 0)
+        .sort((a, b) => b.promo.pct - a.promo.pct).map(x => x.p);
+    }
     function renderOfertasBanner() {
+      const offers = ddOfferProducts();
+      if (!offers.length) return '';
+      const top = ddGetProductPromo(offers[0]).pct;
       return `
-        <button data-dd-dark onclick="ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" class="relative mt-7 flex w-full h-[132px] rounded-[20px] overflow-hidden text-left cursor-pointer active:scale-[0.99] transition-transform" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
+        <button data-dd-dark onclick="ddOpenList('ids', ddOfferProducts().map(p => p.id), 'Ofertas da semana')" class="relative mt-7 flex w-full h-[132px] rounded-[20px] overflow-hidden text-left cursor-pointer active:scale-[0.99] transition-transform" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
           <span class="relative z-10 flex-1 min-w-0 pl-4 pr-2 py-4 flex flex-col">
             <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em]" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full" style="background:${DD.red};"></span>Ofertas da semana</span>
-            <span class="text-[17px] font-medium leading-tight text-white mt-1.5 line-clamp-2">Preço de feira nos selecionados</span>
+            <span class="text-[17px] font-medium leading-tight text-white mt-1.5 line-clamp-2">${offers.length === 1 ? `${offers[0].name} com ${top}% de desconto` : `Até ${top}% de desconto em ${offers.length} produtos`}</span>
             <span class="mt-auto inline-flex self-start items-center gap-1 h-[28px] px-3 rounded-full text-[12px] font-medium text-white" style="background:${DD.red};">Ver ofertas ${ddi('right', 11, 2.6)}</span>
           </span>
           <span class="relative shrink-0 w-[46%] h-full">
-            <img src="${IMG.ofertas}" alt="Abacaxi, mamão, melancia, chuchu, abobrinha e repolho em oferta" class="absolute inset-0 w-full h-full object-cover" />
+            <img src="${IMG.ofertas}" alt="" class="absolute inset-0 w-full h-full object-cover" />
             <span class="absolute inset-y-0 left-0 w-[16%]" style="background:linear-gradient(90deg, ${DD.card} 0%, rgba(30,29,29,0) 100%);"></span>
           </span>
         </button>`;
@@ -6178,13 +6448,13 @@
         icon: 'basket',
         t: 'Separamos',
         d: 'seu pedido',
-        tag: 'Na madrugada',
-        live: '01 · Selecionando cada fruta na madrugada',
+        tag: 'Escolha manual',
+        live: '01 · Selecionando cada fruta',
         headline: 'Escolha manual, como você faria',
-        summary: 'Cada item é escolhido à mão nas primeiras horas do dia, olhando firmeza, cor e o ponto de maturação certo.',
+        summary: 'Cada item é escolhido à mão, olhando firmeza, cor e o ponto de maturação certo.',
         prodIds: ['morango-organico', 'manga-palmer', 'alface-crespa', 'tomate-italiano'],
         rows: [
-          { icon: 'leaf', title: 'Frescor do dia', sub: 'Seleção feita na madrugada com foco em cor, firmeza e aroma.' },
+          { icon: 'leaf', title: 'Frescor em primeiro lugar', sub: 'Seleção com foco em cor, firmeza e aroma.' },
           { icon: 'star', title: 'No ponto que você pediu', sub: 'Respeitamos se você prefere consumir hoje ou durante a semana.' },
           { icon: 'basket', title: 'Separação inteligente', sub: 'Folhas e frutas delicadas nunca ficam sob itens mais pesados.' }
         ]
@@ -6216,7 +6486,7 @@
         summary: 'Saímos em rotas organizadas por horário para manter os produtos protegidos e pontuais.',
         prodIds: ['laranja-pera', 'maca-gala', 'brocolis-ninja', 'limao'],
         rows: [
-          { icon: 'calendar', title: 'Horário combinado', sub: 'Entregas de segunda a sábado em três horários fixos.' },
+          { icon: 'calendar', title: 'Horário combinado', get sub() { return `Entregas ${ddWeekText()} em horários fixos.`; } },
           { icon: 'truck', title: 'Transporte estável', sub: 'Caixas firmes no trajeto para evitar batidas e amassados.' },
           { icon: 'clock', title: 'Acompanhamento no app', sub: 'Você vê cada etapa do pedido até a entrega na sua porta.' }
         ]
@@ -6607,7 +6877,7 @@
       rememberMe: true,
       showPassword: false,
       recentSearches: ['Banana', 'Morango', 'Manga', 'Uva'],
-      listFilter: { type: 'all', value: null, title: 'Mais vendidos' },
+      listFilter: { type: 'all', value: null, title: 'Tudo da feira' },
       cartSwipeIdx: null,
       payMethod: 'pix',
       paySuccess: false,
@@ -6807,7 +7077,8 @@
     function ddPremiumProducts() {
       const act = getActiveProducts();
       const ordered = DD_PREMIUM_ORDER.map(id => act.find(p => p.id === id)).filter(Boolean);
-      return ordered;
+      const fresh = ordered.filter(p => !DD_BESTSELLERS.includes(p.id)); // não repete a fileira de cima
+      return fresh.length >= 4 ? fresh : ordered;
     }
     function renderLinhaPremium() {
       const list = ddPremiumProducts();
@@ -6911,7 +7182,7 @@
     }
     function openMomentPage(id) {
       const m = MOMENT_PAGES[id];
-      if (!m) { ddOpenList('all', null, 'Mais vendidos'); return; }
+      if (!m) { ddOpenList('all', null, 'Tudo da feira'); return; }
       ddOpenList('ids', m.previewIds.concat(m.tabs[0].kitIds).filter((v, i, a) => a.indexOf(v) === i), m.title);
     }
     function scrollToRec(cat) {
@@ -6932,14 +7203,16 @@
       state.notifPrefs[key] = !state.notifPrefs[key];
       renderAppContent();
     }
+    // só o que o sistema sabe: a etapa real do pedido e as campanhas que estão no ar
     function ddNotifs() {
-      const list = [
-        { group: 'Hoje', icon: 'tag', title: 'Ofertas da semana no ar', text: 'Abacaxi, mamão, melancia, chuchu, abobrinha e repolho com preço de feira. Vale até domingo.', time: '09:00', unread: true, go: "ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" },
-        { group: 'Esta semana', icon: 'calendar', title: 'Sexta da feira', text: 'Toda sexta tem seleção nova com preço especial. Corre que acaba rápido.', time: 'Sex', go: "ddOpenList('ids', DD_OFFERS, 'Ofertas da semana')" },
-        { group: 'Esta semana', icon: 'basket', title: 'Cestas chegando em breve', text: 'Vamos avisar por aqui quando estiverem disponíveis.', time: 'Qua', go: "ddGo('cestas')" },
-        { group: 'Esta semana', icon: 'flame', title: 'Churrasco no fim de semana?', text: 'Vinagrete, salada e abacaxi na brasa já separados para você.', time: 'Ter', go: "ddOpenMoment('churrasco')" }
-      ];
-      if (state.order && state.order.stage < 3) list.unshift({ group: 'Hoje', icon: 'truck', title: 'Seu pedido está a caminho', text: `Pedido #${state.order.id || 'FRV-8921'} saiu para entrega. Acompanhe em tempo real.`, time: 'Agora', unread: true, go: "ddGo('rastreio')" });
+      const list = (state.campaigns || []).filter(c => c.active && Array.isArray(c.productIds) && c.productIds.length).slice(0, 2)
+        .map(c => ({ group: 'No ar agora', icon: 'tag', title: ddcEsc(c.title || 'Promoção no app'), text: ddcEsc(c.subtitle || 'Toque para ver os produtos.'), time: '', unread: true, go: `ddOpenCampaignPromo('${ddcEsc(c.id)}')` }));
+      list.push(
+        { group: 'Ideias', icon: 'basket', title: 'Cestas chegando em breve', text: 'Vamos avisar por aqui quando estiverem disponíveis.', time: '', go: "ddGo('cestas')" },
+        { group: 'Ideias', icon: 'flame', title: 'Churrasco no fim de semana?', text: 'Vinagrete, salada e abacaxi na brasa já separados para você.', time: '', go: "ddOpenMoment('churrasco')" });
+      const o = state.order, etapa = o && o.id && o.paymentStatus === 'pending' ? ['Falta pagar o seu pedido', 'está esperando o pagamento.']
+        : o && o.id && !['expired', 'cancelled'].includes(o.paymentStatus) ? ({ '-2': ['Pedido recebido', 'está esperando a confirmação da loja.'], '-1': ['Pedido confirmado', 'foi aceito pela loja.'], 0: ['Pedido em separação', 'está sendo separado.'], 1: ['Pedido pronto', 'está pronto para sair.'], 2: ['Seu pedido está a caminho', 'saiu para entrega.'] })[o.serverStage ?? -2] : null;
+      if (etapa) list.unshift({ group: 'Hoje', icon: 'truck', title: etapa[0], text: `Pedido #${ddcEsc(o.id)} ${etapa[1]}`, time: 'Agora', unread: true, go: "ddGo('rastreio')" });
       if (state.notifRead) list.forEach(n => { n.unread = false; });
       return list;
     }
@@ -7706,7 +7979,7 @@
       ddSilentAdd = true;
       plan.defaultItems.forEach(it => {
         const p = getProd(it.prodId);
-        if (!p || p.active === false || p.stock === 0) return;
+        if (!p || p.active === false || p.consult || p.stock === 0) return;
         const half = it.baseUnit === '500g' && getProductPortions(p).some(x => x.label === '500g');
         const variant = half ? '500g' : p.unit;
         state.cart = state.cart.filter(c => !(c.prodId === p.id && c.variant === variant)); // tocar duas vezes não dobra
@@ -7926,7 +8199,7 @@
           ${renderAlgoritmoHomeSection()}
 
           <section class="mt-6">
-            ${ddSectionTitle('Mais vendidos', 'Ver tudo', "ddOpenList('all',null,'Mais vendidos')")}
+            ${ddSectionTitle(DD_SHELF.best, 'Ver tudo', "ddOpenList('ids', DD_BESTSELLERS.slice(), DD_SHELF.best)")}
             <div class="-mx-5 px-5 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
               ${ddPopularProducts().map(ddSellerCard).join('')}
             </div>
@@ -7973,8 +8246,10 @@
       return ddAZ(act);
     }
     function ddSearchResults(q) {
-      const n = q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-      return getActiveProducts().filter(p => (p.name + ' ' + p.cat + ' ' + (p.note || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(n));
+      const words = ddWords(q).filter(w => !DD_FILLER.includes(w));
+      if (!words.length) return [];
+      return getActiveProducts().map(p => [ddSearchScore(words, p), p]).filter(x => x[0] > 0)
+        .sort((x, y) => y[0] - x[0] || x[1].name.localeCompare(y[1].name, 'pt-BR')).map(x => x[1]);
     }
     function ddGridCard(pr) {
       return `
@@ -8129,6 +8404,7 @@
       ddGo(back);
     }
     function ddExtraQty(id, d) {
+      if (d > 0 && ddConsult(id)) return ddAskAbout(id);
       const q = (state.sheetExtras[id] || 0) + d;
       if (q <= 0) delete state.sheetExtras[id]; else state.sheetExtras[id] = q;
       renderAppContent();
@@ -8145,6 +8421,7 @@
     function ddAddFromProduct() {
       const prod = getProd(state.sheetProdId);
       if (!prod) return;
+      if (prod.consult) return ddAskAbout(prod.id);
       const portions = getProductPortions(prod);
       const pt = portions.find(x => x.id === state.sheetPortion) || portions[0];
       const mainVariant = pt.label;
@@ -8272,7 +8549,7 @@
       return `
         <div class="relative min-h-full flex flex-col anim-enter">
           <div class="relative ${ddIsStudio(prod.img) ? 'h-[340px]' : 'h-[300px]'} shrink-0 ${ddTileBg(prod.img)}" style="${ddIsStudio(prod.img) ? 'height:calc(340px + var(--dd-sat, 0px));' : ''}">
-            ${(() => { const hs = IMG[prod.imgKey + '_hero'] || prod.img, hd = ddHd(hs), fit = ddFit(hs, 'p-6');
+            ${(() => { const hs = ddMediaKey(prod.img) ? prod.img : IMG[prod.imgKey + '_hero'] || prod.img, hd = ddHd(hs), fit = ddFit(hs, 'p-6');
               // a versao da lista (ja carregada) fica por baixo enquanto a foto em alta chega: o topo nunca fica vazio
               return hd !== hs
                 ? `<img src="${hs}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full ${fit}" /><img src="${hd}" alt="${prod.name}" class="relative w-full h-full ${fit}" />`
@@ -8296,7 +8573,7 @@
               ${DD_KCAL[prod.id] ? `<span class="shrink-0 h-[26px] px-2 rounded-full flex items-center gap-1 text-[11.5px] whitespace-nowrap" style="background:rgba(242,188,51,0.14);border:1px solid rgba(242,188,51,0.55);color:#F2BC33;box-shadow:0 0 12px rgba(242,188,51,0.22);">${ddi('flame', 13, 2)}<span class="font-semibold">${DD_KCAL[prod.id]} kcal</span><span style="color:rgba(242,188,51,0.7);">/100 g</span></span>` : ''}
             </div>
             <p class="text-[13.5px] leading-[1.55] mt-3" style="color:#BDBBBB;">${desc}${ddAlsoFruit(prod) ? ' Tomate é fruta, hein?' : ''}</p>
-            <div class="flex items-center gap-1.5 mt-2.5 text-[10px]" style="color:${DD.muted};">${ddi('leaf', 11, 1.8)}<span>Seleção especial, pode variar em tamanho.</span></div>
+            <div class="flex items-center gap-1.5 mt-2.5 text-[10px]" style="color:${DD.muted};">${ddi('leaf', 11, 1.8)}<span>Foto ilustrativa. Pode variar em tamanho.</span></div>
 
             ${ddSale(prod) === 'kg' ? (() => {
               const stdPortions = portions.filter(pt => pt.id !== 'caixa' && pt.id !== 'kg');
@@ -8451,12 +8728,12 @@
                     <button onclick="changeSheetQty(1)" aria-label="Mais" class="dd-prod-step-btn">${ddi('plus', 14, 2.5)}</button>
                   </div>`}
               <div class="min-w-0 flex-1 pl-1">
-                <div class="text-[10.5px] leading-none" style="color:${DD.muted};">${extrasCount > 0 ? `Total · +${extrasCount} ${extrasCount === 1 ? 'extra' : 'extras'}` : 'Total'}</div>
+                <div class="text-[10.5px] leading-none" style="color:${prod.consult ? '#FBBE24' : DD.muted};">${prod.consult ? 'Sob consulta' : extrasCount > 0 ? `Total · +${extrasCount} ${extrasCount === 1 ? 'extra' : 'extras'}` : 'Total'}</div>
                 <div class="text-[17.5px] font-semibold tabular-nums text-white leading-tight mt-1 truncate">${formatBRL(ddProductTotal(prod))}</div>
               </div>
               <button onclick="ddAddFromProduct()" class="dd-prod-cta is-add shrink-0">
-                ${ddi('bag', 16, 2.2)}
-                <span>Adicionar</span>
+                ${ddi(prod.consult ? 'chat' : 'bag', 16, 2.2)}
+                <span>${prod.consult ? 'Perguntar' : 'Adicionar'}</span>
               </button>
             </div>
           </div>
@@ -8679,7 +8956,7 @@
           ${row(big ? 'Valor do pedido' : 'Subtotal', formatBRL(stats.subtotal))}
           ${(stats.itemDiscount || 0) > 0 ? row('Desconto nas frutas', '− ' + formatBRL(stats.itemDiscount), '#A1CC29') : ''}
           ${stats.discount > 0 ? row(`Desconto Fruvi (${stats.discountPct}%)`, '− ' + formatBRL(stats.discount), '#A1CC29') : ''}
-          ${big ? `<div class="flex items-center justify-between text-[13.5px]"><span style="color:#CFCFCF;">Cupom</span><button onclick="ddOpenCoupons()" class="dd-tap cursor-pointer tabular-nums" style="color:${stats.coupon && !stats.couponMissing ? '#A1CC29' : DD.red2};">${stats.coupon ? (stats.couponMissing > 0 ? `${stats.coupon.code} · faltam ${formatBRL(stats.couponMissing)}` : stats.couponDiscount > 0 ? '− ' + formatBRL(stats.couponDiscount) : stats.coupon.code) : 'Adicionar'}</button></div>` : (stats.coupon && stats.couponDiscount > 0 ? row(`Cupom ${stats.coupon.code}`, '− ' + formatBRL(stats.couponDiscount), '#A1CC29') : '')}
+          ${big ? `<div class="flex items-center justify-between text-[13.5px]"><span style="color:#CFCFCF;">Cupom</span><button onclick="ddOpenCoupons()" class="dd-tap cursor-pointer tabular-nums" style="color:${stats.coupon && !stats.couponMissing && !stats.couponOut ? '#A1CC29' : DD.red2};">${stats.coupon ? (stats.couponMissing > 0 ? `${stats.coupon.code} · faltam ${formatBRL(stats.couponMissing)}` : stats.couponOut ? `${stats.coupon.code} · não vale para estes itens` : stats.couponDiscount > 0 ? '− ' + formatBRL(stats.couponDiscount) : stats.coupon.code) : 'Adicionar'}</button></div>` : (stats.coupon && stats.couponDiscount > 0 ? row(`Cupom ${stats.coupon.code}`, '− ' + formatBRL(stats.couponDiscount), '#A1CC29') : '')}
           ${row('Entrega', entregaVal, fee === 0 ? '#A1CC29' : '#fff')}
         </div>
         ${savedTotal > 0 ? `
@@ -8729,7 +9006,7 @@
         const qty = Math.min(50, Math.max(1, Math.floor(Number(qtyRaw)) || 1));
         const [base, ripe = '', extra] = String(variant || '').split(' · ');
         const okBase = p && (base === p.unit || getProductPortions(p).some(x => x.label === base && !x.fixed) || /^\d{1,2} kg( \(-\d{1,2}%\))?$/.test(base));
-        if (!p || p.active === false || p.stock === 0 || !okBase || extra !== undefined || !/^[\p{L} ]{0,30}$/u.test(ripe)) { gone++; return; }
+        if (!p || p.active === false || p.consult || p.stock === 0 || !okBase || extra !== undefined || !/^[\p{L} ]{0,30}$/u.test(ripe)) { gone++; return; }
         items.push({ prodId: p.id, variant: String(variant), qty, unitPrice: p.price });
       });
       const keep = state.cart;
@@ -8843,14 +9120,16 @@
           </div>
           <div class="shrink-0 relative z-20 rounded-t-[26px] px-5 pt-4 pb-2.5" style="background:#1A1919;border-top:1px solid ${DD.line};box-shadow:0 -14px 30px rgba(0,0,0,0.45);">
             ${ddSummaryRows(stats)}
-            <div class="mt-3.5">${ddPrimaryBtn('Finalizar pedido', "ddGo('checkout')", 'bag')}</div>
+            <div class="mt-3.5">${stats.minBuyMissing > 0
+              ? `<button type="button" onclick="ddOpenList('all',null,'Tudo da feira')" class="w-full h-[48px] rounded-full flex items-center justify-center gap-2 text-[14px] font-medium cursor-pointer" style="background:${DD.field};border:1px solid ${DD.line};color:#fff;">${ddi('plus', 17, 2.2)}<span>Faltam <b class="font-semibold tabular-nums">${formatBRL(stats.minBuyMissing)}</b> para o pedido mínimo</span></button>`
+              : ddPrimaryBtn('Finalizar pedido', "ddGo('checkout')", 'bag')}</div>
           </div>
         </div>`;
     }
 
     // ---------- PAGAMENTO + SUCESSO ----------
     function ddSetPay(id) { state.payMethod = id; renderAppContent(); }
-    function ddSetOrderDay(d) { state.orderDayId = d; renderAppContent(); }
+    function ddSetOrderDay(d) { state.orderDayId = d; ddFitSlot(); renderAppContent(); }
     function ddSetOrderSlot(sl) { state.orderSlot = sl; renderAppContent(); }
     function ddOpenCoupons() { state.couponSheetOpen = true; renderCompleteModal(); }
     function ddCloseCoupons() { state.couponSheetOpen = false; renderCompleteModal(); }
@@ -8902,6 +9181,7 @@
       const idx = Math.max(0, DELIVERY_DAYS.findIndex(d => d.id === state.orderDayId));
       const list = days && days[idx] && days[idx].slots;
       if (list && list.length) return list;
+      if (days) return []; // o servidor respondeu: não há horário aberto
       return [{ label: '07h–09h', name: 'Manhã', open: true }, { label: '11h–13h', name: 'Almoço', open: true }];
     }
     function renderCheckoutScreen() {
@@ -8971,7 +9251,7 @@
                 <span class="block text-[15px] font-medium mt-1.5 text-white tabular-nums">${String(state.orderSlot).replace('–', ' às ')}</span>
                 <span class="block text-[12.5px] mt-0.5" style="color:${DD.muted};">${viz ? 'Você recebe em mãos. Se não estiver, pode deixar com o vizinho' : 'Você recebe em mãos no endereço'}</span>
               </div>`
-            : `<div class="rounded-[18px] px-4 py-4 mt-4 text-[12.5px] text-center" style="${card}color:${DD.muted};">Escolha um horário acima</div>`}`;
+            : `<div class="rounded-[18px] px-4 py-4 mt-4 text-[12.5px] text-center" style="${card}color:${DD.muted};">${slots.length ? 'Escolha um horário acima' : 'Nenhum horário aberto agora. Volte mais tarde ou escolha outro dia.'}</div>`}`;
         footer = ddPrimaryBtn('Continuar', 'ddCoNext()', '', state.orderSlot ? '' : 'opacity-50');
       } else {
         const addrOn = ddHasAddress();
@@ -9710,6 +9990,42 @@
         </div>`;
     }
 
+    // troca proposta pela equipe: só vale se a pessoa aceitar
+    async function ddLoadChanges(force) {
+      const c = state.orderChanges || (state.orderChanges = { at: 0, list: [] });
+      if (c.loading || !window.FruviApi?.connected || (!force && Date.now() - c.at < 15000)) return;
+      c.loading = true;
+      const list = await FruviApi.req('/api/orders/changes');
+      c.loading = false; c.at = Date.now();
+      const changed = Array.isArray(list) && JSON.stringify(list) !== JSON.stringify(c.list);
+      if (changed) { c.list = list; renderAppContent(); }
+    }
+    async function ddAnswerChange(id, accept) {
+      const c = state.orderChanges;
+      if (c.busy) return;
+      c.busy = true; renderAppContent();
+      const r = await FruviApi.req(`/api/orders/changes/${id}/answer`, { method: 'POST', body: JSON.stringify({ accept }) });
+      const problem = r ? '' : FruviApi.lastError?.message;
+      await ddLoadChanges(true);
+      c.busy = false; renderAppContent();
+      showToast(r ? (accept ? 'Troca aceita' : 'Combinado, sem a troca') : problem || 'Não deu certo agora. Tente de novo.');
+    }
+    function ddChangesHtml(orderId) {
+      ddLoadChanges();
+      const list = (state.orderChanges?.list || []).filter(c => c.orderId === orderId && c.status !== 'refused');
+      const item = x => `${x.quantity} × ${ddcEsc(x.name)} · ${ddcEsc(x.label)}`;
+      return list.map(c => c.status === 'proposed' ? `
+            <div class="rounded-[20px] p-4" style="background:${DD.card};border:1.5px solid rgba(251,190,36,.5);">
+              <div class="text-[15px] font-semibold text-white">Podemos trocar?</div>
+              <div class="text-[13px] mt-1.5 leading-snug" style="color:#CFCFCF;">Faltou ${item(c.from)}. No lugar mandamos <span class="text-white font-medium">${item(c.to)}</span>.</div>
+              <div class="text-[12.5px] mt-1.5" style="color:${DD.muted};">${c.refund ? `Você recebe ${formatBRL(c.refund)} de volta.` : 'Você não paga nada a mais.'}</div>
+              <div class="flex gap-2.5 mt-3.5">
+                <button type="button" ${state.orderChanges.busy ? 'disabled' : ''} onclick="ddAnswerChange(${c.id}, false)" class="flex-1 h-[44px] rounded-full text-[13.5px] font-medium text-white cursor-pointer" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);">Não quero</button>
+                <button type="button" ${state.orderChanges.busy ? 'disabled' : ''} onclick="ddAnswerChange(${c.id}, true)" class="flex-1 h-[44px] rounded-full text-[13.5px] font-semibold text-white cursor-pointer" style="background:${DD.red};">Pode trocar</button>
+              </div>
+            </div>` : `
+            <div class="rounded-[18px] p-3.5 text-[13px] leading-snug" style="background:${DD.card};border:1px solid ${DD.line};color:#CFCFCF;">${c.kind === 'reduce' ? `${ddcEsc(c.from.name)}: vão ${c.to.quantity} de ${c.from.quantity}.` : `${ddcEsc(c.from.name)} trocado por ${item(c.to)}.`}${c.refund ? ` Voltam ${formatBRL(c.refund)} para você.` : ''}</div>`).join('');
+    }
     function renderRastreioScreen() {
       const o = state.order;
       if (!o || o.stage >= 3) {
@@ -9760,6 +10076,7 @@
 
           <!-- Overlapping Liquid Glass Sheet -->
           <div class="relative -mt-6 flex-1 rounded-t-[28px] px-5 pt-5 pb-[106px] space-y-4" style="background:linear-gradient(180deg, #19181A 0%, #121212 100%);border-top:1px solid rgba(255,255,255,0.10);">
+            ${ddChangesHtml(o.id)}
             <!-- Schedule Card: Expands before OK, Collapses into Compact Confirmed Pill after OK! -->
             ${`
               <div id="ddTrackScheduleCard" class="dd-glass-panel rounded-[22px] p-4">
@@ -10701,6 +11018,7 @@
     const OS_TABS = [
       { id: 'overview', label: 'Visão Geral', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>` },
       { id: 'products', label: 'Produtos', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>` },
+      { id: 'vitrines', label: 'Vitrines da loja', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v9h16v-9M3 5h18l-1 5a3 3 0 0 1-5.5 0 3 3 0 0 1-5 0A3 3 0 0 1 4 10z"/></svg>` },
       { id: 'moments', label: 'Modalidades & Cestas', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>` },
       { id: 'campaigns', label: 'Campanhas & Promo', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>` },
       { id: 'orders', label: 'Entregas & Pedidos', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>` },
@@ -10709,6 +11027,8 @@
       { id: 'bridge', label: 'Conexão', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5"/></svg>` },
       { id: 'learning', label: 'Aprendizado', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>` },
       { id: 'finance', label: 'Financeiro', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>` },
+      { id: 'compras', label: 'Compras', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9zM15 5h4v16H5V5h4"/><path d="M8.5 12h7M8.5 16h4.5"/></svg>` },
+      { id: 'gestao', label: 'Equipe & Regras', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.4A6.5 6.5 0 0 1 21.5 20"/></svg>` },
       { id: 'editor', label: 'Configurações & GPS', icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>` }
     ];
 
@@ -10852,8 +11172,8 @@
       const unreadTotal = state.conversations.reduce((s, c) => s + (c.unread || 0), 0);
       const activeCount = getActiveProducts().length;
       const groups = [
-        { title: 'Operação', ids: ['overview', 'products', 'orders', 'finance'] },
-        { title: 'Vitrine & App', ids: ['moments', 'campaigns', 'gallery', 'editor'] },
+        { title: 'Operação', ids: ['overview', 'products', 'orders', 'compras', 'finance', 'gestao'] },
+        { title: 'Vitrine & App', ids: ['vitrines', 'moments', 'campaigns', 'gallery', 'editor'] },
         { title: 'Agentes', ids: ['inbox', 'bridge', 'learning'] }
       ];
       const renderNavItem = t => {
@@ -10917,6 +11237,30 @@
       if (cnt) cnt.textContent = `${getActiveProducts().length} frutas`;
     }
 
+    const osCostHist = {};
+    function osCostHistHtml(id) {
+      const h = osCostHist[id];
+      const link = `<a href="/compras/#produto=${encodeURIComponent(id)}" class="text-amber-300 font-semibold">Ver tudo em Compras →</a>`;
+      if (!h) return 'Histórico de custo: carregando…';
+      if (h.error) return `Histórico de custo indisponível para esta conta.`;
+      const pts = h.entries.filter(e => e.kind !== 'purchase').slice(-20);
+      if (!pts.length) return `Histórico de custo: nada registrado ainda. ${link}`;
+      const brl = v => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+      const lo = Math.min(...pts.map(e => e.cost)), span = (Math.max(...pts.map(e => e.cost)) - lo) || 1;
+      const line = pts.map((e, i) => `${pts.length > 1 ? 4 + i * 292 / (pts.length - 1) : 150},${40 - ((e.cost - lo) / span) * 34}`).join(' ');
+      return `<div class="flex justify-between gap-2 mb-1"><span class="font-semibold text-zinc-300">Histórico de custo</span>${link}</div>
+        ${pts.length > 1 ? `<svg viewBox="0 0 300 46" class="w-full h-[46px]" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="#f5c518" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}
+        <div>Último ${brl(pts[pts.length - 1].cost)}${h.previous != null ? ` · anterior ${brl(h.previous)}` : ''}${h.avg30 != null ? ` · média 30 dias ${brl(h.avg30)}` : ''}</div>`;
+    }
+    function osLoadCostHistory(id) {
+      if (osCostHist[id]) return;
+      let token = '';
+      try { token = localStorage.getItem('fruvi_jwt_painel') || ''; } catch {}
+      const done = h => { osCostHist[id] = h; const el = document.getElementById('osCostHist'); if (el && state.osDrawer && state.osDrawer.id === id) el.innerHTML = osCostHistHtml(id); };
+      fetch(`/api/purchasing/products/${encodeURIComponent(id)}/history`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + token } })
+        .then(r => r.ok ? r.json() : { error: true }).then(done).catch(() => done({ error: true }));
+    }
+
     function renderOsDrawer() {
       const root = document.getElementById('osDrawerRoot');
       if (!root) return;
@@ -10927,13 +11271,14 @@
         const f = state.osFormProd;
         const isEdit = !!state.osDrawer.id;
         const fCost = parseFloat(String(f.cost).replace(',', '.')) || 0;
-        const fPct = parseFloat(String(f.markupPct).replace(',', '.')) || 100;
+        const fPct = parseFloat(String(f.markupPct).replace(',', '.'));
         const fPrice = parseFloat(String(f.price).replace(',', '.')) || 0;
         const fProfit = Math.max(0, fPrice - fCost);
         root.innerHTML = `
           <div onclick="osCloseDrawer()" class="anim-fade absolute inset-0 bg-black/70 backdrop-blur-md"></div>
-          <div class="anim-drawer absolute top-3 bottom-3 right-3 w-[440px] max-w-[94vw] rounded-[28px] os-glass flex flex-col overflow-hidden shadow-2xl border border-white/12">
-            <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
+          <div class="relative z-10 w-full h-full flex items-center justify-center p-3 sm:p-6 pointer-events-none">
+          <div role="dialog" aria-modal="true" class="anim-pop pointer-events-auto w-[760px] max-w-full max-h-[92vh] rounded-[28px] os-glass fk-pop flex flex-col overflow-hidden shadow-2xl border border-white/12">
+            <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
               <div>
                 <div class="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">${isEdit ? 'Editar Produto' : 'Novo Produto'}</div>
                 <h3 class="text-[19px] font-black tracking-tight mt-0.5">${isEdit ? f.name : 'Cadastrar Fruta no App'}</h3>
@@ -10941,23 +11286,23 @@
               <button onclick="osCloseDrawer()" class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/15 flex items-center justify-center text-base font-bold cursor-pointer">×</button>
             </div>
 
-            <div class="flex-1 overflow-y-auto thin-scroll p-6 space-y-5">
+            <div class="flex-1 min-h-0 overflow-y-auto thin-scroll p-4 sm:p-6 space-y-4">
               <!-- Live Card Preview (Exact Mobile Look!) -->
               <div class="flex items-center gap-4 p-3.5 rounded-[20px] bg-black/60 border border-white/10">
                 ${f.imgKey ? `<img src="${getPhotoSrc(f.imgKey)}" class="w-20 h-20 rounded-[16px] object-cover ring-1 ring-white/15 bg-zinc-950 shrink-0" />` : `<div class="w-20 h-20 rounded-[16px] shrink-0 flex items-center justify-center text-xs text-zinc-500 border border-dashed border-white/15 bg-white/[0.03]">Sem foto</div>`}
                 <div class="min-w-0 flex-1">
-                  <span id="prodPrevNote" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400">${f.note || 'Safra hoje'}</span>
+                  <span id="prodPrevNote" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400">${f.note || 'Sem nota'}</span>
                   <div id="prodPrevName" class="text-[16px] font-bold truncate mt-1">${f.name || 'Nome da fruta'}</div>
                   <div id="prodPrevMeta" class="text-xs text-zinc-400 mt-0.5">${f.sale === 'un' ? 'Por unidade' : 'Por kg'} · <span class="text-emerald-400 font-bold tabular-nums">${formatBRL(fPrice)}${f.sale === 'un' ? '/un' : '/kg'}</span></div>
                 </div>
               </div>
 
               <div>
-                <label class="text-xs font-semibold uppercase tracking-wider text-zinc-500 block mb-1">Nome da fruta</label>
-                <input type="text" value="${f.name.replace(/"/g, '&quot;')}" oninput="state.osFormProd.name=this.value; syncProdDrawerPreview();" placeholder="Ex: Lichia Fresca" class="os-input w-full py-2 text-[22px] font-black tracking-tight" />
+                <label class="text-xs text-zinc-400 block mb-1.5">Nome da fruta</label>
+                <input type="text" value="${f.name.replace(/"/g, '&quot;')}" oninput="state.osFormProd.name=this.value; syncProdDrawerPreview();" placeholder="Ex: Lichia Fresca" class="os-input w-full" />
               </div>
 
-              <!-- Preço: custo + margem -->
+              <!-- Preço: custo + acréscimo -->
               <div class="p-4 rounded-[20px] bg-emerald-500/[0.06] border border-emerald-500/20 space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-bold uppercase tracking-[0.12em] text-emerald-400">Precificação · Custo + %</span>
@@ -10974,61 +11319,66 @@
                     <input id="drawerCostInput" type="text" value="${f.cost}" oninput="osDrawerPricingInput('cost', this.value)" class="os-input w-full py-1.5 text-[18px] font-black text-white tabular-nums" />
                   </div>
                   <div>
-                    <label class="text-xs text-zinc-400 block mb-1">Margem (%)</label>
+                    <label class="text-xs text-zinc-400 block mb-1" title="Acréscimo sobre o custo (markup). Não é margem.">Sobre o custo (%)</label>
                     <div class="relative flex items-center">
                       <input id="drawerMarkupInput" type="number" value="${f.markupPct}" oninput="osDrawerPricingInput('markupPct', this.value)" class="os-input w-full py-1.5 pr-5 text-[18px] font-black text-amber-300 tabular-nums" />
-                      <span class="absolute right-0 text-xs font-bold text-amber-300 pointer-events-none">%</span>
+                      <span class="absolute right-3.5 text-xs font-bold text-amber-300 pointer-events-none">%</span>
                     </div>
                   </div>
                   <div>
                     <label class="text-xs font-semibold block mb-1" style="color:#A1CC29;">Venda App</label>
-                    <input id="drawerPriceInput" type="text" value="${f.price}" readonly title="Calculado: custo + margem" class="os-input w-full py-1.5 text-[18px] font-black tabular-nums cursor-default" style="color:#A1CC29;" />
+                    <input id="drawerPriceInput" type="text" value="${f.price}" readonly title="Calculado: custo + acréscimo" class="os-input w-full py-1.5 text-[18px] font-black tabular-nums cursor-default" style="color:#A1CC29;" />
                   </div>
                 </div>
 
                 <div id="drawerProfitReadout" class="text-xs text-zinc-300 pt-2 border-t border-white/10 tabular-nums">
-                  Custo ${formatBRL(fCost)} + <span class="text-emerald-400 font-bold">${Math.round(fPct)}%</span> = <span class="text-white font-black">${formatBRL(fPrice)}</span> · Lucro <span class="font-bold" style="color:#A1CC29;">+${formatBRL(fProfit)}</span>
+                  ${osProfitReadout(fCost, fPrice)}
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-4">
                 <div>
-                  <label class="text-xs text-zinc-500 block mb-1.5">Vende por</label>
-                  <div class="h-[34px] rounded-full p-0.5 grid grid-cols-2 bg-white/5 border border-white/10">
+                  <label class="text-xs text-zinc-400 block mb-1.5">Vende por</label>
+                  <div class="h-[42px] rounded-full p-1 grid grid-cols-2 lg-track">
                     ${[['kg', 'Quilo'], ['un', 'Unidade']].map(([k, l]) => `<button onclick="osSetProdSale('${k}')" class="rounded-full text-xs font-bold cursor-pointer transition ${(f.sale || 'kg') === k ? 'bg-emerald-500 text-white' : 'text-zinc-400'}">${l}</button>`).join('')}
                   </div>
                   <input type="text" value="${f.unit}" oninput="state.osFormProd.unit=this.value; syncProdDrawerPreview();" placeholder="${(f.sale || 'kg') === 'kg' ? '1 kg' : '1 un ou Bandeja 500g'}" class="os-input w-full py-1.5 mt-2 text-[14px] font-bold" />
                 </div>
                 <div>
-                  <label class="text-xs text-zinc-500 block mb-1">Estoque</label>
-                  <input type="number" value="${f.stock}" oninput="state.osFormProd.stock=this.value" class="os-input w-full py-1.5 text-[15px] font-bold tabular-nums" />
+                  <label class="text-xs text-zinc-400 block mb-1.5">Estoque</label>
+                  ${((state.osDrawer?.id && getProd(state.osDrawer.id)?.supplyMode) || state.supplyMode) === 'on_demand' ? `<div class="text-[13px] font-semibold py-2" style="color:#A1CC29;">Sob demanda</div>` : `<input type="number" value="${f.stock}" oninput="state.osFormProd.stock=this.value" class="os-input w-full py-1.5 text-[15px] font-bold tabular-nums" />`}
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-4">
                 <div>
-                  <label class="text-xs text-zinc-500 block mb-1">Nota sensorial</label>
+                  <label class="text-xs text-zinc-400 block mb-1.5">Nota sensorial</label>
                   <input type="text" value="${f.note.replace(/"/g, '&quot;')}" oninput="state.osFormProd.note=this.value; syncProdDrawerPreview();" placeholder="Ex: Doce raro" class="os-input w-full py-1.5 text-sm font-semibold" />
                 </div>
                 <div>
-                  <label class="text-xs text-zinc-500 block mb-1">Categoria</label>
-                  <select onchange="state.osFormProd.cat=this.value" class="w-full h-[38px] px-3 rounded-xl bg-zinc-900 border border-white/12 text-xs font-semibold text-white">
-                    ${['frutas', 'dia-a-dia', 'tropicais', 'vermelhas', 'citricas', 'exoticas', 'folhas', 'legumes', 'raizes', 'temperos', 'outros'].map(c => `<option value="${c}" ${f.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  <label class="text-xs text-zinc-400 block mb-1.5">Categoria</label>
+                  <select onchange="state.osFormProd.cat=this.value" class="fk-in">
+                    ${(state.categories?.length ? state.categories.map(c => [c.key, c.name]) : ['frutas', 'dia-a-dia', 'tropicais', 'vermelhas', 'citricas', 'exoticas', 'folhas', 'legumes', 'raizes', 'temperos', 'outros'].map(c => [c, c])).map(([c, l]) => `<option value="${c}" ${f.cat === c ? 'selected' : ''}>${ddPlain(l)}</option>`).join('')}
                   </select>
                 </div>
               </div>
 
               <div>
-                <label class="text-xs text-zinc-500 block mb-1">Descrição no App</label>
+                <label class="text-xs text-zinc-400 block mb-1.5">Descrição no App</label>
                 <input type="text" value="${f.description.replace(/"/g, '&quot;')}" oninput="state.osFormProd.description=this.value" class="os-input w-full py-1.5 text-xs text-zinc-200" />
               </div>
+
+              ${isEdit ? `<div id="osCostHist" class="fk-sec text-xs text-zinc-400">${osCostHistHtml(state.osDrawer.id)}</div>` : ''}
+              ${isEdit ? osProdFinHtml(state.osDrawer.id) : ''}
+              ${isEdit ? (osPrecos()?.drawer(state.osDrawer.id) ?? '') : ''}
+              ${isEdit ? (osCatalogo()?.drawer(state.osDrawer.id) ?? '') : ''}
 
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-semibold text-zinc-400">Foto da Galeria Fruvi</span>
                   <label class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 hover:bg-emerald-500 hover:text-zinc-950 cursor-pointer transition">+ Subir do PC<input type="file" accept="image/*" onchange="osUploadPhotoFor(this, 'product')" class="hidden" /></label>
                 </div>
-                <div class="grid grid-cols-5 gap-2">
+                <div class="grid grid-cols-5 sm:grid-cols-8 gap-2">
                   ${PHOTO_GALLERY.filter(g => g.group === 'frutas').map(g => `
                     <button onclick="state.osFormProd.imgKey='${g.key}'; renderOsDrawer();" class="p-1 rounded-[14px] cursor-pointer transition ${f.imgKey === g.key ? 'ring-2 ring-emerald-400 bg-emerald-500/20' : 'bg-white/5 hover:bg-white/10'}">
                       <img src="${g.src}" alt="${g.label}" class="w-full aspect-square rounded-[10px] object-cover" />
@@ -11038,14 +11388,16 @@
               </div>
             </div>
 
-            <div class="p-5 border-t border-white/[0.08] flex items-center gap-2.5">
+            <div class="px-4 sm:px-6 py-4 border-t border-white/[0.08] flex items-center gap-2.5 shrink-0">
               <button onclick="osCloseDrawer()" class="h-[46px] px-5 rounded-full text-xs font-semibold bg-white/[0.08] hover:bg-white/12 cursor-pointer">Cancelar</button>
               <button onclick="osSaveProductDrawer()" class="flex-1 h-[46px] rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500 text-white cursor-pointer active:scale-[0.98] transition shadow-[0_0_30px_rgba(222,35,28,0.35)]">
                 ${isEdit ? 'Salvar Alterações no App →' : 'Publicar Fruta ao Vivo →'}
               </button>
             </div>
           </div>
+          </div>
         `;
+        if (isEdit) { osLoadCostHistory(state.osDrawer.id); osLoadProdFin(state.osDrawer.id); }
       } else if (state.osDrawer.type === 'campaign') {
         const c = state.osFormCamp;
         const isEdit = !!state.osDrawer.id;
@@ -11070,7 +11422,7 @@
         root.innerHTML = `
           <div onclick="osCloseDrawer()" class="anim-fade absolute inset-0 bg-black/75 backdrop-blur-md"></div>
           <div class="relative z-10 w-full h-full flex items-center justify-center p-4 sm:p-6 pointer-events-none">
-            <div class="anim-pop pointer-events-auto w-[740px] max-w-[95vw] max-h-[90vh] rounded-[28px] os-glass flex flex-col overflow-hidden shadow-2xl border border-white/12">
+            <div class="anim-pop pointer-events-auto w-[740px] max-w-[95vw] max-h-[90vh] rounded-[28px] os-glass fk-pop flex flex-col overflow-hidden shadow-2xl border border-white/12">
               <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
                 <div>
                   <div class="text-xs font-semibold uppercase tracking-[0.14em]" style="color:#DE5752;">${isEdit ? 'Editar Promoção & Banner' : 'Nova Promoção do App'}</div>
@@ -11341,6 +11693,7 @@
                   <span class="text-[16px] font-bold text-white tabular-nums">${formatBRL(ord.total)}</span>
                 </div>
               </div>
+              ${osOrderFinHtml(ord.id)}
             </div>
 
             <!-- Footer Buttons -->
@@ -11357,6 +11710,7 @@
           </div>
           </div>
         `;
+        osLoadOrderFin(ord.id);
       } else if (state.osDrawer.type === 'finish-order') {
         const allOrders = osGetAllOrders();
         const ord = allOrders.find(x => x.id === state.osDrawer.id);
@@ -11404,7 +11758,7 @@
           </div>
         `;
       } else if (state.osDrawer.type === 'coupon') {
-        const f = state.osFormCoupon || { origCode: null, code: 'SAFRA15', type: 'fixed', value: '15', minOrder: '60', desc: '', conditions: '', expires: 'Até domingo', active: true };
+        const f = state.osFormCoupon || { origCode: null, code: 'SAFRA15', type: 'fixed', value: '15', minOrder: '150', desc: '', conditions: '', expires: 'Até domingo', active: true };
         const previewCoupon = osCouponFromForm(f);
         const esc = v => String(v ?? '').replace(/"/g, '&quot;');
         root.innerHTML = `
@@ -11487,6 +11841,7 @@
                     <button type="button" onclick="state.osFormCoupon.active=!state.osFormCoupon.active; renderOsDrawer();" class="os-switch ${f.active ? 'on' : 'off'}" aria-label="Ativar cupom no aplicativo"></button>
                   </div>
                 </div>
+                ${osCouponRulesHtml(f)}
               </div>
             </div>
 
@@ -11516,13 +11871,13 @@
     function osComputeRealOverview(range) {
       const now = Date.now();
       const dayMs = 24 * 60 * 60 * 1000;
-      const cutoff = range === 'hoje' ? now - dayMs : (range === '7d' ? now - 7 * dayMs : now - 30 * dayMs);
+      const cutoff = range === 'hoje' ? new Date().setHours(0, 0, 0, 0) : (range === '7d' ? now - 7 * dayMs : now - 30 * dayMs);
       const orders = osGetAllRealOrdersForMetrics().filter(o => {
         const ts = o.createdAtUtc ? Date.parse(o.createdAtUtc) : (o.startedAt || now);
         return !isNaN(ts) ? ts >= cutoff : true;
       });
 
-      let totalRev = 0, totalCost = 0;
+      let totalRev = 0;
       const prodSold = new Map();
       orders.forEach(o => {
         totalRev += Number(o.total || 0);
@@ -11530,16 +11885,12 @@
         items.forEach(it => {
           const pid = it.prodId || it.productId;
           const q = Number(it.qty || it.quantity || 1);
-          const pr = getProd(pid);
-          if (pr) totalCost += Number(pr.cost || 0) * q;
           if (pid) prodSold.set(pid, (prodSold.get(pid) || 0) + q);
         });
       });
 
       const orderCount = orders.length;
       const ticket = orderCount > 0 ? totalRev / orderCount : 0;
-      const profit = Math.max(0, totalRev - totalCost);
-      const marginPct = totalRev > 0 ? Math.round((profit / totalRev) * 100) : 0;
 
       // Build real chart points
       let pts = [];
@@ -11590,15 +11941,44 @@
       return {
         total: formatBRL(totalRev),
         totalNum: totalRev,
-        profit: formatBRL(profit),
-        profitNum: profit,
-        marginPct,
-        delta: orderCount > 0 ? `Lucro ${formatBRL(profit)} (${marginPct}%)` : 'Operação zerada · Sem vendas ainda',
+        delta: orderCount > 0 ? 'Resultado no quadro abaixo ↓' : 'Operação zerada · Sem vendas ainda',
         orders: orderCount,
         ticket: formatBRL(ticket),
         pts,
         topFruits
       };
+    }
+
+    // Faturamento, pedidos e ticket do topo: os mesmos números do quadro Resultado (servidor).
+    // Quem não pode ver o financeiro continua com a soma dos pedidos que a tela já recebeu.
+    const osKpi = {};
+    // Gráfico e mais vendidos com as mesmas vendas dos cartões (servidor), sem limite de pedidos.
+    function osKpiCurve(rev, range, d) {
+      const soma = f => Math.round(d.curve.filter(f).reduce((a, c) => a + Number(c.total || 0), 0) * 100) / 100;
+      const noon = s => Date.parse(s + 'T12:00:00Z'), day0 = noon(d.range.from), idx = c => Math.round((noon(c.day) - day0) / 864e5);
+      if (range === 'hoje') rev.pts = [['08h', 0, 9], ['10h', 9, 11], ['12h', 11, 13], ['14h', 13, 15], ['16h', 15, 17], ['18h', 17, 19], ['20h+', 19, 24]].map(([l, a, b]) => ({ l, v: soma(c => c.hour >= a && c.hour < b) }));
+      else if (range === '7d') rev.pts = Array.from({ length: 7 }, (_, i) => ({ l: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][new Date(day0 + i * 864e5).getUTCDay()], v: soma(c => idx(c) === i) }));
+      else rev.pts = [0, 1, 2, 3].map(w => ({ l: `Sem ${w + 1}`, v: soma(c => Math.min(3, Math.floor(idx(c) / 7.5)) === w) }));
+      rev.chartOrders = Number(d.orders || 0);
+      const top = d.sold || [], max = Math.max(1, ...top.map(x => x.units));
+      rev.topFruits = top.map(x => ({ prod: getProd(x.productId), sold: x.units, pct: Math.round(x.units / max * 100) })).filter(x => x.prod);
+    }
+
+    function osKpiReal(rev, range) {
+      rev.chartOrders = rev.orders;
+      const k = osKpi[range] || (osKpi[range] = { at: 0, loading: false, data: null });
+      if (window.FruviApi?.connected && !osFin.denied && !k.loading && Date.now() - k.at > 30000) {
+        k.loading = true;
+        osFinGet('/api/finance/overview?range=' + (range === 'hoje' ? 'today' : range))
+          .then(d => { k.data = d; }).catch(status => { if (status === 403) osFin.denied = true; k.data = null; })
+          .finally(() => { k.loading = false; k.at = Date.now(); if (k.data && state.osTab === 'overview' && state.osChartRange === range) renderDashboard(); });
+      }
+      if (k.data) {
+        const n = Number(k.data.orders || 0), v = Number(k.data.revenue || 0);
+        Object.assign(rev, { total: formatBRL(v), totalNum: v, orders: n, ticket: formatBRL(n ? v / n : 0), delta: n ? 'Resultado no quadro abaixo ↓' : 'Sem vendas neste período' });
+        if (Array.isArray(k.data.curve)) osKpiCurve(rev, range, k.data);
+      }
+      return rev;
     }
 
     async function osResetOperations() {
@@ -11618,8 +11998,275 @@
       renderStudio();
     }
 
+    // ---------- Financeiro: números do servidor, calculados sobre o custo do dia de cada venda ----------
+    const osFin = { range: '30d', from: '', to: '', data: null, even: null, at: 0, loading: false, denied: false, error: '', open: '', orders: {}, products: null, productsAt: 0 };
+    const OS_FIN_STATUS = { confirmed: ['Confirmado', '#A1CC29'], estimated: ['Estimado', '#A1A1AA'], partial: ['Parcial', '#FBBF24'], pending: ['Pendente', '#DE5752'] };
+    const osFinEsc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const osFinMoney = v => v === null || v === undefined ? '—' : formatBRL(v);
+    const osFinDay = v => v ? String(v).split('-').reverse().join('/') : '';
+    const osFinTag = s => { const [l, c] = OS_FIN_STATUS[s] || [s, '#A1A1AA']; return `<span class="text-[10.5px] font-semibold" style="color:${c};">${l}</span>`; };
+    function osFinGet(path) {
+      let token = '';
+      try { token = localStorage.getItem('fruvi_jwt_painel') || ''; } catch {}
+      return fetch(path, { cache: 'no-store', headers: { Authorization: 'Bearer ' + token } })
+        .then(r => r.ok ? r.json() : Promise.reject(r.status));
+    }
+    function osFinQuery() {
+      return `range=${osFin.range}` + (osFin.range === 'custom' ? `&from=${osFin.from}&to=${osFin.to}` : '');
+    }
+    function osFinPaint() {
+      const el = document.getElementById('osFinCard');
+      if (el) el.outerHTML = osFinCardHtml();
+    }
+    function osFinLoad(force) {
+      if (!window.FruviApi?.connected || osFin.loading || osFin.denied) return;
+      if (osFin.range === 'custom' && !(osFin.from && osFin.to)) return;
+      if (!force && Date.now() - osFin.at < 30000) return;
+      osFin.loading = true;
+      const asked = osFinQuery();
+      Promise.all([osFinGet('/api/finance/overview?' + asked), osFinGet('/api/finance/breakeven')])
+        .then(([data, even]) => { osFin.data = data; osFin.even = even; osFin.error = ''; })
+        .catch(status => { if (status === 403) osFin.denied = true; osFin.error = status === 400 ? 'Confira as datas escolhidas.' : 'Não deu para carregar o resultado agora.'; })
+        .finally(() => { osFin.loading = false; osFin.at = Date.now(); if (asked !== osFinQuery()) return osFinLoad(true); osFinPaint(); });
+    }
+    function osFinRange(range) {
+      osFin.range = range; osFin.data = null; osFin.error = ''; osFin.open = ''; osFinPaint(); osFinLoad(true);
+    }
+    function osFinCustom() {
+      osFin.from = document.getElementById('osFinFrom')?.value || '';
+      osFin.to = document.getElementById('osFinTo')?.value || '';
+      if (osFin.from && osFin.to) osFinRange('custom');
+    }
+    function osFinOpen(key) { osFin.open = osFin.open === key ? '' : key; osFinPaint(); }
+    function osFinKpis() {
+      const o = osFin.data, s = o.statement, p = osFin.even.projection, fees = o.gatewayFees;
+      const amount = (key, label, a) => ({ key, label, value: osFinMoney(a.value), status: a.status, bad: a.value < 0 });
+      return [
+        { key: 'revenue', label: 'Faturamento', value: osFinMoney(o.revenue), note: `${o.orders} ${o.orders === 1 ? 'venda' : 'vendas'}` },
+        amount('cogs', 'CMV (custo vendido)', s.cogs),
+        amount('contribution', 'Margem de contribuição', s.contribution),
+        amount('operating', 'Resultado operacional', s.operatingResult),
+        amount('fixed', 'Despesas', s.fixedExpenses),
+        { key: 'fees', label: 'Taxas de pagamento', value: fees.unknownOrders && !fees.confirmedOrders && !fees.estimatedOrders ? '—' : osFinMoney(fees.confirmed + fees.estimated), note: fees.unknownOrders ? `${fees.unknownOrders} sem taxa conhecida` : `${osFinMoney(fees.confirmed)} confirmadas` },
+        { key: 'ticket', label: 'Ticket médio', value: osFinMoney(o.averageTicket), note: 'por venda' },
+        { key: 'loss', label: 'Pedidos com prejuízo', value: o.lossOrders.length, bad: o.lossOrders.length > 0, note: 'entre os com custo' },
+        { key: 'pending', label: 'Custos pendentes', value: o.coverage.pendingCost, bad: o.coverage.pendingCost > 0, note: 'fora do resultado' },
+        { key: 'top', label: 'Mais rentável', value: o.topProducts[0]?.name || '—', note: o.topProducts[0] ? osFinMoney(o.topProducts[0].contribution) : 'sem dados' },
+        { key: 'even', label: 'Ponto de equilíbrio', value: osFinMoney(p.requiredRevenue), note: p.requiredRevenue === null ? 'toque para ver o motivo' : 'faturamento no mês' },
+        { key: 'coverage', label: 'Cobertura dos dados', value: o.coverage.total ? o.coverage.revenuePct.toLocaleString('pt-BR') + '%' : '—', note: `${o.coverage.orders} de ${o.coverage.total} com custo` }
+      ];
+    }
+    function osFinDetail() {
+      const o = osFin.data, key = osFin.open;
+      if (!key) return '';
+      const row = (a, b) => `<div class="flex justify-between gap-3 py-2 border-b border-white/[0.06]"><span class="min-w-0">${a}</span><span class="shrink-0 tabular-nums text-right">${b}</span></div>`;
+      const empty = t => `<div class="py-2 text-zinc-400">${t}</div>`;
+      const orders = (list, none) => list.length ? list.slice(0, 12).map(r => row(
+        `<button onclick="osOpenOrderDrawer('${osFinEsc(r.id)}')" class="font-semibold text-white hover:underline cursor-pointer">#${osFinEsc(r.id)}</button> <span class="text-zinc-400">${osFinDay(r.day)} · ${osFinEsc(r.customer)}${r.missing?.length ? ' · falta ' + osFinEsc(r.missing.join(', ')) : ''}</span>`,
+        `<span style="color:${r.contribution.value < 0 ? '#DE5752' : '#FFFFFF'};">${osFinMoney(r.contribution.value)}</span>`)).join('') : empty(none);
+      const products = list => list.length ? list.map(p => row(osFinEsc(p.name) + (p.partial ? ' <span class="text-zinc-500">· conta parcial</span>' : ''), osFinMoney(p.contribution))).join('') : empty('Sem venda com custo conhecido.');
+      const s = o.statement;
+      const line = (l, a) => row(l, `${osFinMoney(a.value)} ${osFinTag(a.status)}`);
+      let body;
+      if (key === 'loss') body = orders(o.lossOrders, 'Nenhum pedido com prejuízo.');
+      else if (key === 'pending') body = orders(o.pendingCostOrders, 'Todos os pedidos têm custo registrado.');
+      else if (key === 'top') body = products(o.topProducts) + (o.losingProducts.length ? '<div class="pt-3 font-semibold" style="color:#DE5752;">Dando prejuízo</div>' + products(o.losingProducts) : '');
+      else if (key === 'even') {
+        const b = osFin.even, p = b.projection;
+        body = row('Despesas fixas do mês', osFinMoney(b.fixedMonthly)) + row('Margem já feita no mês', osFinMoney(b.contributionMonthToDate)) + row('Falta para cobrir', osFinMoney(p.remaining)) +
+          row('Pedidos por mês', p.ordersPerMonth ?? '—') + row('Pedidos por dia', p.ordersPerDay ?? '—') +
+          empty(`Base: ${osFinDay(b.sample.from)} a ${osFinDay(b.sample.to)}, ${b.sample.orders} pedido(s) com custo. ${osFinEsc(p.reason || '')}`);
+      }
+      else if (key === 'coverage') body = o.coverage.missing.length ? o.coverage.missing.map(m => row('Falta ' + osFinEsc(m.what), m.orders + ' pedido(s)')).join('') : empty('Nada faltando no período.');
+      else if (key === 'fees') body = row('Confirmadas pelo provedor', `${osFinMoney(o.gatewayFees.confirmed)} (${o.gatewayFees.confirmedOrders})`) + row('Estimadas', `${osFinMoney(o.gatewayFees.estimated)} (${o.gatewayFees.estimatedOrders})`) + row('Sem taxa conhecida', `${o.gatewayFees.unknownOrders} pedido(s)`);
+      else body = line('Faturamento bruto', s.gross) + line('(−) Descontos', s.discounts) + line('(−) Devoluções', s.returns) + line('(−) Tributos', s.taxes) + line('Receita líquida', s.netRevenue) +
+        line('(−) CMV', s.cogs) + line('Resultado bruto', s.grossResult) + line('(−) Taxas', s.paymentFees) + line('(−) Embalagens', s.packaging) + line('(−) Logística', s.logistics) +
+        line('(−) Outros', s.otherVariable) + line('Margem de contribuição', s.contribution) + line('(−) Despesas fixas', s.fixedExpenses) + line('Resultado operacional gerencial', s.operatingResult);
+      if (o.coverage.pendingCost && !['loss', 'pending', 'top', 'even', 'coverage', 'fees', 'revenue', 'ticket', 'fixed'].includes(key)) body += empty(`Considera só os ${o.coverage.orders} de ${o.coverage.total} pedido(s) com custo registrado.`);
+      return `<div class="rounded-[18px] bg-white/[0.03] border border-white/[0.08] p-3.5 text-[12.5px] text-zinc-300">${body}</div>`;
+    }
+    function osFinCardHtml() {
+      if (osFin.denied || !window.FruviApi?.connected) return '<div id="osFinCard" hidden></div>';
+      const chips = [['today', 'Hoje'], ['yesterday', 'Ontem'], ['7d', '7 dias'], ['30d', '30 dias'], ['month', 'Mês'], ['custom', 'Datas']];
+      const o = osFin.data;
+      return `<div id="osFinCard" class="os-glass rounded-[22px] p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">Resultado</div>
+            <div class="text-[16px] font-semibold text-white mt-0.5">${o ? `${osFinDay(o.range.from)} a ${osFinDay(o.range.to)}` : 'Carregando…'} <a href="/financeiro/" class="text-xs font-semibold ml-2" style="color:#DE5752;">Abrir Financeiro →</a></div>
+          </div>
+          <div class="lg-seg flex-wrap">${chips.map(([id, l]) => `<button onclick="${id === 'custom' ? "osFin.range='custom'; osFin.data=null; osFinPaint()" : `osFinRange('${id}')`}" class="lg-seg-btn ${osFin.range === id ? 'active' : ''}">${l}</button>`).join('')}</div>
+        </div>
+        ${osFin.range === 'custom' ? `<div class="flex flex-wrap items-center gap-2 text-xs"><input id="osFinFrom" type="date" value="${osFin.from}" class="os-input py-1.5" style="color-scheme:dark" /><input id="osFinTo" type="date" value="${osFin.to}" class="os-input py-1.5" style="color-scheme:dark" /><button onclick="osFinCustom()" class="lg-btn-glass lg-btn-sm">Ver</button></div>` : ''}
+        ${osFin.error ? `<div class="text-xs" style="color:#DE8582;">${osFin.error}</div>` : ''}
+        ${o ? `<div class="grid grid-cols-2 @4xl:grid-cols-4 rounded-[18px] overflow-hidden bg-white/[0.025]" style="border:1px solid rgba(255,255,255,0.08);">${osFinKpis().map((k, n) => `
+          <button onclick="osFinOpen('${k.key}')" class="text-left cursor-pointer transition min-w-0 hover:bg-white/[0.05]" style="padding:14px 16px;box-shadow:-1px -1px 0 0 rgba(255,255,255,0.08);${osFin.open === k.key ? 'background:rgba(255,255,255,0.07);' : ''}">
+            <div class="text-[12px] text-zinc-400 truncate">${k.label}</div>
+            <div class="${n < 4 ? 'text-[21px] font-black tracking-[-0.02em]' : 'text-[16px] font-bold'} tabular-nums mt-1 truncate" style="color:${k.bad ? '#DE5752' : '#FFFFFF'};">${osFinEsc(k.value)}</div>
+            <div class="truncate mt-0.5">${k.status ? osFinTag(k.status) : `<span class="text-[11.5px] text-zinc-400">${osFinEsc(k.note || '')}</span>`}</div>
+          </button>`).join('')}</div>${osFinDetail()}` : ''}
+      </div>`;
+    }
+
+    // Primeira página: vendeu, pagou e ficou. A conta vem pronta do servidor (campo simple).
+    const osConta = { range: 'today', data: null, at: 0, loading: false, error: false };
+    function osContaPaint() { const el = document.getElementById('osContaCard'); if (el) el.outerHTML = osContaHtml(); }
+    function osContaLoad(force) {
+      if (!window.FruviApi?.connected || osFin.denied || (osConta.loading && !force) || (!force && Date.now() - osConta.at < 30000)) return;
+      const asked = osConta.range;
+      osConta.loading = true;
+      osFinGet('/api/finance/overview?range=' + asked)
+        .then(d => { if (asked === osConta.range) { osConta.data = d.simple; osConta.error = false; } })
+        .catch(status => { if (status === 403) osFin.denied = true; if (asked === osConta.range) osConta.error = true; })
+        .finally(() => { if (asked !== osConta.range) return; osConta.loading = false; osConta.at = Date.now(); osContaPaint(); });
+    }
+    function osContaRange(range) { osConta.range = range; osConta.data = null; osConta.error = false; osContaPaint(); osContaLoad(true); }
+    function osContaHtml() {
+      if (osFin.denied || !window.FruviApi?.connected) return '<div id="osContaCard" hidden></div>';
+      const c = osConta.data, share = c && c.kept > 0 ? Math.min(100, c.kept / Math.max(0.01, c.paid + c.kept) * 100) : 0;
+      const col = (label, value, color, note, extra) => `<div class="${extra} min-w-0">
+          <div class="text-[13px] text-zinc-400">${label}</div>
+          <div class="text-[30px] @4xl:text-[36px] font-bold tracking-[-0.03em] tabular-nums leading-none mt-2 truncate" style="color:${color};">${value}</div>
+          <div class="text-xs text-zinc-400 mt-2">${note}</div></div>`;
+      const money = v => v === null || v === undefined ? '—' : (v < 0 ? '− ' : '') + formatBRL(Math.abs(v));
+      return `<div id="osContaCard" class="os-glass rounded-[26px] p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-[16px] font-semibold text-white">Quanto fica com a gente</h2>
+          <div class="lg-seg" role="group" aria-label="Período">${[['today', 'Hoje'], ['7d', '7 dias'], ['month', 'Este mês'], ['all', 'Tudo']].map(([id, l]) => `<button onclick="osContaRange('${id}')" aria-pressed="${osConta.range === id}" class="lg-seg-btn ${osConta.range === id ? 'active' : ''}">${l}</button>`).join('')}</div>
+        </div>
+        <div class="grid grid-cols-1 @2xl:grid-cols-3 gap-5">
+          ${col('A gente vendeu', c ? money(c.sold) : '…', '#FFFFFF', c ? `${c.orders} ${c.orders === 1 ? 'venda' : 'vendas'}` : '&nbsp;', '')}
+          ${col('A gente pagou', c ? money(c.paid) : '…', '#FFFFFF', 'custo dos produtos vendidos', '@2xl:pl-5 @2xl:border-l @2xl:border-white/[0.08]')}
+          ${col('Fica com a gente', c ? money(c.kept) : '…', c && c.kept < 0 ? '#DE5752' : '#A1CC29', 'antes de taxas, impostos e despesas', '@2xl:pl-5 @2xl:border-l @2xl:border-white/[0.08]')}
+        </div>
+        ${c && c.paid !== null && c.orders ? `<div class="flex gap-1 h-2.5 rounded-full overflow-hidden"><i style="width:${100 - share}%;background:#D9D7D9;"></i><i style="width:${share}%;background:#A1CC29;"></i></div>` : ''}
+        ${osConta.error ? '<div class="text-xs" style="color:#DE8582;">Não deu para carregar a conta agora.</div>' : ''}
+        ${c && c.pendingOrders ? `<div class="text-[13px]" style="color:#FBBF24;">Falta o custo de ${c.pendingOrders} ${c.pendingOrders === 1 ? 'venda' : 'vendas'} (${formatBRL(c.pendingValue)}). ${c.paid === null ? 'Sem ele, não dá para saber quanto fica.' : 'Não entra no que pagou nem no que fica.'}</div>` : ''}
+      </div>`;
+    }
+
+    // resultado do pedido dentro da gaveta que já existe
+    function osOrderFinHtml(id) {
+      const o = osFin.orders[id]?.data;
+      if (!o) return `<div id="osOrderFin" ${osFin.orders[id]?.failed || osFin.denied ? 'hidden' : ''} class="text-xs text-zinc-500">Carregando o financeiro…</div>`;
+      const r = o.result;
+      const row = (l, a, strong) => `<div class="flex justify-between gap-3 ${strong ? 'font-semibold text-white' : 'text-zinc-400'}"><span>${l}</span><span class="tabular-nums shrink-0">${osFinMoney(a.value)} ${osFinTag(a.status)}</span></div>`;
+      return `<div id="osOrderFin" class="rounded-[18px] p-4 space-y-2 text-[12.5px]" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);">
+        <div class="flex justify-between gap-3"><span class="font-semibold text-white">Financeiro do pedido</span><a href="/financeiro/#pedido=${encodeURIComponent(o.id)}" class="text-xs font-semibold" style="color:#DE5752;">Abrir →</a></div>
+        ${o.items.map(i => `<div class="flex justify-between gap-3 text-zinc-300"><span class="min-w-0 truncate">${i.quantity}× ${osFinEsc(i.productName)} <span class="text-zinc-500">${i.cost === null ? 'sem custo' : 'custo ' + osFinMoney(i.cost)}</span></span><span class="tabular-nums shrink-0" style="color:${i.contribution < 0 ? '#DE5752' : '#E4E4E7'};">${osFinMoney(i.contribution)}</span></div>`).join('')}
+        <div class="pt-2 border-t border-white/[0.08] space-y-1.5">
+          ${row('Faturamento bruto', r.grossRevenue)}${row('Descontos', r.discounts)}${r.returns.value ? row('Devoluções', r.returns) : ''}${row('Tributos', r.taxes)}${row('CMV', r.cogs)}${row('Resultado bruto', r.grossResult)}
+          ${row('Taxa do pagamento', r.paymentFee)}${row('Embalagem', r.packaging)}${row('Logística', r.logistics)}${row('Outros', r.otherVariable)}${row('Margem de contribuição', r.contribution, true)}
+        </div>
+        ${r.missing.length ? `<div class="text-[11.5px] text-zinc-500">Falta informar: ${osFinEsc(r.missing.join(', '))}.</div>` : ''}
+      </div>`;
+    }
+    function osLoadOrderFin(id) {
+      if (!window.FruviApi?.connected || osFin.denied) return;
+      const cached = osFin.orders[id];
+      if (cached && Date.now() - cached.at < 20000) return;
+      osFin.orders[id] = { ...cached, at: Date.now() };
+      osFinGet('/api/finance/orders/' + encodeURIComponent(id))
+        .then(data => { osFin.orders[id] = { data, at: Date.now() }; })
+        .catch(status => { if (status === 403) osFin.denied = true; osFin.orders[id] = { failed: true, at: Date.now() }; })
+        .finally(() => { const el = document.getElementById('osOrderFin'); if (el && state.osDrawer?.id === id) el.outerHTML = osOrderFinHtml(id); });
+    }
+
+    // visão do produto dentro da gaveta que já existe
+    function osProdFinHtml(id) {
+      const p = osFin.products?.find(x => x.productId === id);
+      if (!p) return '<div id="osProdFin" hidden></div>';
+      const num = v => v === null || v === undefined ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+      const cell = (l, v) => `<div class="min-w-0"><div class="text-[10.5px] text-zinc-500 truncate">${l}</div><div class="text-[13px] font-semibold text-white tabular-nums truncate">${v}</div></div>`;
+      return `<div id="osProdFin" class="fk-sec space-y-2 text-xs text-zinc-400">
+        <div class="font-semibold text-zinc-300">Rentabilidade (salva hoje)</div>
+        <div class="grid grid-cols-3 gap-2.5">
+          ${cell('Custo vigente', osFinMoney(p.cost))}${cell('Último confirmado', osFinMoney(p.lastConfirmedCost))}${cell('Variação do custo', p.variationPct === null ? '—' : (p.variationPct > 0 ? '+' : '') + num(p.variationPct))}
+          ${cell('Preço de venda', osFinMoney(p.price))}${cell('Markup', num(p.markupPct))}${cell('Margem bruta', num(p.grossMarginPct))}
+          ${cell('Contribuição / un', osFinMoney(p.unitContribution))}${cell('Receita acumulada', osFinMoney(p.revenue))}${cell('Resultado acumulado', p.orders ? osFinMoney(p.contribution) : '—')}
+        </div>
+        ${p.unitContribution == null ? '' : `<div class="text-[11px] text-zinc-500">${(p.modes || []).filter(m => m.offered && m.contribution != null && !['conservative', 'weighted'].includes(m.key)).map(m => `${m.label} ${osFinMoney(m.contribution)}`).join(' · ')}${p.unitContributionBasis === 'weighted' ? ' · acima: média do que aconteceu' : p.unitContributionBasis === 'conservative' ? ' · acima: a forma mais cara' : ''}</div>`}
+        <div class="text-[11px] text-zinc-500">${p.unitContribution == null ? '' : p.unitContributionStatus === 'partial' ? 'Contribuição parcial: faltam taxas ou tributos na política. ' : 'Contribuição estimada. '}${p.pendingCost ? 'Há venda sem custo registrado. ' : ''}${p.orders} pedido(s).</div>
+      </div>`;
+    }
+    function osLoadProdFin(id) {
+      if (!window.FruviApi?.connected || osFin.denied || Date.now() - osFin.productsAt < 30000) return;
+      osFin.productsAt = Date.now();
+      osFinGet('/api/finance/products')
+        .then(list => { osFin.products = list; const el = document.getElementById('osProdFin'); if (el && state.osDrawer?.id) el.outerHTML = osProdFinHtml(state.osDrawer.id); })
+        .catch(status => { if (status === 403) osFin.denied = true; });
+    }
+
+    // inteligência de preço: arquivo à parte, só o painel carrega (a loja do cliente não recebe)
+    function osPrecos() {
+      if (window.FruviPrecos) return window.FruviPrecos;
+      if (!window.FruviApi?.connected || document.getElementById('osPrecosJs')) return null;
+      const s = document.createElement('script');
+      s.id = 'osPrecosJs'; s.src = '/painel-precos.js';
+      s.onload = () => { renderDashboard(); if (state.osDrawer) renderOsDrawer(); };
+      document.head.appendChild(s);
+      return null;
+    }
+    // catálogo (ficha, fotos, categorias): também só no painel
+    // peças visuais do painel (campo, seleção, marcação, pop-up)
+    function osKit() {
+      if (!window.FruviApi?.connected || document.getElementById('osKitCss')) return;
+      const l = document.createElement('link'); l.id = 'osKitCss'; l.rel = 'stylesheet'; l.href = '/painel-kit.css';
+      const s = document.createElement('script'); s.src = '/painel-kit.js';
+      document.head.append(l, s);
+    }
+    function osCatalogo() {
+      if (window.FruviCatalogo) return window.FruviCatalogo;
+      if (!window.FruviApi?.connected || document.getElementById('osCatalogoJs')) return null;
+      const s = document.createElement('script');
+      s.id = 'osCatalogoJs'; s.src = '/painel-catalogo.js';
+      s.onload = () => { renderDashboard(); if (state.osDrawer) renderOsDrawer(); };
+      document.head.appendChild(s);
+      return null;
+    }
+    // vitrines da loja e calendário de entrega: também só no painel
+    function osLoja() {
+      if (window.FruviLoja) return window.FruviLoja;
+      if (!window.FruviApi?.connected || document.getElementById('osLojaJs')) return null;
+      const s = document.createElement('script');
+      s.id = 'osLojaJs'; s.src = '/painel-loja.js'; s.onload = () => renderDashboard();
+      document.head.appendChild(s);
+      return null;
+    }
+    // disponibilidade dos produtos e abastecimento do dia: também só no painel
+    function osAbast() {
+      if (window.FruviAbast) return window.FruviAbast;
+      if (!window.FruviApi?.connected || document.getElementById('osAbastJs')) return null;
+      const s = document.createElement('script');
+      s.id = 'osAbastJs'; s.src = '/painel-abastecimento.js'; s.onload = () => renderDashboard();
+      document.head.appendChild(s);
+      return null;
+    }
+    // situação do produto sem inventar contagem
+    function osStockBadge(pr) {
+      const expired = pr.availableUntilUtc && Date.parse(/Z$/.test(pr.availableUntilUtc) ? pr.availableUntilUtc : pr.availableUntilUtc + 'Z') < Date.now();
+      const now = expired ? '' : pr.availability || '';
+      if (now === 'unavailable') return ['Indisponível', '#EE6B66'];
+      if (now === 'consult') return ['Sob consulta', '#FBBE24'];
+      if (now === 'limited') return ['Quantidade limitada', '#FB923C'];
+      if ((pr.supplyMode || state.supplyMode) === 'on_demand') return ['Sob demanda', '#A1CC29'];
+      if (!pr.trackStock) return ['Sem contagem', '#D4D4D8'];
+      return pr.stock > 0 ? [`${pr.stock} em estoque`, pr.stock < 18 ? '#FCD34D' : '#FFFFFF'] : ['Contagem zerada', '#EE6B66'];
+    }
+    // foto em conferência só abre com o acesso da equipe: a imagem que falhar é pedida de novo com ele
+    if (window.FRUVI_PAINEL) document.addEventListener('error', e => {
+      const im = e.target;
+      if (im.tagName !== 'IMG' || im._fkPrivate || !/\/api\/media\//.test(im.src) || !window.FruviApi?.token) return;
+      im._fkPrivate = true;
+      fetch(im.src, { headers: { Authorization: 'Bearer ' + FruviApi.token } }).then(r => r.ok ? r.blob() : null).then(b => { if (b) im.src = URL.createObjectURL(b); }).catch(() => {});
+    }, true);
+    const osCatalogoWait = () => `<div class="os-glass rounded-[22px] p-8 text-center text-[13px] text-zinc-400">${window.FruviApi?.connected ? 'Carregando…' : 'Conecte ao servidor para ver o catálogo.'}</div>`;
+    const osViewToggle = () => `<div class="lg-seg max-w-full overflow-x-auto no-scrollbar">${[['tabela', 'Tabela de preços'], ['vitrine', 'Vitrine'], ['inteligencia', 'Inteligência'], ['disponibilidade', 'Disponibilidade'], ['cadastro', 'Cadastro']].map(([k, l]) => `<button onclick="osSetProdView('${k}')" class="lg-seg-btn ${(state.osProdView || 'tabela') === k ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+
     function renderDashboard() {
       if (window.FRUVI_PAINEL === false) return; // loja do cliente: o painel nem e desenhado
+      osKit();
+      if (osEmbDraw()) return;
       const wsEl = document.getElementById('osWorkspace');
       if (!wsEl) return;
       const ws = { set innerHTML(h) { ddSetHTML(wsEl, h, `${state.osTab}|${state.osModalSubTab || ''}|${state.osOrdersSubTab || ''}|${state._osNav || 0}`); } };
@@ -11629,8 +12276,8 @@
       const stageNames = ['Separação', 'Conferência', 'Em rota', 'Entregue'];
 
       if (state.osTab === 'overview') {
-        const rev = osComputeRealOverview(state.osChartRange);
-        const avgMarkup = state.products.length ? Math.round(state.products.reduce((s, p) => s + (p.markupPct ?? 100), 0) / state.products.length) : 100;
+        const rev = osKpiReal(osComputeRealOverview(state.osChartRange), state.osChartRange);
+        const avgMarkup = osAvgMarkup(state.products) ?? 0;
         const topFruits = rev.topFruits;
         const allOverviewOrders = osGetAllOrders();
         const activeOrders = allOverviewOrders.filter(o => o.stage < 3);
@@ -11642,7 +12289,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h1 class="text-[22px] font-semibold tracking-[-0.02em] leading-tight text-white">Visão geral</h1>
-                <p class="text-[12.5px] text-zinc-400 mt-0.5">Operação real sincronizada · Lucro calculado sobre custo real do catálogo</p>
+                <p class="text-[12.5px] text-zinc-400 mt-0.5">Operação real sincronizada · Resultado calculado sobre o custo do dia de cada venda</p>
               </div>
               <div class="flex flex-wrap items-center gap-2.5">
                 <button onclick="osResetOperations()" class="lg-btn-glass" title="Zera pedidos de teste mantendo catálogo e cupons">Zerar operação</button>
@@ -11654,36 +12301,35 @@
               </div>
             </div>
 
+            ${osContaHtml()}
+
             <!-- Real-Time Operational KPI Strip (100% Real Data — Starts at R$ 0,00) -->
-            <div class="os-glass rounded-[26px] p-5 grid grid-cols-2 @4xl:grid-cols-4 gap-y-4">
-              <div class="@4xl:pr-5">
-                <div class="text-xs text-zinc-400">Faturamento real (${state.osChartRange})</div>
-                <div class="text-[28px] font-black tracking-[-0.03em] text-white tabular-nums mt-1 leading-none">${rev.total}</div>
-                <div class="text-xs font-semibold mt-1.5" style="color:${rev.totalNum > 0 ? '#A1CC29' : '#A1A1AA'};">${rev.delta}</div>
-              </div>
-              <div class="@4xl:px-5 @4xl:border-l @4xl:border-white/[0.08]">
+            <div class="os-glass rounded-[26px] p-5 grid grid-cols-1 @2xl:grid-cols-3 gap-y-4">
+              <div class="@2xl:pr-5">
                 <div class="text-xs text-zinc-400">Pedidos & Ticket médio</div>
                 <div class="text-[28px] font-black tracking-[-0.03em] tabular-nums mt-1 leading-none text-white">${rev.orders}</div>
                 <div class="text-xs text-zinc-400 mt-1.5">Ticket médio <span class="text-white font-semibold tabular-nums">${rev.ticket}</span></div>
               </div>
-              <div class="@4xl:px-5 @4xl:border-l @4xl:border-white/[0.08]">
+              <div class="@2xl:px-5 @2xl:border-l @2xl:border-white/[0.08]">
                 <div class="text-xs text-zinc-400">Sacola ativa no Celular</div>
                 <div class="text-[28px] font-black tracking-[-0.03em] tabular-nums mt-1 leading-none" style="color:${stats.total > 0 ? '#DE5752' : '#FFFFFF'};">${formatBRL(stats.total)}</div>
                 <div class="text-xs text-zinc-400 mt-1.5">${stats.count} ${stats.count === 1 ? 'item' : 'itens'} · ${stats.pct}% da meta</div>
               </div>
-              <div class="@4xl:pl-5 @4xl:border-l @4xl:border-white/[0.08]">
-                <div class="text-xs text-zinc-400">Margem média do catálogo</div>
+              <div class="@2xl:pl-5 @2xl:border-l @2xl:border-white/[0.08]">
+                <div class="text-xs text-zinc-400">Acréscimo médio sobre o custo</div>
                 <div class="text-[28px] font-black tracking-[-0.03em] tabular-nums mt-1 leading-none text-white">+${avgMarkup}%</div>
                 <button onclick="setOsTab('products')" class="text-xs font-semibold hover:underline mt-1.5 cursor-pointer" style="color:#DE5752;">Calibrar preços →</button>
               </div>
             </div>
+
+            ${osFinCardHtml()}
 
             <!-- Interactive SVG Revenue Curve (100% Real Orders) -->
             <div id="lgChartCard" class="os-glass rounded-[22px] p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">Curva de Vendas Reais</div>
-                  <div class="text-[16px] font-semibold text-white mt-0.5">${rev.orders > 0 ? `${rev.orders} ${rev.orders === 1 ? 'pedido registrado' : 'pedidos registrados'} · Lucro estimado ${rev.profit}` : 'Aguardando primeira venda — faça um pedido no celular ao lado'}</div>
+                  <div class="text-[16px] font-semibold text-white mt-0.5">${rev.chartOrders > 0 ? `${rev.chartOrders} ${rev.chartOrders === 1 ? 'venda' : 'vendas'}` : 'Nenhuma venda neste período'}</div>
                 </div>
                 <div class="lg-seg shrink-0">
                   ${[{ id: 'hoje', l: 'Hoje' }, { id: '7d', l: '7 dias' }, { id: '30d', l: '30 dias' }].map(r => `
@@ -11796,6 +12442,13 @@
             </div>
           </div>
         `;
+        osFinLoad(); osContaLoad();
+      } else if (state.osTab === 'products' && state.osProdView === 'inteligencia') {
+        ws.innerHTML = osPrecos()?.central(osViewToggle()) ?? `<div class="max-w-[1060px] mx-auto space-y-4">${osViewToggle()}<div class="os-glass rounded-[22px] p-8 text-center text-[13px] text-zinc-400">${window.FruviApi?.connected ? 'Carregando…' : 'Conecte ao servidor para ver a inteligência de preço.'}</div></div>`;
+      } else if (state.osTab === 'products' && state.osProdView === 'disponibilidade') {
+        ws.innerHTML = osAbast()?.stock(osViewToggle()) ?? `<div class="max-w-[1060px] mx-auto space-y-4">${osViewToggle()}${osCatalogoWait()}</div>`;
+      } else if (state.osTab === 'products' && state.osProdView === 'cadastro') {
+        ws.innerHTML = osCatalogo()?.central(osViewToggle()) ?? `<div class="max-w-[1060px] mx-auto space-y-4">${osViewToggle()}${osCatalogoWait()}</div>`;
       } else if (state.osTab === 'products' && (state.osProdView || 'tabela') !== 'vitrine') {
         ws.innerHTML = renderPriceTable();
       } else if (state.osTab === 'products') {
@@ -11808,7 +12461,7 @@
           return pr.cat === state.osProdFilter;
         });
         const avgCost = state.products.length ? state.products.reduce((s, p) => s + (p.cost || 0), 0) / state.products.length : 0;
-        const avgMarkup = state.products.length ? Math.round(state.products.reduce((s, p) => s + (p.markupPct ?? 100), 0) / state.products.length) : 100;
+        const avgMarkup = osAvgMarkup(state.products) ?? 0;
         const avgProfit = state.products.length ? state.products.reduce((s, p) => s + Math.max(0, p.price - (p.cost || 0)), 0) / state.products.length : 0;
 
         ws.innerHTML = `
@@ -11819,10 +12472,7 @@
                 <span class="h-[24px] px-2.5 rounded-full text-[11.5px] font-medium lg-chip text-zinc-300 tabular-nums">${filtered.length} produtos</span>
               </div>
               <div class="flex items-center gap-2.5">
-                <div class="lg-seg">
-                  <button onclick="osSetProdView('tabela')" class="lg-seg-btn">Tabela de preços</button>
-                  <button onclick="osSetProdView('vitrine')" class="lg-seg-btn active">Vitrine</button>
-                </div>
+                ${osViewToggle()}
                 <button onclick="osOpenProdDrawer(null)" class="lg-btn-primary">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                   <span>Produto</span>
@@ -11836,7 +12486,7 @@
                 <div class="@4xl:col-span-6 space-y-2.5">
                   <div class="flex items-baseline gap-2.5">
                     <span id="globalMarkupReadout" class="text-[24px] font-semibold tracking-[-0.03em] text-white tabular-nums leading-none">+${state.osGlobalMarkupPct}%</span>
-                    <span class="text-xs text-zinc-400">margem sobre o valor de custo</span>
+                    <span class="text-xs text-zinc-400">acréscimo sobre o valor de custo</span>
                   </div>
                   <div class="lg-markup-track">
                     ${OS_MARKUP_OPTIONS.map(pct => `
@@ -11850,7 +12500,7 @@
                     <div id="kpiAvgCost" class="text-[16px] font-semibold text-white tabular-nums mt-0.5">${formatBRL(avgCost)}</div>
                   </div>
                   <div>
-                    <div class="text-xs text-zinc-400">Margem média</div>
+                    <div class="text-xs text-zinc-400">Sobre o custo (média)</div>
                     <div id="kpiAvgMarkup" class="text-[16px] font-semibold text-amber-300 tabular-nums mt-0.5">+${avgMarkup}%</div>
                   </div>
                   <div>
@@ -11877,16 +12527,16 @@
             <!-- Galeria de produtos com custo e margem -->
             <div class="os-auto-grid">
               ${filtered.map(pr => {
-                const cost = pr.cost || Math.round((pr.price / 1.7) * 100) / 100;
-                const pct = pr.markupPct ?? calcMarkupFromPrice(cost, pr.price);
-                const profit = Math.max(0, pr.price - cost);
+                const cost = pr.cost > 0 ? pr.cost : null;
+                const pct = osMarkupOf(pr) ?? '';
+                const profit = cost ? Math.max(0, pr.price - cost) : 0;
                 return `
                   <article class="os-glass rounded-[22px] overflow-hidden flex flex-col justify-between transition hover:border-white/18 ${pr.active ? '' : 'opacity-50'}">
                     <div class="relative h-[132px] bg-zinc-950 overflow-hidden group">
                       <img src="${pr.img}" alt="${pr.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div class="absolute inset-x-0 top-0 h-14" style="background:linear-gradient(180deg, rgba(0,0,0,0.68) 0%, transparent 100%);"></div>
                       <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-white/15 ${(pr.stock || 20) < 18 ? 'bg-amber-950/90 text-amber-300' : 'bg-black/80 text-white'}">${pr.stock || 24} em estoque</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-white/15 bg-black/80" style="color:${osStockBadge(pr)[1]}">${osStockBadge(pr)[0]}</span>
                         <button onclick="osToggleProduct('${pr.id}')" aria-label="Ativar ou pausar" class="os-switch ${pr.active ? 'on' : 'off'}"></button>
                       </div>
                       <span class="absolute bottom-2.5 left-3 px-2 py-0.5 rounded-full text-xs font-semibold bg-black/82 text-zinc-200 border border-white/10">${ddSale(pr) === 'kg' ? 'Por kg' : (pr.unit && pr.unit !== '1 un' ? 'Por unidade · ' + pr.unit : 'Por unidade')}</span>
@@ -11905,12 +12555,12 @@
                       <div class="grid grid-cols-2 gap-2.5 p-2.5 rounded-[14px] lg-cost-box">
                         <div>
                           <label class="text-xs text-zinc-400 block">Custo (R$)</label>
-                          <input type="text" value="${cost.toFixed(2)}" oninput="osUpdateCardCost('${pr.id}', this.value)" class="os-input w-full py-0.5 text-sm font-semibold text-white tabular-nums" />
+                          <input type="text" value="${cost ? cost.toFixed(2) : ''}" placeholder="sem custo" oninput="osUpdateCardCost('${pr.id}', this.value)" aria-label="Custo de ${osFinEsc(pr.name)}" class="os-input w-full py-0.5 text-sm font-semibold text-white tabular-nums" />
                         </div>
                         <div>
-                          <label class="text-xs text-zinc-400 block">% Margem</label>
+                          <label class="text-xs text-zinc-400 block" title="Acréscimo sobre o custo (markup). Não é margem.">% sobre custo</label>
                           <div class="relative flex items-center">
-                            <input type="number" value="${pct}" oninput="osUpdateCardMarkup('${pr.id}', this.value)" class="os-input w-full py-0.5 pr-4 text-sm font-semibold text-amber-300 tabular-nums" />
+                            <input type="number" value="${pct}" oninput="osUpdateCardMarkup('${pr.id}', this.value)" aria-label="Acréscimo sobre o custo de ${osFinEsc(pr.name)}" class="os-input w-full py-0.5 pr-4 text-sm font-semibold text-amber-300 tabular-nums" />
                             <span class="absolute right-0 text-xs font-semibold text-amber-300 pointer-events-none">%</span>
                           </div>
                         </div>
@@ -11920,7 +12570,7 @@
                       <div class="flex items-center justify-between gap-2 pt-1">
                         <div class="min-w-0 whitespace-nowrap">
                           <div class="text-xs text-zinc-400 leading-none">Lucro</div>
-                          <div id="cardProfit_${pr.id}" class="text-xs font-semibold tabular-nums mt-1" style="color:#A1CC29;">+${formatBRL(profit)}</div>
+                          <div id="cardProfit_${pr.id}" class="text-xs font-semibold tabular-nums mt-1" style="color:#A1CC29;">${cost ? '+' + formatBRL(profit) : '—'}</div>
                         </div>
                         <div class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full lg-track p-1">
                           <button onclick="osStepProdPrice('${pr.id}', -1)" class="w-6 h-6 rounded-full lg-chip text-xs font-semibold cursor-pointer active:scale-90 transition">−</button>
@@ -11949,6 +12599,7 @@
               </div>
             </div>
 
+            ${state.osModalSubTab === 'cestas' ? `<div class="rounded-[18px] px-4 py-3 text-[13px] text-zinc-300 bg-white/[0.04] border border-white/[0.08]">Cestas ainda não estão à venda. Aqui é um simulador: o que você mudar não fica salvo.</div>` : ''}
             ${state.osModalSubTab === 'modalidades' ? `
               <div class="grid grid-cols-2 @lg:grid-cols-3 @3xl:grid-cols-5 gap-3">
                 ${DD_MOMENTS.map(m => {
@@ -11983,11 +12634,11 @@
                   <div class="@3xl:col-span-7 space-y-4">
                     <div>
                       <label class="text-xs text-zinc-500 block mb-1">Título</label>
-                      <input type="text" value="${curM.title.replace(/"/g, '&quot;')}" oninput="osUpdateDDMoment('${curM.id}', 'title', this.value)" class="os-input w-full py-1.5 text-[17px] font-semibold" />
+                      <input data-momento type="text" value="${curM.title.replace(/"/g, '&quot;')}" oninput="osUpdateDDMoment('${curM.id}', 'title', this.value)" aria-label="Título" class="os-input w-full py-1.5 text-[17px] font-semibold" />
                     </div>
                     <div>
                       <label class="text-xs text-zinc-500 block mb-1">Descrição</label>
-                      <input type="text" value="${curM.sub.replace(/"/g, '&quot;')}" oninput="osUpdateDDMoment('${curM.id}', 'sub', this.value)" class="os-input w-full py-1.5 text-sm" />
+                      <input data-momento type="text" value="${curM.sub.replace(/"/g, '&quot;')}" oninput="osUpdateDDMoment('${curM.id}', 'sub', this.value)" aria-label="Subtítulo" class="os-input w-full py-1.5 text-sm" />
                     </div>
                     <div class="space-y-2 pt-1">
                       <div class="flex items-center justify-between">
@@ -12185,7 +12836,7 @@
                       <button onclick="osPreviewCampOnPhone('${cp.id}')" class="lg-btn-glass lg-btn-sm">Ver no celular</button>
                       ${state.campaigns.length > 1 ? `<button onclick="osDeleteCampaign('${cp.id}')" class="h-[32px] px-3 rounded-full text-[11.5px] font-semibold text-red-400 hover:bg-red-500/15 border border-red-500/20 cursor-pointer transition">Excluir</button>` : ''}
                     </div>
-                    <button onclick="osToggleCampaign('${cp.id}')" class="os-switch ${cp.active ? 'on' : 'off'}"></button>
+                    <button onclick="osToggleCampaign('${cp.id}')" aria-label="Campanha ligada" aria-pressed="${!!cp.active}" class="os-switch ${cp.active ? 'on' : 'off'}"></button>
                   </div>
                 </article>`;
               }).join('')}
@@ -12201,6 +12852,10 @@
                 <div class="space-y-2">
                   <div class="flex items-center justify-between text-xs"><span class="text-zinc-400">Valor mínimo da Meta</span><span id="promoMinReadout" class="text-[18px] font-black tabular-nums" style="color:#DE5752;">R$ ${state.appConfig.minOrder}</span></div>
                   <input type="range" min="60" max="200" step="10" value="${state.appConfig.minOrder}" oninput="osUpdatePromoRule('minOrder', this.value)" class="os-range" />
+                </div>
+                <div class="flex items-center justify-between gap-3 text-xs">
+                  <label for="osMinBuy" class="text-zinc-400">Pedido mínimo (R$)</label>
+                  <input id="osMinBuy" type="number" min="0" step="5" value="${Number(state.appConfig.minBuy || 0).toFixed(2)}" onchange="osUpdatePromoRule('minBuy', this.value); renderStudio();" class="os-input w-[90px] py-1 text-right" />
                 </div>
                 <div class="flex items-center justify-between gap-3 text-xs">
                   <label for="osDeliveryFee" class="text-zinc-400">Frete padrão abaixo do mínimo (R$)</label>
@@ -12225,7 +12880,7 @@
                 </div>
 
                 <div class="space-y-3">
-                  ${state.coupons.length ? state.coupons.map(cp => ddCouponTicketHtml(cp, { mode: 'desk', notchBg: '#16161A' })).join('') : `
+                  ${osLoadCouponUsage() || ''}${state.coupons.length ? state.coupons.map(cp => `<div>${ddCouponTicketHtml(cp, { mode: 'desk', notchBg: '#16161A' })}<div id="osCupUso-${cp.code}" class="px-3 pt-2.5">${osCouponUsageHtml(cp.code)}</div></div>`).join('') : `
                     <div class="rounded-[18px] p-6 text-center bg-white/[0.03] border border-white/[0.08] space-y-2">
                       <div class="text-[14px] font-semibold text-white">Nenhum cupom cadastrado</div>
                       <div class="text-[12px] text-zinc-400">Crie um cupom de valor fixo, porcentagem ou frete grátis para exibir no perfil e na sacola do cliente.</div>
@@ -12440,6 +13095,10 @@
               </div>
             </div>
           `;
+        } else if (subTab === 'abastecimento') {
+          subBody = osAbast()?.demand() ?? osCatalogoWait();
+        } else if (subTab === 'calendario') {
+          subBody = osLoja()?.calendar() ?? osCatalogoWait();
         } else if (subTab === 'encomendas') {
           const filterCards = [
             { id: 'all', label: 'Todas as encomendas', value: allOrders.length, sub: formatBRL(totalRevenue) },
@@ -12623,7 +13282,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h1 class="text-[22px] font-semibold tracking-[-0.02em] leading-tight text-white">Entregas & Encomendas</h1>
-                <p class="text-[12.5px] text-zinc-400 mt-1">Entrega de segunda a sábado · Manhã e Almoço · ${(state.fxOrders || []).length} pedidos</p>
+                <p class="text-[12.5px] text-zinc-400 mt-1">Entrega ${ddWeekText()} · ${(state.fxOrders || []).length} pedidos</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5">
@@ -12636,10 +13295,12 @@
                     Separação
                     <span class="ml-1 opacity-80 tabular-nums">${prepCount}</span>
                   </button>
+                  <button onclick="state.osOrdersSubTab='abastecimento'; renderDashboard();" class="lg-seg-btn ${subTab === 'abastecimento' ? 'active-red' : ''}">Abastecimento</button>
                   <button onclick="state.osOrdersSubTab='encomendas'; renderDashboard();" class="lg-seg-btn ${subTab === 'encomendas' ? 'active-red' : ''}">
                     Encomendas
                     <span class="ml-1 opacity-80 tabular-nums">${allOrders.length}</span>
                   </button>
+                  <button onclick="state.osOrdersSubTab='calendario'; renderDashboard();" class="lg-seg-btn ${subTab === 'calendario' ? 'active-red' : ''}">Calendário</button>
                   <button onclick="state.osOrdersSubTab='conversas'; renderDashboard();" class="lg-seg-btn ${subTab === 'conversas' ? 'active-red' : ''}">
                     Conversas
                     ${unreadTotal > 0 ? `<span class="ml-1.5 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold text-white" style="background:${subTab === 'conversas' ? 'rgba(0,0,0,0.38)' : '#DE231C'};">${unreadTotal}</span>` : ''}
@@ -12653,6 +13314,8 @@
             ${subBody}
           </div>
         `;
+      } else if (state.osTab === 'vitrines') {
+        ws.innerHTML = osLoja()?.shelves() ?? `<div class="max-w-[1100px] mx-auto">${osCatalogoWait()}</div>`;
       } else if (state.osTab === 'inbox') {
         const I = state.inbox;
         const hasPending = I && I.data && (I.data.proposals || []).some(x => x.status === 'pending');
@@ -12720,6 +13383,7 @@
               <h1 class="text-[22px] font-semibold tracking-[-0.02em] leading-tight text-white">Caixa de aprovação</h1>
               <p class="text-[12.5px] text-zinc-400 mt-1">O agente sugere, você decide. Ao aprovar, o motor revalida tudo, libera uma autorização de 60 segundos e só então o preço muda no app.</p>
             </div>
+            ${osPrecos()?.boxHtml() ?? ''}
             ${body}
           </div>`;
       } else if (state.osTab === 'bridge') {
@@ -12826,7 +13490,7 @@
               <div class="os-glass rounded-[22px] p-5">
                 <div class="text-[14px] font-semibold text-white mb-1">Falta para o algoritmo sair do modo Sombra</div>
                 <div class="text-[12px] text-zinc-400 mb-3">Mínimo de pedidos antes de sugerir de verdade (o par “quem leva X leva Y” é medido no próximo módulo).</div>
-                <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:#A78BFA;"></div></div>
+                <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:#A1CC29;"></div></div>
                 <div class="text-[12px] text-zinc-300 mt-2 tabular-nums">${D.orders} de ${D.readiness ? D.readiness.minOrders : 200} pedidos · ${pct}%</div>
               </div>
             </div>
@@ -12864,10 +13528,19 @@
           </div>`;
       } else if (state.osTab === 'gallery') {
         const filtered = osGalleryAll().filter(g => state.osGalleryFilter === 'todas' || g.group === state.osGalleryFilter);
-        ws.innerHTML = `
+        const galleryToggle = `<div class="lg-seg">${[['acervo', 'Acervo'], ['conferencia', 'Conferência']].map(([k, l]) => `<button onclick="state.osGalleryView='${k}'; renderDashboard();" class="lg-seg-btn ${(state.osGalleryView || 'acervo') === k ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+        if (state.osGalleryView === 'conferencia') ws.innerHTML = `
+          <div class="space-y-5 anim-enter max-w-[1100px] mx-auto pb-8">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h1 class="text-[22px] font-semibold tracking-[-0.02em] leading-tight">Galeria de fotos</h1>${galleryToggle}
+            </div>
+            ${osCatalogo()?.gallery() ?? osCatalogoWait()}
+          </div>`;
+        else ws.innerHTML = `
           <div class="space-y-5 anim-enter max-w-[1100px] mx-auto">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <h1 class="text-[22px] font-semibold tracking-[-0.02em] leading-tight">Galeria de fotos</h1>
+              ${galleryToggle}
               <label class="h-[34px] px-4 rounded-full text-xs font-semibold bg-emerald-500 text-white inline-flex items-center cursor-pointer active:scale-95 transition">
                 + Subir foto
                 <input type="file" accept="image/*" onchange="osHandlePhotoUpload(this)" class="hidden" />
@@ -13135,7 +13808,7 @@
                   </div>
 
                   <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
-                    <span>Origem autorizada no Google Cloud: <button type="button" onclick="osCopyAuthOrigin()" class="text-white underline decoration-white/30 cursor-pointer">http://localhost:5080 (copiar)</button></span>
+                    <span>Origem autorizada no Google Cloud: <button type="button" onclick="osCopyAuthOrigin()" class="text-white underline decoration-white/30 cursor-pointer">${location.origin} (copiar)</button></span>
                     <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" class="font-medium hover:underline" style="color:#DE8582;">Criar Client ID grátis ↗</a>
                   </div>
                 </div>
@@ -13165,14 +13838,14 @@
                       </div>
                     `).join('') : `
                       <div class="px-3.5 py-4 rounded-[14px] bg-white/[0.02] border border-white/[0.06] text-[12px] text-zinc-400 text-center">
-                        Conecte em <span class="text-white">http://localhost:5080</span> para listar as contas ao vivo do PostgreSQL.
+                        Nenhuma conta para mostrar agora.
                       </div>
                     `}
                   </div>
                 </div>
               </div>
 
-              <!-- Módulos da Home + Saudação -->
+              <!-- Módulos da Home -->
               <div class="@4xl:col-span-5 os-glass rounded-[26px] p-5 flex flex-col justify-between gap-4">
                 <div class="space-y-4">
                   <div class="flex items-center justify-between gap-2">
@@ -13180,7 +13853,6 @@
                       <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">Aplicativo &amp; API</div>
                       <div class="text-[16px] font-semibold text-white mt-0.5">Módulos da Home</div>
                     </div>
-                    <a href="/swagger" target="_blank" rel="noopener" class="lg-btn-glass lg-btn-sm">Swagger ↗</a>
                   </div>
                   <div class="divide-y divide-white/[0.06]">
                     ${sectionList.map(s => {
@@ -13193,11 +13865,6 @@
                       `;
                     }).join('')}
                   </div>
-                </div>
-
-                <div class="pt-3 border-t border-white/[0.07]">
-                  <label class="text-[11.5px] text-zinc-400 block mb-1.5">Saudação no topo do aplicativo</label>
-                  <input type="text" value="${state.appConfig.greeting}" oninput="state.appConfig.greeting=this.value; renderAppOnly();" class="os-input w-full py-1.5 text-[15px] font-semibold" />
                 </div>
               </div>
             </div>
@@ -13395,7 +14062,7 @@
       if (state.tab === 'login') ddMountGoogle();
       // o aviso de dados espera o cadastro terminar (tampava os botoes)
       const consent = document.getElementById('consentBar');
-      if (consent) consent.style.display = state.tab === 'completar' || (state.tab === 'checkout' && state.paySuccess) ? 'none' : '';
+      if (consent) consent.style.display = ['completar', 'sacola', 'checkout', 'product', 'cesta', 'rastreio', 'login', 'onboarding'].includes(state.tab) ? 'none' : ''; // nem por cima do botão de comprar
     }
 
     function renderAppOnly() {
@@ -13742,7 +14409,7 @@
         lastError: null,
         async loadAvailability() {
           const data = await api.req('/api/delivery/availability');
-          if (data && Array.isArray(data.days)) state.deliveryAvail = data;
+          if (data && Array.isArray(data.days)) ddApplyDays(data);
         },
         token: (typeof localStorage !== 'undefined' ? localStorage.getItem(window.FRUVI_PAINEL ? 'fruvi_jwt_painel' : 'fruvi_jwt') : null) || null,
         setToken(t) {
@@ -13768,7 +14435,7 @@
             const box = document.createElement('div');
             box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
             const button = 'display:block;width:100%;margin-top:8px;padding:13px;border-radius:9999px;border:1px solid rgba(255,255,255,.14);background:#2a282a;color:#fff;font:inherit;cursor:pointer';
-            box.innerHTML = '<div style="width:100%;max-width:340px;background:#1a191b;color:#fff;border-radius:24px;padding:20px;text-align:center"><b>Por que essa mudança?</b>'
+            box.innerHTML = '<div class="fk-pop" style="width:100%;max-width:340px;background:#1a191b;color:#fff;border-radius:24px;padding:20px;text-align:center"><b>Por que essa mudança?</b>'
               + Object.entries(reasons || {}).map(([k, t]) => `<button type="button" data-why="${k}" style="${button}">${t}</button>`).join('')
               + `<button type="button" data-why="" style="${button};background:none;border:0;opacity:.7">Cancelar</button></div>`;
             box.addEventListener('click', e => {
@@ -13781,6 +14448,23 @@
             });
             document.body.appendChild(box);
           }));
+        },
+        // cupom em reais sem pedido mínimo: mostra o que acontece antes de ligar
+        askNoMinimum(i, code) {
+          return new Promise(done => {
+            const box = document.createElement('div'), e = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px';
+            const pill = 'min-height:42px;padding:0 18px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08)';
+            box.innerHTML = `<div class="fk-pop" role="dialog" aria-modal="true" aria-label="Cupom sem pedido mínimo" style="width:100%;max-width:460px;color:#d4d4d8;padding:22px 24px;font-size:13.5px;line-height:1.5">
+              <div style="font-size:17px;font-weight:600;color:#fff;margin-bottom:8px">${e(code)} não tem pedido mínimo</div>
+              <div>Quem comprar pouco leva quase tudo de desconto. Exemplos, comprando um item só:</div>
+              <div style="margin:12px 0">${(i.examples || []).map(x => `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span>${e(x.product)} · ${e(x.label)}</span><b style="color:#fff;white-space:nowrap">${formatBRL(x.price)} → ${formatBRL(x.pays)}</b></div>`).join('')}</div>
+              ${i.free ? `<div style="color:#FCD34D">${i.free} de ${i.products} produtos sairiam de graça.</div>` : ''}${i.unprotected ? `<div style="color:#FCD34D">${i.unprotected} ${i.unprotected === 1 ? 'produto está sem custo cadastrado' : 'produtos estão sem custo cadastrado'}: a margem é desconhecida, e o cupom tira no máximo 25%.</div>` : ''}
+              ${i.suggestedMinimum ? `<div style="margin-top:6px">Sugestão de pedido mínimo: <b style="color:#fff">${formatBRL(i.suggestedMinimum)}</b>.</div>` : ''}
+              <div style="display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end;margin-top:18px"><button type="button" data-go="1" style="${pill}">Ligar sem mínimo</button><button type="button" data-go="" style="${pill};background:#de231c;border-color:#ee6b66">Voltar e pôr mínimo</button></div></div>`;
+            box.addEventListener('click', ev => { ev.stopPropagation(); const hit = ev.target.closest('[data-go]'); if (!hit && ev.target !== box) return; box.remove(); done(!!hit?.dataset.go); });
+            document.body.appendChild(box);
+          });
         },
         async req(path, opts = {}) {
           try {
@@ -13800,6 +14484,13 @@
                 const why = await api.askReason(api.lastError.data.reasons);
                 if (why) return api.req(path + (path.includes('?') ? '&' : '?') + 'reason=' + why, opts);
                 api.lastError.message = 'escolha o motivo da mudança';
+              }
+              if (res.status === 409 && api.lastError.code === 'no_minimum' && api.lastError.data.impact) {
+                const body = opts.body ? JSON.parse(opts.body) : null;
+                if (await api.askNoMinimum(api.lastError.data.impact, body?.code || decodeURIComponent(path.split('/')[3] || ''))) return body
+                  ? api.req(path, { ...opts, body: JSON.stringify({ ...body, confirmNoMinimum: true }) })
+                  : api.req(path + (path.includes('?') ? '&' : '?') + 'confirmNoMinimum=true', opts);
+                api.lastError.message = 'coloque um pedido mínimo no cupom';
               }
               return null;
             }
@@ -13877,7 +14568,7 @@
             IMG[asset.key] = url;
             if (!seen.has(asset.key)) {
               seen.add(asset.key);
-              PHOTO_GALLERY.unshift({ key: asset.key, label: asset.label || asset.key, group: asset.group || 'frutas', src: url });
+              PHOTO_GALLERY.unshift({ key: asset.key, label: asset.label || asset.key, group: !asset.group || asset.group === 'revisao' ? 'frutas' : asset.group, src: url });
             }
           });
         },
@@ -13973,7 +14664,13 @@
               desc: c.description || c.desc || '',
               conditions: c.conditions || '',
               expires: c.expires || 'Tempo limitado',
-              active: c.active !== false
+              active: c.active !== false,
+              maxDiscount: Number(c.maxDiscount) || '', excludePromo: !!c.excludePromo, excludeBulk: !!c.excludeBulk,
+              // o painel recebe em texto; a loja, em lista
+              categories: c.categories || osCsv(c.categoriesCsv), productIds: c.productIds || osCsv(c.productIdsCsv), excludedIds: c.excludedIds || osCsv(c.excludedIdsCsv),
+              firstOrderOnly: !!c.firstOrderOnly, userId: c.userId || null,
+              maxUses: c.maxUses || '', maxPerCustomer: c.maxPerCustomer || '', maxPerPeriod: c.maxPerPeriod || '', period: c.period || 'day',
+              startsAt: osLocalStamp(c.startsAtUtc), endsAt: osLocalStamp(c.expiresAtUtc), returnRule: c.returnRule || ''
             }));
             if (state.appliedCoupon && !state.coupons.some(c => c.code === state.appliedCoupon)) state.appliedCoupon = null;
           }
@@ -14050,8 +14747,10 @@
           }
 
           if (data.config) {
+            state.supplyMode = data.config.supplyMode || '';
             state.appConfig.minOrder = Number(data.config.minOrderForFreeShipping || state.appConfig.minOrder);
             state.appConfig.deliveryFee = Number(data.config.standardDeliveryFee ?? state.appConfig.deliveryFee);
+            state.appConfig.minBuy = Number(data.config.minOrderValue) || 0;
             state.appConfig.discountPct = Number(data.config.autoDiscountPct ?? state.appConfig.discountPct);
             state.osGlobalMarkupPct = Number(data.config.globalMarkupPct || state.osGlobalMarkupPct);
             if (data.config.geoRadiusKm) state.geoConfig.radiusKm = Number(data.config.geoRadiusKm);
@@ -14064,6 +14763,7 @@
             try {
               if (data.config.quizJson) {
                 const qz = JSON.parse(data.config.quizJson);
+                if (qz && qz.moments && document.activeElement?.dataset?.momento === undefined) ddApplyMoments(qz.moments); // quem está digitando não perde o texto
                 if (qz && Array.isArray(qz.questions) && qz.questions.length) state.quizConfig = { ...state.quizConfig, ...qz };
               }
             } catch { /* json antigo */ }
@@ -14079,6 +14779,7 @@
           }
           if (Array.isArray(data.deliverySlots) && data.deliverySlots.length) {
             const open = data.deliverySlots.filter(sl => sl.active !== false);
+            state.deliverySlots = open;
             DELIVERY_SLOTS.splice(0, DELIVERY_SLOTS.length, ...open.map(sl => sl.label));
             open.forEach(sl => { DELIVERY_SLOT_LABEL[sl.label] = sl.name; });
             if (!DELIVERY_SLOTS.includes(state.orderSlot)) state.orderSlot = DELIVERY_SLOTS[0] || state.orderSlot;
@@ -14088,6 +14789,9 @@
           if (data.algorithmWeights) {
             state.algorithmWeights = data.algorithmWeights;
           }
+
+          ddApplyCats(data.categories);
+          if (data.shelves) ddApplyShelves(data.shelves);
 
           if (Array.isArray(data.products) && data.products.length) {
             const byId = new Map(state.products.map(p => [p.id, p]));
@@ -14100,40 +14804,51 @@
                 if (bp.markupPct != null) local.markupPct = Number(bp.markupPct);
                 local.price = Number(bp.price);
                 local.refPrice = Number(bp.refPrice || 0);
-                local.maxOffPct = bp.maxOffPct;
+                local.maxOffPct = bp.maxOffPct; local.holdPct = bp.holdPct;
                 local.active = bp.active !== false;
                 local.stock = Number(bp.stock || 0);
+                local.consult = !!bp.consult;
+                if (window.FRUVI_PAINEL) { local.supplyMode = bp.supplyMode; local.availability = bp.availability; local.availableUntilUtc = bp.availableUntilUtc; local.trackStock = bp.trackStock; }
                 if (bp.unit) local.unit = bp.unit;
                 if (bp.saleMode) local.sale = bp.saleMode;
                 if (bp.category) local.cat = ddFixCat(bp.id, bp.category);
-                if (bp.note) local.note = bp.note;
+                if (bp.note) local.note = ddClaim(bp.note);
+                local.terms = bp.searchTerms || '';
                 if (bp.description) local.description = bp.description;
+                const swapped = (bp.imgKey && bp.imgKey !== local.imgKey) || !!ddMediaKey(local.img);
                 if (bp.imgKey) local.imgKey = bp.imgKey;
-                if (bp.customImageUrl) local.img = bp.customImageUrl;
+                if (bp.customImageUrl) local.img = ddMediaSrc(bp.customImageUrl, data.viewer);
+                else if (swapped) local.img = getPhotoSrc(local.imgKey);
               } else {
                 const newPr = {
                   id: bp.id,
                   cat: ddFixCat(bp.id, bp.category || 'frutas'),
                   name: bp.name,
-                  imgKey: bp.imgKey || 'banana',
-                  img: bp.customImageUrl || getPhotoSrc(bp.imgKey || 'banana'),
+                  imgKey: bp.imgKey || '',
+                  img: bp.customImageUrl ? ddMediaSrc(bp.customImageUrl, data.viewer) : bp.imgKey ? getPhotoSrc(bp.imgKey) : '',
+                  terms: bp.searchTerms || '',
                   unit: bp.unit || '1 kg',
                   sale: bp.saleMode || 'kg',
                   cost: Number(bp.cost || 0),
-                  markupPct: Number(bp.markupPct || 100),
+                  markupPct: Number(bp.markupPct ?? 100),
                   price: Number(bp.price || 0),
                   refPrice: Number(bp.refPrice || 0),
-                  maxOffPct: bp.maxOffPct,
+                  maxOffPct: bp.maxOffPct, holdPct: bp.holdPct,
                   badge: bp.badge || '',
-                  note: bp.note || '',
+                  note: ddClaim(bp.note),
                   active: bp.active !== false,
-                  stock: Number(bp.stock || 0),
+                  stock: Number(bp.stock || 0), consult: !!bp.consult,
+                  supplyMode: bp.supplyMode, availability: bp.availability, availableUntilUtc: bp.availableUntilUtc, trackStock: bp.trackStock,
                   description: bp.description || 'Selecionado no ponto certo.'
                 };
                 state.products.unshift(newPr);
                 byId.set(newPr.id, newPr);
               }
             });
+            // o que saiu do servidor sai da loja; se ainda está na sacola, fica como indisponível até a pessoa tirar
+            const known = new Set(data.products.map(p => p.id)), inCart = new Set((state.cart || []).map(c => c.prodId));
+            state.products.forEach(p => { if (!known.has(p.id)) p.active = false; });
+            state.products = state.products.filter(p => known.has(p.id) || inCart.has(p.id));
             if (typeof osSyncAllCartPromoPrices === 'function') osSyncAllCartPromoPrices();
           }
 
@@ -14262,6 +14977,9 @@
       const SESSION_KEY = window.FRUVI_PAINEL ? 'fruvi_session_painel' : 'fruvi_session_v1';
       let pendingCart = []; // itens salvos cujo produto só chega com o catálogo do servidor
       function restoreLocalSession() {
+        // endereço antigo do Financeiro, de Compras ou da Equipe aberto no computador: cai na aba do painel
+        const embAsked = innerWidth >= 1024 && /^#abrir=(finance|compras|gestao)(?:&(.*))?$/.exec(location.hash || '');
+        if (embAsked) { state.osTab = embAsked[1]; osEmbHash = embAsked[2] ? '#' + embAsked[2] : ''; history.replaceState(null, '', location.pathname); }
         try {
           if (typeof localStorage === 'undefined') return;
           const raw = localStorage.getItem(SESSION_KEY);
@@ -14276,7 +14994,7 @@
           if (typeof s.appliedCoupon === 'string' || s.appliedCoupon === null) state.appliedCoupon = s.appliedCoupon;
           if (s.orderDayId && typeof DELIVERY_DAYS !== 'undefined' && DELIVERY_DAYS.some(d => d.id === s.orderDayId)) state.orderDayId = s.orderDayId;
           if (typeof s.orderSlot === 'string') state.orderSlot = s.orderSlot;
-          if (typeof s.osTab === 'string') state.osTab = s.osTab;
+          if (typeof s.osTab === 'string' && !embAsked) state.osTab = OS_EMB[s.osTab] && innerWidth < 1024 ? 'overview' : s.osTab;
           if (typeof s.osOrdersSubTab === 'string') state.osOrdersSubTab = s.osOrdersSubTab;
           if (typeof s.osView === 'string') state.osView = s.osView;
           const logged = ddHasSavedLogin();
@@ -14422,7 +15140,14 @@
             description: f.desc || '',
             conditions: f.conditions || '',
             expires: f.expires || 'Tempo limitado',
-            active: f.active !== false
+            active: f.active !== false,
+            firstOrderOnly: !!f.firstOrderOnly,
+            rules: {
+              maxUses: Number(f.maxUses) || null, maxPerCustomer: Number(f.maxPerCustomer) || null, maxPerPeriod: Number(f.maxPerPeriod) || null, period: f.period || 'day',
+              maxDiscount: parseFloat(String(f.maxDiscount || '0').replace(',', '.')) || null, startsAt: f.startsAt || '', endsAt: f.endsAt || '',
+              categories: f.categories || [], productIds: f.productIds || [], excludedIds: f.excludedIds || [],
+              excludePromo: !!f.excludePromo, excludeBulk: !!f.excludeBulk, returnRule: f.returnRule || ''
+            }
           })
         });
       });
@@ -14748,7 +15473,7 @@
           const st = await api.req(`/api/orders/${encodeURIComponent(orderId)}/payment`);
           if (!st) return;
           if (st.status === 'paid') ddPaymentDone(orderId);
-          else if (st.status === 'expired' || st.status === 'cancelled') ddPaymentExpired();
+          else if (st.status === 'expired' || st.status === 'cancelled') ddPaymentExpired(exp > Date.now() + 5000);
         }, 4000);
       }
       window.ddClosePayment = ddClosePayment;
@@ -14769,10 +15494,10 @@
         showToast('Pagamento confirmado! Seu pedido está garantido.');
         ddRefreshOrders();
       }
-      function ddPaymentExpired() {
+      function ddPaymentExpired(refused) { // encerrado antes da hora = o banco recusou ou cancelou, não foi o prazo
         ddClosePayment();
         if (state.payResult === 'pending') { state.paySuccess = false; renderAppContent(); }
-        showToast('O prazo para pagar acabou. Faça um novo pedido.');
+        showToast(refused ? 'O pagamento não foi aprovado e o pedido foi encerrado. Faça um novo pedido.' : 'O prazo para pagar acabou. Faça um novo pedido.');
         ddRefreshOrders();
       }
       window.ddShowPayment = ddShowPayment;
@@ -15020,6 +15745,7 @@
             body: JSON.stringify({
               minOrderForFreeShipping: state.appConfig.minOrder,
               standardDeliveryFee: state.appConfig.deliveryFee,
+              minOrderValue: state.appConfig.minBuy || 0,
               autoDiscountPct: state.appConfig.discountPct,
               geoRadiusKm: state.geoConfig?.radiusKm || 12
             })
@@ -15041,13 +15767,14 @@
           method: 'PUT',
           body: JSON.stringify({
             sectionsJson: JSON.stringify(state.appConfig.sections),
-            quizJson: JSON.stringify({ enabled: state.quizConfig.enabled, title: state.quizConfig.title, subtitle: state.quizConfig.subtitle, questions: state.quizConfig.questions })
+            quizJson: JSON.stringify({ enabled: state.quizConfig.enabled, title: state.quizConfig.title, subtitle: state.quizConfig.subtitle, questions: state.quizConfig.questions, moments: ddMomentsSnapshot() })
           })
         });
       }
       ['osToggleAppSection', 'osAddQuizOption', 'osRemoveQuizOption'].forEach(fn => wrap(fn, persistUiConfig));
       let quizTimer = null;
       wrap('osUpdateQuizQuestion', () => { clearTimeout(quizTimer); quizTimer = setTimeout(persistUiConfig, 500); });
+      ['osUpdateDDMoment', 'osToggleDDMomentItem'].forEach(fn => wrap(fn, () => { clearTimeout(quizTimer); quizTimer = setTimeout(persistUiConfig, 500); }));
       wrap('osUpdateGeoRadius', persistGlobalConfigDebounced);
     })();
     // ===== Notificacoes no celular =====

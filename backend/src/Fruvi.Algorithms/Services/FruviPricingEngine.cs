@@ -37,6 +37,9 @@ public sealed class FruviPricingEngine : IPricingEngine
     /// Promoção maior que isso continua valendo: levar mais nunca fica mais caro por kg.</summary>
     public const decimal BulkMaxOffPct = 15m;
 
+    /// <summary>Quanto (%) do preço cheio um item pode ceder para o cupom da sacola. Produto sem custo ou muito folgado não banca o resto; a loja usa o mesmo número.</summary>
+    public const decimal CouponRoomPct = 25m;
+
     public static decimal BulkTierPct(int kg)
     {
         decimal pct = 0m;
@@ -118,7 +121,7 @@ public sealed class FruviPricingEngine : IPricingEngine
         var basePrice = Math.Max(0m, product.Price);
         var promoPct = GetCampaignPromoPct(product, campaigns);
         var effective = promoPct > 0m
-            ? Math.Max(0.5m, Math.Round(basePrice * (1m - promoPct / 100m), 2, MidpointRounding.AwayFromZero))
+            ? Math.Min(basePrice, Math.Max(0.5m, Money(basePrice * (1m - promoPct / 100m))))
             : basePrice;
         var keep = 1m - product.MaxOffPct / 100m;
         effective = Math.Max(effective, Money(basePrice * keep));
@@ -134,15 +137,18 @@ public sealed class FruviPricingEngine : IPricingEngine
         // Caixa fechada do fornecedor (custo da caixa + margem do produto)
         if (portion.Equals("Caixa fechada", StringComparison.OrdinalIgnoreCase) && product.BoxCost is > 0m)
         {
-            var boxPrice = CalculateRetailPrice(product.BoxCost.Value, product.MarkupPct);
+            var boxPrice = Math.Max(Product.LowestPrice(product.BoxCost.Value), CalculateRetailPrice(product.BoxCost.Value, product.MarkupPct));
             return new LinePriceResult(boxPrice, basePrice, 0m, 1m, rawLabel, true, boxPrice);
         }
 
         var mult = ResolvePortionMultiplier(product, unit, portion, out var recognized);
         if (!recognized) { portion = unit; mult = 1m; }
         var label = suffix.Length > 0 ? $"{portion} {suffix}" : portion;
-        var nominal = NominalQty(portion, mult);
-        if (recognized && nominal >= KgMin && KgLabelRegex.IsMatch(portion))
+        // só o produto cobrado por 1 kg tem pedido por peso; "4 kg" de um produto de 2 kg são duas unidades
+        var byWeight = recognized && unit.Equals("1 kg", StringComparison.OrdinalIgnoreCase);
+        var nominal = NominalQty(portion, mult, byWeight);
+        var bulkPct = byWeight && nominal >= KgMin && KgLabelRegex.IsMatch(portion) ? BulkTierPct((int)nominal) : 0m;
+        if (byWeight && nominal >= KgMin && KgLabelRegex.IsMatch(portion))
         {
             // pedido por peso: promoção + desconto por peso param no teto (ou na promoção, se ela for maior)
             var bulkCap = Math.Min(product.MaxOffPct, Math.Max(BulkMaxOffPct, promoPct));
@@ -150,16 +156,19 @@ public sealed class FruviPricingEngine : IPricingEngine
         }
         var floor = Money(basePrice * nominal * keep);
         var unitPrice = Math.Max(Money(effective * mult), floor);
-        return new LinePriceResult(unitPrice, basePrice, promoPct, mult, label, recognized, floor);
+        floor = Math.Min(unitPrice, Math.Max(floor, Money(basePrice * nominal * (1m - CouponRoomPct / 100m))));
+        // item abaixo da margem mínima: o piso dele passa do preço e come a folga do cupom no resto da sacola
+        if (product.HoldPct > 0) floor += Money(basePrice * nominal * product.HoldPct / 100m);
+        return new LinePriceResult(unitPrice, basePrice, promoPct, mult, label, recognized, floor, bulkPct);
     }
 
     private static decimal Money(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
 
     // Quantidade "cheia" da porção, sem o desconto embutido no multiplicador (20 kg valem 20, "2 kg" vale 2).
-    private static decimal NominalQty(string portion, decimal mult)
+    private static decimal NominalQty(string portion, decimal mult, bool byWeight)
     {
         var m = KgLabelRegex.Match(portion);
-        if (m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var kg) && kg >= KgMin)
+        if (byWeight && m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var kg) && kg >= KgMin)
             return kg;
         return mult == 1.9m ? 2m : mult;
     }
@@ -209,20 +218,28 @@ public sealed class FruviPricingEngine : IPricingEngine
         return 1m;
     }
 
+    /// <summary>O cupom vale para esta linha? Lista de categorias e de produtos somam; excluído sempre fica de fora.</summary>
+    public static bool Eligible(Coupon c, CartItemInput item)
+    {
+        bool In(string csv, string? value) => value is not null && Coupon.List(csv).Contains(value, StringComparer.OrdinalIgnoreCase);
+        if (In(c.ExcludedIdsCsv, item.ProductId) || c.ExcludePromo && item.OnPromo || c.ExcludeBulk && item.OnBulk) return false;
+        return c.CategoriesCsv.Length == 0 && c.ProductIdsCsv.Length == 0 || In(c.CategoriesCsv, item.Category) || In(c.ProductIdsCsv, item.ProductId);
+    }
+
     public CartEvaluationResult EvaluateCart(CartEvaluationRequest request)
     {
         var itemCount = request.Items.Sum(i => Math.Max(0, i.Quantity));
-        var subtotal = Math.Round(request.Items.Sum(i => Math.Max(0, i.Quantity) * Math.Max(0m, i.UnitPrice)), 2);
+        var subtotal = Money(request.Items.Sum(i => Math.Max(0, i.Quantity) * Math.Max(0m, i.UnitPrice)));
 
         var minOrder = request.AppConfig.MinOrderForFreeShipping > 0 ? request.AppConfig.MinOrderForFreeShipping : 150m;
         var metaUnlocked = subtotal >= minOrder;
-        var missing = Math.Max(0m, Math.Round(minOrder - subtotal, 2));
+        var missing = Math.Max(0m, Money(minOrder - subtotal));
         var progressPct = Math.Clamp((int)Math.Round((subtotal / minOrder) * 100m), 0, 100);
 
         var autoRate = Math.Max(0m, request.AppConfig.AutoDiscountPct) / 100m;
         // Todos os descontos juntos nunca passam do que a sacola tem acima do piso (custo + margem mínima).
-        var room = Math.Round(request.Items.Sum(i => Math.Max(0, i.Quantity) * Math.Max(0m, i.UnitPrice - i.FloorPrice)), 2);
-        var autoDiscount = metaUnlocked ? Math.Min(room, Math.Round(subtotal * autoRate, 2)) : 0m;
+        var room = Math.Max(0m, Money(request.Items.Sum(i => Math.Max(0, i.Quantity) * (i.UnitPrice - i.FloorPrice))));
+        var autoDiscount = metaUnlocked ? Math.Min(room, Money(subtotal * autoRate)) : 0m;
 
         string? appliedCode = null;
         bool couponValid = false;
@@ -242,20 +259,37 @@ public sealed class FruviPricingEngine : IPricingEngine
             {
                 couponMsg = "Este cupom está pausado no momento.";
             }
+            else if (request.CouponBlock is { } block)
+            {
+                couponMsg = block;
+            }
             else if (cp.FirstOrderOnly && request.CustomerPriorOrders is > 0)
             {
                 couponMsg = "Este cupom é válido apenas na primeira compra.";
             }
             else if (cp.MinOrder > 0 && subtotal < cp.MinOrder)
             {
-                var diff = Math.Round(cp.MinOrder - subtotal, 2);
+                var diff = Money(cp.MinOrder - subtotal);
                 couponMsg = $"Faltam R$ {diff:0.00} para atingir o mínimo de R$ {cp.MinOrder:0.00} deste cupom.";
+            }
+            else if (!request.Items.Any(i => i.Quantity > 0 && Eligible(cp, i)))
+            {
+                couponMsg = cp.ExcludePromo || cp.ExcludeBulk ? "Este cupom não vale para itens que já estão com desconto." : "Este cupom não vale para os itens da sacola.";
             }
             else
             {
                 appliedCode = cp.Code;
                 couponValid = true;
                 var afterAuto = Math.Max(0m, subtotal - autoDiscount);
+                var limit = room - autoDiscount;
+                var chosen = request.Items.Where(i => i.Quantity > 0 && Eligible(cp, i)).ToList();
+                if (chosen.Count < request.Items.Count(i => i.Quantity > 0) && subtotal > 0)
+                {
+                    // vale só para parte da sacola: o desconto automático já dado é repartido por igual
+                    var part = Money(chosen.Sum(i => i.Quantity * Math.Max(0m, i.UnitPrice)));
+                    afterAuto = Math.Max(0m, Money(part - autoDiscount * part / subtotal));
+                    limit = Math.Min(limit, Math.Max(0m, Money(chosen.Sum(i => i.Quantity * (i.UnitPrice - i.FloorPrice)))));
+                }
                 if (cp.Type.Equals("fixed", StringComparison.OrdinalIgnoreCase))
                 {
                     couponDiscount = Math.Min(afterAuto, cp.Value);
@@ -263,7 +297,7 @@ public sealed class FruviPricingEngine : IPricingEngine
                 }
                 else if (cp.Type.Equals("pct", StringComparison.OrdinalIgnoreCase))
                 {
-                    couponDiscount = Math.Round(afterAuto * Math.Clamp(cp.Value, 0m, 0.9m), 2);
+                    couponDiscount = Money(afterAuto * Math.Clamp(cp.Value, 0m, 0.9m));
                     couponMsg = $"Cupom {cp.Code} aplicado ({Math.Round(cp.Value * 100)}% OFF).";
                 }
                 else if (cp.Type.Equals("shipping", StringComparison.OrdinalIgnoreCase))
@@ -272,7 +306,11 @@ public sealed class FruviPricingEngine : IPricingEngine
                     couponMsg = $"Cupom {cp.Code} aplicado (Frete Grátis).";
                 }
 
-                var limit = room - autoDiscount;
+                if (cp.MaxDiscount is { } ceiling && couponDiscount > ceiling)
+                {
+                    couponDiscount = Math.Max(0m, ceiling);
+                    couponMsg = $"Cupom {cp.Code} aplicado (-R$ {couponDiscount:0.00}, o máximo deste cupom).";
+                }
                 if (couponDiscount > limit)
                 {
                     couponDiscount = limit;
@@ -285,7 +323,7 @@ public sealed class FruviPricingEngine : IPricingEngine
 
         var freeShipping = itemCount == 0 || metaUnlocked || couponFreeShipping;
         var deliveryFee = freeShipping ? 0m : Math.Max(0m, request.AppConfig.StandardDeliveryFee);
-        var finalTotal = Math.Max(0m, Math.Round(subtotal - autoDiscount - couponDiscount + deliveryFee, 2));
+        var finalTotal = Math.Max(0m, Money(subtotal - autoDiscount - couponDiscount + deliveryFee));
 
         return new CartEvaluationResult(
             itemCount,

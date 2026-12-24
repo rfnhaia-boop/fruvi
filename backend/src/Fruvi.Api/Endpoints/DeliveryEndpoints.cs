@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Fruvi.Api.Auth;
 using Fruvi.Api.Hubs;
+using Fruvi.Api.Orders;
 using Fruvi.Domain.Entities;
 using Fruvi.Infrastructure.Persistence;
 using Microsoft.AspNetCore.SignalR;
@@ -35,20 +36,19 @@ public static class DeliveryEndpoints
 
         pub.MapGet("/slots", async (HttpContext ctx, FruviDbContext db, CancellationToken ct) =>
         {
-            var q = db.DeliverySlots.AsNoTracking().AsQueryable();
-            if (!ctx.IsFruviAdmin()) q = q.Where(s => s.Active);
-            return Results.Ok(await q.OrderBy(s => s.SortOrder).ThenBy(s => s.StartHour).ToListAsync(ct));
+            var slots = await db.DeliverySlots.AsNoTracking().OrderBy(s => s.SortOrder).ThenBy(s => s.StartHour).ToListAsync(ct);
+            return Results.Ok(ctx.IsFruviAdmin() ? slots : slots.Where(s => s.Active).Select(s => new { s.Id, s.Label, s.Name, s.StartHour, s.Active, s.SortOrder }));
         });
 
         // Vagas por dia e janela, já descontando janela encerrada. O app usa para desabilitar o que está cheio.
         pub.MapGet("/availability", async (FruviDbContext db, CancellationToken ct) =>
         {
             var now = OrderEndpoints.BrazilNow();
-            var slots = await db.DeliverySlots.AsNoTracking().Where(s => s.Active).OrderBy(s => s.SortOrder).ToListAsync(ct);
-            var dates = DeliveryRules.BusinessDays(now.Date, BusinessDaysAhead);
+            var plan = await DeliveryPlan.LoadAsync(db, ct);
+            var dates = plan.NextDays(now);
             var keys = dates.Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).ToList();
             var counts = await db.Orders.AsNoTracking()
-                .Where(o => keys.Contains(o.DeliveryDate))
+                .Where(o => keys.Contains(o.DeliveryDate) && o.ReleasedAtUtc == null) // cancelado devolve a vaga, igual na criação do pedido
                 .GroupBy(o => new { o.DeliveryDate, o.DeliverySlotId })
                 .Select(g => new { g.Key.DeliveryDate, g.Key.DeliverySlotId, N = g.Count() })
                 .ToListAsync(ct);
@@ -60,25 +60,24 @@ public static class DeliveryEndpoints
                 offset = i,
                 weekday = (int)d.DayOfWeek,
                 isDefault = i == 0,
-                slots = slots.Select(s =>
+                slots = plan.SlotsOf(d).Select(x =>
                 {
+                    var s = x.Slot;
                     used.TryGetValue((keys[i], s.Id), out var n);
-                    var closed = DeliveryRules.IsClosed(s, d, now);
-                    var available = Math.Max(0, s.Capacity - n);
+                    var closed = plan.IsClosed(s, d, now);
+                    var available = Math.Max(0, x.Capacity - n);
                     return new
                     {
                         s.Id,
                         s.Label,
                         s.Name,
-                        capacity = s.Capacity,
-                        used = n,
-                        available,
+                        available = available is > 0 and <= 3 ? available : (int?)null, // só o aviso de últimas vagas; o movimento da loja não é público
                         open = !closed && available > 0,
                         reason = closed ? "encerrado" : (available == 0 ? "lotado" : null)
                     };
                 })
             });
-            return Results.Ok(new { now = now.ToString("s", CultureInfo.InvariantCulture), days });
+            return Results.Ok(new { now = now.ToString("s", CultureInfo.InvariantCulture), week = plan.WeekText, days });
         });
 
         // Está dentro do raio de entrega? (usa as coordenadas do hub configuradas no Desk)
@@ -137,40 +136,41 @@ public static class DeliveryEndpoints
             return Results.NoContent();
         }).RequirePermission(Permissions.DeliveryEdit);
 
-        admin.MapPost("/slots", async (SlotRequest req, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
+        admin.MapPost("/slots", (SlotRequest req, bool? confirm, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
             var id = (req.Id ?? string.Empty).Trim().ToLowerInvariant();
-            if (!IdRegex.IsMatch(id)) return Results.BadRequest(new { error = "Id do horário inválido (use letras minúsculas, números e hífen)." });
-            var label = OrderEndpoints.Truncate(req.Label, 30);
-            if (string.IsNullOrWhiteSpace(label)) return Results.BadRequest(new { error = "Informe o horário, ex.: 07h–09h." });
-            if (req.StartHour is < 0 or > 23) return Results.BadRequest(new { error = "Hora de início deve ficar entre 0 e 23." });
-
-            var slot = await db.DeliverySlots.FirstOrDefaultAsync(s => s.Id == id, ct);
-            if (slot is null)
+            return SlotAsync(db, hub, id, confirm == true, async () =>
             {
-                slot = new DeliverySlot { Id = id, SortOrder = (await db.DeliverySlots.MaxAsync(s => (int?)s.SortOrder, ct) ?? 0) + 1 };
-                db.DeliverySlots.Add(slot);
-            }
-            slot.Label = label;
-            slot.Name = OrderEndpoints.Truncate(req.Name, 40) ?? slot.Name;
-            if (req.StartHour.HasValue) slot.StartHour = req.StartHour.Value;
-            if (req.Capacity.HasValue) slot.Capacity = Math.Clamp(req.Capacity.Value, 0, 500);
-            if (req.CutoffMinutes.HasValue) slot.CutoffMinutes = Math.Clamp(req.CutoffMinutes.Value, 0, 24 * 60);
-            if (req.Active.HasValue) slot.Active = req.Active.Value;
-            if (req.SortOrder.HasValue) slot.SortOrder = req.SortOrder.Value;
-            await db.SaveChangesAsync(ct);
-            await hub.PublicChangedAsync(new { area = "delivery" }, ct);
-            return Results.Ok(slot);
+                if (!IdRegex.IsMatch(id)) return "Id do horário inválido (use letras minúsculas, números e hífen).";
+                var label = OrderEndpoints.Truncate(req.Label, 30);
+                if (string.IsNullOrWhiteSpace(label)) return "Informe o horário, ex.: 07h–09h.";
+                if (req.StartHour is < 0 or > 23) return "Hora de início deve ficar entre 0 e 23.";
+                var slot = await db.DeliverySlots.FirstOrDefaultAsync(s => s.Id == id, ct);
+                if (slot is null)
+                {
+                    slot = new DeliverySlot { Id = id, SortOrder = (await db.DeliverySlots.MaxAsync(s => (int?)s.SortOrder, ct) ?? 0) + 1 };
+                    db.DeliverySlots.Add(slot);
+                }
+                slot.Label = label;
+                slot.Name = OrderEndpoints.Truncate(req.Name, 40) ?? slot.Name;
+                if (req.StartHour.HasValue) slot.StartHour = req.StartHour.Value;
+                if (req.Capacity.HasValue) slot.Capacity = Math.Clamp(req.Capacity.Value, 0, 500);
+                if (req.CutoffMinutes.HasValue) slot.CutoffMinutes = Math.Clamp(req.CutoffMinutes.Value, 0, 24 * 60);
+                if (req.Active.HasValue) slot.Active = req.Active.Value;
+                if (req.SortOrder.HasValue) slot.SortOrder = req.SortOrder.Value;
+                return null;
+            }, ct);
         }).RequirePermission(Permissions.DeliveryEdit);
 
-        admin.MapPatch("/slots/{id}/toggle", async (string id, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
+        admin.MapPatch("/slots/{id}/toggle", async (string id, bool? confirm, FruviDbContext db, IHubContext<FruviHub> hub, CancellationToken ct) =>
         {
-            var slot = await db.DeliverySlots.FirstOrDefaultAsync(s => s.Id == id, ct);
-            if (slot is null) return Results.NotFound();
-            slot.Active = !slot.Active;
-            await db.SaveChangesAsync(ct);
-            await hub.PublicChangedAsync(new { area = "delivery" }, ct);
-            return Results.Ok(slot);
+            if (!await db.DeliverySlots.AnyAsync(s => s.Id == id, ct)) return Results.NotFound();
+            return await SlotAsync(db, hub, id, confirm == true, async () =>
+            {
+                var slot = await db.DeliverySlots.FirstAsync(s => s.Id == id, ct);
+                slot.Active = !slot.Active;
+                return null;
+            }, ct);
         }).RequirePermission(Permissions.DeliveryEdit);
 
         // Só remove janela que nunca recebeu pedido; senão, desative.
@@ -187,6 +187,13 @@ public static class DeliveryEndpoints
         }).RequirePermission(Permissions.DeliveryEdit);
 
         return app;
+    }
+
+    /// <summary>Muda um horário; se algum pedido combinado ficar de fora, avisa antes de gravar. Devolve o horário como ficou.</summary>
+    private static async Task<IResult> SlotAsync(FruviDbContext db, IHubContext<FruviHub> hub, string id, bool confirm, Func<Task<string?>> change, CancellationToken ct)
+    {
+        var result = await StoreSetupEndpoints.ApplyAsync(db, hub, confirm, change, ct);
+        return result is IStatusCodeHttpResult { StatusCode: StatusCodes.Status200OK } ? Results.Ok(await db.DeliverySlots.AsNoTracking().FirstAsync(s => s.Id == id, ct)) : result;
     }
 }
 
@@ -232,24 +239,24 @@ public static class DeliveryRules
             return new(false, "Dia de entrega inválido.", null, null);
 
         var now = OrderEndpoints.BrazilNow();
-        if (!IsBusinessDay(day))
-            return new(false, "Entregamos de segunda a sábado. Escolha outro dia.", null, null);
+        var plan = await DeliveryPlan.LoadAsync(db, ct);
         if (day.Date <= now.Date)
             return new(false, "Não entregamos no mesmo dia. Escolha a partir do próximo dia de entrega.", null, null);
-        if (!BusinessDays(now.Date, DeliveryEndpoints.BusinessDaysAhead).Contains(day.Date))
-            return new(false, "Esse dia ainda não está disponível para agendar.", null, null);
+        if (!plan.Opens(day))
+            return new(false, plan.Exception(day) is { Name.Length: > 0 } closed ? $"Não entregamos em {day:dd/MM} ({closed.Name}). Escolha outro dia." : $"Entregamos {plan.WeekText}. Escolha outro dia.", null, null);
+        if (!plan.NextDays(now).Contains(day.Date))
+            return new(false, plan.OrderUntil(day) is { } until && until <= now ? "O prazo para pedir para esse dia já acabou. Escolha outro." : "Esse dia ainda não está disponível para agendar.", null, null);
 
         var key = slotKey.Trim();
-        var slot = await db.DeliverySlots.AsNoTracking()
-            .FirstOrDefaultAsync(s => s.Active && (s.Id == key || s.Label == key), ct);
-        if (slot is null) return new(false, "Esse horário de entrega não existe mais. Escolha outro.", null, null);
+        var (slot, capacity) = plan.SlotsOf(day).FirstOrDefault(s => s.Slot.Id == key || s.Slot.Label == key);
+        if (slot is null) return new(false, "Esse horário não está disponível nesse dia. Escolha outro.", null, null);
 
-        if (IsClosed(slot, day, now))
+        if (plan.IsClosed(slot, day, now))
             return new(false, $"O horário {slot.Label} já encerrou para esse dia. Escolha outro.", slot, null);
 
         var date = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var used = await db.Orders.CountAsync(o => o.DeliveryDate == date && o.DeliverySlotId == slot.Id && o.ReleasedAtUtc == null, ct);
-        if (used >= slot.Capacity)
+        if (used >= capacity)
             return new(false, $"O horário {slot.Label} está lotado nesse dia. Escolha outro.", slot, null);
 
         return new(true, null, slot, date);
