@@ -9262,6 +9262,7 @@
               <div class="w-20 h-20 rounded-full flex items-center justify-center" style="background:${DD.field};color:${DD.red2};">${ddi('cart', 32, 1.8)}</div>
               <div class="text-[18px] font-medium mt-5">Sua sacola está vazia</div>
               <div class="text-[13.5px] mt-1.5" style="color:${DD.muted};">Escolha seus itens e eles aparecem aqui.</div>
+              ${Number(state.appConfig.minBuy) > 0 ? `<div class="text-[12px] mt-1" style="color:#7A7878;">Pedido mínimo de ${formatBRL(Number(state.appConfig.minBuy))}</div>` : ''}
               <div class="w-full mt-7">${ddPrimaryBtn('Ver produtos', "ddOpenList('all',null,'Tudo da feira')")}</div>
             </div>
           </div>`;
@@ -9270,7 +9271,13 @@
         <div class="h-full flex flex-col overflow-hidden anim-enter" style="background:${DD.bg};">
           <div class="shrink-0">${ddTopBar('Minha sacola', "ddGo('home')", ddCircleBtn('share', 'ddOpenShare()', { size: 42, label: 'Compartilhar sacola' }))}</div>
           <div class="px-5 mt-1 space-y-3 flex-1 min-h-0 overflow-y-auto phone-scroll pb-4">
-            ${!stats.unlocked ? `<div class="rounded-[16px] px-3.5 pt-2.5 pb-3" style="background:${DD.card};border:1px solid ${DD.line};">
+            ${stats.minBuyMissing > 0 ? `<div class="rounded-[16px] px-3.5 pt-2.5 pb-3" style="background:${DD.card};border:1px solid ${DD.line};">
+              <div class="flex items-center gap-2 text-[12px] whitespace-nowrap" style="color:${DD.muted};"><span class="flex shrink-0" style="color:#F0554E;">${ddi('bag', 16, 2)}</span><span class="min-w-0 truncate">Pedido mínimo <b class="font-semibold text-white tabular-nums">${formatBRL(stats.minBuy)}</b> · faltam <b class="font-semibold text-white tabular-nums">${formatBRL(stats.minBuyMissing)}</b></span></div>
+              <div class="flex items-center gap-2.5 mt-2.5">
+                <div class="relative flex-1 h-[4px] rounded-full" style="background:rgba(255,255,255,0.10);"><div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style="width:${Math.min(100, Math.round(stats.subtotal / stats.minBuy * 100))}%;background:#DE231C;"></div></div>
+                <span class="text-[10.5px] tabular-nums shrink-0" style="color:${DD.muted};">${formatBRL(stats.subtotal)} de ${formatBRL(stats.minBuy)}</span>
+              </div>
+            </div>` : !stats.unlocked ? `<div class="rounded-[16px] px-3.5 pt-2.5 pb-3" style="background:${DD.card};border:1px solid ${DD.line};">
               <div class="flex items-center gap-2 text-[12px] whitespace-nowrap" style="color:${DD.muted};"><span class="flex shrink-0" style="color:#F0554E;">${ddi('truck', 16, 2)}</span><span class="min-w-0 truncate">Faltam <b class="font-semibold text-white tabular-nums">${formatBRL(stats.missing)}</b> para ${stats.discountPct > 0 ? `<b class="font-semibold" style="color:#9BCC29;">${stats.discountPct}% OFF</b> e frete grátis` : `economizar <b class="font-semibold" style="color:#9BCC29;">${formatBRL(Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 10))}</b> na entrega`}</span></div>
               <div class="flex items-center gap-2.5 mt-2.5">
                 <div class="relative flex-1 h-[4px] rounded-full" style="background:rgba(255,255,255,0.10);"><div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style="width:${stats.pct}%;background:#DE231C;"></div></div>
