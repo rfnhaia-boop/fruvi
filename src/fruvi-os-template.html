@@ -8949,23 +8949,22 @@
       getActiveProducts().forEach(push); // depois dos que combinam, segue com o resto do catálogo
       return out;
     }
-    // Sugestão compacta (complemento da lista): card pequeno com foto em cima, em carrossel
+    // Sugestão compacta (complemento da lista): foto pequena, nome, preço e "+" na mesma linha
     function ddMiniCard(pr, i) {
       const promo = ddGetProductPromo(pr);
       const per = `<span class="font-normal text-[10px]" style="color:#8E8C8C;">${ddPer(pr)}</span>`;
-      const price = promo.pct > 0 ? promo.finalPrice : pr.price;
-      const offLine = promo.pct > 0
-        ? `<span class="flex items-baseline gap-1.5 leading-none"><span class="line-through text-[10px] tabular-nums whitespace-nowrap" style="color:#7A7878;">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`
-        : '';
+      const price = promo.pct > 0
+        ? `<span class="block text-[11.5px] font-semibold tabular-nums whitespace-nowrap">${formatBRL(promo.finalPrice)}${per}</span>
+           <span class="flex items-baseline gap-1.5 mt-0.5 leading-none"><span class="line-through text-[10px] tabular-nums whitespace-nowrap" style="color:#7A7878;">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`
+        : `<span class="block text-[11.5px] font-semibold tabular-nums whitespace-nowrap">${formatBRL(pr.price)}${per}</span>`;
       return `
-        <div onclick="FruviCollect.click('complete_order',${i | 0},'${pr.id}',DD_RULE_META);openProductSheet('${pr.id}')" class="dd-sug shrink-0 w-[104px] rounded-[14px] p-1.5 cursor-pointer active:scale-[0.97] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
-          <div class="relative">
-            ${ddPhoto(pr.img, pr.name, 'w-full aspect-square rounded-[10px]')}
-            <button onclick="event.stopPropagation(); ddFlyToCart(this); ddStepQty('${pr.id}', 1)" aria-label="Adicionar ${pr.name} à sacola" class="dd-add dd-hit absolute right-1 bottom-1 shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" style="width:26px;height:26px;">${ddi('plus', 13, 2.6)}</button>
+        <div onclick="FruviCollect.click('complete_order',${i | 0},'${pr.id}',DD_RULE_META);openProductSheet('${pr.id}')" class="dd-mini shrink-0 w-[192px] h-[62px] rounded-[14px] pl-1.5 pr-2 flex items-center gap-2 cursor-pointer active:scale-[0.97] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
+          ${ddPhoto(pr.img, pr.name, 'w-[44px] h-[44px] rounded-[10px] shrink-0')}
+          <div class="min-w-0 flex-1">
+            <div class="dd-nm text-[11.5px] leading-[1.2] truncate mb-0.5">${pr.name}</div>
+            ${price}
           </div>
-          <div class="dd-nm text-[11.5px] leading-[1.2] truncate mt-1.5 px-0.5">${pr.name}</div>
-          <div class="text-[11.5px] font-semibold tabular-nums whitespace-nowrap mt-0.5 px-0.5">${formatBRL(price)}${per}</div>
-          <div class="h-[12px] mt-0.5 px-0.5">${offLine}</div>
+          <button onclick="event.stopPropagation(); ddFlyToCart(this); ddStepQty('${pr.id}', 1)" aria-label="Adicionar ${pr.name} à sacola" class="dd-add dd-hit shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" style="width:26px;height:26px;">${ddi('plus', 13, 2.6)}</button>
         </div>`;
     }
     function renderCompleteFrete(stats) {
