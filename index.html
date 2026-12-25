@@ -8189,7 +8189,7 @@
           <section class="mt-6">
             <div class="flex items-center justify-between mb-3.5">
               <h2 class="text-[19px] font-medium tracking-[-0.01em]">O que vai na sua feira?</h2>
-              <span class="h-[22px] px-2.5 rounded-full inline-flex items-center text-[11px] font-medium tabular-nums" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);color:#BDBBBB;">${ddItens(state.products.filter(p => p.active).length)}</span>
+              <button onclick="ddOpenList('all',null,'Tudo da feira')" class="dd-tap text-[13px] cursor-pointer" style="color:${DD.red2};">Ver tudo</button>
             </div>
             <div class="grid grid-cols-4 gap-x-2.5 gap-y-3.5">
               ${DD_FEIRA.map(c => `
