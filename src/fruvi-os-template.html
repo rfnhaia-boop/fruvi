@@ -1907,6 +1907,8 @@
     .dd-nav-active { border-color: transparent !important; box-shadow: none !important; }
     .dd-feira-all { background: #1E1D1D !important; border-color: rgba(255,255,255,0.09) !important; box-shadow: none !important; }
     .dd-nav-orb { width: 38px; height: 38px; color: #fff !important; }
+    /* na própria sacola o botão vermelho é o "Finalizar pedido": a aba fica discreta */
+    .device-screen:not(.dd-light) .dd-nav-orb.is-bag { background: #3A3434 !important; color: #F0554E !important; }
     .dd-nav-dock { height: 58px !important; }
     .dd-nav-idle { width: 50px; height: 50px; }
     .dd-nav-active { height: 46px; gap: 7px; padding-right: 12px; background: rgba(255,255,255,0.07) !important; }
@@ -9110,6 +9112,37 @@
         </div>`;
     }
 
+    // Resumo compacto da sacola: tudo na vista, em ~170px (a lista de itens fica com o resto da tela)
+    function ddSacolaDock(stats, minBtn) {
+      const fee = ddDeliveryFee(stats);
+      const baseFee = Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 10);
+      const off = Math.round(((stats.itemDiscount || 0) + (stats.discount || 0)) * 100) / 100;
+      const cols = [['Subtotal', formatBRL(stats.subtotal), '#fff']];
+      if (off > 0) cols.push(['Desconto', '− ' + formatBRL(off), '#A1CC29']);
+      cols.push(['Entrega', fee === 0 && stats.subtotal > 0
+        ? `<span class="inline-flex items-baseline gap-1.5"><span class="line-through text-[11px]" style="color:#7A7878;">${formatBRL(baseFee)}</span><span style="color:#A1CC29;">Grátis</span></span>`
+        : formatBRL(fee), fee === 0 ? '#A1CC29' : '#fff']);
+      const savedTotal = Number(stats.totalSaved || 0);
+      const total = formatBRL(stats.total + fee);
+      return `
+        <div class="grid rounded-[14px]" style="grid-template-columns:repeat(${cols.length}, minmax(0, 1fr));background:#201F1F;">
+          ${cols.map((c, i) => `<div class="px-3 pt-2 pb-2.5 min-w-0" style="${i ? 'border-left:1px solid rgba(255,255,255,0.07);' : ''}"><span class="block text-[10.5px] whitespace-nowrap" style="color:${DD.muted};">${c[0]}</span><b class="block text-[13.5px] font-medium mt-0.5 tabular-nums whitespace-nowrap" style="color:${c[2]};">${c[1]}</b></div>`).join('')}
+        </div>
+        ${savedTotal > 0 ? `
+          <div class="mt-2 h-[38px] rounded-[14px] flex items-center justify-between pl-[7px] pr-3" style="background:linear-gradient(90deg, rgba(161,204,41,0.20), rgba(161,204,41,0.07));border:1px solid rgba(161,204,41,0.30);">
+            <span class="flex items-center gap-2.5 text-[13px] font-medium" style="color:#D5EB93;"><span class="w-6 h-6 rounded-full flex items-center justify-center" style="background:#A1CC29;color:#16200A;">${ddi('check', 13, 3.2)}</span>Você economizou</span>
+            <span class="text-[15px] font-semibold tabular-nums" style="color:#A1CC29;">${formatBRL(savedTotal)}</span>
+          </div>` : ''}
+        ${stats.minBuyMissing > 0 ? `
+          <div class="flex items-center justify-between mt-2.5"><span class="text-[16px] font-medium">Total</span><span class="text-[19px] font-semibold tabular-nums">${total}</span></div>
+          <div class="mt-2.5">${minBtn}</div>`
+        : `
+          <div class="flex items-center justify-between gap-3 mt-2.5">
+            <div class="min-w-0"><span class="block text-[12px] leading-none" style="color:${DD.muted};">Total</span><span class="block text-[19px] font-semibold tabular-nums mt-1 leading-none">${total}</span></div>
+            <div class="shrink-0" style="width:min(212px, 58%);">${ddPrimaryBtn('Finalizar pedido', "ddGo('checkout')", 'bag')}</div>
+          </div>`}`;
+    }
+
     function renderSacolaScreen() {
       const stats = getCartStats();
       if (!state.cart.length) {
@@ -9128,45 +9161,40 @@
         <div class="h-full flex flex-col overflow-hidden anim-enter" style="background:${DD.bg};">
           <div class="shrink-0">${ddTopBar('Minha sacola', "ddGo('home')", ddCircleBtn('share', 'ddOpenShare()', { size: 42, label: 'Compartilhar sacola' }))}</div>
           <div class="px-5 mt-1 space-y-3 flex-1 min-h-0 overflow-y-auto phone-scroll pb-4">
-            ${!stats.unlocked ? `<div class="rounded-[18px] px-4 pt-2.5 pb-2.5" style="background:${DD.card};border:1px solid ${DD.line};">
-              <div class="flex items-baseline justify-between gap-2"><span class="dd-nm text-[14px]">Frete grátis${stats.discountPct > 0 ? ` e ${stats.discountPct}% OFF` : ''}</span><span class="text-[11px] tabular-nums" style="color:${DD.muted};">${formatBRL(stats.subtotal)} de <span class="font-semibold" style="color:#9BCC29;">${formatBRL(stats.subtotal + stats.missing)}</span></span></div>
-              <div class="relative h-[5px] rounded-full mt-[24px]" style="background:rgba(255,255,255,0.10);">
-                <div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style="width:${stats.pct}%;background:#DE231C;"></div>
-                <span class="absolute -top-[20px] -translate-x-1/2 flex transition-[left] duration-500" style="left:clamp(10px, ${stats.pct}%, calc(100% - 10px));color:#F0554E;">${ddi('truck', 19, 2)}</span>
+            ${!stats.unlocked ? `<div class="rounded-[16px] px-3.5 pt-2.5 pb-3" style="background:${DD.card};border:1px solid ${DD.line};">
+              <div class="flex items-center gap-2 text-[12px] whitespace-nowrap" style="color:${DD.muted};"><span class="flex shrink-0" style="color:#F0554E;">${ddi('truck', 16, 2)}</span><span class="min-w-0 truncate">Faltam <b class="font-semibold text-white tabular-nums">${formatBRL(stats.missing)}</b> para ${stats.discountPct > 0 ? `<b class="font-semibold" style="color:#9BCC29;">${stats.discountPct}% OFF</b> e frete grátis` : `economizar <b class="font-semibold" style="color:#9BCC29;">${formatBRL(Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 10))}</b> na entrega`}</span></div>
+              <div class="flex items-center gap-2.5 mt-2.5">
+                <div class="relative flex-1 h-[4px] rounded-full" style="background:rgba(255,255,255,0.10);"><div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style="width:${stats.pct}%;background:#DE231C;"></div></div>
+                <span class="text-[10.5px] tabular-nums shrink-0" style="color:${DD.muted};">${formatBRL(stats.subtotal)} de ${formatBRL(stats.subtotal + stats.missing)}</span>
               </div>
-              <div class="text-[11.5px] mt-2 whitespace-nowrap" style="color:${DD.muted};">Faltam <b class="font-semibold text-white tabular-nums">${formatBRL(stats.missing)}</b> para economizar <b class="font-semibold" style="color:#9BCC29;">${formatBRL(Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 10))}</b> na entrega</div>
             </div>` : `<div class="rounded-full px-4 py-2.5 text-[13px] font-medium flex items-center gap-2" style="background:rgba(155,204,41,0.12);color:#9BCC29;">${ddi('check', 15, 2.6)}${stats.discountPct > 0 ? `${stats.discountPct}% OFF e entrega grátis liberados` : 'Entrega grátis liberada'}</div>`}
+            <div class="rounded-[18px] overflow-hidden" style="background:${DD.card};border:1px solid ${DD.line};">
             ${state.cart.map((c, idx) => {
               const p = getProd(c.prodId);
               if (!p) return '';
-              const open = state.cartSwipeIdx === idx;
               return `
-                <div class="relative h-[86px] rounded-[16px] overflow-hidden">
-                  ${open ? `<button onclick="ddRemoveCartItem(${idx})" aria-label="Remover" class="absolute right-0 top-0 bottom-0 w-[80px] rounded-r-[16px] flex items-center justify-end pr-[22px] cursor-pointer anim-fade" style="background:${DD.red};">${ddi('trash', 20, 2)}</button>` : ''}
-                  <div class="absolute inset-0 flex items-center gap-3 pl-2.5 pr-3 transition-transform duration-300" style="background:${DD.card};transform:translateX(${open ? '-64px' : '0'});border:1px solid ${DD.line};border-radius:16px;">
-                    <div class="flex items-center gap-3 flex-1 min-w-0 text-left">
-                      ${ddPhoto(p.img, p.name, 'w-[66px] h-[66px] rounded-[12px] shrink-0')}
-                      <div class="min-w-0">
-                        <div class="dd-nm text-[15px] truncate">${p.name}</div>
-                        <div class="text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${c.variant}</div>
-                        <div class="text-[13px] mt-1.5 tabular-nums" style="color:#E6E6E6;">${c.qty}x ${formatBRL(c.unitPrice)}</div>
-                      </div>
-                    </div>
-                    <div class="shrink-0 rounded-full flex items-center" style="height:30px;background:#2B2929;border:1px solid #3A3838;color:#FFFFFF;">
-                      <button onclick="updateCartQty(${idx}, -1)" aria-label="${c.qty === 1 ? 'Remover' : 'Tirar 1'}" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:30px;color:${c.qty === 1 ? '#9C9A9A' : '#FFFFFF'};">${c.qty === 1 ? ddi('trash', 13, 2.2) : ddi('minus', 14, 2.6)}</button>
-                      <span class="text-[13px] font-semibold tabular-nums min-w-[16px] text-center">${c.qty}</span>
-                      <button onclick="updateCartQty(${idx}, 1)" aria-label="Mais 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:30px;">${ddi('plus', 14, 2.6)}</button>
+                <div class="relative flex items-center gap-3 pl-2.5 pr-3 h-[70px]">
+                  ${idx > 0 ? `<span class="absolute top-0 right-3 h-px" style="left:74px;background:${DD.line};"></span>` : ''}
+                  ${ddPhoto(p.img, p.name, 'w-[52px] h-[52px] rounded-[12px] shrink-0')}
+                  <div class="min-w-0 flex-1">
+                    <div class="dd-nm text-[15px] truncate">${p.name}</div>
+                    <div class="text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${c.variant}${c.qty > 1 ? ` · ${formatBRL(c.unitPrice)} cada` : ` · ${formatBRL(c.unitPrice)}`}</div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end gap-1.5">
+                    <span class="text-[13.5px] font-semibold tabular-nums" style="color:#fff;">${formatBRL(c.unitPrice * c.qty)}</span>
+                    <div class="rounded-full flex items-center" style="height:26px;background:#2B2929;border:1px solid #3A3838;color:#FFFFFF;">
+                      <button onclick="updateCartQty(${idx}, -1)" aria-label="${c.qty === 1 ? 'Remover' : 'Tirar 1'}" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:28px;color:${c.qty === 1 ? '#9C9A9A' : '#FFFFFF'};">${c.qty === 1 ? ddi('trash', 12, 2.2) : ddi('minus', 12, 2.6)}</button>
+                      <span class="text-[12.5px] font-semibold tabular-nums min-w-[14px] text-center">${c.qty}</span>
+                      <button onclick="updateCartQty(${idx}, 1)" aria-label="Mais 1" class="dd-hit h-full flex items-center justify-center cursor-pointer active:scale-90" style="width:28px;">${ddi('plus', 12, 2.6)}</button>
                     </div>
                   </div>
                 </div>`;
             }).join('')}
+            </div>
             ${renderCompleteFrete(stats)}
           </div>
           <div class="shrink-0 relative z-20 rounded-t-[26px] px-5 pt-4 pb-2.5" style="background:#1A1919;border-top:1px solid ${DD.line};box-shadow:0 -14px 30px rgba(0,0,0,0.45);">
-            ${ddSummaryRows(stats)}
-            <div class="mt-3.5">${stats.minBuyMissing > 0
-              ? `<button type="button" onclick="ddOpenList('all',null,'Tudo da feira')" class="w-full h-[48px] rounded-full flex items-center justify-center gap-2 text-[14px] font-medium cursor-pointer" style="background:${DD.field};border:1px solid ${DD.line};color:#fff;">${ddi('plus', 17, 2.2)}<span>Faltam <b class="font-semibold tabular-nums">${formatBRL(stats.minBuyMissing)}</b> para o pedido mínimo</span></button>`
-              : ddPrimaryBtn('Finalizar pedido', "ddGo('checkout')", 'bag')}</div>
+            ${ddSacolaDock(stats, `<button type="button" onclick="ddOpenList('all',null,'Tudo da feira')" class="w-full h-[48px] rounded-full flex items-center justify-center gap-2 text-[14px] font-medium cursor-pointer" style="background:${DD.field};border:1px solid ${DD.line};color:#fff;">${ddi('plus', 17, 2.2)}<span>Faltam <b class="font-semibold tabular-nums">${formatBRL(stats.minBuyMissing)}</b> para o pedido mínimo</span></button>`)}
           </div>
         </div>`;
     }
@@ -11001,7 +11029,7 @@
         if (active) {
           return `<button data-nav-id="${item.id}" onclick="ddGo('${item.id}')" class="dd-nav-active">
             <span class="relative shrink-0">
-              <span class="dd-nav-orb">${ddi(item.icon, 22, 2.05)}</span>${badge}
+              <span class="dd-nav-orb${item.id === 'sacola' ? ' is-bag' : ''}">${ddi(item.icon, 22, 2.05)}</span>${badge}
             </span>
             <span class="dd-nav-label">${item.label}</span>
           </button>`;
