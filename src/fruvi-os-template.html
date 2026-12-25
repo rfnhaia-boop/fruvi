@@ -2510,7 +2510,7 @@
         { id: 'pepino-comum', cat: 'legumes', name: 'Pepino Comum', imgKey: 'p_pepino-comum', img: IMG['p_pepino-comum'], unit: '1 kg', sale: 'kg', price: 8.93, badge: '', note: '', active: true, stock: 0, description: 'Crocante e refrescante. A base da salada de verão e do suco verde.' },
         { id: 'pepino-japones', cat: 'legumes', name: 'Pepino Japonês', imgKey: 'p_pepino-japones', img: IMG['p_pepino-japones'], unit: '1 kg', sale: 'kg', price: 10.20, badge: '', note: '', active: true, stock: 0, description: 'Fino, crocante e quase sem semente. Perfeito no sunomono e em rodelas na salada.' },
         { id: 'pera-park', cat: 'frutas', name: 'Pera Park', imgKey: 'p_pera-park', img: IMG['p_pera-park'], unit: '1 kg', sale: 'kg', price: 21.25, badge: '', note: '', active: true, stock: 0, description: 'Polpa macia, suculenta e de doce delicado. Fica perfeita madura, em fatias ou assada.' },
-        { id: 'pimenta-cambuci', cat: 'legumes', name: 'Pimenta Cambuci', imgKey: 'p_pimenta-cambuci', img: IMG['p_pimenta-cambuci'], unit: '1 kg', sale: 'kg', price: 28.90, badge: '', note: '', active: true, stock: 0, description: 'Formato de chapéu e sabor adocicado, sem ardor. Vai recheada, assada ou na salada.' },
+        { id: 'pimenta-cambuci', cat: 'temperos', name: 'Pimenta Cambuci', imgKey: 'p_pimenta-cambuci', img: IMG['p_pimenta-cambuci'], unit: '1 kg', sale: 'kg', price: 28.90, badge: '', note: '', active: true, stock: 0, description: 'Formato de chapéu e sabor adocicado, sem ardor. Vai recheada, assada ou na salada.' },
         { id: 'pimenta-de-cheiro', cat: 'temperos', name: 'Pimenta de Cheiro', imgKey: 'p_pimenta-de-cheiro', img: IMG['p_pimenta-de-cheiro'], unit: '1 kg', sale: 'kg', price: 47.60, badge: '', note: '', active: true, stock: 0, description: 'Muito aroma e quase nenhum ardor. Perfuma o feijão, o peixe e o arroz.' },
         { id: 'pimenta-dedo-de-moca', cat: 'temperos', name: 'Pimenta Dedo-de-moça', imgKey: 'p_pimenta-dedo-de-moca', img: IMG['p_pimenta-dedo-de-moca'], unit: '1 kg', sale: 'kg', price: 59.50, badge: '', note: '', active: true, stock: 0, description: 'Ardor médio e sabor frutado. Tempera molho, carne e geleia de pimenta.' },
         { id: 'pimentao-colorido', cat: 'legumes', name: 'Pimentão Colorido', imgKey: 'p_pimentao-colorido', img: IMG['p_pimentao-colorido'], unit: '1 kg', sale: 'kg', price: 40.80, badge: '', note: '', active: true, stock: 0, description: 'Vermelho, amarelo e verde, doces e crocantes. Dão cor ao refogado e ao churrasco.' },
@@ -5906,14 +5906,15 @@
       'dia-a-dia': ['banana-nanica', 'maca-fuji', 'laranja-pera', 'mexerica-ole', 'mamao-papaia', 'pera-park', 'uva-thompson'],
       tropicais: ['banana-prata', 'banana-nanica', 'melancia', 'melao-rei', 'melao-tipo-6', 'melao-tipo-7-9'],
       vermelhas: ['melancia', 'maca-gala', 'maca-fuji', 'ameixa-rubi-mel'],
-      citricas: ['abacaxi-perola', 'maracuja', 'kiwi-verde', 'morango-organico']
+      raizes: ['gengibre']
     };
     const ddInCat = (p, cat) => p.cat === cat || DD_PARENT[p.cat] === cat || (DD_ALSO[cat] || []).includes(p.id);
     // tomate: só Legumes e Frutas (é onde as pessoas procuram)
     const ddAlsoFruit = p => /^tomate-/.test(p.id);
     const ddAZ = list => list.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     // verduras pelo que são (flor comestível), mesmo que o servidor ainda mande "legumes"
-    const ddFixCat = (id, cat) => cat === 'legumes' && ['brocolis-ninja', 'couve-flor'].includes(id) ? 'folhas' : cat;
+    // pimenta fica com as outras pimentas (Temperos), mesmo que o servidor ainda mande "legumes"
+    const ddFixCat = (id, cat) => cat === 'legumes' && ['brocolis-ninja', 'couve-flor'].includes(id) ? 'folhas' : cat === 'legumes' && id === 'pimenta-cambuci' ? 'temperos' : cat;
     const DD_FEIRA = [
       { id: 'frutas', label: 'Frutas', imgKey: 'catFrutas', fn: "ddOpenList('frutas',null,'Frutas')" },
       { id: 'citricas', label: 'Cítricas', imgKey: 'catCitricas', fn: "ddOpenList('frutas','citricas','Cítricas')" },
