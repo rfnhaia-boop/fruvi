@@ -5053,6 +5053,10 @@
       if (!p || ddSale(p) !== 'kg' || p.unit !== '1 kg') return null;
       return getProductPortions(p).find(x => x.id === 'meia' && x.label === '500g') || null;
     }
+    // o que o "+" dos cartões e do "Leve junto" adiciona: 500g nos produtos de quilo, a própria unidade nos demais
+    function ddQuickLine(p) {
+      return ddQuickPortion(p) ? { variant: '500g', price: getPortionUnitPrice(p, 'meia') } : { variant: p.unit, price: ddEffectivePrice(p) };
+    }
     function ddQuickPrice(p) {
       const pt = ddQuickPortion(p);
       if (!pt) return null;
@@ -8583,7 +8587,7 @@
     function ddSetRipeness(prodId, rid) { state.selectedRipeness[prodId] = rid; renderAppContent(); }
     function ddProductTotal(prod) {
       const unit = getPortionUnitPrice(prod, state.sheetPortion);
-      const extras = ddExtraEntries().reduce((s, [p, q]) => s + ddEffectivePrice(p) * q, 0);
+      const extras = ddExtraEntries().reduce((s, [p, q]) => s + ddQuickLine(p).price * q, 0);
       return unit * state.sheetQty + extras;
     }
     function ddAddFromProduct() {
@@ -8597,9 +8601,9 @@
       if (ex) ex.qty += state.sheetQty; else state.cart.push({ prodId: prod.id, variant: mainVariant, unitPrice: getPortionUnitPrice(prod, pt.id), qty: state.sheetQty });
       const extraList = ddExtraEntries();
       extraList.forEach(([p, q]) => {
-        const v = p.unit;
+        const ql = ddQuickLine(p), v = ql.variant;
         const e2 = state.cart.find(c => c.prodId === p.id && c.variant === v);
-        if (e2) e2.qty += q; else state.cart.push({ prodId: p.id, variant: v, unitPrice: ddEffectivePrice(p), qty: q });
+        if (e2) e2.qty += q; else state.cart.push({ prodId: p.id, variant: v, unitPrice: ql.price, qty: q });
       });
       const n = 1 + extraList.length;
       showToast(n > 1 ? `${n} produtos adicionados à sacola` : `${prod.name} na sacola`);
@@ -8842,8 +8846,8 @@
                   <span onclick="openProductSheet('${o.id}')" class="shrink-0 w-[56px] h-[56px] rounded-[13px] overflow-hidden cursor-pointer ring-1 ring-white/10 ${ddTileBg(o.img)}"><img src="${o.img}" alt="${o.name}" class="w-full h-full ${ddFit(o.img)}" /></span>
                   <div class="min-w-0 flex-1">
                     <div class="text-[14px] font-medium leading-snug">${o.name}</div>
-                    <div class="text-[12px] mt-0.5 leading-snug" style="color:${DD.muted};">${ddSaleText(o)}</div>
-                    <div class="text-[13.5px] font-medium mt-0.5 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(o)}</div>
+                    ${ddSale(o) === 'kg' ? '' : `<div class="text-[12px] mt-0.5 leading-snug" style="color:${DD.muted};">${ddSaleText(o)}</div>`}
+                    <div class="text-[13.5px] font-medium mt-0.5 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(o, null, false, true)}</div>
                   </div>
                   ${ctrl}
                 </div>`;
@@ -8873,9 +8877,9 @@
                           ${ddPromoBadgeHtml(item)}
                         </div>
                         <div class="text-[13px] font-medium text-white leading-snug line-clamp-2 mt-2.5">${item.name}</div>
-                        <div class="text-[11px] truncate mt-0.5" style="color:${DD.muted};">${ddSale(item) === 'kg' ? 'Por kg' : (item.unit || 'Unidade')}</div>
+                        <div class="text-[11px] truncate mt-0.5" style="color:${DD.muted};">${ddSale(item) === 'kg' ? '&nbsp;' : (item.unit || 'Unidade')}</div>
                         <div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2" style="border-top:1px solid rgba(255,255,255,0.06);">
-                          <span class="text-[clamp(11px,3.3vw,12.5px)] font-semibold tabular-nums leading-tight" style="color:#FFFFFF;">${ddPriceHtml(item)}</span>
+                          <span class="text-[clamp(11px,3.3vw,12.5px)] font-semibold tabular-nums leading-tight" style="color:#FFFFFF;">${ddPriceHtml(item, null, false, true)}</span>
                           ${ctrl}
                         </div>
                       </div>`;
@@ -10580,7 +10584,7 @@
                       </span>
                       <div class="min-w-0 flex-1">
                         <div class="dd-nm text-[14.5px] text-white leading-snug">${p.name}</div>
-                        <div class="text-[11.5px] leading-snug mt-0.5" style="color:${DD.muted};">${ddSaleText(p)}</div>
+                        ${ddSale(p) === 'kg' ? '' : `<div class="text-[11.5px] leading-snug mt-0.5" style="color:${DD.muted};">${ddSaleText(p)}</div>`}
                         <div class="text-[13.5px] font-semibold tabular-nums mt-1" style="color:#FFFFFF;">${ddPriceHtml(p, null, false, true)}</div>
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
