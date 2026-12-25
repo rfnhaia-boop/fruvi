@@ -8956,7 +8956,6 @@
           </div>
           <div class="dd-nm text-[11.5px] leading-[1.2] mt-1.5 line-clamp-2 min-h-[28px] px-0.5">${pr.name}</div>
           <div class="text-[11px] mt-0.5 px-0.5 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
-          ${goal > 0 ? `<div class="text-[10px] font-semibold mt-0.5 px-0.5 whitespace-nowrap" style="color:#9BCC29;">+${Math.max(1, Math.round(ddEffectivePrice(pr) / goal * 100))}% no frete</div>` : ''}
         </div>`;
     }
     function renderCompleteFrete(stats) {
