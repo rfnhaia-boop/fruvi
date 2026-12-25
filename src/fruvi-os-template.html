@@ -1818,6 +1818,8 @@
     .ddc-label em { font-style:normal; color:#8C8C93; }
     .ddc-field { width:100%; height:44px; border-radius:22px; background:#262628; border:1px solid transparent; outline:0; padding:0 18px; font-size:14px; color:#fff; }
     .ddc-field:focus { border-color:rgba(222,87,82,.55); }
+    .ddc-select { appearance:none; -webkit-appearance:none; cursor:pointer; background:#262628 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%239C9A9A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 18px center; }
+    .ddc-select option { background:#262628; color:#fff; }
     .ddc-two { display:grid; grid-template-columns:1fr 2fr; gap:10px; }
     .ddc-seg { display:grid; grid-template-columns:1fr 1fr; background:#262628; border-radius:22px; padding:4px; height:44px; }
     .ddc-seg button { border:0; background:none; color:#D6D6D6; border-radius:19px; font-weight:500; font-size:13px; }
@@ -4844,9 +4846,7 @@
     function ddNewAddress() {
       closeAddressModal();
       if (!window.FruviApi?.token) { showToast('Entre na sua conta para cadastrar um endereço.'); return; }
-      if (!ddHasAddress()) { ddOpenSetup('endereco'); return; }
-      state.addrFormOpen = true;
-      ddGo('enderecos');
+      ddOpenSetup('endereco', ddHasAddress());
     }
     // Mesmo caminho do cadastro: acha a rua e a pessoa confere o numero (antes gravava so as coordenadas)
     function detectClientGps() {
@@ -6760,8 +6760,6 @@
         { id: 'addr-1', label: 'Casa', street: 'Defina seu endereço de entrega', detail: '', place: 'condominio' }
       ],
       activeAddrId: 'addr-1',
-      addrFormOpen: false,
-      addrDraft: { label: 'Casa', street: '', detail: '', place: 'condominio' },
       notifPrefs: { pedidos: true, portaria: true, cupons: true, safra: false },
       notifReturnTab: 'home',
       profileCouponDraft: '',
@@ -7470,6 +7468,15 @@
     const ddcEsc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const ddDefaultAddress = () => (state.userAddresses || []).find(a => a.id === state.activeAddrId) || (state.userAddresses || [])[0];
     const ddHasAddress = () => (state.userAddresses || []).some(a => a.street && a.street !== DDC_NO_ADDRESS);
+    // Cidades onde a Fruvi entrega: o servidor manda a lista (DeliveryCities.cs). A cidade vai junto do bairro: "Centro · Valinhos".
+    const DD_CITIES = ['Jundiaí', 'Várzea Paulista', 'Campo Limpo Paulista', 'Vinhedo', 'Louveira', 'Valinhos', 'Itupeva'];
+    const ddCityFind = n => DD_CITIES.find(c => ddKeyCity(c) === ddKeyCity(n)) || '';
+    const ddKeyCity = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    const ddCityList = () => DD_CITIES.slice(0, -1).join(', ') + ' e ' + DD_CITIES[DD_CITIES.length - 1];
+    const ddCityNo = city => `Ainda não entregamos em ${city}. Entregamos em ${ddCityList()}.`;
+    const ddAreaSplit = text => { const p = String(text || '').split('·').map(x => x.trim()).filter(Boolean); return { bairro: p.filter(x => !ddCityFind(x) && x !== 'SP').join(' · '), city: p.map(ddCityFind).filter(Boolean).pop() || '' }; };
+    const ddHasCity = () => !!ddDefaultAddress()?.city;
+    const ddCityLabel = () => { const a = ddDefaultAddress(); return a && a.street !== DDC_NO_ADDRESS && a.city ? `${a.city}, SP` : 'Jundiaí e região'; };
     // endereco salvo pelo cadastro novo e que ainda e o escolhido no app
     const ddSavedDrop = () => { const a = ddDefaultAddress(); return a && a.dropOff && a.street === state.appConfig.address ? a : null; };
     const ddDeliveryPlaceText = () => {
@@ -7482,10 +7489,10 @@
       return !!(api && api.connected && api.token && state.userRole !== 'admin' && (!state.userPhone || !ddHasAddress()));
     }
     // from: 'login' (3 passos) | 'checkout' (so o que falta) | 'perfil' (so o avatar) | 'endereco'
-    function ddOpenSetup(from) {
+    function ddOpenSetup(from, novo) {
       const saved = ddcParse(state.userAvatarChoice);
       const addr = ddDefaultAddress();
-      const real = addr && addr.street !== DDC_NO_ADDRESS ? addr : null;
+      const real = !novo && addr && addr.street !== DDC_NO_ADDRESS ? addr : null;
       const split = /^(.*),\s*([^,]+)$/.exec(real?.street || '');
       const char = saved?.id ? ddcChar(saved.id) : DDC_PESSOAS[4];
       state.setup = {
@@ -7496,8 +7503,8 @@
         name: state.userName === 'Visitante' ? '' : state.userName, phone: state.userPhone || '', cpf: state.userCpf || '',
         tipo: real?.place === 'casa' ? 'casa' : 'condominio', onde: 'maos',
         street: split ? split[1] : (real?.street || ''), number: split ? split[2] : '',
-        bairro: real?.neighborhood || '', unit: '', ref: '', check: false, cep: '', cepAsked: '',
-        addrId: addr?.id && addr.id !== 'addr-1' ? addr.id : null
+        bairro: real?.neighborhood || '', city: real?.city || '', cepCity: '', unit: '', ref: real?.ref || '', check: false, cep: '', cepAsked: '',
+        volta: state.tab === 'enderecos' ? 'enderecos' : 'checkout', addrId: !novo && addr?.id && addr.id !== 'addr-1' ? addr.id : null
       };
       ddGo('completar');
     }
@@ -7527,9 +7534,9 @@
       img.src = url;
     }
     function ddcLeave() {
-      const from = state.setup?.from;
+      const from = state.setup?.from, volta = state.setup?.volta || 'checkout';
       state.setup = null;
-      ddGo(from === 'checkout' || from === 'endereco' ? 'checkout' : from === 'perfil' ? 'perfil' : 'home');
+      ddGo(from === 'checkout' ? 'checkout' : from === 'endereco' ? volta : from === 'perfil' ? 'perfil' : 'home');
       if (from === 'login') { ddRunEmailLink(); fvPushAsk(); }
     }
     function ddcBack() {
@@ -7569,16 +7576,18 @@
         const phone = `(${digits.slice(0, 2)}) ${digits.slice(2, -4)}-${digits.slice(-4)}`;
         if (!await ddcSend('/api/profile', 'PUT', { name, phone, cpf: cpf || null })) return;
         state.userName = name; state.userPhone = phone;
-        if (d.from === 'checkout' && ddHasAddress()) { ddcLeave(); return; }
+        if (d.from === 'checkout' && ddHasAddress() && ddHasCity()) { ddcLeave(); return; }
         ddcSet({ step: 3, error: '' });
         return;
       }
       const cond = d.tipo === 'condominio', portaria = false; // entrega sempre em mãos
       if (!d.street.trim() || !d.number.trim() || !d.bairro.trim()) { ddcSet({ error: 'Preencha rua, número e bairro.' }); return; }
+      if (d.cepCity) { ddcSet({ error: ddCityNo(d.cepCity) }); return; }
+      if (!d.city) { ddcSet({ error: 'Escolha a cidade.' }); return; }
       if (!portaria && !d.check) { ddcSet({ error: 'Confirme que vai ter alguém no endereço para receber.' }); return; }
       const street = `${d.street.trim()}, ${d.number.trim()}`;
       const complement = [cond ? d.unit.trim() : '', d.ref.trim()].filter(Boolean).join(' · ');
-      const body = { id: d.addrId, label: cond ? 'Condomínio' : 'Casa', street, complement, neighborhood: d.bairro.trim(), isDefault: true, placeType: d.tipo, dropOff: portaria ? 'portaria' : 'maos' };
+      const body = { id: d.addrId, label: cond ? 'Condomínio' : 'Casa', street, complement, neighborhood: d.bairro.trim(), city: d.city, isDefault: true, placeType: d.tipo, dropOff: portaria ? 'portaria' : 'maos' };
       if (!await ddcSend('/api/profile/addresses', 'POST', body)) return;
       state.appConfig.address = street;
       state.trackPlace = portaria ? 'condominio' : 'porta';
@@ -7594,10 +7603,10 @@
       const digits = el.value.replace(/\D/g, '').slice(0, 8);
       el.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
       d.cep = el.value;
-      if (digits.length !== 8) { d.cepAsked = ''; return; }
+      if (digits.length !== 8) { d.cepAsked = ''; d.cepCity = ''; return; }
       if (d.cepAsked === digits) return;
       d.cepAsked = digits;
-      ddcSet({ found: 'Procurando o CEP...', error: '' });
+      ddcSet({ found: 'Procurando o CEP...', error: '', cepCity: '' });
       let r = null;
       try {
         const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, { signal: AbortSignal.timeout(8000) });
@@ -7606,9 +7615,10 @@
       if (state.setup !== d || d.cepAsked !== digits) return;
       if (!r) { d.cepAsked = ''; ddcSet({ found: 'Não consegui buscar o CEP agora. Escreva a rua.' }); return; }
       if (r.erro) { ddcSet({ found: 'Não achei esse CEP. Confira os números ou escreva a rua.' }); return; }
-      const found = r.localidade !== 'Jundiaí' ? `Por enquanto entregamos só em Jundiaí. Esse CEP é de ${r.localidade}.`
+      const city = ddCityFind(r.localidade);
+      const found = !city ? ddCityNo(r.localidade)
         : r.logradouro ? 'Achamos! Agora é só o número.' : 'Esse CEP é da cidade toda. Escreva a rua e o bairro.';
-      ddcSet({ found, street: r.logradouro || '', bairro: r.bairro || '', number: '' });
+      ddcSet({ found, street: r.logradouro || '', bairro: r.bairro || '', number: '', city, cepCity: city ? '' : r.localidade });
       if (r.logradouro) document.getElementById('ddcNumber')?.focus();
     }
 
@@ -7632,9 +7642,9 @@
           ddcSet({ locating: false, found: '', bairro: r.neighborhood || d.bairro || '', error: 'Não achei o nome da sua rua. Digite o CEP ou escreva a rua.' });
           return;
         }
-        const found = !r.inCity && r.city ? `Por enquanto entregamos só em Jundiaí. Você parece estar em ${r.city}.`
+        const found = !r.inCity && r.city ? ddCityNo(r.city)
           : r.number ? 'Achamos! Confira se está certo.' : 'Achamos a rua! Agora coloque o número.';
-        ddcSet({ locating: false, found, street: r.street, number: r.number || '', bairro: r.neighborhood || '' });
+        ddcSet({ locating: false, found, street: r.street, number: r.number || '', bairro: r.neighborhood || '', city: ddCityFind(r.city), cep: '', cepAsked: '', cepCity: '' });
       }, err => fail(err.code === 1 ? 'Você não liberou a localização. Escreva o endereço.' : 'Não consegui pegar sua localização. Escreva o endereço.'),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
     }
@@ -7710,6 +7720,7 @@
               <div>${input('number', 'Número', '120', 'id="ddcNumber" maxlength="10" inputmode="numeric"')}</div>
               <div>${input('bairro', 'Bairro', 'Seu bairro', 'maxlength="60"')}</div>
             </div>
+            <div><label class="ddc-label" for="ddcCity">Cidade</label><select id="ddcCity" class="ddc-field ddc-select" onchange="ddcSet({city:this.value,error:''})">${d.city ? '' : '<option value="" selected>Escolha a cidade</option>'}${DD_CITIES.map(c => `<option ${c === d.city ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
             ${cond ? `<div>${input('unit', 'Apto e bloco <em>· opcional</em>', 'Só se tiver: apto 42, bloco B', 'maxlength="50"')}</div>` : '<div></div>'}
             <div>${input('ref', 'Complemento <em>· opcional</em>', 'Ponto de referência', 'maxlength="60"')}</div>
             <div class="ddc-note ${portaria ? 'ok' : ''}">${portaria
@@ -8051,7 +8062,7 @@
           <div class="flex items-center justify-between">
             <button onclick="openAddressModal()" class="dd-tap flex items-center gap-1.5 cursor-pointer active:opacity-70">
               <span style="color:${DD.red2};">${ddi('pin', 15, 2.2)}</span>
-              <span class="text-[14px] font-medium">Jundiaí, SP</span>
+              <span class="text-[14px] font-medium">${ddCityLabel()}</span>
               <span class="rotate-90" style="color:${DD.muted};">${ddi('right', 13, 2.4)}</span>
             </button>
             <div class="flex items-center gap-2">
@@ -8137,12 +8148,153 @@
       if (f.type === 'ids') return f.value.map(getProd).filter(p => p && p.active);
       return ddAZ(act);
     }
-    function ddSearchResults(q) {
-      const words = ddWords(q).filter(w => !DD_FILLER.includes(w));
-      if (!words.length) return [];
-      return getActiveProducts().map(p => [ddSearchScore(words, p), p]).filter(x => x[0] > 0)
-        .sort((x, y) => y[0] - x[0] || x[1].name.localeCompare(y[1].name, 'pt-BR')).map(x => x[1]);
+    // ---------- BUSCA QUE ENTENDE ----------
+    // A busca direta (acima) vem sempre primeiro. Isto completa: apelido, jeito de escrever, ocasião, lista e o que a loja não tem.
+    const ddKey = t => ddWords(t).filter(w => !DD_FILLER.includes(w)).join(' ');
+    const ddMap = o => new Map(Object.entries(o).flatMap(([k, v]) => k.split('|').map(x => [ddKey(x), v])));
+    const ddHas = (text, key) => (' ' + text + ' ').includes(' ' + key + ' ');
+    // o mesmo produto com outro nome (variedade não entra: "prata" nunca vira "nanica")
+    const DD_NICK = ddMap({
+      'aipim|macaxeira|castelinha': ['mandioca'], 'mexerica|tangerina|bergamota|mimosa|ponkan|poncã|vergamota': ['mexerica', 'tangerina'],
+      'batata baroa|baroa|batata salsa|cenoura amarela|mandioquinha salsa': ['mandioquinha'], 'jerimum|moranga|cabotia|cabotiá|abóbora japonesa': ['abobora'],
+      'salsinha': ['salsa', 'cheiro verde'], 'tempero verde': ['cheiro verde'], 'aipo': ['salsao'], 'courgette|zucchini': ['abobrinha'],
+      'mamão papaya|papaya': ['mamao papaia'], 'uva passa verde|uva verde': ['uva thompson'], 'uva preta|uva roxa': ['uva vitoria', 'uva crimson'],
+      'batata inglesa|batatinha': ['batata comum', 'batata'], 'tomatinho|tomate grape|sweet grape': ['tomate cereja'], 'chicória': ['escarola'],
+      'pimentão vermelho|pimentão amarelo': ['pimentao colorido'], 'alface lisa|alface romana': ['alface'], 'espiga|espiga de milho': ['milho'],
+      'cebola branca|cebola comum': ['cebola'], 'vagem macarrão|feijão verde': ['vagem'], 'fruto da paixão': ['maracuja'], 'alho sem casca': ['alho descascado'],
+      'melão gália|melão comum': ['melao'], 'couve mineira|couve picada': ['couve manteiga'], 'brócoli|brócolis comum': ['brocolis'], 'amendoas de terra': ['amendoim']
+    });
+    // ocasiões e receitas: só produtos que combinam; quem saiu de venda some sozinho
+    const DD_OCASIAO = ddMap({
+      'churrasco|churras': ['tomate-salada-graudo', 'cebola-roxa', 'pimentao-colorido', 'limao', 'abacaxi-perola', 'mandioca-com-casca', 'mandioca-descascada', 'milho-verde-bandeja', 'alface-americana', 'cheiro-verde', 'batata-pirulito'],
+      'vinagrete': ['tomate-salada-graudo', 'cebola-roxa', 'pimentao-colorido', 'pimentao-verde', 'cheiro-verde', 'limao'],
+      'salada de fruta|salada de frutas': ['banana-prata', 'mamao-formosa', 'maca-gala', 'laranja-pera', 'abacaxi-perola', 'uva-thompson', 'morango-organico', 'kiwi-verde', 'manga-palmer'],
+      'salada': ['alface-crespa', 'alface-americana', 'tomate-salada-graudo', 'tomate-cereja', 'pepino-japones', 'pepino-comum', 'rucula', 'agriao', 'cebola-roxa', 'cenoura', 'beterraba', 'rabanete'],
+      'sopa|caldo|canja': ['mandioquinha', 'batata-comum', 'cenoura', 'chuchu', 'abobora-kabotia', 'abobrinha-italiana', 'inhame', 'cebola-nacional-cx-3', 'alho-extra-tipo-7', 'cheiro-verde', 'salsao', 'couve-manteiga'],
+      'papinha|bebê|neném|introdução alimentar': ['mamao-papaia', 'banana-prata', 'maca-gala', 'pera-park', 'cenoura', 'abobora-kabotia', 'mandioquinha', 'batata-comum', 'batata-doce-rosada', 'chuchu', 'abobrinha-italiana'],
+      'suco verde|detox': ['couve-manteiga', 'limao', 'gengibre', 'maca-gala', 'abacaxi-perola', 'pepino-comum', 'salsao'],
+      'suco|limonada': ['laranja-pera', 'laranja-pera-saco-4-kg', 'limao', 'maracuja', 'abacaxi-perola', 'melancia', 'uva-niagara', 'beterraba', 'cenoura'],
+      'vitamina|smoothie|açaí na tigela': ['banana-prata', 'banana-nanica', 'morango-organico', 'mamao-formosa', 'manga-palmer', 'maca-gala'],
+      'lanche|lancheira|lanche escola|merenda': ['maca-gala', 'banana-prata', 'mexerica-ole', 'uva-vitoria', 'uva-thompson', 'pera-park', 'morango-organico', 'tomate-cereja'],
+      'pré treino|pós treino|treino|academia|corrida|corredor': ['banana-prata', 'banana-nanica', 'batata-doce-rosada', 'ovos', 'melancia', 'abacaxi-perola', 'laranja-pera', 'beterraba', 'amendoim-torrado'],
+      'low carb|dieta|fit|fitness|emagrecer|light': ['abobrinha-italiana', 'brocolis-ninja', 'couve-flor', 'berinjela', 'chuchu', 'alface-crespa', 'rucula', 'pepino-japones', 'vagem', 'ovos', 'morango-organico'],
+      'macarrão|macarronada|molho|molho de tomate|massa|espaguete|lasanha|pizza': ['tomate-italiano', 'alho-extra-tipo-7', 'cebola-nacional-cx-3', 'manjericao', 'oregano-fresco', 'berinjela', 'abobrinha-italiana'],
+      'refogado|tempero de feijão|feijão|arroz': ['alho-extra-tipo-7', 'cebola-nacional-cx-3', 'louro', 'cheiro-verde', 'pimentao-verde', 'couve-manteiga'],
+      'feijoada': ['couve-manteiga', 'laranja-pera', 'alho-extra-tipo-7', 'cebola-nacional-cx-3', 'louro', 'cheiro-verde', 'pimenta-dedo-de-moca'],
+      'moqueca|peixe|frutos do mar': ['limao', 'coentro-industrial', 'pimentao-colorido', 'pimentao-verde', 'tomate-italiano', 'cebola-nacional-cx-3', 'pimenta-de-cheiro'],
+      'bolo|torta|sobremesa': ['banana-nanica', 'ovos', 'cenoura', 'milho-verde-bandeja', 'laranja-pera', 'maca-fuji', 'mandioca-descascada', 'limao', 'morango-organico'],
+      'yakisoba|comida japonesa': ['brocolis-ninja', 'couve-flor', 'cenoura', 'acelga', 'ervilha-torta', 'cebola-nacional-cx-3', 'gengibre', 'pepino-japones'],
+      'assar|assado|forno|air fryer|airfryer|fritar|batata frita': ['batata-comum', 'batata-doce-rosada', 'batata-pirulito', 'abobora-kabotia', 'berinjela', 'brocolis-ninja', 'cenoura', 'mandioca-descascada'],
+      'purê|nhoque|escondidinho': ['batata-comum', 'mandioquinha', 'mandioca-descascada', 'batata-doce-rosada', 'abobora-kabotia'],
+      'caipirinha|drink|drinks|bebida': ['limao', 'maracuja', 'morango-organico', 'abacaxi-perola', 'kiwi-verde', 'caju', 'gengibre'],
+      'chá': ['gengibre', 'limao', 'laranja-pera', 'maca-gala', 'abacaxi-perola'],
+      'natal|ceia|ano novo|réveillon': ['uva-thompson', 'uva-vitoria', 'abacaxi-perola', 'ameixa-rubi-mel', 'pessego', 'manga-palmer', 'melao-tipo-7-9', 'melancia', 'morango-organico', 'maca-gala', 'batata-comum'],
+      'café da manhã|café': ['mamao-papaia', 'banana-prata', 'ovos', 'melao-tipo-7-9', 'laranja-pera', 'manga-palmer', 'morango-organico'],
+      'folha|verde escuro|verdura|hortaliça': ['couve-manteiga', 'alface-crespa', 'alface-americana', 'rucula', 'agriao', 'escarola', 'acelga', 'repolho-verde']
+    });
+    // pedido que já diz tudo: mostra só estes
+    const DD_SO = ddMap({
+      'uva sem caroço|uva sem semente|sem caroço|sem semente': ['uva-thompson', 'uva-vitoria', 'uva-crimson']
+    });
+    const DD_PROMO = ['promocao', 'promocoe', 'promo', 'oferta', 'desconto', 'cupom'];
+    const DD_SAUDE = ['diabete', 'diabetico', 'coracao', 'pressao', 'pressao alta', 'colesterol', 'gripe', 'imunidade', 'saude', 'intestino', 'anemia', 'gestante', 'gravida'];
+    const DD_SAUDAVEIS = ['couve-manteiga', 'brocolis-ninja', 'alface-crespa', 'rucula', 'cenoura', 'abobrinha-italiana', 'chuchu', 'vagem', 'laranja-pera', 'maca-gala', 'mamao-papaia', 'banana-prata'];
+    // o que pedem e a loja não vende. Cadastrou o produto, a linha deixa de valer sozinha.
+    const DD_SEM = ddMap({
+      'abacate|avocado': ['manga-palmer', 'mamao-formosa', 'banana-prata', 'coco-verde'], 'cereja|framboesa|amora|mirtilo|blueberry': ['morango-organico', 'uva-vitoria', 'uva-crimson', 'ameixa-rubi-mel'],
+      'maçã verde': ['maca-gala', 'maca-fuji'], 'banana maçã|banana da terra|banana ouro': ['banana-prata', 'banana-nanica'], 'limão siciliano': ['limao'],
+      'laranja lima|laranja bahia': ['laranja-pera', 'mexerica-ole', 'tangerina-murcote'], 'nectarina|damasco': ['pessego', 'ameixa-rubi-mel'], 'lichia|pitaya|figo|caqui|romã|graviola|acerola|jabuticaba|carambola': ['morango-organico', 'uva-vitoria', 'kiwi-verde', 'maracuja', 'goiaba-branca'],
+      'espinafre|almeirão|mostarda|catalonha': ['couve-manteiga', 'escarola', 'agriao', 'rucula'], 'aspargo|alcachofra|palmito': ['brocolis-ninja', 'vagem', 'ervilha-torta'],
+      'hortelã|alecrim|tomilho|sálvia|cebolete': ['manjericao', 'oregano-fresco', 'cheiro-verde', 'louro'], 'maxixe': ['quiabo', 'jilo', 'pepino-caipira'],
+      'fruta cortada|fruta picada|frutas cortadas|frutas picadas': ['melancia', 'abacaxi-perola', 'mamao-formosa', 'melao-tipo-7-9', 'uva-thompson', 'morango-organico'],
+      'orgânico|orgânicos|sem agrotóxico': ['alface-crespa', 'couve-manteiga', 'rucula', 'morango-organico', 'tomate-italiano', 'cenoura', 'banana-prata'],
+      'coco seco': ['coco-verde'], 'cogumelo|shimeji|champignon': ['berinjela', 'abobrinha-italiana', 'brocolis-ninja'],
+      'carvão|cerveja|carne|picanha|frango|linguiça|leite|queijo|pão|café em pó|refrigerante|água|grão de bico|aveia|granola|mel|canela|melado|açúcar|óleo|azeite|vinho|iogurte|sabão|detergente': []
+    });
+    const DD_SOLTAS = new Set(['para', 'pra', 'pro', 'por', 'um', 'uma', 'uns', 'umas', 'quero', 'queria', 'preciso', 'comprar', 'favor', 'tem', 'voce', 'meu', 'minha', 'na', 'no', 'em', 'boa', 'bom', 'bem', 'fresco', 'fresca',
+      'maduro', 'madura', 'verdinha', 'barato', 'barata', 'mais', 'grande', 'pequeno', 'pequena', 'inteiro', 'inteira', 'kg', 'g', 'grama', 'caixa', 'saco', 'sacola', 'pacote', 'bandeja', 'unidade', 'maco', 'duzia', 'meia', 'meio', 'dois', 'duas', 'tres', 'pe', 'cabeca', 'feira', 'semana', 'fruta', 'legume', 'verdura', 'tempero']);
+    const ddMedida = w => /^\d+(kg|g|un|unidade|l|x)?$/.test(w);
+    // "como se fala": xuxu = chuchu, beringela = berinjela, sebola = cebola
+    const ddSom = w => w.replace(/(ch|sh)/g, 'x').replace(/ph/g, 'f').replace(/([ln])h/g, '$1y').replace(/h/g, '').replace(/c(?=[eiy])/g, 's').replace(/qu(?=[eiy])/g, 'k').replace(/[cq]/g, 'k')
+      .replace(/g(?=[eiy])/g, 'j').replace(/z/g, 's').replace(/w/g, 'v').replace(/y/g, 'i').replace(/n(?=[pb])/g, 'm').replace(/(.)\1+/g, '$1');
+    function ddQuaseIgual(a, b) {
+      const x = ddSom(a), y = ddSom(b);
+      if (x === y) return a.length >= 4;
+      if (Math.min(x.length, y.length) < 4 || a.length < 5) return false;
+      if (ddOneEdit(x, y)) return true;
+      for (let i = 0; i < x.length - 1; i++) if (x.slice(0, i) + x[i + 1] + x[i] + x.slice(i + 2) === y) return true; // letras trocadas de lugar
+      return false;
     }
+    const ddCabeca = p => ddWords(p.name)[0] || '';
+    const ddRank = (words, list) => list.map(p => [ddSearchScore(words, p), p]).filter(x => x[0] > 0)
+      // empate: quem começa pela palavra vem antes ("pera" mostra a Pera, depois a Laranja Pera)
+      .sort((x, y) => y[0] - x[0] || ddCabeca(y[1]).startsWith(words[0]) - ddCabeca(x[1]).startsWith(words[0]) || x[1].name.localeCompare(y[1].name, 'pt-BR')).map(x => x[1]);
+    // devolve { items, nota, falta }: nota é a frase acima dos produtos; falta = a loja não tem (conta como "procuraram e não acharam")
+    function ddSearch(q) {
+      const text = String(q || '').replace(/(\d)\s*[.,]\s*(\d)/g, '$1$2'), words = ddWords(text).filter(w => !DD_FILLER.includes(w));
+      if (!words.length) return { items: [], nota: '', falta: false };
+      const act = getActiveProducts(), full = words.join(' '), out = [];
+      const add = l => l.forEach(p => { if (p && !out.includes(p)) out.push(p); });
+      const byIds = ids => ids.map(getProd).filter(p => p && p.active);
+      const fim = (nota, falta) => ({ items: out, nota: nota || '', falta: !!falta });
+      const semLoja = key => DD_SEM.has(key) && !act.some(p => ddHas(ddKey(p.name) + ' | ' + ddKey(p.terms), key) && ddCabeca(p) === key.split(' ')[0]) && !act.some(p => ddCabeca(p).startsWith(key));
+      const naoTem = (key, nome) => { add(byIds(DD_SEM.get(key))); return fim(`Não temos “${nome}” hoje.` + (out.length ? ' Veja estes:' : ''), true); };
+      if (semLoja(full)) return naoTem(full, q.trim());
+      for (const [k, ids] of DD_SO) if (ddHas(full, k)) { add(byIds(ids)); if (out.length) return fim(); }
+
+      add(ddRank(words, act));
+      (DD_NICK.get(full) || []).forEach(n => add(ddRank(ddWords(n), act)));
+      add(byIds(DD_OCASIAO.get(full) || []));
+      if (out.length) return fim();
+      if (words.some(w => DD_PROMO.includes(w))) { add(ddAZ(act.filter(p => ddGetProductPromo(p).pct > 0))); return fim(out.length ? '' : 'Hoje não temos produto em promoção.'); }
+
+      if (words.includes('cesta')) return fim('As cestas da semana chegam em breve.');
+
+      // palavra a palavra: tira medida e palavra solta, troca apelido, junta os produtos de uma lista
+      const clean = words.filter(w => !DD_SOLTAS.has(w) && !ddMedida(w)).map(w => w.replace(/^\d+(kg|g)/, '')).filter(Boolean);
+      if (!clean.length) return fim();
+      const cleanText = clean.join(' ');
+      if (semLoja(cleanText)) return naoTem(cleanText, q.trim());
+      if (DD_SAUDE.some(k => ddHas(cleanText, k))) { add(byIds(DD_SAUDAVEIS)); return fim('A Fruvi não dá orientação de saúde. Veja frutas, folhas e legumes:'); }
+      const acha = part => {
+        const key = part.join(' '), nick = DD_NICK.get(key);
+        if (nick) return nick.flatMap(n => ddRank(ddWords(n), act));
+        return ddRank(part, act.filter(p => ddCabeca(p).startsWith(part[0]) && part[0].length >= 3 || ddWords(p.terms).includes(part[0])));
+      };
+      const parecido = w => act.filter(p => ddWords(p.name).some((n, i) => (i === 0 || n.length >= 6 && !grupos.length) && ddQuaseIgual(w, n)))
+        .sort((a, b) => (ddQuaseIgual(w, ddCabeca(b)) ? 1 : 0) - (ddQuaseIgual(w, ddCabeca(a)) ? 1 : 0) || a.name.localeCompare(b.name, 'pt-BR'));
+      const grupos = [], sobra = [], ocas = [];
+      for (let i = 0; i < clean.length;) {
+        let n = 0;
+        for (let j = clean.length; j > i && !n; j--) {
+          const part = clean.slice(i, j), key = part.join(' ');
+          if (semLoja(key)) { sobra.push(key); n = j - i; break; }
+          const r = acha(part);
+          if (r.length) { grupos.push(r); n = j - i; }
+          else if (DD_OCASIAO.has(key)) { ocas.push(DD_OCASIAO.get(key)); n = j - i; }
+        }
+        if (!n) {
+          const r = parecido(clean[i]);
+          if (r.length) { // o resto da frase escolhe a variedade: "mamão formoza"
+            const next = clean[i + 1], both = next ? r.filter(p => ddWords(p.name).slice(1).some(w => w.startsWith(next) || ddQuaseIgual(next, w))) : [];
+            grupos.push(both.length ? both : r); if (both.length) n = 2;
+          } else sobra.push(clean[i]);
+          n = n || 1;
+        }
+        i += n;
+      }
+      const varios = grupos.length > 1;
+      grupos.forEach(r => add(varios ? r.slice(0, 4) : r));
+      ocas.forEach(ids => add(byIds(ids)));
+      if (!out.length && clean.length === 1 && clean[0].length >= 4) for (const [k, ids] of DD_OCASIAO) if (k.startsWith(clean[0])) { add(byIds(ids)); return fim(); }
+      if (!sobra.length) return fim();
+      // devolve a palavra como a pessoa escreveu
+      const escrita = key => { const ks = key.split(' '); return text.split(/[^\p{L}\p{N}]+/u).filter(w => ks.includes(ddWords(w)[0])).join(' ') || key; };
+      const semItem = sobra.filter(semLoja);
+      if (!out.length) { if (semItem.length) return naoTem(semItem[0], escrita(semItem[0])); return fim(); }
+      return fim(`Não achamos “${sobra.map(escrita).join(', ')}”. Veja estes:`, semItem.length > 0 && !varios);
+    }
+    function ddSearchResults(q) { return ddSearch(q).items; }
     function ddGridCard(pr) {
       return `
         <div onclick="openProductSheet('${pr.id}')" class="min-w-0 rounded-[14px] p-1.5 pb-2 cursor-pointer active:scale-[0.97] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
@@ -8170,12 +8322,12 @@
     function renderBuscaScreen() {
       const q = state.searchQuery.trim();
       if (q) {
-        const res = ddSearchResults(q);
-        FruviCollect.search(q, res.length);
+        const found = ddSearch(q), res = found.items;
+        FruviCollect.search(q, found.falta ? 0 : res.length);
         return `
           <div class="px-5 pt-3 pb-8">
             ${ddSearchBar("state.searchQuery=''; renderAppContent()")}
-            <div class="text-[13px] mt-5 mb-3" style="color:${DD.muted};">${res.length} resultado${res.length === 1 ? '' : 's'} para “${q.replace(/</g, '&lt;')}”</div>
+            <div class="text-[13px] mt-5 mb-3" style="color:${DD.muted};">${found.nota ? found.nota.replace(/</g, '&lt;') : `${res.length} resultado${res.length === 1 ? '' : 's'} para “${q.replace(/</g, '&lt;')}”`}</div>
             ${res.length ? `<div class="grid grid-cols-3 gap-2.5">${res.map(ddGridCard).join('')}</div>` : `
               <div class="text-center py-14">
                 <div class="mx-auto w-16 h-16 rounded-full flex items-center justify-center" style="background:${DD.field};">${ddi('search', 26, 2)}</div>
@@ -10116,27 +10268,6 @@
       renderStudio();
     }
 
-    function ddSaveNewAddress() {
-      const d = state.addrDraft || {};
-      const street = (d.street || '').trim();
-      if (!street) { showToast('Digite a rua e o número'); return; }
-      const item = {
-        id: 'addr-' + Date.now(),
-        label: (d.label || 'Novo endereço').trim(),
-        street,
-        detail: (d.detail || 'Em mãos').trim(),
-        place: d.place || 'condominio'
-      };
-      state.userAddresses = [item, ...(state.userAddresses || [])];
-      state.activeAddrId = item.id;
-      state.appConfig.address = item.street;
-      state.trackPlace = item.place;
-      state.addrFormOpen = false;
-      state.addrDraft = { label: 'Casa', street: '', detail: '', place: 'condominio' };
-      showToast('Endereço salvo e selecionado ✓');
-      renderStudio();
-    }
-
     function ddApplyCouponFromProfile(rawCode) {
       const code = (rawCode || state.profileCouponDraft || '').trim().toUpperCase();
       if (!code) { showToast('Digite um código de cupom'); return; }
@@ -10405,10 +10536,9 @@
 
     function renderEnderecosScreen() {
       const addrs = state.userAddresses || [];
-      const d = state.addrDraft || { label: 'Casa', street: '', detail: '', place: 'condominio' };
       return `
         <div class="min-h-full pb-12 anim-enter">
-          ${ddTopBar('Meus endereços', "ddGo('perfil')", `<button type="button" onclick="state.addrFormOpen=!state.addrFormOpen; renderAppContent();" class="h-[34px] px-3 rounded-full text-[12px] font-medium text-white cursor-pointer active:scale-95 transition" style="background:rgba(222,35,28,0.18); border:1px solid rgba(222,87,82,0.38);">${state.addrFormOpen ? 'Fechar' : '+ Novo'}</button>`)}
+          ${ddTopBar('Meus endereços', "ddGo('perfil')", `<button type="button" onclick="ddNewAddress()" class="h-[34px] px-3 rounded-full text-[12px] font-medium text-white cursor-pointer active:scale-95 transition" style="background:rgba(222,35,28,0.18); border:1px solid rgba(222,87,82,0.38);">+ Novo</button>`)}
 
           <div class="px-5 pt-2 space-y-4">
             <!-- GPS Quick Shortcut -->
@@ -10420,21 +10550,6 @@
               </span>
               <span style="color:${DD.red2};">${ddi('right', 17, 2)}</span>
             </button>
-
-            ${state.addrFormOpen ? `
-              <!-- Add New Address Inline Form -->
-              <div class="rounded-[22px] p-4 space-y-3.5" style="background:linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.02) 100%); border:1px solid rgba(255,255,255,0.12);">
-                <div class="text-[14px] font-semibold text-white">Cadastrar novo endereço</div>
-                <input type="text" value="${String(d.label || '').replace(/"/g, '&quot;')}" oninput="state.addrDraft.label=this.value" placeholder="Apelido (ex: Casa, Trabalho)" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
-                <input type="text" value="${String(d.street || '').replace(/"/g, '&quot;')}" oninput="state.addrDraft.street=this.value" placeholder="Rua e número" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
-                <input type="text" value="${String(d.detail || '').replace(/"/g, '&quot;')}" oninput="state.addrDraft.detail=this.value" placeholder="Complemento (ex: Bloco A, apto 42)" class="w-full py-2 bg-transparent text-[13.5px] text-white placeholder-zinc-500 outline-none" style="border-bottom:1px solid rgba(255,255,255,0.14);" />
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" onclick="state.addrDraft.place='condominio'; renderAppContent();" class="h-[36px] rounded-[12px] text-[12px] font-medium cursor-pointer" style="${d.place === 'condominio' ? 'background:rgba(222,35,28,0.18); border:1px solid rgba(222,87,82,0.46); color:#fff;' : 'background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); color:#A1A1AA;'}">Condomínio</button>
-                  <button type="button" onclick="state.addrDraft.place='porta'; renderAppContent();" class="h-[36px] rounded-[12px] text-[12px] font-medium cursor-pointer" style="${d.place === 'porta' ? 'background:rgba(222,35,28,0.18); border:1px solid rgba(222,87,82,0.46); color:#fff;' : 'background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); color:#A1A1AA;'}">Na sua porta</button>
-                </div>
-                <button type="button" onclick="ddSaveNewAddress()" class="dd-prod-cta w-full" style="height:44px;">Salvar endereço</button>
-              </div>
-            ` : ''}
 
             <!-- Saved Addresses -->
             <div class="space-y-2.5">
@@ -10454,7 +10569,7 @@
                         ${act ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:rgba(222,35,28,0.18); color:${DD.red2};">Principal</span>` : ''}
                       </div>
                       <div class="text-[13px] text-zinc-200 mt-0.5">${a.street}</div>
-                      <div class="text-[11.5px] mt-0.5" style="color:${DD.muted};">${a.detail || 'Em mãos'} · ${a.place === 'condominio' ? 'Condomínio' : 'Na porta'}</div>
+                      <div class="text-[11.5px] mt-0.5" style="color:${DD.muted};">${a.detail || 'Em mãos'} · ${a.place === 'condominio' ? 'Condomínio' : 'Na porta'}${a.city ? ' · ' + a.city : ''}</div>
                     </div>
                     ${addrs.length > 1 ? `<button type="button" onclick="event.stopPropagation(); ddDeleteUserAddress('${a.id}')" aria-label="Remover endereço" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer" style="background:rgba(255,255,255,0.06);">×</button>` : ''}
                   </div>`;
@@ -10588,7 +10703,7 @@
               const on = x.street === state.appConfig.address;
               return `<button onclick="ddPickSavedAddress('${ddcEsc(x.id)}')" class="w-full rounded-[16px] p-3.5 flex items-center gap-3 text-left cursor-pointer" style="background:${DD.field};border:1px solid ${on ? DD.red : 'transparent'};">
                 <span class="w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0" style="background:${on ? DD.red : '#3A3838'};">${ddi('pin', 17, 2)}</span>
-                <span class="flex-1 min-w-0"><span class="block text-[14px] truncate">${ddcEsc(x.street)}</span><span class="block text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${[x.label, x.detail].filter(Boolean).map(ddcEsc).join(' · ')}</span></span>
+                <span class="flex-1 min-w-0"><span class="block text-[14px] truncate">${ddcEsc(x.street)}</span><span class="block text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${[x.label, x.detail, x.city].filter(Boolean).map(ddcEsc).join(' · ')}</span></span>
                 ${on ? `<span style="color:${DD.red2};">${ddi('check', 18, 2.4)}</span>` : ''}
               </button>`;
             }).join('')}
@@ -14622,14 +14737,18 @@
           }
 
           if (Array.isArray(data.addresses) && data.addresses.length) {
+            if (Array.isArray(data.deliveryCities) && data.deliveryCities.length) DD_CITIES.splice(0, DD_CITIES.length, ...data.deliveryCities);
             state.userAddresses = data.addresses.map(a => ({
               id: a.id,
               label: a.label,
               street: a.street,
-              detail: a.complement || a.neighborhood || 'Em mãos',
+              detail: a.complement || ddAreaSplit(a.neighborhood).bairro || 'Em mãos',
+              ref: a.placeType ? (a.complement || '') : '',
               place: a.placeType || ((a.complement || '').toLowerCase().includes('porta') ? 'casa' : 'condominio'),
               dropOff: a.dropOff || '',
-              neighborhood: a.placeType ? (a.neighborhood || '') : ''
+              // a tela antiga gravava "Jundiaí · SP" para todo mundo: sem o tipo, a cidade ainda precisa ser confirmada
+              neighborhood: a.placeType ? ddAreaSplit(a.neighborhood).bairro : '',
+              city: a.placeType ? ddAreaSplit(a.neighborhood).city : ''
             }));
             const defAddr = data.addresses.find(a => a.isDefault) || data.addresses[0];
             if (defAddr) {
@@ -15438,7 +15557,7 @@
         // Sem servidor não existe pedido: nada de "pago" de mentira. A sacola fica guardada.
         if (!api.connected) { showToast('Sem conexão. Sua sacola está guardada, tente de novo.'); api.bootstrap(true); return; }
         if (!api.token) { showToast('Entre na sua conta para finalizar o pedido'); return; }
-        if (ddNeedsSetup()) { showToast('Falta pouco para a gente entregar'); ddOpenSetup('checkout'); return; }
+        if (ddNeedsSetup() || !ddHasCity()) { showToast(ddNeedsSetup() ? 'Falta pouco para a gente entregar' : 'Confirme a cidade do seu endereço'); ddOpenSetup('checkout'); return; }
         const rcvProblem = ddRcvProblem();
         if (rcvProblem) { ddRcv().tried = true; state.coStep = ddRcvContactProblem() ? 1 : 3; renderAppContent(); showToast(rcvProblem); return; }
         if (placingOrder) return;
@@ -15482,6 +15601,7 @@
               return;
             }
             showToast(err.message || 'Não foi possível finalizar o pedido agora. Tente de novo.');
+            if (err.code === 'delivery_city') { ddOpenSetup('checkout'); return; }
             if (err.status === 422 || err.status === 400) { await api.loadAvailability(); renderStudio(); }
             return;
           }
@@ -15573,14 +15693,6 @@
       });
 
       const ADDR_KEYS = ['userAddresses', 'activeAddrId', 'appConfig', 'trackPlace'];
-      confirmed('ddSaveNewAddress', ADDR_KEYS, (_args, _res, count) => {
-        const item = (state.userAddresses || [])[0];
-        if (!item || (state.userAddresses || []).length <= count) return null;
-        return api.req('/api/profile/addresses', {
-          method: 'POST',
-          body: JSON.stringify({ id: item.id, label: item.label, street: item.street, complement: item.detail || '', neighborhood: 'Jundiaí · SP', isDefault: true })
-        });
-      }, () => (state.userAddresses || []).length);
       confirmed('ddSelectUserAddress', ADDR_KEYS, ([addrId]) => api.req(`/api/profile/addresses/${encodeURIComponent(addrId)}/default`, { method: 'PATCH' }));
       confirmed('ddDeleteUserAddress', ADDR_KEYS, ([addrId]) => (state.userAddresses || []).some(a => a.id === addrId)
         ? null : api.req(`/api/profile/addresses/${encodeURIComponent(addrId)}`, { method: 'DELETE' }));

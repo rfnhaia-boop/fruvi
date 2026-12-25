@@ -25,7 +25,7 @@ public static class ProfileAndFavoritesEndpoints
         string? Avatar = null
     );
 
-    public sealed record UpsertAddressRequest(string? Id, string Label, string Street, string? Complement, string? Neighborhood, bool IsDefault, string? PlaceType = null, string? DropOff = null);
+    public sealed record UpsertAddressRequest(string? Id, string Label, string Street, string? Complement, string? Neighborhood, bool IsDefault, string? PlaceType = null, string? DropOff = null, string? City = null);
     public sealed record UpsertPaymentRequest(string? Id, string Kind, string Label, string? Subtitle, bool IsDefault);
 
     public static IEndpointRouteBuilder MapProfileAndFavoritesEndpoints(this IEndpointRouteBuilder app)
@@ -110,6 +110,9 @@ public static class ProfileAndFavoritesEndpoints
             var uid = ctx.GetFruviUserId();
             if (string.IsNullOrWhiteSpace(req.Street))
                 return Results.BadRequest(new { error = "Informe o endereço." });
+            var city = DeliveryCities.Find(req.City);
+            if (city.Length == 0 && !string.IsNullOrWhiteSpace(req.City))
+                return Results.UnprocessableEntity(new { error = DeliveryCities.Refusal(OrderEndpoints.Truncate(req.City, 60)!), code = "delivery_city" });
             if (await db.UserAddresses.CountAsync(a => a.UserId == uid, ct) >= 20 && string.IsNullOrWhiteSpace(req.Id))
                 return Results.BadRequest(new { error = "Limite de 20 endereços." });
             if (req.IsDefault)
@@ -132,7 +135,7 @@ public static class ProfileAndFavoritesEndpoints
             addr.Label = OrderEndpoints.Truncate(req.Label, 40) is { Length: > 0 } lbl ? lbl : "Casa";
             addr.Street = OrderEndpoints.Truncate(req.Street, 200)!;
             addr.Complement = OrderEndpoints.Truncate(req.Complement, 120) ?? string.Empty;
-            addr.Neighborhood = OrderEndpoints.Truncate(req.Neighborhood, 120) ?? string.Empty;
+            addr.Neighborhood = (city.Length > 0 ? DeliveryCities.Join(req.Neighborhood, city) : OrderEndpoints.Truncate(req.Neighborhood, 120)) ?? string.Empty;
             addr.IsDefault = req.IsDefault;
             // sem tipo no pedido = tela antiga de endereços: mantém o que já estava salvo
             if (req.PlaceType is "condominio" or "casa")

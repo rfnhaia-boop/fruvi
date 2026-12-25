@@ -302,6 +302,7 @@ h2 button{font-size:14px;color:#ff4d54}
 
 <script src="/fornecedor/cena.js"></script>
 <script>
+const CIDADES = ['Jundiaí', 'Várzea Paulista', 'Campo Limpo Paulista', 'Vinhedo', 'Louveira', 'Valinhos', 'Itupeva']; // onde a Fruvi entrega (DeliveryCities.cs)
 const $ = s => document.querySelector(s);
 const brl = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dec = v => Number(v || 0).toFixed(2).replace('.', ',');
@@ -1228,7 +1229,7 @@ function folhaPedido(p) {
   const trocaDe = i => (forn?.trocas || []).find(t => t.lineId === i.id && t.status === 'applied');
   const passo = { '-3': 0, '-2': 1, '-1': 2, 0: 2, 1: 3, 2: 4, 3: 5 }[p.stage];
   const acao = aguarda ? '' : novo ? 'Aceitar pedido' : separando ? 'Separado, pronto para sair' : p.stage === 1 ? 'Saiu para entrega' : p.stage === 2 ? (p.neighborOk ? 'Entregue ao cliente' : 'Marcar como entregue') : '';
-  const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.address.split('·')[0] + ', Jundiaí SP');
+  const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.address.split('·')[0].trim() + ', ' + (p.address.split('·').map(x => x.trim()).reverse().find(x => CIDADES.includes(x)) || 'Jundiaí') + ' SP');
   abrir(`<div class="linha"><b style="font-size:22px;font-weight:500">${esc(p.customerName)}</b><span class="tag ${ETAPA[p.stage][1]}">${ETAPA[p.stage][0]}</span></div>
     <div class="trilha">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= passo ? 'on' : ''}"></i>`).join('')}</div>
     <div class="mut" style="margin:8px 0 12px">#${esc(p.id)} · pedido às ${hora(p.createdAtUtc)}<br>Entrega: ${esc(quando(p))}<br>${esc(p.address)}${p.neighborOk ? '<br><span style="color:#a1cc29">Pode deixar com o vizinho se o cliente não estiver</span>' : ''}${p.stage === 3 ? `<br><b style="color:#a1cc29">${p.receivedBy === 'vizinho' ? 'Entregue ao vizinho · ' + esc(p.receivedWhere || 'casa não anotada') : 'Entregue ao cliente'}</b>${p.deliveredAtUtc ? ' · ' + dataCurta(fusoDia.format(new Date(p.deliveredAtUtc))) + ' às ' + hora(p.deliveredAtUtc) : ''}` : ''}${p.note ? `<br><span style="color:#ffd069">“${esc(p.note)}”</span>` : ''}${p.rejectReason ? `<br>Motivo da recusa: ${esc(p.rejectReason)}` : ''}</div>

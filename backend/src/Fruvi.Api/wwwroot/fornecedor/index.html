@@ -615,7 +615,8 @@ function viagem(v) {
 }
 
 // o mapa recebe só rua e número; o Google aceita até 10 paradas por rota
-const rua = p => encodeURIComponent(p.endereco.split('·')[0].trim() + ', Jundiaí SP');
+const CIDADES = ['Jundiaí', 'Várzea Paulista', 'Campo Limpo Paulista', 'Vinhedo', 'Louveira', 'Valinhos', 'Itupeva']; // onde a Fruvi entrega (DeliveryCities.cs)
+const rua = p => { const partes = p.endereco.split('·').map(x => x.trim()); return encodeURIComponent(partes[0] + ', ' + (partes.slice(1).reverse().find(x => CIDADES.includes(x)) || 'Jundiaí') + ' SP'); };
 const mapa = l => l.length === 1 ? 'https://www.google.com/maps/dir/?api=1&destination=' + rua(l[0])
   : `https://www.google.com/maps/dir/?api=1&destination=${rua(l.slice(0, 10).at(-1))}&waypoints=${l.slice(0, 10).slice(0, -1).map(rua).join('%7C')}`;
 const botaoMapa = (l, texto) => `<a class="vidro" href="${mapa(l)}" target="_blank" rel="noopener noreferrer">${ic('pin', 19)} ${texto}</a>`;

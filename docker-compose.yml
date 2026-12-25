@@ -39,7 +39,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: http://+:8080
-      Delivery__RequireCoverage: ${DELIVERY_REQUIRE_COVERAGE:-false}
+      Delivery__RequireCoverage: ${DELIVERY_REQUIRE_COVERAGE:-true}
       ConnectionStrings__Postgres: Host=fruvi-db;Port=5432;Database=${POSTGRES_DB:-fruvi};Username=${POSTGRES_USER:-fruvi};Password=${POSTGRES_PASSWORD};Pooling=true;Maximum Pool Size=64;Timeout=15
       Auth__JwtSecret: ${JWT_SECRET:-}
       Auth__GoogleClientId: ${GOOGLE_CLIENT_ID:-}

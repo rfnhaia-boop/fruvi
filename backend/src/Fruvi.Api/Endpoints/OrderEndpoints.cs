@@ -209,8 +209,16 @@ public static class OrderEndpoints
             var slotCheck = await DeliveryRules.CheckSlotAsync(db, req.DeliverySlot, req.DeliveryDate, ct);
             if (!slotCheck.Ok) return Results.UnprocessableEntity(new { error = slotCheck.Error, code = "delivery_slot" });
 
-            // Área: zona ativa OU GPS dentro do raio. Com Delivery:RequireCoverage=true passa a ser obrigatório.
+            // Endereço salvo que o app escolheu (pela rua); sem isso, o principal.
+            var street = (req.Address ?? string.Empty).Trim();
+            var defaultAddr = await db.UserAddresses.AsNoTracking()
+                .Where(a => a.UserId == userId)
+                .OrderByDescending(a => a.Street == street).ThenByDescending(a => a.IsDefault)
+                .FirstOrDefaultAsync(ct);
+
+            // Área: cidade atendida, zona ativa OU GPS dentro do raio. Com Delivery:RequireCoverage=true passa a ser obrigatório.
             string zoneId = string.Empty;
+            var city = street.Length == 0 || street == defaultAddr?.Street ? DeliveryCities.Of(defaultAddr) : DeliveryCities.In(street);
             if (!string.IsNullOrWhiteSpace(req.ZoneId))
             {
                 var zone = await db.DeliveryZones.AsNoTracking().FirstOrDefaultAsync(z => z.Id == req.ZoneId.Trim(), ct);
@@ -218,6 +226,7 @@ public static class OrderEndpoints
                     return Results.UnprocessableEntity(new { error = "Ainda não entregamos nessa região.", code = "delivery_zone" });
                 zoneId = zone.Id;
             }
+            else if (city.Length > 0) { /* cidade atendida: a distância do aparelho até a base não importa */ }
             else if (req.Lat is double lat && req.Lng is double lng)
             {
                 var km = DeliveryRules.DistanceKm(cfg.HubLat, cfg.HubLng, lat, lng);
@@ -226,7 +235,7 @@ public static class OrderEndpoints
             }
             else if (config.GetValue("Delivery:RequireCoverage", false))
             {
-                return Results.UnprocessableEntity(new { error = "Escolha um endereço dentro da área de entrega.", code = "delivery_zone" });
+                return Results.UnprocessableEntity(new { error = $"Confirme a cidade do endereço. Entregamos em {DeliveryCities.Sentence}.", code = "delivery_city" });
             }
             var coupons = await CouponRewards.AvailableAsync(db, userId, DateTime.UtcNow, ct);
             var priorOrders = await FirstPurchase.PriorAsync(db, userId, ct);
@@ -268,11 +277,6 @@ public static class OrderEndpoints
                 });
 
             var orderId = await NewOrderIdAsync(db, req.Id, ct);
-            var defaultAddr = await db.UserAddresses.AsNoTracking()
-                .Where(a => a.UserId == userId)
-                .OrderByDescending(a => a.IsDefault)
-                .FirstOrDefaultAsync(ct);
-
             var order = new Order
             {
                 Id = orderId,

@@ -15,7 +15,32 @@ public class GeoTests
     [Fact]
     public void Outra_cidade_ou_resposta_vazia()
     {
-        Assert.False(GeoEndpoints.Parse("""{"address":{"road":"Rua B","town":"Itupeva"}}""").InCity);
+        Assert.False(GeoEndpoints.Parse("""{"address":{"road":"Rua B","town":"Cabreúva"}}""").InCity);
+        Assert.True(GeoEndpoints.Parse("""{"address":{"road":"Rua B","town":"Itupeva"}}""").InCity);
         Assert.Equal("", GeoEndpoints.Parse("""{"error":"Unable to geocode"}""").Street);
+    }
+
+    [Fact]
+    public void Sete_cidades_e_nenhuma_outra()
+    {
+        Assert.Equal(7, DeliveryCities.All.Count);
+        Assert.Equal("Várzea Paulista", DeliveryCities.Find(" VARZEA paulista "));
+        Assert.Equal("Campo Limpo Paulista", DeliveryCities.Find("campo limpo paulista"));
+        foreach (var fora in new[] { "Campinas", "Cabreúva", "São Paulo", "Jundiaí do Sul", "", null }) Assert.Equal("", DeliveryCities.Find(fora));
+    }
+
+    [Fact]
+    public void Cidade_vai_junto_do_bairro_ate_o_pedido()
+    {
+        Assert.Equal("Centro · Valinhos", DeliveryCities.Join("Centro", "Valinhos"));
+        Assert.Equal("Centro · Valinhos", DeliveryCities.Join("Centro · Jundiaí · SP", "Valinhos"));
+        Assert.Equal("Vinhedo", DeliveryCities.Join("", "Vinhedo"));
+        var a = new Fruvi.Domain.Entities.UserAddress { Street = "Rua B, 2", Neighborhood = "Centro · Valinhos", PlaceType = "casa" };
+        Assert.Equal("Valinhos", DeliveryCities.Of(a));
+        Assert.Equal("Valinhos", DeliveryCities.In(OrderEndpoints.DeliveryAddress("Rua B, 2", a)));
+        // a tela antiga gravava Jundiaí para todo mundo: não vale como confirmação
+        a.PlaceType = ""; a.Neighborhood = "Jundiaí · SP";
+        Assert.Equal("", DeliveryCities.Of(a));
+        Assert.Equal("", DeliveryCities.In("Rua Jundiaí, 10 · Centro"));
     }
 }

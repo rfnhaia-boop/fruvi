@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         return rota.fulfill(**guardado[u]) if guardado[u] else rota.abort()
     def loja(sacola=True):
         conta = f"fal-{uuid.uuid4().hex[:8]}@exemplo.test"; t = api("POST", "/api/auth/register", None, {"name": "Cliente Teste", "email": conta, "password": "Teste12345", "phone": "11999990000"})["token"]
-        api("POST", "/api/profile/addresses", t, {"label": "Casa", "street": "Rua de Teste, 100", "neighborhood": "Centro", "isDefault": True, "placeType": "casa"})
+        api("POST", "/api/profile/addresses", t, {"label": "Casa", "street": "Rua de Teste, 100", "neighborhood": "Centro", "city": "Jundiaí", "isDefault": True, "placeType": "casa"})
         cx = br.new_context(viewport={"width": 390, "height": 780}, locale="pt-BR", service_workers="block"); cx.route("**/*", fora); pg = cx.new_page(); pg.set_default_timeout(25000); pg.erros = []; pg.on("pageerror", lambda e: pg.erros.append(str(e)[:150])); pg.on("dialog", lambda d: (pg.falas.append(d.message), d.accept())); pg.falas = []
         pg.goto(BASE + "/", wait_until="domcontentloaded"); pg.wait_for_function("window.FruviApi && FruviApi.connected && state.products.length")
         pg.evaluate("e => FruviApi.login(e, 'Teste12345')", conta); pg.reload(wait_until="domcontentloaded"); pg.wait_for_function("FruviApi.connected && FruviApi.token && state.products.length && (state.deliveryAvail?.days || state.deliveryAvail)")

@@ -89,6 +89,6 @@ public static class GeoEndpoints
             First("house_number"),
             First("suburb", "neighbourhood", "quarter", "city_district"),
             city,
-            city.Equals("Jundiaí", StringComparison.OrdinalIgnoreCase));
+            DeliveryCities.Find(city).Length > 0);
     }
 }
