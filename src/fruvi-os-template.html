@@ -716,7 +716,8 @@
       transform: scale(1.06);
     }
     .dd-feira-label {
-      font-size: 12.5px;
+      font-size: clamp(11px, 3.75vw, 12.5px);
+      white-space: nowrap;
       font-weight: 500;
       letter-spacing: -0.005em;
       color: #E8E6E6;
@@ -9164,13 +9165,13 @@
           <div class="shrink-0">${ddTopBar('Minha sacola', "ddGo('home')", ddCircleBtn('share', 'ddOpenShare()', { size: 42, label: 'Compartilhar sacola' }))}</div>
           <div class="px-5 mt-1 space-y-3 flex-1 min-h-0 overflow-y-auto phone-scroll pb-4">
             ${stats.minBuyMissing > 0 ? `<div class="rounded-[16px] px-3.5 pt-2.5 pb-3" style="background:${DD.card};border:1px solid ${DD.line};">
-              <div class="flex items-center gap-2 text-[12px] whitespace-nowrap" style="color:${DD.muted};"><span class="flex shrink-0" style="color:#F0554E;">${ddi('bag', 16, 2)}</span><span class="min-w-0 truncate">Pedido mínimo <b class="font-semibold text-white tabular-nums">${formatBRL(stats.minBuy)}</b> · faltam <b class="font-semibold text-white tabular-nums">${formatBRL(stats.minBuyMissing)}</b></span></div>
+              <div class="flex items-center gap-2 text-[12px] leading-[1.3]" style="color:${DD.muted};"><span class="flex shrink-0" style="color:#F0554E;">${ddi('bag', 16, 2)}</span><span class="min-w-0">Mínimo <b class="font-semibold text-white tabular-nums whitespace-nowrap">${formatBRL(stats.minBuy)}</b> · faltam <b class="font-semibold text-white tabular-nums whitespace-nowrap">${formatBRL(stats.minBuyMissing)}</b></span></div>
               <div class="flex items-center gap-2.5 mt-2.5">
                 <div class="relative flex-1 h-[4px] rounded-full" style="background:rgba(255,255,255,0.10);"><div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style="width:${Math.min(100, Math.round(stats.subtotal / stats.minBuy * 100))}%;background:#DE231C;"></div></div>
                 <span class="text-[10.5px] tabular-nums shrink-0" style="color:${DD.muted};">${formatBRL(stats.subtotal)} de ${formatBRL(stats.minBuy)}</span>
               </div>
             </div>` : !stats.unlocked ? `<div class="rounded-[16px] px-3.5 pt-2.5 pb-3" style="background:${DD.card};border:1px solid ${DD.line};">
-              <div class="flex items-center gap-2 text-[12px] whitespace-nowrap" style="color:${DD.muted};"><span class="flex shrink-0" style="color:#F0554E;">${ddi('truck', 16, 2)}</span><span class="min-w-0 truncate">Faltam <b class="font-semibold text-white tabular-nums">${formatBRL(stats.missing)}</b> para ${stats.discountPct > 0 ? `<b class="font-semibold" style="color:#9BCC29;">${stats.discountPct}% OFF</b> e frete grátis` : `economizar <b class="font-semibold" style="color:#9BCC29;">${formatBRL(Number(stats.baseFee ?? state.appConfig.deliveryFee ?? 10))}</b> na entrega`}</span></div>
+              <div class="flex items-center gap-2 text-[12px] leading-[1.3]" style="color:${DD.muted};"><span class="flex shrink-0" style="color:#F0554E;">${ddi('truck', 16, 2)}</span><span class="min-w-0">Faltam <b class="font-semibold text-white tabular-nums whitespace-nowrap">${formatBRL(stats.missing)}</b> para ${stats.discountPct > 0 ? `<b class="font-semibold" style="color:#9BCC29;">${stats.discountPct}% OFF</b> e frete grátis` : 'frete grátis'}</span></div>
               <div class="flex items-center gap-2.5 mt-2.5">
                 <div class="relative flex-1 h-[4px] rounded-full" style="background:rgba(255,255,255,0.10);"><div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style="width:${stats.pct}%;background:#DE231C;"></div></div>
                 <span class="text-[10.5px] tabular-nums shrink-0" style="color:${DD.muted};">${formatBRL(stats.subtotal)} de ${formatBRL(stats.subtotal + stats.missing)}</span>
@@ -9185,7 +9186,7 @@
                   ${idx > 0 ? `<span class="absolute top-0 right-3 h-px" style="left:74px;background:${DD.line};"></span>` : ''}
                   ${ddPhoto(p.img, p.name, 'w-[52px] h-[52px] rounded-[12px] shrink-0')}
                   <div class="min-w-0 flex-1">
-                    <div class="dd-nm text-[15px] truncate">${p.name}</div>
+                    <div class="dd-nm text-[15px] leading-[1.15] line-clamp-2">${p.name}</div>
                     <div class="text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${c.variant}${c.qty > 1 ? ` · ${formatBRL(c.unitPrice)} cada` : ` · ${formatBRL(c.unitPrice)}`}</div>
                   </div>
                   <div class="shrink-0 flex flex-col items-end gap-1.5">
@@ -11010,7 +11011,7 @@
                       ? '<span class="font-semibold text-white">Frete grátis liberado!</span>'
                       : `Faltam <span class="font-semibold text-white tabular-nums">${formatBRL(st.missing)}</span> para frete grátis`}
                   </span>
-                  <span class="shrink-0 text-[11px] font-semibold" style="color:${ok ? '#9BCC29' : '#F0554E'};">Ver sacola →</span>
+                  <span class="shrink-0 flex" style="color:${ok ? '#9BCC29' : '#F0554E'};" aria-label="Ver sacola">${ddi('right', 16, 2.4)}</span>
                 </div>
                 <div class="mt-[7px] h-[2px] rounded-full overflow-hidden" style="background:rgba(255,255,255,0.10);">
                   <div class="h-full rounded-full transition-[width] duration-500" style="width:${st.pct}%; background:${ok ? '#9BCC29' : '#DE231C'};"></div>
