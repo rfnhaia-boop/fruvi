@@ -8947,15 +8947,22 @@
       DD_BESTSELLERS.forEach(id => push(getProd(id)));
       return out;
     }
-    function ddMiniCard(pr, i, goal) {
+    // Sugestão compacta (complemento da lista): foto pequena, nome, preço e "+" na mesma linha
+    function ddMiniCard(pr, i) {
+      const promo = ddGetProductPromo(pr);
+      const per = `<span class="font-normal text-[10px]" style="color:#8E8C8C;">${ddPer(pr)}</span>`;
+      const price = promo.pct > 0
+        ? `<span class="block text-[11.5px] font-semibold tabular-nums whitespace-nowrap">${formatBRL(promo.finalPrice)}${per}</span>
+           <span class="flex items-baseline gap-1.5 mt-0.5 leading-none"><span class="line-through text-[10px] tabular-nums whitespace-nowrap" style="color:#7A7878;">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`
+        : `<span class="block text-[11.5px] font-semibold tabular-nums whitespace-nowrap">${formatBRL(pr.price)}${per}</span>`;
       return `
-        <div onclick="FruviCollect.click('complete_order',${i | 0},'${pr.id}',DD_RULE_META);openProductSheet('${pr.id}')" class="dd-mini min-w-0 rounded-[14px] p-1.5 pb-1.5 cursor-pointer active:scale-[0.97] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
-          <div class="relative">
-            ${ddPhoto(pr.img, pr.name, 'w-full aspect-square rounded-[10px]')}
-            ${ddStepper(pr, 'sm')}
+        <div onclick="FruviCollect.click('complete_order',${i | 0},'${pr.id}',DD_RULE_META);openProductSheet('${pr.id}')" class="dd-mini shrink-0 w-[178px] h-[62px] rounded-[14px] pl-1.5 pr-2 flex items-center gap-2 cursor-pointer active:scale-[0.97] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
+          ${ddPhoto(pr.img, pr.name, 'w-[46px] h-[46px] rounded-[10px] shrink-0')}
+          <div class="min-w-0 flex-1">
+            <div class="dd-nm text-[11.5px] leading-[1.2] truncate mb-0.5">${pr.name}</div>
+            ${price}
           </div>
-          <div class="dd-nm text-[11.5px] leading-[1.2] mt-1.5 line-clamp-2 min-h-[28px] px-0.5">${pr.name}</div>
-          <div class="text-[11px] mt-0.5 px-0.5 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
+          <button onclick="event.stopPropagation(); ddFlyToCart(this); ddStepQty('${pr.id}', 1)" aria-label="Adicionar ${pr.name} à sacola" class="dd-add dd-hit shrink-0 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform" style="width:26px;height:26px;">${ddi('plus', 13, 2.6)}</button>
         </div>`;
     }
     function renderCompleteFrete(stats) {
@@ -8965,11 +8972,8 @@
       FruviCollect.imp('complete_order', sug.map(p => p.id), { ...DD_RULE_META, sourceProductId: (state.cart[state.cart.length - 1] || {}).prodId || null });
       return `
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-[15px] font-medium">Complete e ganhe frete grátis</h2>
-            
-          </div>
-          <div class="grid grid-cols-4 gap-2">${sug.map((p, i) => ddMiniCard(p, i, stats.subtotal + stats.missing)).join('')}</div>
+          <h2 class="text-[13.5px] font-medium mb-2" style="color:#E6E6E6;">Complete e ganhe frete grátis</h2>
+          <div class="flex gap-2 overflow-x-auto phone-scroll -mx-5 px-5 pb-1">${sug.map((p, i) => ddMiniCard(p, i)).join('')}</div>
         </div>`;
     }
     function ddSwipeCart(idx) { state.cartSwipeIdx = state.cartSwipeIdx === idx ? null : idx; renderAppContent(); }
