@@ -166,6 +166,7 @@ public static class BootstrapEndpoints
                 },
                 deliveryZones = zones,
                 deliveryCities = DeliveryCities.All,
+                deliveryRates = DeliveryCities.Rates,
                 // vagas e corte de cada horário são da operação; o cliente vê só se está aberto
                 deliverySlots = isAdmin ? slots : (object)slots.Select(s => new { s.Id, s.Label, s.Name, s.StartHour, s.Active, s.SortOrder }),
                 conversations,

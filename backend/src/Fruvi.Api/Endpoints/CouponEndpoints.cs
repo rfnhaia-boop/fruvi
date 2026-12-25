@@ -247,7 +247,10 @@ public static class CouponEndpoints
             })
             .ToList();
 
+        // a prévia usa a cidade do endereço principal, como o pedido
+        var home = uid.Length == 0 ? null : await db.UserAddresses.AsNoTracking().Where(a => a.UserId == uid).OrderByDescending(a => a.IsDefault).FirstOrDefaultAsync(ct);
+        var rate = DeliveryCities.RateOf(DeliveryCities.Of(home));
         return pricing.EvaluateCart(new CartEvaluationRequest(serverItems, req.CouponCode, cfg, coupons, prior,
-            await CouponUsage.BlockAsync(db, coupons, req.CouponCode, uid, DateTime.UtcNow, ct)));
+            await CouponUsage.BlockAsync(db, coupons, req.CouponCode, uid, DateTime.UtcNow, ct), rate.FeeExtra, rate.FreeExtra));
     }
 }

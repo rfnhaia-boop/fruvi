@@ -72,7 +72,10 @@ public sealed record CartEvaluationRequest(
     // Quantos pedidos o cliente já fez. null = desconhecido (prévia anônima).
     int? CustomerPriorOrders = null,
     // Motivo já conferido no banco para o cupom não valer (limite, data). null = pode.
-    string? CouponBlock = null
+    string? CouponBlock = null,
+    // Quanto a cidade da entrega soma na taxa e no valor da entrega grátis.
+    decimal DeliveryFeeExtra = 0m,
+    decimal FreeShippingExtra = 0m
 );
 
 /// <summary>

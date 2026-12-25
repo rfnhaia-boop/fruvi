@@ -232,6 +232,7 @@ public sealed class FruviPricingEngine : IPricingEngine
         var subtotal = Money(request.Items.Sum(i => Math.Max(0, i.Quantity) * Math.Max(0m, i.UnitPrice)));
 
         var minOrder = request.AppConfig.MinOrderForFreeShipping > 0 ? request.AppConfig.MinOrderForFreeShipping : 150m;
+        minOrder += Math.Max(0m, request.FreeShippingExtra);
         var metaUnlocked = subtotal >= minOrder;
         var missing = Math.Max(0m, Money(minOrder - subtotal));
         var progressPct = Math.Clamp((int)Math.Round((subtotal / minOrder) * 100m), 0, 100);
@@ -322,7 +323,7 @@ public sealed class FruviPricingEngine : IPricingEngine
         }
 
         var freeShipping = itemCount == 0 || metaUnlocked || couponFreeShipping;
-        var deliveryFee = freeShipping ? 0m : Math.Max(0m, request.AppConfig.StandardDeliveryFee);
+        var deliveryFee = freeShipping ? 0m : Math.Max(0m, request.AppConfig.StandardDeliveryFee) + Math.Max(0m, request.DeliveryFeeExtra);
         var finalTotal = Math.Max(0m, Money(subtotal - autoDiscount - couponDiscount + deliveryFee));
 
         return new CartEvaluationResult(
