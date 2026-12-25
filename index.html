@@ -5046,16 +5046,29 @@
     // Selo pequeno de desconto (sempre cabe ao lado do preço riscado)
     const ddOffPill = txt => `<span class="inline-block shrink-0 text-[10px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#EE8A12;">${txt}</span>`;
     // card = true: vitrines/grades. Sempre 2 linhas (riscado + selo / preço); sem desconto, a 1ª linha fica reservada para alinhar.
-    function ddPriceHtml(p, perColor, card) {
+    // Produto de quilo: o "+" do cartão adiciona a porção de 500g, então o cartão mostra o preço de 500g (o quilo aparece ao abrir o produto)
+    function ddQuickPortion(p) {
+      if (!p || ddSale(p) !== 'kg' || p.unit !== '1 kg') return null;
+      return getProductPortions(p).find(x => x.id === 'meia' && x.label === '500g') || null;
+    }
+    function ddQuickPrice(p) {
+      const pt = ddQuickPortion(p);
+      if (!pt) return null;
+      const promo = ddGetProductPromo(p), final = getPortionUnitPrice(p, 'meia');
+      return { final, base: promo.pct > 0 ? Math.max(final, ddCents(promo.basePrice * pt.mult)) : final, pct: promo.pct, per: '/' + pt.label };
+    }
+    function ddPriceHtml(p, perColor, card, quick) {
       const promo = ddGetProductPromo(p);
-      const per = `<span class="font-normal text-[10.5px]" style="color:${perColor || '#8E8C8C'};">${ddPer(p)}</span>`;
+      const qp = (card || quick) ? ddQuickPrice(p) : null;
+      const per = `<span class="font-normal text-[10.5px]" style="color:${perColor || '#8E8C8C'};">${qp ? qp.per : ddPer(p)}</span>`;
+      if (qp) { promo.basePrice = qp.base; promo.finalPrice = qp.final; }
       if (promo.pct > 0) {
         const top = `<span class="flex flex-nowrap items-baseline gap-1.5 h-[15px]"><span class="line-through text-[10px] font-normal text-zinc-500 tabular-nums whitespace-nowrap">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`;
         const price = `<span class="font-semibold tabular-nums whitespace-nowrap" style="color:#FFFFFF;">${formatBRL(promo.finalPrice)}${per}</span>`;
         return card ? `<span class="flex flex-col leading-tight">${top}${price}</span>`
                     : `<span class="inline-flex flex-wrap items-center gap-x-1 leading-tight">${top}${price}</span>`;
       }
-      const plain = `${formatBRL(p.price)}<span class="font-normal" style="color:${perColor || '#8E8C8C'};">${ddPer(p)}</span>`;
+      const plain = `${formatBRL(qp ? qp.final : p.price)}<span class="font-normal" style="color:${perColor || '#8E8C8C'};">${qp ? qp.per : ddPer(p)}</span>`;
       return card ? `<span class="flex flex-col leading-tight"><span class="block h-[15px]" aria-hidden="true"></span><span class="whitespace-nowrap">${plain}</span></span>` : plain;
     }
     function osSetProdSale(k) {
@@ -5379,7 +5392,8 @@
       if (!prod) return;
       if (prod.consult) return ddAskAbout(prodId);
       const before = getCartStats().unlocked;
-      addCartEntry(prod.id, prod.unit, ddEffectivePrice(prod), 1);
+      if (ddQuickPortion(prod)) addCartEntry(prod.id, '500g', getPortionUnitPrice(prod, 'meia'), 1);
+      else addCartEntry(prod.id, prod.unit, ddEffectivePrice(prod), 1);
       if (!before && getCartStats().unlocked) showToast(ddMetaMsg());
     }
 
@@ -9057,12 +9071,13 @@
     }
     // Sugestão compacta (complemento da lista): foto pequena, nome, preço e "+" na mesma linha
     function ddMiniCard(pr, i) {
-      const promo = ddGetProductPromo(pr);
-      const per = `<span class="font-normal text-[10px]" style="color:#8E8C8C;">${ddPer(pr)}</span>`;
+      const promo = ddGetProductPromo(pr), qp = ddQuickPrice(pr);
+      if (qp) { promo.basePrice = qp.base; promo.finalPrice = qp.final; }
+      const per = `<span class="font-normal text-[10px]" style="color:#8E8C8C;">${qp ? qp.per : ddPer(pr)}</span>`;
       const price = promo.pct > 0
         ? `<span class="block text-[11.5px] font-semibold tabular-nums whitespace-nowrap">${formatBRL(promo.finalPrice)}${per}</span>
            <span class="flex items-baseline gap-1.5 mt-0.5 leading-none"><span class="line-through text-[10px] tabular-nums whitespace-nowrap" style="color:#7A7878;">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`
-        : `<span class="block text-[11.5px] font-semibold tabular-nums whitespace-nowrap">${formatBRL(pr.price)}${per}</span>`;
+        : `<span class="block text-[11.5px] font-semibold tabular-nums whitespace-nowrap">${formatBRL(qp ? qp.final : pr.price)}${per}</span>`;
       return `
         <div onclick="FruviCollect.click('complete_order',${i | 0},'${pr.id}',DD_RULE_META);openProductSheet('${pr.id}')" class="dd-mini shrink-0 w-[192px] h-[62px] rounded-[14px] pl-1.5 pr-2 flex items-center gap-2 cursor-pointer active:scale-[0.97] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
           ${ddPhoto(pr.img, pr.name, 'w-[44px] h-[44px] rounded-[10px] shrink-0')}
@@ -10564,7 +10579,7 @@
                       <div class="min-w-0 flex-1">
                         <div class="dd-nm text-[14.5px] text-white truncate">${p.name}</div>
                         <div class="text-[11.5px] truncate mt-0.5" style="color:${DD.muted};">${ddSaleText(p)}</div>
-                        <div class="text-[13.5px] font-semibold tabular-nums mt-1" style="color:#FFFFFF;">${ddPriceHtml(p)}</div>
+                        <div class="text-[13.5px] font-semibold tabular-nums mt-1" style="color:#FFFFFF;">${ddPriceHtml(p, null, false, true)}</div>
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
                         <button type="button" onclick="event.stopPropagation(); toggleProdFavorite('${p.id}')" aria-label="Remover de Gostei" class="w-[34px] h-[34px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition" style="background:#2B2929; border:1px solid #3A3838; color:${DD.red};">
