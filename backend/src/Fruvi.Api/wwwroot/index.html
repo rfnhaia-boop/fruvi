@@ -5066,7 +5066,7 @@
     function ddPriceHtml(p, perColor, card, quick) {
       const promo = ddGetProductPromo(p);
       const qp = (card || quick) ? ddQuickPrice(p) : null;
-      const per = `<span class="font-normal ${qp ? 'text-[0.85em]' : 'text-[10.5px]'}" style="color:${perColor || '#8E8C8C'};">${qp ? qp.per : ddPer(p)}</span>`;
+      const per = `<span class="font-normal ${qp ? 'text-[0.75em]' : 'text-[10.5px]'}" style="color:${perColor || '#8E8C8C'};">${qp ? qp.per : ddPer(p)}</span>`;
       if (qp) { promo.basePrice = qp.base; promo.finalPrice = qp.final; }
       if (promo.pct > 0) {
         const top = `<span class="flex flex-nowrap items-baseline gap-1.5 h-[15px]"><span class="line-through text-[10px] font-normal text-zinc-500 tabular-nums whitespace-nowrap">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`;
@@ -6829,8 +6829,8 @@
               <div class="text-[17px] font-medium leading-tight">${m.title}</div>
               <div class="text-[12px] mt-1 leading-snug" style="color:${DD.muted};">${m.sub}</div>
               ${(m.kits && m.kits.length) ? `
-                <div class="flex items-center flex-nowrap whitespace-nowrap overflow-hidden mt-2 text-[11.5px]" style="color:#CFCFCF;">
-                  ${m.kits.map((k, ki) => `${ki ? '<span class="px-1.5" style="color:#6E6C6C;" aria-hidden="true">·</span>' : ''}<button onclick="event.stopPropagation(); ddOpenMoment('${m.id}', '${k.id}')" class="dd-tap cursor-pointer hover:text-white active:opacity-70 transition">${k.title}</button>`).join('')}
+                <div class="flex items-center flex-wrap gap-y-1 mt-2 text-[11.5px]" style="color:#CFCFCF;">
+                  ${m.kits.map((k, ki) => `<button onclick="event.stopPropagation(); ddOpenMoment('${m.id}', '${k.id}')" class="dd-kit dd-tap cursor-pointer hover:text-white active:opacity-70 transition whitespace-nowrap">${k.title}${ki < m.kits.length - 1 ? '<span class="px-1.5 pointer-events-none" style="color:#6E6C6C;" aria-hidden="true">·</span>' : ''}</button>`).join('')}
                 </div>
               ` : ''}
               <div class="flex -space-x-2 mt-2.5">${prods.slice(0, 5).map(pr => `<img src="${pr.img}" alt="${pr.name}" class="w-[28px] h-[28px] rounded-full object-cover ${ddTileBg(pr.img)}" style="box-shadow:0 0 0 2px ${DD.card};" />`).join('')}</div>
