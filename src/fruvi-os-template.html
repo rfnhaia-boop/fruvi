@@ -2222,6 +2222,7 @@
       { key: 'catLegumes', label: 'Legumes', group: 'categorias', src: IMG.catLegumes },
       { key: 'catRaizes', label: 'Raízes', group: 'categorias', src: IMG.catRaizes },
       { key: 'catTemperos', label: 'Temperos', group: 'categorias', src: IMG.catTemperos },
+      { key: 'catOvos', label: 'Ovos e grãos', group: 'categorias', src: IMG.catOvos },
       { key: 'campPrimeira', label: 'Primeira compra', group: 'campanhas', src: IMG.campPrimeira },
       { key: 'campCafe', label: 'Café da manhã', group: 'campanhas', src: IMG.campCafe },
       { key: 'campFeira', label: 'Feira da semana', group: 'campanhas', src: IMG.campFeira },
@@ -5922,7 +5923,8 @@
       { id: 'folhas', label: 'Verduras', imgKey: 'catFolhas', fn: "ddOpenList('cat','folhas','Verduras')" },
       { id: 'legumes', label: 'Legumes', imgKey: 'catLegumes', fn: "ddOpenList('cat','legumes','Legumes')" },
       { id: 'raizes', label: 'Raízes', imgKey: 'catRaizes', fn: "ddOpenList('cat','raizes','Raízes')" },
-      { id: 'temperos', label: 'Temperos', imgKey: 'catTemperos', fn: "ddOpenList('cat','temperos','Temperos')" }
+      { id: 'temperos', label: 'Temperos', imgKey: 'catTemperos', fn: "ddOpenList('cat','temperos','Temperos')" },
+      { id: 'outros', label: 'Ovos e grãos', imgKey: 'catOvos', fn: "ddOpenList('cat','outros','Ovos e grãos')" }
     ];
     // nome, ordem, foto e visibilidade vêm da gestão de categorias; sem mudança lá, fica igual ao desenho original
     const DD_PARENT = {};
@@ -6836,7 +6838,7 @@
       return `<div class="flex items-center justify-between mb-3.5"><h2 class="text-[19px] font-medium tracking-[-0.01em]">${title}</h2>${linkLabel ? `<button onclick="${linkFn}" class="dd-tap text-[13px] cursor-pointer" style="color:${DD.red2};">${linkLabel}</button>` : ''}</div>`;
     }
     // Fotos novas (fruta brilhante no fundo cimento): ocupam o quadro inteiro, sem fundo branco
-    const DD_STUDIO = ['banana', 'manga', 'morango', 'laranja', 'uva', 'uva_hero', 'maca', 'abacaxi', 'abacaxi_hero', 'alface', 'tomate', 'catCitricas', 'catTropicais', 'catRaizes', 'catTemperos', 'catFrutas', 'catFolhas', 'catLegumes', 'cestaFrutas', 'cestaFeira', 'cestaPremium'];
+    const DD_STUDIO = ['banana', 'manga', 'morango', 'laranja', 'uva', 'uva_hero', 'maca', 'abacaxi', 'abacaxi_hero', 'alface', 'tomate', 'catCitricas', 'catTropicais', 'catRaizes', 'catTemperos', 'catOvos', 'catFrutas', 'catFolhas', 'catLegumes', 'cestaFrutas', 'cestaFeira', 'cestaPremium'];
     let ddStudioSet = null;
     const ddIsStudio = src => {
       if (!ddStudioSet) ddStudioSet = new Set(Object.keys(IMG).filter(k => DD_STUDIO.includes(k) || k.startsWith('p_')).map(k => IMG[k]));
@@ -8089,12 +8091,6 @@
                   <span class="dd-feira-tile ${ddTileBg(getPhotoSrc(c.imgKey))}"><img src="${getPhotoSrc(c.imgKey)}" alt="${c.label}" class="w-full h-full ${ddFit(getPhotoSrc(c.imgKey), 'p-1')}" /></span>
                   <span class="dd-feira-label">${c.label}</span>
                 </button>`).join('')}
-              <button onclick="ddOpenList('all',null,'Tudo da feira')" class="dd-feira-btn">
-                <span class="dd-feira-tile dd-feira-all">
-                  <span class="dd-feira-all-orb">${ddi('grid', 19, 2.1)}</span>
-                </span>
-                <span class="dd-feira-label" style="color:${DD.red2};">Ver tudo</span>
-              </button>
             </div>
           </section>
 
