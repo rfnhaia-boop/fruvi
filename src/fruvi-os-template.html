@@ -1962,6 +1962,8 @@
     .dd-light .dd-step-sm, .dd-light .dd-step-sm .text-white, .dd-light .dd-step-sm span { color:#fff !important; }
     .dd-freeship-pill, .dd-freeship-pill.is-ok { background: #1E1D1D; border-radius: 16px; border-color: rgba(255,255,255,0.09); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
     .dd-prod-carousel-card { background: #1E1D1D; box-shadow: none; }
+    /* telas estreitas: o nome pode ter 3 linhas; todos os cartões da fileira reservam as 3 para o preço ficar alinhado */
+    @media (max-width: 340px) { .dd-pname { min-height: calc(1.2em * 3) !important; } }
     .dd-mini .line-through { font-size: 10px !important; }
     .dd-mini .flex:has(> .line-through) { gap: 2px !important; letter-spacing: -0.02em; }
     .dd-mini span[class*="text-[9.5px]"] { font-size: 10px; }
@@ -4952,7 +4954,7 @@
     function ddPriceHtml(p, perColor, card, quick) {
       const promo = ddGetProductPromo(p);
       const qp = (card || quick) ? ddQuickPrice(p) : null;
-      const per = `<span class="font-normal text-[10.5px]" style="color:${perColor || '#8E8C8C'};">${qp ? qp.per : ddPer(p)}</span>`;
+      const per = `<span class="font-normal ${qp ? 'text-[0.85em]' : 'text-[10.5px]'}" style="color:${perColor || '#8E8C8C'};">${qp ? qp.per : ddPer(p)}</span>`;
       if (qp) { promo.basePrice = qp.base; promo.finalPrice = qp.final; }
       if (promo.pct > 0) {
         const top = `<span class="flex flex-nowrap items-baseline gap-1.5 h-[15px]"><span class="line-through text-[10px] font-normal text-zinc-500 tabular-nums whitespace-nowrap">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`;
@@ -6226,8 +6228,8 @@
                   <span class="shrink-0 w-[22px] h-[22px] rounded-[7px] flex items-center justify-center transition-colors" style="${on ? `background:${DD.red};` : `border:1.5px solid #5E5C5C;`}">${on ? ddi('check', 13, 3) : ''}</span>
                   <span class="shrink-0 w-[52px] h-[52px] rounded-[12px] overflow-hidden ${ddTileBg(p.img)}" style="${on ? '' : 'opacity:0.42;'}"><img src="${p.img}" alt="${p.name}" class="w-full h-full ${ddFit(p.img)}" /></span>
                   <span class="min-w-0 flex-1" style="${on ? '' : 'opacity:0.48;'}">
-                    <span class="block text-[13.5px] font-medium truncate text-white">${p.name}</span>
-                    <span class="block text-[11.5px] mt-0.5 truncate" style="color:${DD.muted};">${unitLabel}</span>
+                    <span class="block text-[13.5px] font-medium leading-snug text-white">${p.name}</span>
+                    <span class="block text-[11.5px] mt-0.5 leading-snug" style="color:${DD.muted};">${unitLabel}</span>
                     <span class="block text-[13px] font-medium mt-0.5 tabular-nums" style="color:#FFFFFF;">${formatBRL(unitP * (on ? qty : 1))}</span>
                   </span>
                   <div class="dd-sel-stepper shrink-0" onclick="event.stopPropagation()">
@@ -6251,8 +6253,8 @@
                       <span class="w-full aspect-square rounded-[11px] overflow-hidden ${ddTileBg(ep.img)}">
                         <img src="${ep.img}" alt="${ep.name}" class="w-full h-full ${ddFit(ep.img)}" />
                       </span>
-                      <span class="text-[12px] font-medium text-white truncate mt-2">${ep.name}</span>
-                      <span class="text-[11px] truncate" style="color:${DD.muted};">${ddSaleText(ep)}</span>
+                      <span class="text-[12px] font-medium text-white leading-snug mt-2">${ep.name}</span>
+                      <span class="text-[11px] leading-snug" style="color:${DD.muted};">${ddSaleText(ep)}</span>
                       <div class="flex items-center justify-between mt-2">
                         <span class="text-[12px] font-medium tabular-nums" style="color:#FFFFFF;">${formatBRL(ep.price)}</span>
                         <button type="button" onclick="ddMomentAddExtra('${ep.id}')" aria-label="Adicionar ${ep.name}" class="dd-add w-[26px] h-[26px] rounded-full flex items-center justify-center text-white cursor-pointer active:scale-90 transition-transform dd-sel-step-plus">${ddi('plus', 12, 2.7)}</button>
@@ -6268,7 +6270,7 @@
             <div class="dd-prod-dock">
               <div class="min-w-0 flex-1 pl-2">
                 <div class="text-[10.5px] leading-none truncate" style="color:${DD.muted};">${chosen.length ? `${totalUnits} ${totalUnits === 1 ? 'item marcado' : 'itens marcados'}` : 'Nenhum item marcado'}</div>
-                <div class="text-[17.5px] font-semibold tabular-nums text-white leading-tight mt-1 truncate">${formatBRL(chosen.length ? total : 0)}</div>
+                <div class="text-[clamp(15px,4.8vw,17.5px)] font-semibold tabular-nums text-white leading-tight mt-1 whitespace-nowrap">${formatBRL(chosen.length ? total : 0)}</div>
               </div>
               <button onclick="ddAddMomentChosen()" ${chosen.length ? '' : 'disabled'} class="dd-prod-cta is-add shrink-0">${ddi('bag', 16, 2.2)}<span>Adicionar</span></button>
             </div>
@@ -6308,7 +6310,7 @@
         <button data-dd-dark onclick="ddOpenList('ids', ddOfferProducts().map(p => p.id), 'Ofertas da semana')" class="relative mt-7 flex w-full h-[132px] rounded-[20px] overflow-hidden text-left cursor-pointer active:scale-[0.99] transition-transform" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
           <span class="relative z-10 flex-1 min-w-0 pl-4 pr-2 py-4 flex flex-col">
             <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em]" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full" style="background:${DD.red};"></span>Ofertas da semana</span>
-            <span class="text-[17px] font-medium leading-tight text-white mt-1.5 line-clamp-2">${offers.length === 1 ? `${offers[0].name} com ${top}% de desconto` : `Até ${top}% de desconto em ${offers.length} produtos`}</span>
+            <span class="text-[clamp(14.5px,4.6vw,17px)] font-medium leading-tight text-white mt-1.5 line-clamp-3">${offers.length === 1 ? `${offers[0].name} com ${top}% de desconto` : `Até ${top}% de desconto em ${offers.length} produtos`}</span>
             <span class="mt-auto inline-flex self-start items-center gap-1 h-[28px] px-3 rounded-full text-[12px] font-medium text-white" style="background:${DD.red};">Ver ofertas ${ddi('right', 11, 2.6)}</span>
           </span>
           <span class="relative shrink-0 w-[46%] h-full">
@@ -6555,7 +6557,7 @@
           </div>
 
           <div class="dd-care-footer px-4 py-2.5 flex items-center justify-between gap-2">
-            <span class="text-[11.5px] truncate" style="color:#9E9C9C;">Conheça nosso padrão de cuidado</span>
+            <span class="text-[11.5px] leading-tight" style="color:#9E9C9C;">Conheça nosso padrão de cuidado</span>
             <span class="dd-care-pill shrink-0">Ver detalhes ${ddi('right', 12, 2.2)}</span>
           </div>
         </section>`;
@@ -6892,10 +6894,10 @@
         <div data-dd-dark onclick="${clickFn}" class="relative h-[172px] rounded-[20px] overflow-hidden cursor-pointer select-none anim-fade active:scale-[0.99] transition-transform flex" style="background:${DD.card};box-shadow:0 0 0 1px ${DD.line};">
           <div class="relative z-10 flex-1 min-w-0 pl-4 pr-3 py-4 flex flex-col">
             <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] truncate" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>${eyebrow}</span>
-            <h2 class="text-[17px] font-medium leading-tight text-white mt-1.5 line-clamp-2">${sl.title}</h2>
+            <h2 class="text-[clamp(14.5px,4.6vw,17px)] font-medium leading-tight text-white mt-1.5 line-clamp-3">${sl.title}</h2>
             ${pct > 0
               ? `<div class="flex items-baseline gap-1.5 mt-1"><span class="text-[26px] font-semibold leading-none tabular-nums" style="color:#EE8A12;">${pct}%</span><span class="text-[11.5px] font-semibold uppercase" style="color:#fff;">OFF</span>${prodCount > 0 ? `<span class="text-[10.5px] ml-0.5" style="color:${DD.muted};">· ${ddItens(prodCount)}</span>` : ''}</div>`
-              : `<p class="text-[12px] leading-snug mt-1 line-clamp-2" style="color:${DD.muted};">${sl.sub}</p>`}
+              : `<p class="text-[clamp(11px,3.4vw,12px)] leading-snug mt-1 line-clamp-3" style="color:${DD.muted};">${sl.sub}</p>`}
             <span class="mt-auto inline-flex self-start items-center gap-1 h-[30px] px-3.5 rounded-full text-[12px] font-medium text-white whitespace-nowrap" style="background:${DD.red};">${sl.cta} ${ddi('right', 11, 2.6)}</span>
           </div>
           <div class="relative shrink-0 w-[42%] h-full">
@@ -8019,8 +8021,8 @@
             ${ddPromoBadgeHtml(pr)}
             ${ddStepper(pr, 'sm')}
           </div>
-          <div class="dd-nm text-[12px] leading-[1.2] mt-2 line-clamp-2 min-h-[29px]">${pr.name}</div>
-          <div class="text-[12px] mt-0.5 leading-tight" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
+          <div class="dd-nm text-[clamp(10.5px,3.3vw,12px)] leading-[1.2] mt-2 line-clamp-3 min-h-[29px] dd-pname">${pr.name}</div>
+          <div class="text-[clamp(10.5px,3.3vw,12px)] mt-0.5 leading-tight" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
         </div>`;
     }
     // "Peça de novo": último pedido com 1 toque (só para quem já comprou)
@@ -8036,7 +8038,7 @@
             <div class="rounded-[18px] p-3.5 flex items-center gap-3" style="background:${DD.card};">
               <div class="min-w-0 flex-1">
                 <div class="text-[15px] font-medium">Peça de novo</div>
-                <div class="text-[12px] mt-0.5 truncate" style="color:${DD.muted};">Seu último pedido${day ? ` · ${day}` : ''}</div>
+                <div class="text-[12px] mt-0.5 leading-snug" style="color:${DD.muted};">Seu último pedido${day ? ` · ${day}` : ''}</div>
                 <div class="flex items-center gap-2.5 mt-2.5">
                   <span class="flex -space-x-2">${items.slice(0, 5).map(x => `<span class="w-[30px] h-[30px] rounded-full overflow-hidden ${ddTileBg(x.p.img)}" style="box-shadow:0 0 0 2px ${DD.card};"><img src="${x.p.img}" alt="${x.p.name}" class="w-full h-full object-cover" /></span>`).join('')}</span>
                   <span class="text-[12.5px] tabular-nums" style="color:#CFCFCF;">${items.length} ${items.length === 1 ? 'item' : 'itens'} · <span class="font-medium text-white">${formatBRL(total)}</span></span>
@@ -8318,8 +8320,8 @@
             ${ddStepper(pr, 'sm')}
           </div>
           <div class="px-0.5">
-            <div class="text-[12.5px] font-medium leading-[1.2] mt-1.5 line-clamp-2 min-h-[30px]">${pr.name}</div>
-            <div class="text-[12px] mt-0.5 leading-tight" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
+            <div class="text-[clamp(10.5px,3.3vw,12.5px)] font-medium leading-[1.2] mt-1.5 line-clamp-3 min-h-[30px] dd-pname">${pr.name}</div>
+            <div class="text-[clamp(10.5px,3.3vw,12px)] mt-0.5 leading-tight" style="color:#FFFFFF;">${ddPriceHtml(pr, null, true)}</div>
           </div>
         </div>`;
     }
@@ -8390,7 +8392,7 @@
             <div class="relative z-10 flex-1 min-w-0 pl-4 pr-3 py-4 flex flex-col">
               <span class="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] truncate" style="color:${DD.red2};"><span class="w-[5px] h-[5px] rounded-full shrink-0" style="background:${DD.red};"></span>Bateu vontade?</span>
               <h3 class="dd-script text-[16px] leading-[1.15] text-white mt-1.5 whitespace-nowrap">Descubra as<br>cestas da semana</h3>
-              <p class="text-[12px] leading-snug mt-1 line-clamp-2" style="color:${DD.muted};">Hortifrúti fresco, direto na sua porta</p>
+              <p class="text-[clamp(11px,3.4vw,12px)] leading-snug mt-1 line-clamp-3" style="color:${DD.muted};">Hortifrúti fresco, direto na sua porta</p>
               <span class="mt-auto inline-flex self-start items-center gap-1 h-[30px] px-3.5 rounded-full text-[12px] font-medium text-white whitespace-nowrap" style="background:${DD.red};">Ver cestas ${ddi('right', 11, 2.6)}</span>
             </div>
             <div class="relative shrink-0 w-[42%] h-full">
@@ -8731,8 +8733,8 @@
                 return `<div class="flex items-center gap-3 py-3" style="${idx ? `border-top:1px solid ${DD.line};` : ''}">
                   <span onclick="openProductSheet('${o.id}')" class="shrink-0 w-[56px] h-[56px] rounded-[13px] overflow-hidden cursor-pointer ring-1 ring-white/10 ${ddTileBg(o.img)}"><img src="${o.img}" alt="${o.name}" class="w-full h-full ${ddFit(o.img)}" /></span>
                   <div class="min-w-0 flex-1">
-                    <div class="text-[14px] font-medium truncate">${o.name}</div>
-                    <div class="text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${ddSaleText(o)}</div>
+                    <div class="text-[14px] font-medium leading-snug">${o.name}</div>
+                    <div class="text-[12px] mt-0.5 leading-snug" style="color:${DD.muted};">${ddSaleText(o)}</div>
                     <div class="text-[13.5px] font-medium mt-0.5 tabular-nums" style="color:#FFFFFF;">${ddPriceHtml(o)}</div>
                   </div>
                   ${ctrl}
@@ -8762,10 +8764,10 @@
                           <img src="${item.img}" alt="${item.name}" class="w-full h-full ${ddFit(item.img)}" />
                           ${ddPromoBadgeHtml(item)}
                         </div>
-                        <div class="text-[13px] font-medium text-white truncate mt-2.5">${item.name}</div>
+                        <div class="text-[13px] font-medium text-white leading-snug line-clamp-2 mt-2.5">${item.name}</div>
                         <div class="text-[11px] truncate mt-0.5" style="color:${DD.muted};">${ddSale(item) === 'kg' ? 'Por kg' : (item.unit || 'Unidade')}</div>
                         <div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2" style="border-top:1px solid rgba(255,255,255,0.06);">
-                          <span class="text-[12.5px] font-semibold tabular-nums truncate" style="color:#FFFFFF;">${ddPriceHtml(item)}</span>
+                          <span class="text-[clamp(11px,3.3vw,12.5px)] font-semibold tabular-nums leading-tight" style="color:#FFFFFF;">${ddPriceHtml(item)}</span>
                           ${ctrl}
                         </div>
                       </div>`;
@@ -8787,7 +8789,7 @@
                   </div>`}
               <div class="min-w-0 flex-1 pl-1">
                 <div class="text-[10.5px] leading-none" style="color:${prod.consult ? '#FBBE24' : DD.muted};">${prod.consult ? 'Sob consulta' : extrasCount > 0 ? `Total · +${extrasCount} ${extrasCount === 1 ? 'extra' : 'extras'}` : 'Total'}</div>
-                <div class="text-[17.5px] font-semibold tabular-nums text-white leading-tight mt-1 truncate">${formatBRL(ddProductTotal(prod))}</div>
+                <div class="text-[clamp(15px,4.8vw,17.5px)] font-semibold tabular-nums text-white leading-tight mt-1 whitespace-nowrap">${formatBRL(ddProductTotal(prod))}</div>
               </div>
               <button onclick="ddAddFromProduct()" class="dd-prod-cta is-add shrink-0">
                 ${ddi(prod.consult ? 'chat' : 'bag', 16, 2.2)}
@@ -8838,7 +8840,7 @@
                   </div>
                   <div class="flex items-center gap-3 mt-3">
                     <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-1.5"><span class="text-[16px] font-medium truncate">${plan.name}</span><span style="color:#A1CC29;">${ddi('verified', 15, 2)}</span>${ddSoonBadge}</div>
+                      <div class="flex items-center gap-1.5"><span class="text-[16px] font-medium leading-snug">${plan.name}</span><span style="color:#A1CC29;">${ddi('verified', 15, 2)}</span>${ddSoonBadge}</div>
                       <div class="flex items-center gap-3 mt-1 text-[12px]" style="color:#CFCFCF;">
                         <span class="flex items-center gap-1 whitespace-nowrap">${ddi('truck', 13, 2)}${cestaFrete(plan, 'semanal').fee ? `Frete ${formatBRL(cestaFrete(plan, 'semanal').fee)}` : 'Frete grátis'}</span>
                         <span class="flex items-center gap-1 whitespace-nowrap">${ddi('tag', 13, 2)}${formatBRL(plan.priceWeekly)}/sem</span>
@@ -8971,7 +8973,7 @@
            <span class="flex items-baseline gap-1.5 mt-0.5 leading-none"><span class="line-through text-[10px] tabular-nums whitespace-nowrap" style="color:#7A7878;">${formatBRL(promo.basePrice)}</span>${ddOffPill(promo.pct + '% OFF')}</span>`
         : `<span class="block text-[11.5px] font-semibold tabular-nums whitespace-nowrap">${formatBRL(qp ? qp.final : pr.price)}${per}</span>`;
       return `
-        <div onclick="FruviCollect.click('complete_order',${i | 0},'${pr.id}',DD_RULE_META);openProductSheet('${pr.id}')" class="dd-mini shrink-0 w-[192px] h-[62px] rounded-[14px] pl-1.5 pr-2 flex items-center gap-2 cursor-pointer active:scale-[0.97] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
+        <div onclick="FruviCollect.click('complete_order',${i | 0},'${pr.id}',DD_RULE_META);openProductSheet('${pr.id}')" class="dd-mini shrink-0 w-[224px] h-[62px] rounded-[14px] pl-1.5 pr-2 flex items-center gap-2 cursor-pointer active:scale-[0.97] transition-transform" style="background:${DD.card};border:1px solid ${DD.line};">
           ${ddPhoto(pr.img, pr.name, 'w-[44px] h-[44px] rounded-[10px] shrink-0')}
           <div class="min-w-0 flex-1">
             <div class="dd-nm text-[11.5px] leading-[1.2] truncate mb-0.5">${pr.name}</div>
@@ -9107,7 +9109,7 @@
         const tag = got ? 'div' : 'button';
         return `<${tag} ${got ? '' : `type="button" onclick="ddToggleShare(${i})" aria-pressed="${on}"`} class="w-full flex items-center gap-3 p-2.5 rounded-[16px] text-left ${got ? '' : 'cursor-pointer'}" style="background:${DD.field};opacity:${on ? 1 : 0.45};">
           ${ddPhoto(p.img, p.name, 'w-[52px] h-[52px] rounded-[10px] shrink-0')}
-          <span class="flex-1 min-w-0"><span class="block text-[14px] truncate">${p.name}</span><span class="block text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${c.qty}x ${c.variant}</span></span>
+          <span class="flex-1 min-w-0"><span class="block text-[14px] leading-snug">${p.name}</span><span class="block text-[12px] mt-0.5 leading-snug" style="color:${DD.muted};">${c.qty}x ${c.variant}</span></span>
           ${got ? `<span class="text-[13.5px] font-medium tabular-nums shrink-0">${formatBRL(c.unitPrice * c.qty)}</span>`
             : `<span class="w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0" style="background:${on ? DD.red : 'transparent'};border:1.5px solid ${on ? DD.red : '#5A5757'};">${on ? ddi('check', 14, 3) : ''}</span>`}
         </${tag}>`;
@@ -9202,7 +9204,7 @@
                   ${ddPhoto(p.img, p.name, 'w-[52px] h-[52px] rounded-[12px] shrink-0')}
                   <div class="min-w-0 flex-1">
                     <div class="dd-nm text-[15px] leading-[1.15] line-clamp-2">${p.name}</div>
-                    <div class="text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${c.variant}${c.qty > 1 ? ` · ${formatBRL(c.unitPrice)} cada` : ` · ${formatBRL(c.unitPrice)}`}</div>
+                    <div class="text-[12px] mt-0.5 leading-snug" style="color:${DD.muted};">${c.variant}${c.qty > 1 ? ` · ${formatBRL(c.unitPrice)} cada` : ` · ${formatBRL(c.unitPrice)}`}</div>
                   </div>
                   <div class="shrink-0 flex flex-col items-end gap-1.5">
                     <span class="text-[13.5px] font-semibold tabular-nums" style="color:#fff;">${formatBRL(c.unitPrice * c.qty)}</span>
@@ -10469,8 +10471,8 @@
                         <img src="${p.img}" alt="${p.name}" class="w-full h-full ${ddFit(p.img)}" />
                       </span>
                       <div class="min-w-0 flex-1">
-                        <div class="dd-nm text-[14.5px] text-white truncate">${p.name}</div>
-                        <div class="text-[11.5px] truncate mt-0.5" style="color:${DD.muted};">${ddSaleText(p)}</div>
+                        <div class="dd-nm text-[14.5px] text-white leading-snug">${p.name}</div>
+                        <div class="text-[11.5px] leading-snug mt-0.5" style="color:${DD.muted};">${ddSaleText(p)}</div>
                         <div class="text-[13.5px] font-semibold tabular-nums mt-1" style="color:#FFFFFF;">${ddPriceHtml(p, null, false, true)}</div>
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
@@ -10897,8 +10899,8 @@
               <img src="${p.img}" alt="${p.name}" class="w-full h-full ${ddFit(p.img)}" />
               ${already ? `<span class="absolute bottom-1 inset-x-1 py-0.5 rounded-full text-[9px] font-medium text-white" style="background:rgba(18,18,18,0.88);">Na cesta</span>` : ''}
             </span>
-            <span class="text-[11.5px] font-medium text-white truncate max-w-full leading-tight">${p.name}</span>
-            <span class="text-[10px] truncate max-w-full" style="color:${DD.muted};">${ddSaleText(p)}</span>
+            <span class="text-[11.5px] font-medium text-white max-w-full leading-tight">${p.name}</span>
+            <span class="text-[10px] max-w-full leading-tight" style="color:${DD.muted};">${ddSaleText(p)}</span>
           </button>`;
       }).join('') : `<div class="col-span-3 py-8 text-center text-[12.5px]" style="color:${DD.muted};">Nenhum produto encontrado para "${ctx.q}".</div>`;
 
