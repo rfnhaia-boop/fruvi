@@ -162,7 +162,7 @@ public static class PromotionSimulator
         var product = await db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == productId, ct);
         if (product is null) return null;
         var labels = product.SaleMode == "kg" && product.Unit.Trim() == "1 kg"
-            ? new List<string> { "500g", "1 kg", "2 kg", "3 kg", "5 kg", "10 kg", "15 kg" }
+            ? new List<string>(product.SmallPortionsG().Where(g => g < 500).Select(g => $"{g}g")) { "500g", "1 kg", "2 kg", "3 kg", "5 kg", "10 kg", "15 kg" }
             : [product.Unit];
         if (product.BoxCost is > 0) labels.Add("Caixa fechada");
         var codes = await db.Coupons.AsNoTracking().Where(c => c.UserId == null && c.Active && c.Type != "shipping" && (c.ExpiresAtUtc == null || c.ExpiresAtUtc > DateTime.UtcNow)).Select(c => c.Code).ToListAsync(ct);

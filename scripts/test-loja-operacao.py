@@ -56,7 +56,7 @@ if c >= 400: c, x = A("POST", f"/api/orders/{fora['id']}/cancel", {"reason": "te
 check("pedido recusado devolve a vaga", any(s["open"] for d in dias() if d["date"] == d2 for s in d["slots"]), (c, x))
 A("DELETE", f"/api/delivery/calendar/days/{d2}?confirm=true")
 cal = A("GET", "/api/delivery/calendar")[1]["calendar"]; base = dict(weekdays=cal["weekdays"], daysAhead=cal["daysAhead"], minLeadDays=cal["minLeadDays"], orderUntil=cal["orderUntil"])
-c, x = A("PUT", "/api/delivery/calendar", {**base, "minLeadDays": 2, "version": cal["version"], "confirm": True}); check("antecedência de dois dias tira o primeiro dia", c == 200 and d0 not in [d["date"] for d in dias()], (c, x))
+c, x = A("PUT", "/api/delivery/calendar", {**base, "minLeadDays": 4, "version": cal["version"], "confirm": True}); check("antecedência de quatro dias tira o primeiro dia", c == 200 and d0 not in [d["date"] for d in dias()], (c, x))
 c, x = pedido(tok, d0, "manha"); check("a API também recusa antes da antecedência", c >= 400, (c, x))
 cal = A("GET", "/api/delivery/calendar")[1]["calendar"]; c, x = A("PUT", "/api/delivery/calendar", {**base, "version": cal["version"], "confirm": True}); check("volta para a regra de antes", c == 200 and d0 in [d["date"] for d in dias()], (c, x))
 check("feriado aparece para decidir, sem fechar sozinho", all(h["open"] is not False for h in A("GET", "/api/delivery/calendar")[1]["holidays"][:1]), A("GET", "/api/delivery/calendar")[1]["holidays"][:2])

@@ -33,7 +33,9 @@ public static class CatalogEndpoints
         bool IsSeasonalPeak = false,
         // quantidade contada (pede stock.edit); entra na mesma gravação do produto
         decimal? Quantity = null,
-        string? Reason = null
+        string? Reason = null,
+        // menor porção em gramas; sem o campo, fica como está
+        int? MinPortionG = null
     );
 
     private static IResult Forbidden(string error) => Results.Json(new { error }, statusCode: StatusCodes.Status403Forbidden);
@@ -92,7 +94,7 @@ public static class CatalogEndpoints
             var cap = Fruvi.Api.Catalog.PublicProduct.DiscountCaps(await db.Campaigns.AsNoTracking().Where(c => c.Active).ToListAsync(ct),
                 await CouponRewards.AvailableAsync(db, ctx.IsFruviCustomerOrAdmin() ? ctx.GetFruviUserId() : string.Empty, now, ct, false),
                 await db.AppConfigSettings.AsNoTracking().OrderBy(x => x.Id).Select(x => x.AutoDiscountPct).FirstOrDefaultAsync(ct));
-            return Results.Ok(list.Select(p => Fruvi.Api.Catalog.PublicProduct.View(p, cap(p.Id, p.Price))));
+            return Results.Ok(list.Select(p => Fruvi.Api.Catalog.PublicProduct.View(p, Fruvi.Api.Catalog.PublicProduct.For(cap, p))));
         });
 
         admin.MapPost("/", async (
@@ -125,6 +127,7 @@ public static class CatalogEndpoints
             prod.SaleMode = req.SaleMode?.Trim().ToLowerInvariant() is "kg" or "un"
                 ? req.SaleMode.Trim().ToLowerInvariant()
                 : (prod.Unit.Contains("kg", StringComparison.OrdinalIgnoreCase) ? "kg" : "un");
+            if (req.MinPortionG is { } least) prod.MinPortionG = least < 500 && Product.SmallPortions.Contains(least) ? least : 0;
             prod.Cost = Math.Max(0m, req.Cost);
             prod.MarkupPct = Math.Max(0m, req.MarkupPct);
             prod.Price = req.Price is > 0m ? Math.Round(req.Price.Value, 2, MidpointRounding.AwayFromZero) : pricing.CalculateRetailPrice(prod.Cost, prod.MarkupPct);

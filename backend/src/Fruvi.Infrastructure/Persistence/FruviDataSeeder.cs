@@ -31,6 +31,7 @@ public static class FruviDataSeeder
         public string ImgKey { get; set; } = string.Empty;
         public string Unit { get; set; } = "1 kg";
         public string Sale { get; set; } = "kg";
+        public int MinPortionG { get; set; }
         public decimal Cost { get; set; }
         public decimal MarkupPct { get; set; } = 70m;
         public decimal? BoxCost { get; set; }
@@ -353,6 +354,7 @@ public static class FruviDataSeeder
             ImgKey = d.ImgKey,
             Unit = d.Unit,
             SaleMode = string.IsNullOrWhiteSpace(d.Sale) ? "un" : d.Sale,
+            MinPortionG = d.MinPortionG,
             Cost = d.Cost,
             MarkupPct = d.MarkupPct,
             BoxCost = d.BoxCost,

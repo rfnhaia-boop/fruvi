@@ -9,6 +9,8 @@ public sealed class Product
     public string? CustomImageUrl { get; set; }
     public string Unit { get; set; } = "1 kg";
     public string SaleMode { get; set; } = "kg"; // "kg" | "un"
+    /// <summary>Menor porção à venda, em gramas (100, 200 ou 300), para o que se leva pouco, como alho. Zero = a loja começa em 500g. Só vale no produto de 1 kg.</summary>
+    public int MinPortionG { get; set; }
     public decimal Cost { get; set; }
     public decimal MarkupPct { get; set; } = 70m;
     public decimal? BoxCost { get; set; }
@@ -54,6 +56,12 @@ public sealed class Product
     /// <summary>Piso extra de margem de contribuição; preenchido só quando a política manda travar. Não é gravado.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public decimal? ProtectedFloor { get; set; }
+
+    /// <summary>Porções pequenas que existem na loja. Com porção mínima, todas custam o peso exato do quilo (200g = 0,2).</summary>
+    public static readonly int[] SmallPortions = [100, 200, 300, 500];
+
+    /// <summary>As porções pequenas deste produto, em gramas. Vazio = segue a regra normal de 500g.</summary>
+    public IEnumerable<int> SmallPortionsG() => MinPortionG <= 0 || SaleMode != "kg" || Unit.Trim() != "1 kg" ? [] : SmallPortions.Where(g => g >= MinPortionG);
 
     private decimal DiscountFloor => Math.Max(Cost / (1m - MinSaleMarginPct / 100m), ProtectedFloor ?? 0m);
 

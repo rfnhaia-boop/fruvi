@@ -384,6 +384,7 @@
         "imgKey":  "p_alho-extra-tipo-7",
         "unit":  "1 kg",
         "sale":  "kg",
+        "minPortionG":  200,
         "cost":  22.1,
         "markupPct":  100,
         "boxCost":  442.0,
@@ -1333,7 +1334,7 @@
     },
     {
         "id":  "pimenta-cambuci",
-        "cat":  "legumes",
+        "cat":  "temperos",
         "name":  "Pimenta Cambuci",
         "imgKey":  "p_pimenta-cambuci",
         "unit":  "1 kg",

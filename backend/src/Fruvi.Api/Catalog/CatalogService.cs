@@ -279,7 +279,7 @@ public static class CatalogService
         New("frutas", "Frutas", "catFrutas", 1), New("citricas", "Cítricas", "catCitricas", 2), New("tropicais", "Tropicais", "catTropicais", 3),
         New("folhas", "Verduras", "catFolhas", 4), New("legumes", "Legumes", "catLegumes", 5), New("raizes", "Raízes", "catRaizes", 6),
         New("temperos", "Temperos", "catTemperos", 7), New("dia-a-dia", "Dia a dia", "banana", 8), New("vermelhas", "Vermelhas", "morango", 9),
-        New("outros", "Outros", "", 10), New("cestas", "Cestas", "cestaFrutas", 11),
+        New("outros", "Ovos e grãos", "catOvos", 10), New("cestas", "Cestas", "cestaFrutas", 11),
         New("ovos", "Ovos", "", 12, false), New("castanhas", "Castanhas e grãos", "", 13, false),
         New("selecionados", "Produtos selecionados", "", 14, false), New("kits", "Kits", "", 15, false)
     ];

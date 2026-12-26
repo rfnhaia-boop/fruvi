@@ -190,6 +190,8 @@ public sealed class FruviPricingEngine : IPricingEngine
 
         if (unit.Equals("1 kg", StringComparison.OrdinalIgnoreCase))
         {
+            foreach (var grams in product.SmallPortionsG())
+                if (Is($"{grams}g")) return grams / 1000m;
             if (Is("500g")) return 0.55m;
             if (Is("1 kg")) return 1m;
             if (Is("2 kg")) return 1.9m;

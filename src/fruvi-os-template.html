@@ -2473,7 +2473,7 @@
         { id: 'amendoim-torrado', cat: 'outros', name: 'Amendoim Torrado', imgKey: 'p_amendoim-torrado', img: IMG['p_amendoim-torrado'], unit: '1 kg', sale: 'kg', price: 20.40, badge: '', note: '', active: true, stock: 0, description: 'Crocante e saboroso, já torrado. Petisco pronto e energia para o pré-treino.' },
         { id: 'amendoim-cru', cat: 'outros', name: 'Amendoim Cru', imgKey: 'p_amendoim-cru', img: IMG['p_amendoim-cru'], unit: '1 kg', sale: 'kg', price: 17.00, badge: '', note: '', active: true, stock: 0, description: 'Grão cru e selecionado, para torrar do seu jeito. Base da paçoca e do pé de moleque.' },
         { id: 'alho-descascado', cat: 'temperos', name: 'Alho Descascado', imgKey: 'p_alho-descascado', img: IMG['p_alho-descascado'], unit: 'Pacote 1 kg', sale: 'un', price: 37.40, badge: '', note: '', active: true, stock: 0, description: 'Dentes inteiros, já descascados. Economiza tempo: é só picar e temperar.' },
-        { id: 'alho-extra-tipo-7', cat: 'temperos', name: 'Alho Extra Tipo 7', imgKey: 'p_alho-extra-tipo-7', img: IMG['p_alho-extra-tipo-7'], unit: '1 kg', sale: 'kg', price: 44.20, badge: '', note: '', active: true, stock: 0, description: 'Cabeças graúdas, de dentes firmes e sabor intenso. O tempero da comida de todo dia.' },
+        { id: 'alho-extra-tipo-7', cat: 'temperos', name: 'Alho Extra Tipo 7', imgKey: 'p_alho-extra-tipo-7', img: IMG['p_alho-extra-tipo-7'], unit: '1 kg', sale: 'kg', minPortionG: 200, price: 44.20, badge: '', note: '', active: true, stock: 0, description: 'Cabeças graúdas, de dentes firmes e sabor intenso. O tempero da comida de todo dia.' },
         { id: 'banana-nanica', cat: 'frutas', name: 'Banana Nanica', imgKey: 'p_banana-nanica', img: IMG['p_banana-nanica'], unit: '1 kg', sale: 'kg', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Mais doce e macia que a prata. Ideal para vitamina, bolo e para amassar no café da manhã.' },
         { id: 'batata-doce-rosada', cat: 'raizes', name: 'Batata-doce Rosada', imgKey: 'p_batata-doce-rosada', img: IMG['p_batata-doce-rosada'], unit: '1 kg', sale: 'kg', price: 7.65, badge: '', note: '', active: true, stock: 0, description: 'Casca rosada e polpa doce, que fica cremosa assada. Energia na medida para quem treina.' },
         { id: 'batata-comum', cat: 'raizes', name: 'Batata', imgKey: 'p_batata', img: IMG['p_batata'], unit: '1 kg', sale: 'kg', price: 12.75, badge: '', note: '', active: true, stock: 0, description: 'Firme no cozimento e muito versátil. Serve para purê, fritura, assado e salada.' },
@@ -3462,7 +3462,7 @@
         delete osCostHist[prodId];
         state.osDrawer = { type: 'product', id: prodId };
         state.osFormProd = {
-          name: pr.name, unit: pr.unit, sale: ddSale(pr), cost: costVal ? costVal.toFixed(4).replace(/0{1,2}$/, '') : '', markupPct: String(markupVal),
+          name: pr.name, unit: pr.unit, sale: ddSale(pr), minPortionG: pr.minPortionG || 0, cost: costVal ? costVal.toFixed(4).replace(/0{1,2}$/, '') : '', markupPct: String(markupVal),
           price: pr.price.toFixed(2), stock: String(pr.stock ?? 0), cat: pr.cat,
           note: pr.note || '', imgKey: ddMediaKey(pr.img) || pr.imgKey || '', description: pr.description || '',
           boxCost: pr.boxCost > 0 ? pr.boxCost.toFixed(2) : '', supplier: pr.supplier || ''
@@ -3672,7 +3672,7 @@
       if (state.osDrawer && state.osDrawer.id) {
         const pr = getProd(state.osDrawer.id);
         if (pr) {
-          pr.name = name; pr.unit = f.unit || (f.sale === 'un' ? '1 un' : '1 kg'); pr.sale = f.sale === 'un' ? 'un' : 'kg';
+          pr.name = name; pr.unit = f.unit || (f.sale === 'un' ? '1 un' : '1 kg'); pr.sale = f.sale === 'un' ? 'un' : 'kg'; pr.minPortionG = Number(f.minPortionG) || 0;
           pr.cost = finalCost; pr.markupPct = markupPct; pr.price = finalPrice;
           pr.stock = stock; pr.cat = f.cat; pr.note = f.note || '';
           pr.imgKey = f.imgKey; pr.img = f.imgKey ? getPhotoSrc(f.imgKey) : ''; pr.description = f.description;
@@ -3685,7 +3685,7 @@
         const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(10 + Math.random() * 89);
         state.products.unshift({
           id: slug, cat: f.cat || 'dia-a-dia', name, imgKey: f.imgKey || 'banana',
-          img: getPhotoSrc(f.imgKey || 'banana'), unit: f.unit || (f.sale === 'un' ? '1 un' : '1 kg'), sale: f.sale === 'un' ? 'un' : 'kg',
+          img: getPhotoSrc(f.imgKey || 'banana'), unit: f.unit || (f.sale === 'un' ? '1 un' : '1 kg'), sale: f.sale === 'un' ? 'un' : 'kg', minPortionG: Number(f.minPortionG) || 0,
           cost: finalCost, markupPct, price: finalPrice, boxCost, supplier: '',
           badge: f.cat === 'exoticas' ? 'Rara' : 'Novo',
           note: f.note || 'Safra nova', active: true, stock,
@@ -4912,10 +4912,14 @@
       const viaTier = ddCents(promo.finalPrice * n * (1 - ddKgPct(n) / 100));
       return Math.max(viaTier, ddCents(Number(p.price || 0) * n * (1 - cap / 100)));
     }
+    // Porções pequenas do que se leva pouco (alho): 200g, 300g e 500g pelo peso exato do quilo. Vazio = regra normal (mesma conta do servidor)
+    const ddSmallPortions = p => p && p.minPortionG > 0 && ddSale(p) === 'kg' && p.unit === '1 kg' ? [100, 200, 300, 500].filter(g => g >= p.minPortionG) : [];
     function ddNominalQty(prod, label) {
       const v = String(label || '').split('·')[0].trim();
       const kg = v.match(/^(\d+) kg/);
       if (kg && prod.unit === '1 kg' && Number(kg[1]) >= DD_KG_MIN) return Number(kg[1]); // só o produto de 1 kg tem pedido por peso
+      const g = v.match(/^(\d+)g$/);
+      if (g && ddSmallPortions(prod).includes(Number(g[1]))) return Number(g[1]) / 1000;
       if (v.startsWith('500g') || (prod.unit === '2 kg' && v === '1 kg')) return 0.55;
       if ((prod.unit === '1 kg' && v === '2 kg') || v === '4 kg' || v === '2 un' || v.startsWith('2×')) return 2;
       return 1;
@@ -4953,19 +4957,21 @@
     const ddOffCard = pct => `<span class="dd-offc inline-block shrink-0 font-bold tabular-nums whitespace-nowrap leading-none" style="color:#EE8A12;font-size:9.5px;">\u2212${pct}%</span>`;
     const ddOffPill = txt => `<span class="inline-block shrink-0 text-[10px] font-bold tabular-nums whitespace-nowrap leading-none" style="color:#EE8A12;">${txt}</span>`;
     // card = true: vitrines/grades. Sempre 2 linhas (riscado + selo / preço); sem desconto, a 1ª linha fica reservada para alinhar.
-    // Produto de quilo: o "+" do cartão adiciona a porção de 500g, então o cartão mostra o preço de 500g (o quilo aparece ao abrir o produto)
+    // Produto de quilo: o "+" do cartão adiciona a porção de 500g (ou a menor, no alho), então o cartão mostra o preço dela (o quilo aparece ao abrir o produto)
     function ddQuickPortion(p) {
       if (!p || ddSale(p) !== 'kg' || p.unit !== '1 kg') return null;
-      return getProductPortions(p).find(x => x.id === 'meia' && x.label === '500g') || null;
+      const list = getProductPortions(p);
+      return ddSmallPortions(p).length ? list[0] : list.find(x => x.id === 'meia' && x.label === '500g') || null;
     }
     // o que o "+" dos cartões e do "Leve junto" adiciona: 500g nos produtos de quilo, a própria unidade nos demais
     function ddQuickLine(p) {
-      return ddQuickPortion(p) ? { variant: '500g', price: getPortionUnitPrice(p, 'meia') } : { variant: p.unit, price: ddEffectivePrice(p) };
+      const pt = ddQuickPortion(p);
+      return pt ? { variant: pt.label, price: getPortionUnitPrice(p, pt.id) } : { variant: p.unit, price: ddEffectivePrice(p) };
     }
     function ddQuickPrice(p) {
       const pt = ddQuickPortion(p);
       if (!pt) return null;
-      const promo = ddGetProductPromo(p), final = getPortionUnitPrice(p, 'meia');
+      const promo = ddGetProductPromo(p), final = getPortionUnitPrice(p, pt.id);
       return { final, base: promo.pct > 0 ? Math.max(final, ddCents(promo.basePrice * pt.mult)) : final, pct: promo.pct, per: '/' + pt.label };
     }
     function ddPriceHtml(p, perColor, card, quick) {
@@ -5023,6 +5029,8 @@
       else if (prod.unit === '1 kg') list = [{ id: 'meia', label: '500g', sub: 'Porção leve', mult: 0.55 }, { id: 'padrao', label: '1 kg', sub: 'Mais pedido', mult: 1.0 }, { id: 'familia', label: '2 kg', sub: famSub('Família'), mult: 1.9 }];
       else if (prod.unit === '2 kg') list = [{ id: 'meia', label: '1 kg', sub: 'Individual', mult: 0.55 }, { id: 'padrao', label: '2 kg', sub: 'Mais pedido', mult: 1.0 }, { id: 'familia', label: '4 kg', sub: famSub('Família'), mult: 1.9 }];
       else list = [{ id: 'padrao', label: prod.unit, sub: 'Ideal p/ casa', mult: 1.0 }, { id: 'familia', label: prod.unit === '1 un' ? '2 un' : `2× ${prod.unit}`, sub: famSub('Leve 2'), mult: 1.9 }];
+      const small = ddSmallPortions(prod);
+      if (small.length) list = [...small.map(g => ({ id: g === 500 ? 'meia' : 'g' + g, label: g + 'g', sub: 'Porção leve', mult: g / 1000 })), ...list.filter(x => x.id !== 'meia')];
       // "Mais de 2 kg": desconto por peso (5 kg = 5%, 10 kg = 10%, 15 kg = 15%, com teto de 15%)
       if (prod.unit === '1 kg' && ddSale(prod) === 'kg') {
         const n = state.sheetKg || DD_KG_MIN;
@@ -5303,8 +5311,8 @@
       if (!prod) return;
       if (prod.consult) return ddAskAbout(prodId);
       const before = getCartStats().unlocked;
-      if (ddQuickPortion(prod)) addCartEntry(prod.id, '500g', getPortionUnitPrice(prod, 'meia'), 1);
-      else addCartEntry(prod.id, prod.unit, ddEffectivePrice(prod), 1);
+      const quick = ddQuickLine(prod);
+      addCartEntry(prod.id, quick.variant, quick.price, 1);
       if (!before && getCartStats().unlocked) showToast(ddMetaMsg());
     }
 
@@ -8472,7 +8480,7 @@
       if (state.tab !== 'product') state.returnTab = state.tab;
       state.sheetProdId = prodId;
       state.sheetQty = 1;
-      state.sheetPortion = 'padrao';
+      state.sheetPortion = ddSmallPortions(prod).length ? ddQuickPortion(prod).id : 'padrao';
       state.sheetKg = DD_KG_MIN;
       state.sheetExtras = {};
       if (!state.selectedRipeness[prodId]) state.selectedRipeness[prodId] = state.quizAnswers.ponto || 'hoje';
@@ -8657,8 +8665,9 @@
             <div class="flex items-center gap-1.5 mt-2.5 text-[10px]" style="color:${DD.muted};">${ddi('leaf', 11, 1.8)}<span>Foto ilustrativa. Pode variar em tamanho.</span></div>
 
             ${ddSale(prod) === 'kg' ? (() => {
-              const stdPortions = portions.filter(pt => pt.id !== 'caixa' && pt.id !== 'kg');
-              const pk = portions.find(pt => pt.id === 'kg');
+              const small = ddSmallPortions(prod).length > 0; // alho: só as porções pequenas e o quilo
+              const stdPortions = portions.filter(pt => pt.id !== 'caixa' && pt.id !== 'kg' && !(small && pt.id === 'familia'));
+              const pk = small ? null : portions.find(pt => pt.id === 'kg');
               const open = !!(pk && state.sheetPortion === 'kg');
               const maxOff = pk ? ddKgTierInfo(15, prod).maxPct : 0;
               // uma grade só, do mesmo tipo dos cards da loja: peso em cima, valor embaixo
@@ -8671,7 +8680,7 @@
                 <div class="flex items-center justify-between mt-6 mb-3">
                   <h2 class="text-[17px] font-medium">Escolha o peso</h2>
                 </div>
-                <div class="grid gap-2" style="grid-template-columns:${pk ? '1fr 1fr 1fr 1.65fr' : 'repeat(3,1fr)'};">
+                <div class="grid gap-2" style="grid-template-columns:${pk ? '1fr 1fr 1fr 1.65fr' : `repeat(${stdPortions.length},minmax(0,1fr))`};">
                   ${stdPortions.map(pt => tile(pt.id, pt.label, formatBRL(getPortionUnitPrice(prod, pt.id)), state.sheetPortion === pt.id)).join('')}
                   ${!pk ? '' : maxOff > 0
                     ? tile('kg', 'Leve 5 kg', `economize ${formatBRL(ddKgTierInfo(5, prod).saved)}`, open, '#A1CC29', open ? '' : 'setSheetKg(5)')
@@ -9229,7 +9238,7 @@
               const p = getProd(c.prodId);
               if (!p) return '';
               return `
-                <div class="relative flex items-center gap-3 pl-2.5 pr-3 h-[70px]">
+                <div class="relative flex items-center gap-3 pl-2.5 pr-3" style="min-height:70px;padding-top:7px;padding-bottom:7px;">
                   ${idx > 0 ? `<span class="absolute top-0 right-3 h-px" style="left:74px;background:${DD.line};"></span>` : ''}
                   ${ddPhoto(p.img, p.name, 'w-[52px] h-[52px] rounded-[12px] shrink-0')}
                   <div class="min-w-0 flex-1">
@@ -11434,6 +11443,10 @@
                     ${[['kg', 'Quilo'], ['un', 'Unidade']].map(([k, l]) => `<button onclick="osSetProdSale('${k}')" class="rounded-full text-xs font-bold cursor-pointer transition ${(f.sale || 'kg') === k ? 'bg-emerald-500 text-white' : 'text-zinc-400'}">${l}</button>`).join('')}
                   </div>
                   <input type="text" value="${f.unit}" oninput="state.osFormProd.unit=this.value; syncProdDrawerPreview();" placeholder="${(f.sale || 'kg') === 'kg' ? '1 kg' : '1 un ou Bandeja 500g'}" class="os-input w-full py-1.5 mt-2 text-[14px] font-bold" />
+                  ${(f.sale || 'kg') === 'kg' && String(f.unit || '1 kg').trim() === '1 kg' ? `<label class="text-xs text-zinc-400 block mt-3 mb-1.5">Menor porção</label>
+                  <select onchange="state.osFormProd.minPortionG=Number(this.value)" class="fk-in" aria-label="Menor porção à venda">
+                    ${[[0, '500 g (padrão)'], [300, '300 g'], [200, '200 g'], [100, '100 g']].map(([g, l]) => `<option value="${g}" ${(Number(f.minPortionG) || 0) === g ? 'selected' : ''}>${l}</option>`).join('')}
+                  </select>` : ''}
                 </div>
                 <div>
                   <label class="text-xs text-zinc-400 block mb-1.5">Estoque</label>
@@ -14907,6 +14920,7 @@
                 if (window.FRUVI_PAINEL) { local.supplyMode = bp.supplyMode; local.availability = bp.availability; local.availableUntilUtc = bp.availableUntilUtc; local.trackStock = bp.trackStock; }
                 if (bp.unit) local.unit = bp.unit;
                 if (bp.saleMode) local.sale = bp.saleMode;
+                local.minPortionG = Number(bp.minPortionG || 0);
                 if (bp.category) local.cat = ddFixCat(bp.id, bp.category);
                 if (bp.note) local.note = ddClaim(bp.note);
                 local.terms = bp.searchTerms || '';
@@ -14925,6 +14939,7 @@
                   terms: bp.searchTerms || '',
                   unit: bp.unit || '1 kg',
                   sale: bp.saleMode || 'kg',
+                  minPortionG: Number(bp.minPortionG || 0),
                   cost: Number(bp.cost || 0),
                   markupPct: Number(bp.markupPct ?? 100),
                   price: Number(bp.price || 0),
@@ -15257,7 +15272,7 @@
         return api.req('/api/products', {
           method: 'POST',
           body: JSON.stringify({
-            id: pr.id, name: pr.name, category: pr.cat, unit: pr.unit, saleMode: pr.sale,
+            id: pr.id, name: pr.name, category: pr.cat, unit: pr.unit, saleMode: pr.sale, minPortionG: pr.minPortionG || 0,
             cost: pr.cost, markupPct: pr.markupPct, price: pr.price, stock: pr.stock,
             imgKey: pr.imgKey, customImageUrl: (pr.img && pr.img.startsWith('/api/media/')) ? pr.img : null,
             note: pr.note, badge: pr.badge, description: pr.description, active: pr.active !== false

@@ -39,6 +39,7 @@ for k, (t, v, m) in cup.items():
     if c >= 400: check("cria cupom " + k, False, x)
 def rotulos(p):
     if p.get("saleMode", "kg") != "kg": return [p["unit"]]
+    if p.get("minPortionG") and p["unit"] == "1 kg": return [f"{g}g" for g in (100, 200, 300, 500) if g >= p["minPortionG"]] + ["1 kg", "2 kg", "5 kg"]
     return {"1 kg": ["500g", "1 kg", "2 kg", "3 kg", "5 kg", "10 kg", "15 kg"], "2 kg": ["1 kg", "2 kg", "4 kg"]}.get(p["unit"], [p["unit"]])
 perto = lambda a, b: a is not None and b is not None and abs(a - b) < .0051
 for ligada in (False, True):

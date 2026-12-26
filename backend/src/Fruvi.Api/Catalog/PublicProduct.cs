@@ -8,7 +8,7 @@ public static class PublicProduct
 {
     public static object View(Product p, int discountCap, string? searchTerms = null) => new
     {
-        p.Id, p.Category, p.Name, p.ImgKey, p.CustomImageUrl, p.Unit, p.SaleMode, p.Price, p.Badge, p.Note,
+        p.Id, p.Category, p.Name, p.ImgKey, p.CustomImageUrl, p.Unit, p.SaleMode, MinPortionG = p.MinPortionG > 0 ? p.MinPortionG : (int?)null, p.Price, p.Badge, p.Note,
         Active = p.Active && !Supply.Out(p, DateTime.UtcNow), // acabou: some da loja
         Consult = p.Active && Supply.StateOf(p, DateTime.UtcNow) == Supply.Consult ? true : (bool?)null, // aparece, mas só compra depois de a equipe confirmar
         Stock = Supply.Out(p, DateTime.UtcNow) ? 0 : 1, // 1 = tem, 0 = acabou; o número é só da equipe
@@ -25,6 +25,9 @@ public static class PublicProduct
     /// </summary>
     /// <param name="price">Preço do produto; sem ele, cupom fixo sem pedido mínimo conta como capaz de levar tudo.</param>
     public delegate int Cap(string id, decimal price = 0m);
+
+    /// <summary>A trava do produto, contando que a menor compra dele pode ser menor que meio quilo.</summary>
+    public static int For(this Cap cap, Product p) => cap(p.Id, p.SmallPortionsG().FirstOrDefault() is > 0 and var g ? p.Price * g / 500m : p.Price);
 
     public static Cap DiscountCaps(IEnumerable<Campaign> campaigns, IEnumerable<Coupon> coupons, decimal autoDiscountPct)
     {

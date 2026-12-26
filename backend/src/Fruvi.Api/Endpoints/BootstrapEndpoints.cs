@@ -141,7 +141,7 @@ public static class BootstrapEndpoints
                 engine = "Fruvi .NET 8 · Operação Real",
                 viewer = userId.Length == 0 ? "anonymous" : (isAdmin ? "admin" : "customer"),
                 // Custo e margem só para o admin; o cliente vê preço de venda.
-                products = !isAdmin ? products.Select(p => Fruvi.Api.Catalog.PublicProduct.View(p, discountCap(p.Id, p.Price), searchTerms.GetValueOrDefault(p.Id))).ToList() : (object)(ctx.Can(Permissions.CostsView) ? products : PublicViews.HideCosts(products)),
+                products = !isAdmin ? products.Select(p => Fruvi.Api.Catalog.PublicProduct.View(p, Fruvi.Api.Catalog.PublicProduct.For(discountCap, p), searchTerms.GetValueOrDefault(p.Id))).ToList() : (object)(ctx.Can(Permissions.CostsView) ? products : PublicViews.HideCosts(products)),
                 coupons = couponList,
                 campaigns,
                 shelves,

@@ -16,7 +16,7 @@ public partial class FruviDbContext
     // Só estes campos vão para a trilha: nada de senha, token, telefone, CPF ou endereço de cliente.
     private static readonly Dictionary<Type, string[]> Audited = new()
     {
-        [typeof(Product)] = ["Name", "Price", "Cost", "MarkupPct", "BoxCost", "Stock", "StockMilli", "TrackStock", "Active", "Supplier", "SupplyMode", "Availability", "AvailableMilli", "AvailableUntilUtc", "AvailabilityNote"],
+        [typeof(Product)] = ["Name", "MinPortionG", "Price", "Cost", "MarkupPct", "BoxCost", "Stock", "StockMilli", "TrackStock", "Active", "Supplier", "SupplyMode", "Availability", "AvailableMilli", "AvailableUntilUtc", "AvailabilityNote"],
         [typeof(Coupon)] = ["Type", "Value", "MinOrder", "Active", "ExpiresAtUtc", "FirstOrderOnly", "StartsAtUtc", "MaxUses", "MaxPerCustomer", "MaxPerPeriod", "Period", "MaxDiscount",
             "CategoriesCsv", "ProductIdsCsv", "ExcludedIdsCsv", "ExcludePromo", "ExcludeBulk", "ReturnRule", "NoMinimumOk"],
         [typeof(Campaign)] = ["Title", "Active", "DiscountPct", "ProductIdsCsv", "FirstOrderOnly"],
