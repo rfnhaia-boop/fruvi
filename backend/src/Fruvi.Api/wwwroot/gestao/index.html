@@ -120,13 +120,14 @@ async function load() {
           <span class="tag ${m.active ? 'ok' : ''}">${m.active ? esc(ROLES[m.role] || m.role) : 'Desativado'}</span>
           ${m.protectedOwner ? '<span class="muted fk-end">responsável pela loja</span>' : `<button class="fk-end" data-open="${esc(m.userId)}">Editar</button>`}</div>`).join('')}</div>`;
     } else if (tab === 'rules') {
-      const cfg = (await api('/api/state/bootstrap')).config;
+      const { config: cfg, deliveryRates: rates = [] } = await api('/api/state/bootstrap');
       $('#list').innerHTML = `<form id="rules"><div class="fk-head"><div><h2>Regras da loja</h2><p class="muted">Valem na hora, na loja e no app da equipe.</p></div><div class="fk-ctl"><button class="primary">Salvar</button></div></div>
         <div class="kpis two">
           <div class="kpi"><h3>Valor do pedido</h3>
             <label class="field">Pedido mínimo (R$, 0 = sem mínimo)<input name="minOrder" type="number" min="0" max="1000" step="1" value="${cfg.minOrderValue || 0}" required></label>
             <label class="field">Entrega grátis a partir de (R$)<input name="freeFrom" type="number" min="1" max="2000" step="1" value="${cfg.minOrderForFreeShipping || 0}" required></label>
-            <label class="field">Entrega abaixo disso (R$)<input name="fee" type="number" min="0" max="200" step="0.5" value="${cfg.standardDeliveryFee ?? 0}" required></label></div>
+            <label class="field">Entrega abaixo disso (R$)<input name="fee" type="number" min="0" max="200" step="0.5" value="${cfg.standardDeliveryFee ?? 0}" required></label>
+            <p class="muted">Hoje em cada cidade: ${esc(rates.map(r => `${r.city} R$ ${(cfg.standardDeliveryFee ?? 0) + r.feeExtra}` + (r.freeExtra ? ` (grátis em R$ ${cfg.minOrderForFreeShipping + r.freeExtra})` : '')).join(', '))}. Mudar os valores acima muda todas juntas.</p></div>
           <div class="kpi"><h3>Pedido para pagar na entrega</h3>
             <label class="field">Quantos pedidos sem aceite por cliente<input name="max" type="number" min="1" max="20" value="${cfg.maxOpenCashOrders || 3}" required></label>
             <label class="field">Horas para a equipe aceitar (0 = sem prazo)<input name="hours" type="number" min="0" max="72" value="${cfg.cashAcceptHours || 0}" required></label>

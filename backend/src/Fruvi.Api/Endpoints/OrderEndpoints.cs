@@ -256,13 +256,16 @@ public static class OrderEndpoints
             }).ToList();
 
             var cart = priced.Select(p => new CartItemInput(p.Prod.Id, p.Qty, p.Line.UnitPrice, p.Line.Label, p.Line.FloorPrice, p.Prod.Category, p.Line.PromoPct > 0, p.Line.BulkPct > 0)).ToList();
+            var rate = DeliveryCities.RateOf(city);
             var eval = pricing.EvaluateCart(new CartEvaluationRequest(
                 cart,
                 req.CouponCode,
                 cfg,
                 coupons,
                 priorOrders,
-                await CouponUsage.BlockAsync(db, coupons, req.CouponCode, userId, DateTime.UtcNow, ct)
+                await CouponUsage.BlockAsync(db, coupons, req.CouponCode, userId, DateTime.UtcNow, ct),
+                rate.FeeExtra,
+                rate.FreeExtra
             ));
 
             if (eval.Subtotal < cfg.MinOrderValue)

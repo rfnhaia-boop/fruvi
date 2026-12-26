@@ -37,6 +37,21 @@ _, t = cliente(); end(t, "Rua Antiga, 1", None, placeType=None, neighborhood="Ju
 _, t = cliente(); end(t, "Rua A, 1", "Valinhos"); end(t, "Rua B, 2", "Vinhedo"); s, o = pede(t, "Rua A, 1"); o = o.get("order", o); check("dois endereços: vai a cidade do que foi escolhido", str(o.get("address", "")).endswith("Valinhos"), o)
 s, o = pede(t, "Rua A, 1", lat=-22.97, lng=-46.99); check("posição do aparelho longe não barra cidade atendida", s in (200, 201), (s, o))
 
+TAXA = {"Jundiaí": (15, 150), "Várzea Paulista": (15, 150), "Campo Limpo Paulista": (20, 150), "Louveira": (20, 150), "Itupeva": (20, 150), "Vinhedo": (30, 200), "Valinhos": (30, 200)}
+em_promo = {x for c in api("GET", "/api/state/bootstrap", adm)[1]["campaigns"] for x in (c.get("productIdsCsv") or "").split(",")}
+cat = [p for p in api("GET", "/api/products")[1] if p.get("active") and p.get("price", 0) > 0 and p["id"] not in em_promo]
+def sacola(minimo, maximo):  # um produto só, com o total dentro da faixa
+    return next((p, q) for p in cat for q in range(1, 60) if minimo <= round(p["price"] * q, 2) < maximo)
+for c, (taxa, gratis) in TAXA.items():
+    _, t = cliente(); end(t, "Rua Um, 10", c); L = []
+    for de, ate in ((90, 149), (150, 199), (200, 260)):
+        p, q = sacola(de, ate); corpo = [{"productId": p["id"], "quantity": q, "label": p["unit"]}]
+        s, o = pede(t, "Rua Um, 10", items=corpo); o = o.get("order", o); s2, e = api("POST", "/api/coupons/evaluate", t, {"items": [{"productId": p["id"], "quantity": q, "variant": p["unit"]}]}); sub = o.get("subtotal", -1)
+        L.append(s in (200, 201) and de <= sub < ate and o["deliveryFee"] == (0 if sub >= gratis else taxa) and abs(o["total"] - sub - o["deliveryFee"]) < .011 and e.get("deliveryFee") == o["deliveryFee"])
+    check(f"{c}: taxa R$ {taxa}, grátis em R$ {gratis}, igual na prévia e no pedido", all(L), (L, o, e))
+_, t = cliente(); end(t, "Rua Um, 10", "Valinhos"); p, q = sacola(90, 149); s, r = pede(t, "Rua Um, 10", items=[{"productId": p["id"], "quantity": q, "label": p["unit"]}], expectedTotal=round(p["price"] * q + 15, 2))
+check("loja aberta com a taxa velha: avisa o total novo em vez de cobrar calado", s == 409 and r.get("code") == "total_changed", (s, r))
+
 CEPS = {"13270000": ("Valinhos", "Rua das Figueiras", "Centro"), "13010000": ("Campinas", "Rua de Fora", "Centro"), "13201000": ("Jundiaí", "Rua do Rosário", "Centro"), "13220000": ("Várzea Paulista", "", "")}
 with sync_playwright() as pw:
     br = pw.chromium.launch()
@@ -56,11 +71,14 @@ with sync_playwright() as pw:
     pg.locator("#ddcNumber").fill("9"); pg.evaluate("() => { state.setup.check = true; }"); pg.locator("#ddcCity").select_option("Jundiaí"); pg.locator("button.ddc-btn").click(); pg.wait_for_timeout(700)
     check("CEP de fora não passa nem trocando a cidade", api("GET", "/api/profile/addresses", t)[1] is not None and pg.evaluate("() => !!state.setup && !ddHasAddress()"), pg.evaluate("() => state.setup"))
     cep("13220000"); check("CEP geral de Várzea: cidade entra sozinha", pg.locator("#ddcCity").input_value() == "Várzea Paulista")
-    cep("13270000"); check("CEP de Valinhos: rua e cidade entram sozinhas", pg.locator("#ddcCity").input_value() == "Valinhos" and pg.evaluate("() => state.setup.street") == "Rua das Figueiras"); pg.locator("#ddcNumber").fill("120"); foto(pg, "valinhos")
+    cep("13270000"); check("CEP de Valinhos: rua e cidade entram sozinhas", pg.locator("#ddcCity").input_value() == "Valinhos" and pg.evaluate("() => state.setup.street") == "Rua das Figueiras"); pg.locator("#ddcNumber").fill("120"); check("a taxa aparece já no endereço", "Entrega R$ 30,00, grátis a partir de R$ 200,00" in tela(pg).replace("\u00a0", " ")); foto(pg, "valinhos")
     check("formulário não vaza para o lado", pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
     pg.evaluate("() => { ddcSet({ check: true, ref: 'Portão azul' }); }"); pg.locator("button.ddc-btn").click(); pg.wait_for_timeout(1500)
     check("salvou com a cidade", pg.evaluate("() => { const a = ddDefaultAddress(); return [a.city, a.neighborhood, a.ref]; }") == ["Valinhos", "Centro", "Portão azul"], pg.evaluate("() => state.userAddresses"))
     pg.evaluate("() => { ddGo('home'); }"); pg.wait_for_timeout(500); check("topo da loja mostra a cidade da pessoa", "Valinhos, SP" in tela(pg)); foto(pg, "home")
+    check("banner de frete fala o valor de Valinhos", pg.evaluate("() => ddFreteTxt('Frete grátis acima de R$ 150')") == "Frete grátis acima de R$ 200" and pg.evaluate("() => ddFreteTxt('Caixa por R$ 150')") == "Caixa por R$ 150")
+    pq = sacola(150, 199); pg.evaluate("p => { state.cart = []; for (let i = 0; i < p.q; i++) addQuickProduct(p.id); ddGo('sacola'); }", {"id": pq[0]["id"], "q": pq[1]}); pg.wait_for_timeout(700); x = pg.evaluate("() => { const s = getCartStats(); return [ddDeliveryFee(s), s.minOrder, s.unlocked, s.subtotal]; }")
+    check("sacola de Valinhos: cobra R$ 30 e mostra quanto falta para R$ 200", x[:3] == [30, 200, False] and 150 <= x[3] < 200 and "R$ 200,00" in tela(pg).replace("\u00a0", " "), (x, tela(pg)[:300])); foto(pg, "sacola"); pg.evaluate("() => { state.cart = []; }")
     # segundo endereço: formulário completo, sem apagar o primeiro
     pg.evaluate("() => { ddGo('enderecos'); }"); pg.wait_for_timeout(400); pg.get_by_text("+ Novo").locator("visible=true").first.click(); pg.wait_for_timeout(500); check("novo endereço abre o formulário completo e vazio", pg.evaluate("() => state.setup && state.setup.street === '' && !state.setup.addrId && !state.setup.city"))
     pg.evaluate("() => ddcLocate()"); pg.wait_for_timeout(1200); check("minha localização traz a cidade", pg.evaluate("() => state.setup.city") == "Louveira", pg.evaluate("() => state.setup"))

@@ -43,4 +43,25 @@ public class GeoTests
         Assert.Equal("", DeliveryCities.Of(a));
         Assert.Equal("", DeliveryCities.In("Rua Jundiaí, 10 · Centro"));
     }
+
+    [Theory]
+    [InlineData("Jundiaí", 15, 150)]
+    [InlineData("Várzea Paulista", 15, 150)]
+    [InlineData("Campo Limpo Paulista", 20, 150)]
+    [InlineData("Louveira", 20, 150)]
+    [InlineData("Itupeva", 20, 150)]
+    [InlineData("Vinhedo", 30, 200)]
+    [InlineData("Valinhos", 30, 200)]
+    [InlineData("", 15, 150)]
+    public void Taxa_de_cada_cidade(string cidade, int taxa, int gratis)
+    {
+        var rate = DeliveryCities.RateOf(cidade);
+        var loja = new Fruvi.Domain.Entities.AppConfigSetting();
+        Fruvi.Algorithms.Models.CartEvaluationResult Sacola(decimal valor) => new Fruvi.Algorithms.Services.FruviPricingEngine().EvaluateCart(
+            new([new("x", 1, valor, "1 un", valor)], null, loja, [], DeliveryFeeExtra: rate.FeeExtra, FreeShippingExtra: rate.FreeExtra));
+        Assert.Equal(taxa, Sacola(100m).DeliveryFee);
+        Assert.Equal(taxa, Sacola(gratis - 0.01m).DeliveryFee);
+        Assert.Equal(0m, Sacola(gratis).DeliveryFee);
+        Assert.Equal(DeliveryCities.All.Order(), DeliveryCities.Rates.Select(r => r.City).Order());
+    }
 }

@@ -1832,6 +1832,7 @@
     .ddc-seg { display:grid; grid-template-columns:1fr 1fr; background:#262628; border-radius:22px; padding:4px; height:44px; }
     .ddc-seg button { border:0; background:none; color:#D6D6D6; border-radius:19px; font-weight:500; font-size:13px; }
     .ddc-seg button.on { background:#DE231C; color:#fff; }
+    .ddc-hint { font-size:12px; color:#9A9AA2; margin-top:7px; padding-left:4px; }
     .ddc-note { margin-top:12px; padding:10px 13px; border-radius:16px; font-size:11.5px; line-height:1.45; background:rgba(222,35,28,.12); border:1px solid rgba(222,87,82,.34); }
     .ddc-note strong { display:block; font-size:12.5px; margin-bottom:2px; }
     .ddc-note.ok { background:rgba(149,184,52,.10); border-color:rgba(149,184,52,.34); }
@@ -3121,8 +3122,7 @@
     }
 
     function getCartStats() {
-      const minOrder = Number(state.appConfig.minOrder) || 100;
-      const baseFee = Number(state.appConfig.deliveryFee ?? 10);
+      const { free: minOrder, fee: baseFee } = ddFrete();
       const rate = (Number(state.appConfig.discountPct ?? 0) || 0) / 100;
       // A sacola sempre mostra o preço que o servidor vai cobrar, venha o item de onde vier
       osSyncAllCartPromoPrices();
@@ -4842,7 +4842,7 @@
       const n = 1;
       const price = ddCestaPrice(pl, freq);
       const perDelivery = price / n;
-      const fee = perDelivery >= Number(state.appConfig.minOrder || 150) ? 0 : Number(state.appConfig.deliveryFee ?? 10);
+      const fr = ddFrete(), fee = perDelivery >= fr.free ? 0 : fr.fee;
       return { fee, n, total: fee * n };
     }
     const cestaR90 = v => Math.max(0.9, Math.round(v) - 0.10);
@@ -5685,7 +5685,7 @@
       let added = 0;
       list.forEach(it => {
         const pr = getProd(it.prodId);
-        if (!pr || pr.consult) return;
+        if (!pr || pr.consult || pr.active === false || pr.stock === 0) return;
         const qty = it.qty || 1;
         const ex = state.cart.find(c => c.prodId === pr.id && c.variant === pr.unit);
         if (ex) ex.qty += qty;
@@ -6810,7 +6810,7 @@
             <div class="dd-prod-dock">
               <div class="min-w-0 flex-1 pl-2">
                 <div class="text-[10.5px] leading-none truncate" style="color:${DD.muted};">Entrega agendada · Seg a Sáb</div>
-                <div class="text-[13.5px] font-semibold leading-tight mt-1.5 truncate" style="color:#A1CC29;">Frete grátis acima de R$ ${state.appConfig.minOrder}</div>
+                <div class="text-[13.5px] font-semibold leading-tight mt-1.5 truncate" style="color:#A1CC29;">Frete grátis acima de R$ ${ddFrete().free}</div>
               </div>
               <button onclick="ddGo('home')" class="dd-prod-cta shrink-0"><span>Ir para a feira</span></button>
             </div>
@@ -6959,7 +6959,7 @@
       ? `<img src="${state.userAvatar}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`
       : `<span class="w-full h-full flex items-center justify-center font-semibold text-white" style="font-size:${size}px;background:#2B2929;">${ddUserInitial()}</span>`;
     const ddTitleCase = s => String(s || '').toLowerCase().replace(/(^|\s|·)(\S)/g, (m, a, b) => a + b.toUpperCase());
-    function ddDeliveryFee(stats) { return stats.freeShipping || stats.subtotal === 0 ? 0 : Number(state.appConfig.deliveryFee ?? 10); }
+    function ddDeliveryFee(stats) { return stats.freeShipping || stats.subtotal === 0 ? 0 : Number(stats.baseFee ?? ddFrete().fee); }
 
     // ---------- peças reutilizáveis ----------
     function ddCircleBtn(icon, onclick, opts = {}) {
@@ -7007,7 +7007,7 @@
     let heroAutoTimer = null;
     function getActiveCampaigns() {
       const list = state.campaigns.filter(c => c.active);
-      return list.length ? list : [state.campaigns[0]];
+      return (list.length ? list : [state.campaigns[0]]).map(c => c && ({ ...c, title: ddFreteTxt(c.title), sub: ddFreteTxt(c.sub) }));
     }
     // Banner de campanha no padrão do app. REGRA: texto e foto em colunas separadas, o texto nunca passa por cima da foto
     function ddBanner(sl, slides, idx) {
@@ -7262,7 +7262,7 @@
       const push = fvPushOn();
       const prefs = { avisos: push, promos: push && fvStored('fruvi_push_promos') !== '0' };
       const prefRows = [
-        { k: 'avisos', label: 'Avisos no celular', sub: 'Pedido confirmado, saiu e chegou' },
+        { k: 'avisos', label: 'Avisos no celular', sub: 'Pagamento, troca, saiu e chegou' },
         { k: 'promos', label: 'As boas da feira', sub: 'No máximo 3 por semana' }
       ];
       const backTo = ['perfil', 'rastreio'].includes(state.notifReturnTab) ? state.notifReturnTab : 'home';
@@ -7617,6 +7617,11 @@
     const ddHasAddress = () => (state.userAddresses || []).some(a => a.street && a.street !== DDC_NO_ADDRESS);
     // Cidades onde a Fruvi entrega: o servidor manda a lista (DeliveryCities.cs). A cidade vai junto do bairro: "Centro · Valinhos".
     const DD_CITIES = ['Jundiaí', 'Várzea Paulista', 'Campo Limpo Paulista', 'Vinhedo', 'Louveira', 'Valinhos', 'Itupeva'];
+    // Quanto a cidade soma na taxa e no valor da entrega grátis (DeliveryCities.cs); a taxa da loja vem do painel.
+    let ddCityRates = [];
+    const ddFrete = city => { const r = ddCityRates.find(x => x.city === (city ?? ddDefaultAddress()?.city)) || {}; return { fee: Number(state.appConfig.deliveryFee ?? 10) + (Number(r.feeExtra) || 0), free: (Number(state.appConfig.minOrder) || 100) + (Number(r.freeExtra) || 0) }; };
+    // banner que fala de frete grátis mostra o valor da cidade da pessoa
+    const ddFreteTxt = text => /frete|entrega/i.test(text || '') ? String(text).replace(new RegExp(`R\\$ ?${Number(state.appConfig.minOrder)}(?![\\d,.]*\\d)`), `R$ ${ddFrete().free}`) : text;
     const ddCityFind = n => DD_CITIES.find(c => ddKeyCity(c) === ddKeyCity(n)) || '';
     const ddKeyCity = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
     const ddCityList = () => DD_CITIES.slice(0, -1).join(', ') + ' e ' + DD_CITIES[DD_CITIES.length - 1];
@@ -7867,7 +7872,7 @@
               <div>${input('number', 'Número', '120', 'id="ddcNumber" maxlength="10" inputmode="numeric"')}</div>
               <div>${input('bairro', 'Bairro', 'Seu bairro', 'maxlength="60"')}</div>
             </div>
-            <div><label class="ddc-label" for="ddcCity">Cidade</label><select id="ddcCity" class="ddc-field ddc-select" onchange="ddcSet({city:this.value,error:''})">${d.city ? '' : '<option value="" selected>Escolha a cidade</option>'}${DD_CITIES.map(c => `<option ${c === d.city ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+            <div><label class="ddc-label" for="ddcCity">Cidade</label><select id="ddcCity" class="ddc-field ddc-select" onchange="ddcSet({city:this.value,error:''})">${d.city ? '' : '<option value="" selected>Escolha a cidade</option>'}${DD_CITIES.map(c => `<option ${c === d.city ? 'selected' : ''}>${c}</option>`).join('')}</select>${d.city ? `<div class="ddc-hint">Entrega ${formatBRL(ddFrete(d.city).fee)}, grátis a partir de ${formatBRL(ddFrete(d.city).free)}</div>` : ''}</div>
             ${cond ? `<div>${input('unit', 'Apto e bloco <em>· opcional</em>', 'Só se tiver: apto 42, bloco B', 'maxlength="50"')}</div>` : '<div></div>'}
             <div>${input('ref', 'Complemento <em>· opcional</em>', 'Ponto de referência', 'maxlength="60"')}</div>
             <div class="ddc-note ${portaria ? 'ok' : ''}">${portaria
@@ -7991,9 +7996,9 @@
     // Botões dos e-mails: #pedido=ID(&nota=N) abre aquele pedido; #cesta=ID monta a cesta na sacola
     const DD_LINK_KEY = 'fruvi_destino';
     function ddCaptureEmailLink() {
-      const m = /[#&](pedido|cesta)=([A-Za-z0-9_-]{3,40})(?:&nota=([1-5]))?/.exec(location.hash || '')
+      const m = /[#&](pedido|cesta|repetir)=([A-Za-z0-9_-]{3,40})(?:&nota=([1-5]))?/.exec(location.hash || '')
         || /[#&](sacola)=([A-Za-z0-9_-]{8,6000})/.exec(location.hash || '')
-        || /^#(entrar)$/.exec(location.hash || ''); // QR do flyer: abre direto na entrada
+        || /^#(entrar|conversa)$/.exec(location.hash || ''); // QR do flyer abre direto na entrada; aviso de resposta abre a conversa
       if (!m || window.FRUVI_PAINEL) return;
       try { localStorage.setItem(DD_LINK_KEY, JSON.stringify({ kind: m[1], id: m[2] || '', stars: Number(m[3] || 0), at: Date.now() })); } catch { return; }
       history.replaceState(null, '', location.pathname + location.search);
@@ -8013,13 +8018,13 @@
         return !api.token;
       }
       if (!api.token) {
-        if (state.tab !== 'login') { ddGo('login'); showToast(d.kind === 'sacola' ? 'Entre para ver a sacola que te mandaram' : d.kind === 'cesta' ? 'Entre para montar sua cesta' : 'Entre para ver seu pedido'); }
+        if (state.tab !== 'login') { ddGo('login'); showToast(d.kind === 'sacola' ? 'Entre para ver a sacola que te mandaram' : d.kind === 'cesta' ? 'Entre para montar sua cesta' : d.kind === 'conversa' ? 'Entre para ver a resposta' : 'Entre para ver seu pedido'); }
         return true;
       }
       if (state.setup || (!afterLogin && state.tab === 'login')) return false;
       forget();
       document.getElementById('fruviSplash')?.classList.add('splash-out', 'hidden');
-      if (d.kind === 'sacola') ddOpenShared(d.id); else if (d.kind === 'cesta') ddOpenBasketLink(d.id); else ddOpenOrderLink(d.id, d.stars);
+      if (d.kind === 'sacola') ddOpenShared(d.id); else if (d.kind === 'cesta') ddOpenBasketLink(d.id); else if (d.kind === 'conversa') openAppChatModal(); else if (d.kind === 'repetir') ddRepeatAnyOrder(d.id); else ddOpenOrderLink(d.id, d.stars);
       return true;
     }
     function ddOpenBasketLink(planId) {
@@ -9502,7 +9507,7 @@
             ${row('Entrega', `${dayTxt} · ${slotTxt}`)}
             ${row('Recebe', meTxt)}
             ${viz ? row('Se não estiver', 'Pode deixar com o vizinho') : ''}
-            ${row('Endereço', addrOn ? ddcEsc(state.appConfig.address || '') : 'Definir endereço', { click: addrClick, color: addrOn ? '#fff' : DD.red2, last: true })}
+            ${row('Endereço', addrOn ? ddcEsc([state.appConfig.address, ddDefaultAddress()?.city].filter(Boolean).join(' · ')) : 'Definir endereço', { click: addrClick, color: addrOn ? '#fff' : DD.red2, last: true })}
           </div>
 
           ${H2('Pagamento')}
@@ -10742,7 +10747,7 @@
             <div class="space-y-2.5">
               <div class="text-[12px] font-medium uppercase tracking-[0.12em]" style="color:${DD.muted};">Endereços salvos</div>
               ${addrs.map(a => {
-                const act = state.activeAddrId === a.id || state.appConfig.address === a.street;
+                const act = a.id === ddDefaultAddress()?.id;
                 return `
                   <div onclick="ddSelectUserAddress('${a.id}')" class="rounded-[22px] p-4 flex items-start gap-3 cursor-pointer transition" style="${act
                     ? 'background:linear-gradient(155deg, rgba(222,35,28,0.12) 0%, rgba(255,255,255,0.04) 100%); border:1px solid rgba(222,87,82,0.44);'
@@ -10887,7 +10892,7 @@
           <button onclick="detectClientGps()" class="w-full h-[48px] rounded-full flex items-center justify-center gap-2 text-[14px] cursor-pointer mb-3" style="border:1px solid ${DD.red};color:${DD.red2};">${ddi('pin', 16, 2)}${state.gpsLocating ? 'Localizando...' : 'Usar minha localização'}</button>
           <div class="space-y-2.5 max-h-[340px] overflow-y-auto phone-scroll">
             ${!saved.length ? `<div class="py-5 text-center text-[13px]" style="color:${DD.muted};">Você ainda não salvou nenhum endereço.</div>` : saved.map(x => {
-              const on = x.street === state.appConfig.address;
+              const on = x.id === ddDefaultAddress()?.id;
               return `<button onclick="ddPickSavedAddress('${ddcEsc(x.id)}')" class="w-full rounded-[16px] p-3.5 flex items-center gap-3 text-left cursor-pointer" style="background:${DD.field};border:1px solid ${on ? DD.red : 'transparent'};">
                 <span class="w-[40px] h-[40px] rounded-full flex items-center justify-center shrink-0" style="background:${on ? DD.red : '#3A3838'};">${ddi('pin', 17, 2)}</span>
                 <span class="flex-1 min-w-0"><span class="block text-[14px] truncate">${ddcEsc(x.street)}</span><span class="block text-[12px] mt-0.5 truncate" style="color:${DD.muted};">${[x.label, x.detail, x.city].filter(Boolean).map(ddcEsc).join(' · ')}</span></span>
@@ -14923,8 +14928,9 @@
             }
           }
 
+          if (Array.isArray(data.deliveryCities) && data.deliveryCities.length) DD_CITIES.splice(0, DD_CITIES.length, ...data.deliveryCities);
+          if (Array.isArray(data.deliveryRates)) ddCityRates = data.deliveryRates;
           if (Array.isArray(data.addresses) && data.addresses.length) {
-            if (Array.isArray(data.deliveryCities) && data.deliveryCities.length) DD_CITIES.splice(0, DD_CITIES.length, ...data.deliveryCities);
             state.userAddresses = data.addresses.map(a => ({
               id: a.id,
               label: a.label,
@@ -16094,7 +16100,7 @@
     }
     navigator.serviceWorker?.addEventListener('message', e => {
       const hash = e.data?.fruviHash;
-      if (typeof hash === 'string' && hash.startsWith('#pedido=')) { location.hash = hash; ddCaptureEmailLink(); }
+      if (typeof hash === 'string' && /^#(pedido=|repetir=|conversa$)/.test(hash)) { location.hash = hash; ddCaptureEmailLink(); }
     });
     ddCheckResetLink();
     ddCaptureEmailLink();

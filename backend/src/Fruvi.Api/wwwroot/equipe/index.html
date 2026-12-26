@@ -29,6 +29,7 @@ h1{font-size:28px;font-weight:500;letter-spacing:-.5px}
 h2{font-size:20px;font-weight:500;letter-spacing:-.2px;margin:24px 0 12px;display:flex;justify-content:space-between;align-items:center}
 h2 button{font-size:14px;color:#ff4d54}
 .mut{color:#9b9899;font-size:14px}
+.linha-cid{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0}.linha-cid .mut{text-align:right}
 
 #app::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--rodape) + 96px);background:linear-gradient(transparent,#121212 68%);pointer-events:none}
 .nav{z-index:2;position:absolute;left:16px;right:16px;bottom:var(--rodape);display:flex;align-items:center;justify-content:space-between;height:68px;padding:6px;border-radius:9999px;background:linear-gradient(180deg,#272527 0%,#1B1A1C 55%,#131214 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 36px -8px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.4)}
@@ -771,10 +772,12 @@ function telaPromos() {
 }
 
 function telaEntrega() {
+  const porCidade = (D.deliveryRates || []).map(r => `<div class="linha-cid"><span>${esc(r.city)}</span><span class="mut">${brl(D.config.standardDeliveryFee + r.feeExtra).replace(',00', '')} · grátis em ${brl(D.config.minOrderForFreeShipping + r.freeExtra).replace(',00', '')}</span></div>`).join('');
   const passo = (campo, d, v) => `<div class="passos"><button class="step" data-ent="${campo}:${-d}">${ic('minus')}</button><input readonly value="${brl(v)}"><button class="step" data-ent="${campo}:${d}">${ic('plus')}</button></div>`;
   return voltar('Entrega') +
     `<h2>Taxa de entrega</h2>${passo('standardDeliveryFee', 1, D.config.standardDeliveryFee)}
      <h2>Frete grátis a partir de</h2>${passo('minOrderForFreeShipping', 10, D.config.minOrderForFreeShipping)}
+     ${porCidade ? `<h2>Como fica em cada cidade</h2><div class="card">${porCidade}</div>` : ''}
      <h2>Horários</h2>${D.deliverySlots.map(s => `<button class="card opcao" data-horario="${esc(s.id)}">${orb('clock', s.active ? '' : 'cinza')}<span class="nome"><b>${esc(s.name || s.label)}</b><span class="mut">${esc(s.label)}</span></span><div class="chave ${s.active ? 'on' : ''}"></div></button>`).join('')}`;
 }
 
